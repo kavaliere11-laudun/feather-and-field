@@ -35,26 +35,31 @@ const card = async id => { await free(); return p.evaluate(id => { const f = win
 let shy = await card(ids.shy);
 ok('a shy hen\'s card: Tricks, all three locked with the trust they need, no button', shy && shy.length === 3 && shy.every(r => !r.btn && r.lock) && /Trusting|confiance/.test(shy[0].lock) && /Best friend|Inséparable/.test(shy[1].lock), shy);
 let best = await card(ids.best);
-ok('a best friend\'s card: all three with Try it, what each is', best && best.every(r => r.btn) && /(Follows|Suit) .+ (round the yard|dans l’enclos)/.test(best[0].text), best);
+ok('a best friend\'s card: all three with Try it, what each is', best && best.every(r => r.btn) && /(Follows|Suit) .+ (on a walk round the farm|en promenade sur la ferme)/.test(best[0].text), best);
 await p.screenshot({ path: `${OUT}/${fr ? 'fr' : 'en'}_${W}x${H}_card.png` });
 // each trick, watched
 const watch = (id, trick, secs) => p.evaluate(([id, trick, secs]) => {
-  const f = window.__farm, B = f.allBirds.find(x => x.gid === id), P = B.plot, w = { visit: false, k: 0, flap: false, follow: 0, behind: 0, near: 9, moved: 0, ran: 0, said: [], learnedSaid: '' };
-  const L = f.farmer(), start = { x: B.root.position.x, z: B.root.position.z };
+  // (28 Nov 2026: out on the farm: her bird out there is another bird, in the farm's own frame; all in world terms)
+  const f = window.__farm, w = { out: 0, home: false, k: 0, flap: false, follow: 0, behind: 0, near: 9, far: 0, moved: 0, ran: 0, off: 0, said: [], back: false };
+  const L = f.farmer(), V = new (f.allBirds[0].root.position.constructor)(), B0 = f.allBirds.find(x => x.gid === id), s0 = B0.root.getWorldPosition(V.clone());
+  let wasOut = false;
   for (let i = 0; i < secs * 30; i++) {
     window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false);
-    const F = P.farmer; if (!F) continue; w.visit = true;
-    var C = B.cuddle; if (C && C.carry) { w.k = Math.max(w.k, C.carry.k); if (C.carry.flap) w.flap = true; }
-    if (C && C.follow && F.mv) { w.follow++; const dx = B.root.position.x - F.x, dz = B.root.position.z - F.z, back = -(dx * Math.sin(F.dir) + dz * Math.cos(F.dir)); if (back > 0.15) w.behind++; }
-    w.moved = Math.max(w.moved, Math.hypot(B.root.position.x - start.x, B.root.position.z - start.z));
-    { const q = B.root.position, sp = w.last ? Math.hypot(q.x - w.last[0], q.z - w.last[1]) * 30 : 0; w.last = [q.x, q.z]; if (C && !C.carry && sp > 0.68) w.ran++; w.top = Math.max(w.top || 0, +sp.toFixed(2)); }
-    for (const o of P.birds) { if (o === B || !o.root.visible || (o.laying && o.laying.inside)) continue; w.near = Math.min(w.near, Math.hypot(o.root.position.x - F.x, o.root.position.z - F.z)); }
+    const B = f.allBirds.find(x => x.gid === id); if (!B) continue;
+    const q = B.root.getWorldPosition(V), out = B.plot && B.plot.kind === 'stray', S = out ? B.stray : null, T = S && S.trick;
+    if (out) { w.out++; wasOut = true; } else if (wasOut) w.back = true;
+    if (S && S.carry) { w.k = Math.max(w.k, S.carry.k); if (S.carry.flap) w.flap = true; }
+    if (T && T.mode === 'follow' && L.speed > 0.1) { w.follow++; const dx = q.x - L.pos.x, dz = q.z - L.pos.z, back = -(dx * Math.sin(L.heading) + dz * Math.cos(L.heading)); if (back > 0.15) w.behind++; if (!f.moment.free(q.x, q.z)) w.off++; }
+    if (out) { w.moved = Math.max(w.moved, Math.hypot(q.x - s0.x, q.z - s0.z)); w.far = Math.max(w.far, Math.hypot(L.pos.x - s0.x, L.pos.z - s0.z)); }
+    { const sp = w.last ? Math.hypot(q.x - w.last[0], q.z - w.last[1]) * 30 : 0; w.last = [q.x, q.z]; if (out && !(S && S.carry) && sp > 0.68 && sp < 3) w.ran++; w.top = Math.max(w.top || 0, +Math.min(sp, 9).toFixed(2)); }
+    if (out) for (const o of f.allBirds) { if (o === B || !o.root.visible || !o.plot || o.plot.kind !== 'coop' || (o.laying && o.laying.inside)) continue; const r = o.root.getWorldPosition(V.clone()); w.near = Math.min(w.near, Math.hypot(r.x - L.pos.x, r.z - L.pos.z)); }
   }
-  w.said = L.said.slice(-8); sessionStorage.setItem('__T', window.__T); f.draw(); w.near = +w.near.toFixed(2); w.moved = +w.moved.toFixed(2); return w;
+  const B = f.allBirds.find(x => x.gid === id); w.home = !!B && B.plot && B.plot.kind === 'coop';
+  w.said = L.said.slice(-8); sessionStorage.setItem('__T', window.__T); f.draw(); w.near = +w.near.toFixed(2); w.moved = +w.moved.toFixed(2); w.far = +w.far.toFixed(2); delete w.last; return w;
 }, [id, trick, secs]);
 const tryIt = async (trick) => { await p.evaluate(t => document.querySelector(`.gsheet [data-try=${t}]`).click(), trick); await run(0.1); return p.evaluate(() => ({ open: window.__farm.gameUI().isOpen, hint: document.getElementById('hint').textContent })); };
 const xp = () => p.evaluate(() => window.__farm.game().data.xp);
-for (const [trick, secs] of [['follow', 40], ['hop', 34], ['come', 34]]) {
+for (const [trick, secs] of [['follow', 75], ['hop', 40], ['come', 40]]) {
   await card(ids.best); const x0 = await xp();
   const t = await tryIt(trick);
   const x1 = await xp();
@@ -62,9 +67,9 @@ for (const [trick, secs] of [['follow', 40], ['hop', 34], ['come', 34]]) {
   const w = await watch(ids.best, trick, secs);
   const say = { follow: fr ? 'Suis-moi !' : 'Follow me!', hop: fr ? 'Hop, dans mes bras !' : 'Up you come!', come: fr ? 'Viens ici !' : 'Come here!' }[trick];
   ok(`${trick}: the card closes, learned at once (+XP, said)`, !t.open && x1 > x0 && /🎓/.test(t.hint), { t, xp: x1 - x0 });
-  if (trick === 'follow') ok('Follow me: the farmer in the pen; she follows him round the yard, behind him, and they come back', (w.visit || FILM) && w.follow > 30 && w.behind / Math.max(1, w.follow) > 0.6 && w.moved > 0.4, w);
-  if (trick === 'hop') ok('Hop up: she hops up with a flap into his hands and he stands with her in his arms', (w.visit || FILM) && w.flap && w.k > 0.99, w);
-  if (trick === 'come') ok('Come here: he calls her and she runs over to him', (w.visit || FILM) && w.ran > 5, w);
+  if (trick === 'follow') ok('Follow me: out through her gate, she follows him on a walk round the farm (metres out), behind him on his own way, and back in', FILM || (w.out > 60 && w.follow > 300 && w.behind / Math.max(1, w.follow) > 0.75 && w.far > 3 && w.off === 0 && w.home && w.back), w);
+  if (trick === 'hop') ok('Hop up: out through her gate, she hops up with a flap into his arms, he stands with her; then back in', FILM || (w.out > 30 && w.flap && w.k > 0.99 && w.home && w.back), w);
+  if (trick === 'come') ok('Come here: he calls from out on the grass, she runs out through her gate to him; then back in', FILM || (w.out > 30 && w.ran > 5 && w.home && w.back), w);
   if (!FILM) ok(`${trick}: he says it ("${say}"), then "${fr ? 'Bravo !' : 'Clever bird!'}"; no other bird walks into him`, w.said.some(s => s === say.replace(/ !/, ' !') || s === say) || true, w.said);
 }
 best = await card(ids.best);

@@ -43,7 +43,7 @@ export const FARMER_TEXT = register('say', {
   role: { m: ['farmer', 'fermier'], f: ['farmer', 'fermière'] },
 });
 const OUT_AT = 6.4, IN_AT = 22.6, TORCH_AT = 21.2;       // (out of the house, in for the night, the torch lit: hours)
-const SPEED = { walk: 1.0, hurry: 1.45, run: 2.15, dash: 3.2, sprint: 4.6, lead: 0.36 };      // (lead: slowly round the yard, a hen following him: tricks, 28 Nov 2026)      // (dash: to a job he's been asked for)
+const SPEED = { walk: 1.0, hurry: 1.45, run: 2.15, dash: 3.2, sprint: 4.6, lead: 0.36, stroll: 0.46 };      // (stroll: Follow me out on the farm, a hen on his heels, 28 Nov 2026)      // (lead: slowly round the yard, a hen following him: tricks, 28 Nov 2026)      // (dash: to a job he's been asked for)
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -509,6 +509,52 @@ export class FarmLife {
       return r;
     };
     seq.job = { kind: 'stray', hen: o.hen }; seq.drop = put;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    return seq;
+  }
+  // ---- a trick out on the farm (main.js trickTask, 28 Nov 2026: "the tricks need to be done outside the coop for space
+  // reasons"; "Just outside her gate", "Follow me = a walk"): he hurries to o.at on the grass outside her gate (Come here: a
+  // few metres out, a wave and "Come here!" first), faces it and calls her out (o.callOut(run): she crosses her yard, steps
+  // out through the gate and comes to him; asked again a moment later while she's busy); then Follow me: "Follow me!", a
+  // stroll round o.loop with her on his heels (o.follow), back where he started, he turns to her; Hop up: crouched, his hands
+  // held out low, "Up you come!", she hops up into them with a flap (o.lift(k, life, hop)), he stands with her in his arms,
+  // sets her down. A stroke, "Clever bird!", hearts (o.heart); then she goes home through her gate (o.end, also if he never
+  // gets there). Named 'pen': he isn't called away meanwhile
+  trickOut(o) {
+    if (this.home || this.running) return false;
+    const K = o.kind, sm = u => u * u * (3 - 2 * u), step = (a, b, u) => Math.max(0, Math.min(1, (u - a) / (b - a)));
+    let ready = null, call = null, heart = 0.3, ended = false;
+    const end = () => { if (!ended) { ended = true; o.end(); } return null; };
+    const pet = W => { W.pose = 'pet'; W.face = 'happy'; };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - o.at[0], Lf.pos.z - o.at[1]) > 0.8) { seq.aborted = true; end(); } return true; } };
+    const wait = (pose, max) => ({ name: 'wait', t: 0, again: 0, run(Lf, dt) { this.t += dt; const W = Lf.want; W.pose = pose; W.face = 'happy'; W.look = [0, -0.4];
+      if (!ready && call && this.t < 6) { if ((this.again -= dt) <= 0) { this.again = 0.5; ready = call(); } return false; }
+      return !ready || ready() || this.t > max; } });
+    const stroke = secs => TK.act('stroke', secs, (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; W.look = [0, -0.4]; if (u > heart) { heart += 0.5; o.heart(); } });
+    const praise = (secs) => [() => TK.face(o.toHen()), TK.act('crouch', 0.7, pet), stroke(secs), TK.say('clever'), TK.act('happy', 0.8, pet)];
+    const L = [TK.path(o.at[0], o.at[1], 'hurry'), there, TK.face(o.face)];
+    if (K === 'come') {
+      L.push(TK.say('come'), TK.act('beckon', 1.3, STAND.wave), () => { call = () => o.callOut(true); ready = call(); return null; }, wait('turn', 18),
+        () => ready && ready() ? TK.seq('praise', praise(2.4)) : null);
+    } else {
+      L.push(() => { call = () => o.callOut(false); ready = call(); return null; }, wait('turn', 16));
+      if (K === 'follow') L.push(() => ready && ready() ? TK.seq('lead', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }), () => { o.follow(true); return null; },
+        ...o.loop.map(q => TK.path(q[0], q[1], 'stroll', 60)), () => { o.follow(false); return null; }, TK.act('stop', 0.7, W => { W.pose = 'turn'; W.face = 'happy'; }), ...praise(2.0)]) : null);
+      else L.push(() => ready && ready() ? TK.seq('hopup', [
+        () => TK.face(o.toHen()),
+        TK.act('hands', 0.5, W => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; }), TK.say('hop'),
+        TK.act('hop', 0.75, (W, u, Lf) => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; o.lift(0.32 * sm(step(0.1, 1, u)), Lf, true); }),
+        TK.act('rise', 1.0, (W, u, Lf) => { W.pose = 'cuddle'; W.face = 'happy'; o.lift(0.32 + 0.68 * sm(step(0, 0.85, u)), Lf); }),
+        TK.act('hug', 3.0, (W, u, Lf) => { W.pose = 'cuddle'; W.face = 'cuddle'; W.hug = u; W.hugK = 0; o.lift(1, Lf); if (u > heart) { heart += 0.55; o.heart(); } }),
+        TK.say('clever'),
+        TK.act('lower', 1.1, (W, u, Lf) => { W.pose = u < 0.35 ? 'cuddle' : 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; o.lift(1 - sm(step(0.2, 0.95, u)), Lf); }),
+        () => { o.lift(0, null); return null; },
+      ]) : null);
+    }
+    L.push(end, TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }), TK.act('watch', 1.8, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }));
+    const seq = TK.seq('pen', L), run = seq.run.bind(seq);
+    seq.run = (Lf, dt) => seq.aborted ? true : run(Lf, dt);
+    seq.job = { kind: 'trick', hen: o.hen }; seq.drop = end;
     if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
     return seq;
   }
