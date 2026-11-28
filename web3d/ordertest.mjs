@@ -68,7 +68,7 @@ const c0 = (await G()).coins;
 const col = await p.evaluate(() => { const g = window.__farm.game(), c = g.data.coops[0]; c.eggs = 7; c.lt = []; c.bonus = 0; const r = g.collect(c.id); return { r, text: g.soldText(r), price: g.eggPrice(c) }; });
 s = await G();
 const pan0 = await p.evaluate(() => { const g = window.__farm.game(); g.save(); return { eggs: g.pantryBag().eggs, kept: g.wantedOf('eggs') }; });
-ok('7 eggs collected: all 7 to the pantry, none sold; the orders want them all (kept back there)', col.r.kept === 7 && col.r.sold === 0 && /pantry|garde-manger/.test(col.text) && s.coins === c0 && pan0.eggs === 7 && pan0.kept === 7, { col, s, pan0 });
+ok('7 eggs collected: all 7 to the pantry, none sold (a rare find among them pays its own: 28 Nov 2026); the orders want them all (kept back there)', col.r.kept === 7 && col.r.sold === 0 && /pantry|garde-manger/.test(col.text) && s.coins === c0 + (col.r.rare ? col.r.rare.coins || 0 : 0) && pan0.eggs === 7 && pan0.kept === 7, { col, s, pan0 });
 await p.evaluate(() => { window.__farm.gameUI().refresh(); }); await run(0.3);
 s = await G();
 ok('ready: the basket\'s number (either order could go with what\'s in the pantry)', s.ready === 2 && s.dot === '2', s);

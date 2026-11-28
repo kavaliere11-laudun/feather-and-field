@@ -116,6 +116,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     ['level', `${U}.levelSheet()`],
     ['levelup', `${U}.levelUpCard(12, null, () => {}, [], null)`],
     ['basket', `window.__farm.basketCard()`],      // (Mrs Potts' basket, 28 Nov 2026)
+    ['fete', `(() => { const g = window.__farm.game(); g.fete(); g.data.wk.p = [3, 1, 0, 0, 0]; window.__farm.fete(); })()`],      // (the Sunday fête's week, 28 Nov 2026)
     ['coops', `${U}.coopsSheet({})`],
     ['book', `${U}.bookSheet({})`],
     ['bookeggs', `(() => { const g = ${G}; g.data.eg = { b: ['rir', 'orp', 'sil', 'mar'], r: { sp: 2, dy: 1, fy: 1, ht: 1 } }; g.data.hunt = g.data.hunt || { last: '', streak: 0, n: 3 }; ${U}.bookTab = 'eggs'; ${U}.bookSheet({}); ${U}.bookTab = 'birds'; })()`],      // (the egg collection, 28 Nov 2026)

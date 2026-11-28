@@ -30,7 +30,7 @@ import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded
 import { FarmLife } from './farmlife.js';
 import { Corn } from './penvisit.js';
 import { DecorLife, Butterflies, balloonSway } from './decorlife.js';
-import { GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
+import { checkFarm, GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
 import { GameUI } from './gameui.js';
 import { Account } from './account.js';
 import { Notes } from './notify.js';
@@ -1490,7 +1490,7 @@ const DECOR_NAMES = register('decor', {
   bandstand: ['Bandstand', 'Kiosque à musique'], statue: ['Golden cockerel', 'Coq d’or'], fountain: ['Golden Egg Fountain', 'Fontaine à l’œuf d’or'],
   rose_arbour: ['Rose Arbour', 'Tonnelle de roses'], dovecote: ['Dovecote', 'Pigeonnier'], tractor: ['Red Tractor', 'Tracteur rouge'], orchard: ['Little Orchard', 'Petit verger'],
   tree_house: ['Tree House', 'Cabane dans l’arbre'], hot_air_balloon: ['Hot-Air Balloon', 'Montgolfière'], clock_tower: ['Clock Tower', 'Tour de l’horloge'],
-  topiary_garden: ['Topiary Garden', 'Jardin de topiaires'],
+  topiary_garden: ['Topiary Garden', 'Jardin de topiaires'], fete_bunting: ['Fête bunting', 'Guirlande de fête'],
 });
 const DECOR_ROUND = { bandstand: 1.45, windmill: 1.45, flowers: 0.95, birdbath: 0.7, rose_arbour: 1.3, dovecote: 1.36, hot_air_balloon: 1.42 };     // (round ones: their circle)
 let DECOR_INFO = null, decorFree = null, decorSpots = null;
@@ -1583,6 +1583,7 @@ function buildDecor() {
   }
   if (decorList.length && !params.has('nolife')) decorLife = new DecorLife(scene, decorList, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR }, rng(91));
 }
+let FLAG_T = 0;
 const SWING_AT = [1.45, 2.37, -0.563];      // (the Tree House's swing: where it hangs from, in its own frame: treeSwing)
 let SWING_T = 0;
 const BALLOON_AT = 0.32, BALLOON_FLAG = [0.3864, 1.17, 0.3864];
@@ -1593,6 +1594,7 @@ function tickDecor(dt) {
   if (decorLife) decorLife.update(dt);
   if (DEC.items.fountain) FOUNTAIN_T.value = (FOUNTAIN_T.value + dt) % 3600;      // (its water: fountainMat)
   if (DEC.items.tree_house) swingSway(DEC.items.tree_house.group.userData.swing, (SWING_T += dt));      // (the Tree House's swing in the breeze)
+  if (DEC.items.fete_bunting) flagSway(DEC.items.fete_bunting.group.userData.flags, (FLAG_T += dt));      // (the fête's bunting in the breeze)
   if (DEC.items.clock_tower) clockMove(DEC.items.clock_tower.group.userData.clock, DAY.hour, dt);      // (the Clock Tower: its hands, its bell)
   if (DEC.items.hot_air_balloon && decorLife && decorLife.balloon) balloonMove(DEC.items.hot_air_balloon.group.userData.balloon, decorLife.balloon.s, decorLife.balloon.k);      // (the Hot-Air Balloon bobbing: decorlife.js)
   const tr = DEC.items.tractor;                              // (the Red Tractor: a little shake while its engine putters, decorlife.js)
@@ -5581,6 +5583,7 @@ function gameTick(now = Date.now(), force = false) {
   if (!GAME_MODE || !game.data || (!force && now - gameTickAt < 1000)) return;
   gameTickAt = now;
   const live = document.visibilityState !== 'hidden';
+  feteNews();      // (a goal of the Sunday fête's done just now: said)
   const tonight = foxLiveTick(now, live);                               // (tonight's visit, if it's time and the farm is open)
   if (game.foxTick(now, tonight)) { for (const p of gamePlots()) { p.gc = game.coop(p.gc.id) || p.gc; syncNest(p); } gameUI.refresh(); }      // (the nights gone by: what Rusty took)
   // (a milestone reached: said, with where to collect it: 12 Nov 2026, Audrey, of the secret one won silently: "receive no
@@ -6473,6 +6476,20 @@ let newsFrom = Infinity, openedAt = 0, AWAY = null, hiddenAt = 0;
 const AWAY_MIN = 3600e3;
 // Mrs Potts' basket (28 Nov 2026): taken, the card goes and the gift is said
 let BASKET_SHOWN = !!navigator.webdriver && !params.has('basket');      // (the automated checks: none unless ?basket, as the farm moments)
+let FETE_SHOWN = !!navigator.webdriver && !params.has('fete');      // (the Sunday fête's new week, as the farm opens: the automated checks none unless ?fete)
+// ---- the Sunday fête (28 Nov 2026, Audrey's "Yes, as drawn"; game.js FETE): its card (from the Jobs clipboard, and by
+// itself as the farm opens on a new week); a goal done said as it happens, the keepsake too; the keepsake put down free
+function feteSheet() { holdBird(null); henOff(); gameUI.feteCard({ put: id => { gameUI.close(); startDecor(id); } }); }
+function feteNews() {
+  const q = game.feteNews; if (!q || !q.length || !gameUI) return;
+  while (q.length) {
+    const r = q.shift();
+    hintNext(game.t('fete_goal', { goal: r.text, n: r.count }));
+    if (r.won && r.won.keep) hintNext(game.t('fete_got_keep', { name: game.decorName(r.won.keep) }));
+    if (r.won && r.won.coins) { hintNext(game.t('fete_got_coins', { c: r.won.coins.toLocaleString(game.locale()) })); gameUI.bumpCoins(); }
+  }
+  gameUI.refresh();
+}
 function takeBasket() {
   const r = game.takeBasket(); gameUI.close();
   if (r) { hint(game.t('bk_got', { what: game.basketWords(r) })); gameUI.refresh(); if (FISHING && FISHING.on) FISHING.refreshBar(); }
@@ -6497,7 +6514,8 @@ function showNews() {
   }
   else if (game.fishOpen('pond') && !(game.data.fish && game.data.fish.gift)) { const w = game.fishGift(); if (w) hint('🎣 ' + game.t('fish_new') + ' · 🪱 ' + game.t('fish_gift', { n: w })); }      // (a farm the pond's opened for without a new level, 7 Nov 2026: its tin of worms)
   else if (!ARRIVED_SHOWN && game.rareCoops().some(l => game.coopFree(l))) arrivedNext();      // (a bought rare trio still waiting for its Pagoda: offered as the farm opens)
-  else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
+  else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }
+  else if (!FETE_SHOWN && game.feteOpen() && !game.fete().seen) { FETE_SHOWN = true; feteSheet(); }      // (a new week's goals: once, as the farm opens)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
   else if (account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
   else if (notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
 }
@@ -8329,6 +8347,7 @@ const SHOP_STAGES = {
     }
     if (id === 'fountain') { fountainWater(G, FOUNTAIN_PV_T); return { tick: dt => { FOUNTAIN_PV_T.value = (FOUNTAIN_PV_T.value + dt) % 3600; } }; }      // (its water moving, as on the farm)
     if (id === 'tree_house') { const w = treeSwing(G), T = { t: 0 }; return { tick: dt => { T.t += dt; swingSway(w, T.t); } }; }      // (its swing swaying, as on the farm)
+    if (id === 'fete_bunting') { const w = feteFlags(G), T = { t: 0 }; return { tick: dt => { T.t += dt; flagSway(w, T.t); } }; }      // (its bunting in the breeze, as on the farm)
     if (id === 'hot_air_balloon') { const B = balloonParts(G), T = { t: 0 }; return { tick: dt => { T.t += dt; balloonMove(B, balloonSway(T.t)); } }; }      // (bobbing, its pennant fluttering, as on the farm)
     if (id === 'clock_tower') { const C = clockParts(G); return { tick: dt => clockMove(C, clockHour(), dt) }; }      // (the time now on its clocks, as on the farm)
     return {};
@@ -8586,7 +8605,7 @@ function jobsSheet() {
   }, claimAll: () => {      // (all that are done, in one tap)
     const r = game.claimJobs(); if (!r) return;
     hint(game.t('job_claimed', { c: r.coins, xp: r.xp }) + (r.worms ? ' · ' + game.t('jobs_bonus', { n: r.worms }) : '')); gameUI.refresh(); gameUI.bumpCoins(); jobsSheet();
-  } });
+  }, fete: () => feteSheet() });
 }
 // ---- the pantry (10 Nov 2026; game.js pantry, gameui.js pantrySheet): a shelf sold: its coins, said; the card again
 function pantrySheet(note) {
@@ -8979,6 +8998,7 @@ function decorModel(id) {
   }
   if (id === 'fountain') fountainWater(g);                  // (its water, moving: fountainMat)
   if (id === 'tree_house') g.userData.swing = treeSwing(g, nightGrade);      // (its swing, swaying: tickDecor)
+  if (id === 'fete_bunting') g.userData.flags = feteFlags(g, nightGrade);      // (its strings of bunting, in the breeze)
   if (id === 'hot_air_balloon') g.userData.balloon = balloonParts(g, nightGrade);      // (its balloon bobbing, its pennant: tickDecor)
   if (id === 'clock_tower') g.userData.clock = clockParts(g, nightGrade);      // (its hands at the farm's time, its bell on the hour: tickDecor)
   return g;
@@ -9028,6 +9048,16 @@ function balloonMove(B, s, k = 0) {
   if (!B) return; B.up.position.y = BALLOON_AT + s.y; B.up.rotation.set(s.rx, 0, s.rz); B.fl.rotation.y = s.flag;
   if (B.env) { B.env.emissive.setRGB(1, 0.55, 0.22); B.env.emissiveIntensity = k * (0.22 + 1.25 * DAY.glow.value); }
 }
+// the Sunday fête's bunting (decor.glb fete_bunting_flags, about the line between its posts' tops, FETE_FLAGS_AT up: grand.py),
+// swinging a little in the breeze (flagSway)
+const FETE_FLAGS_AT = 2.22;
+function feteFlags(g, grade) {
+  if (!parts.fete_bunting_flags) return null;
+  const w = new THREE.Group(), s = part('fete_bunting_flags'); w.add(s); w.position.y = FETE_FLAGS_AT;
+  s.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (grade) grade(o.material); } });
+  g.add(w); return w;
+}
+function flagSway(w, t) { if (w) w.rotation.x = Math.sin(t * 1.25) * (0.035 + 0.025 * Math.max(0, Math.sin(t * 0.21))) + Math.sin(t * 0.53) * 0.012; }
 function swingSway(w, t) { if (w) w.rotation.x = Math.sin(t * 1.7) * (0.07 + 0.05 * Math.max(0, Math.sin(t * 0.23))) + Math.sin(t * 0.61) * 0.025; }
 // one on the farm: drawn, in everyone's way (V.props), and tappable (decorList); its life is made again with the rest's
 function addDecor(id, x, z, deg = 45) {
@@ -9275,7 +9305,7 @@ function putDecor() {
   if (DMOVE.buy) {
     const r = id === 'kennel' ? game.buyAnimal('dog', Date.now(), at, [...ids]) : game.buyDecor(id, at, [...ids]);
     if (!r) { [V.trees, V.bushes, V.rocks] = keep; endDecor(false); return false; }
-    said = id === 'kennel' ? game.t('dog_came', { name: game.dogName(), xp: r.xp }) : game.t('dec_placed', { name: game.decorName(id), xp: r.xp });
+    said = id === 'kennel' ? game.t('dog_came', { name: game.dogName(), xp: r.xp }) : DECOR[id].keep ? game.t('fete_placed', { name: game.decorName(id) }) : game.t('dec_placed', { name: game.decorName(id), xp: r.xp });
     dogCame = id === 'kennel';
     gameUI.refresh(); gameUI.bumpCoins();
   } else if (id === 'wheat' || id === 'wheat2') { game.placeWheat(at, [...ids], id === 'wheat2' ? 1 : 0); said = game.t('dec_moved', { name: game.t(id === 'wheat2' ? 'wheat2_title' : 'wheat_title') }); }
@@ -11202,7 +11232,8 @@ const HINT_NEXT = [];                                    // (words to say once t
 // (said while a card is open: shown over the card, at the top. 10 Nov 2026, Audrey, the garden's card: "I click on pick but it
 // doesn't work": the answer ("Your basket is full of carrots…", or "Added to Arthur's list…") was hidden, sideways, under
 // the card)
-function hint(t) { hintEl.textContent = t; hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = 4.5;  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
+function hint(t) { if (navigator.webdriver) { const L = window.__hints || (window.__hints = []); L.push(t); if (L.length > 200) L.shift(); }      // (the automated checks: everything said, in order)
+  hintEl.textContent = t; hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = 4.5;  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
 // (over a card: in the room between the coins (and a moment's tag beside them) and the gear, not on them. 28 Nov 2026, the
 // tablet play-through: "2 new orders from the village" lay over "Mrs Potts is here!". Too little room beside the tag: the
 // tag fades for the words' time and they take the room from the coins)
@@ -11840,6 +11871,7 @@ window.__farm = {
   bottomWords: () => ({ cuddle: henT('cuddle'), fill: henT('fill').replace('{c}', '120'), dog: dogT('rename', 'Bartholomew'), farmer: nightVisit ? nightVisit.T('send') : '' }),
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
+  fete: () => feteSheet(), feteNews: () => feteNews(), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),
@@ -11938,7 +11970,7 @@ window.__farm = {
   // tests (Rusty's visits in the game): the nights to come he visits (from a time), tonight's on the farm, the film's record
   foxGame: { nights: (from, n = 30) => { const out = []; for (let d = 0; d < n; d++) { const k = nightKey(from + d * 86400e3 + 12 * 3600e3); if (foxNight(k) && !out.some(o => o.key === k)) out.push({ key: k, t: foxAt(k) }); } return out; },
     live: () => FOXLIVE, rec: () => foxRec(), liveTick: now => foxLiveTick(now, true) },
-  deco: { clock: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; return C ? { hour: DAY.hour, hr: +C.faces[0].hr.rotation.z.toFixed(4), mn: +C.faces[0].mn.rotation.z.toFixed(4), bell: +(C.bell ? C.bell.rotation.x : 0).toFixed(4), ring: C.ring } : null; }, ring: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; if (C) C.ring = 4.5; return !!C; }, balloon: () => { const it = DEC.items.hot_air_balloon, B = it && it.group.userData.balloon; return B ? { y: +B.up.position.y.toFixed(4), flag: +B.fl.rotation.y.toFixed(3), flame: !!(decorLife && decorLife.balloon && decorLife.balloon.flame.visible) } : null; }, swing: () => { const it = DEC.items.tree_house, w = it && it.group.userData.swing; return w ? +w.rotation.x.toFixed(4) : null; }, shop: () => shopSheet(), buy: id => buyDecor(id), start: id => startDecor(id), to: (x, z) => decMoveTo(x, z), place: () => putDecor(), cancel: () => endDecor(false), card: id => decorCard(id), said: () => [(document.getElementById('hint') || {}).textContent || '', ...HINT_NEXT.map(x => typeof x === 'string' ? x : x.t)], inWay: (i, tier = 4) => { const q = gamePlots()[i], gc = q && game.coop(q.gc.id); return gc ? decorsInWay(gc, tier) : null; },
+  deco: { flags: () => { const it = DEC.items.fete_bunting, w = it && it.group.userData.flags; return w ? +w.rotation.x.toFixed(4) : null; }, posts: () => { const it = DEC.items.fete_bunting; if (!it) return null; let n = 0; it.group.traverse(o => { if (o.isMesh && o.visible) n++; }); return n; }, clock: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; return C ? { hour: DAY.hour, hr: +C.faces[0].hr.rotation.z.toFixed(4), mn: +C.faces[0].mn.rotation.z.toFixed(4), bell: +(C.bell ? C.bell.rotation.x : 0).toFixed(4), ring: C.ring } : null; }, ring: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; if (C) C.ring = 4.5; return !!C; }, balloon: () => { const it = DEC.items.hot_air_balloon, B = it && it.group.userData.balloon; return B ? { y: +B.up.position.y.toFixed(4), flag: +B.fl.rotation.y.toFixed(3), flame: !!(decorLife && decorLife.balloon && decorLife.balloon.flame.visible) } : null; }, swing: () => { const it = DEC.items.tree_house, w = it && it.group.userData.swing; return w ? +w.rotation.x.toFixed(4) : null; }, shop: () => shopSheet(), buy: id => buyDecor(id), start: id => startDecor(id), to: (x, z) => decMoveTo(x, z), place: () => putDecor(), cancel: () => endDecor(false), card: id => decorCard(id), said: () => [(document.getElementById('hint') || {}).textContent || '', ...HINT_NEXT.map(x => typeof x === 'string' ? x : x.t)], inWay: (i, tier = 4) => { const q = gamePlots()[i], gc = q && game.coop(q.gc.id); return gc ? decorsInWay(gc, tier) : null; },
     spot: (id, x, z, deg) => { const S = decorSpot(id, x, z, deg ?? (id === 'kennel' ? KENNEL_DEG : 45)); return { ok: S.ok, why: S.why, clear: S.clear.map(o => o.id) }; }, free: (id, x, z) => decorFreeNear(id, x, z, 40, true, id === 'kennel' ? [KENNEL_DEG] : [45], true), way: (id, x, z) => decorWayOk(id, x, z),
     state: () => ({ on: DMOVE.id, at: DMOVE.at, ok: !!(DMOVE.spot && DMOVE.spot.ok), why: DMOVE.spot && DMOVE.spot.why, clear: DMOVE.spot ? DMOVE.spot.clear.map(o => o.id) : [], text: document.querySelector('.gmove-t') && document.querySelector('.gmove-t').textContent }),
     items: () => Object.entries(DEC.items).filter(([id]) => id !== 'wheat' && id !== 'wheat2' && id !== 'garden').map(([id, it]) => ({ id, at: it.d.pos, shown: !!it.group.parent, prop: V.props.includes(it.prop), tap: decorList.includes(it.d) })), life: () => decorLife && decorLife.state(), fountainT: () => FOUNTAIN_T.value, fountainWater: () => { const it = DEC.items.fountain; const n = []; if (it) it.group.traverse(o => { if (o.isMesh && /^fountain_/.test(o.material.name)) n.push(o.material.name); }); return n; }, duckHouse: () => !!(duckFlock && duckFlock.house),

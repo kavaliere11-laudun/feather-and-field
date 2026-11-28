@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { FETE, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -664,7 +664,7 @@ export class GameUI {
       if (this.o.shelf) { const go = el('button', 'gbtn galt gsmallbtn', this.t('shelf_see')); go.type = 'button'; go.dataset.shelfsee = sn[0]; go.addEventListener('click', () => { this.close(); this.o.shelf(); }); c.append(go); }
       body.append(c);
     }
-    const decs = Object.keys(DECOR).filter(id => since(DECOR[id].level));      // (a decoration to buy now: the shop, the coins at the top)
+    const decs = Object.keys(DECOR).filter(id => !DECOR[id].keep && since(DECOR[id].level));      // (a decoration to buy now: the shop, the coins at the top)
     if (decs.length) { const c = el('div', 'gcard gdecnew'), hd = el('div', 'gcard-h'), ic = el('img', 'gdec-i'); ic.alt = ''; ic.src = 'decor/' + decs[0] + '.webp' + (this.o.bust || ''); hd.append(ic, el('span', 'gcard-t', this.t('dec_new', { names: decs.map(id => this.g.decorName(id)).join(', ') }))); c.append(hd, el('p', 'gnote', this.t('dec_new_where'))); body.append(c); }
     for (const id of Object.keys(ANIMALS).filter(k => since(ANIMALS[k].level) && !this.g.animalOwned(k))) {      // (an animal to buy now: the shop's Animals shelf)
       const c = el('div', 'gcard gdecnew'), hd = el('div', 'gcard-h'), ic = el('img', 'gdec-i'); c.dataset.animal = id; ic.alt = ''; ic.src = 'decor/' + id + '.webp' + (this.o.bust || '');
@@ -1231,6 +1231,42 @@ export class GameUI {
     });
     if (g.jobsReady() >= 2) { const all = el('button', 'gbtn', this.t('job_claim_all')); all.type = 'button'; all.dataset.jobs = 'all'; all.addEventListener('click', () => h.claimAll && h.claimAll()); b.append(all); }
     b.append(el('p', 'gnote gcenter', this.t('jobs_note') + (g.fishOpen('pond') && !J.bonus ? ' ' + this.t('jobs_note2', { n: JOBS_BONUS }) : '')));
+    if (g.feteOpen() && h.fete) {      // (the Sunday fête: this week's goals, a tap away; 28 Nov 2026)
+      const c = el('div', 'gcard gfete-line'), hd = el('div', 'gcard-h'); c.dataset.fete = '1';
+      hd.append(el('span', 'gemoji', '🎪'), el('span', 'gcard-t', this.t('fete_jobs', { n: g.feteCount() })));
+      const go = el('button', 'gbtn galt gsmallbtn', this.t('fete_see')); go.type = 'button'; go.dataset.fetesee = '1'; go.addEventListener('click', () => h.fete());
+      c.append(hd, go); b.append(c);
+    }
+  }
+  // ---- the Sunday fête (28 Nov 2026, Audrey's "Yes, as drawn"): this week's five goals, each with how far it's got, a ✓
+  // once done; the week's keepsake (its picture; won: "Put it down", h.put, until it's on the farm) or, all had, its coins;
+  // a week missed loses nothing
+  feteCard(h = {}) {
+    const g = this.g, b = this.open('fete', '🎪 ' + this.t('fete_title')), F = g.fete(), list = g.feteGoals(), done = list.filter(x => x.done).length;
+    this.bird = null;
+    const left = 7 - ((new Date(Date.now()).getDay() + 6) % 7);      // (days left, today too: Monday 7, Sunday 1)
+    b.append(el('p', 'gtext gfete-sub', this.t('fete_sub') + ' ' + (left > 1 ? this.t('fete_left', { n: left }) : this.t('fete_last')) + '.'));
+    const box = el('div', 'gcard gfete-goals');
+    for (const x of list) {
+      const r = el('div', 'gfete-g' + (x.done ? ' done' : '')); r.dataset.goal = x.k;
+      const top = el('div', 'gfete-top'); top.append(el('span', 'gfete-e', x.e), el('span', 'gfete-t', g.feteText(x)), el('span', 'gfete-n', (x.done ? '✓ ' : '') + x.have.toLocaleString(g.locale()) + ' / ' + x.n.toLocaleString(g.locale())));
+      const bar = el('div', 'gfete-bar'), fill = el('div', 'gfete-fill'); fill.style.width = Math.round(100 * Math.min(1, x.have / x.n)) + '%'; bar.append(fill);
+      r.append(top, bar); box.append(r);
+    }
+    b.append(box);
+    const ks = F.won ? (g.data.keeps || []).slice(-1)[0] : g.feteKeep(), kc = el('div', 'gcard gfete-keep' + (F.won ? ' won' : ''));
+    if (ks && (!F.won || (g.data.keeps || []).includes(ks))) {
+      const pic = el('img', 'gfete-kpic'); pic.alt = ''; pic.src = 'decor/' + ks + '.webp' + (this.o.bust || '');
+      const tx = el('div', 'gfete-ktx'); tx.append(el('b', null, this.t('fete_keep_t', { name: g.decorName(ks) })), el('span', 'gnote', F.won ? this.t('fete_won') : this.t('fete_keep_l', { n: FETE.need })));
+      kc.append(pic, tx);
+      if (F.won && !g.decorOwned(ks) && h.put) { const go = el('button', 'gbtn gsmallbtn', this.t('fete_put')); go.type = 'button'; go.dataset.feteput = ks; go.addEventListener('click', () => h.put(ks)); kc.append(go); }
+    } else {
+      const tx = el('div', 'gfete-ktx'); tx.append(el('b', null, '🪙 ' + this.t('fete_prize_t', { c: FETE.prize(g.level).toLocaleString(g.locale()) })), el('span', 'gnote', F.won ? this.t('fete_won') : this.t('fete_prize_l', { n: FETE.need })));
+      kc.append(tx);
+    }
+    b.append(kc, el('p', 'gnote gcenter', this.t('fete_note')));
+    if (!F.seen) { F.seen = true; g.save(); }
+    b.dataset.done = String(done);
   }
   // ---- Mrs Potts' basket (28 Nov 2026, Audrey's "Yes, as drawn"): the seven in a row, the ones taken faded, today's lit,
   // the seventh's golden egg shown ahead; Take (h.take: main.js); a day missed loses nothing
@@ -1371,6 +1407,7 @@ export class GameUI {
     if (tab === 'outfits') { this.outfitCards(b, h, fmt); return; }
     if (tab === 'animals') { this.animalCards(b, h, fmt); return; }
     for (const id of Object.keys(DECOR)) {
+      if (DECOR[id].keep) { this.keepCard(b, h, id); continue; }      // (the Sunday fête's keepsakes: not sold)
       const D = DECOR[id], own = g.decorOwned(id), lock = g.level < D.level, broke = !own && !lock && g.data.coins < D.price;
       const card = el('div', 'gcard gpage gdec' + (lock ? ' glock' : '') + (own ? ' gdec-own' : '')); card.dataset.decor = id;      // (23 Nov 2026, Audrey: things to come not greyed, "it can make people excited to progress": in colour, with their level)
       const pic = this.picOf('decor/' + id + '.webp' + (this.o.bust || ''), false);
@@ -1393,6 +1430,18 @@ export class GameUI {
     }
     this.dressCards(b, h, fmt);
     if (toDress) requestAnimationFrame(() => { const d = b.querySelector('.gdress-h'); if (d) b.scrollTop = Math.max(0, d.offsetTop - 4); });
+  }
+  // a keepsake from the Sunday fête on the Decorations shelf: won (put it down free, or on the farm: move it), or still to
+  // win ("Win it at the Sunday fête", no button); its 3D view as any decoration's
+  keepCard(b, h, id) {
+    const g = this.g; if (!g.feteOpen() && !g.keepWon(id)) return;
+    const own = g.decorOwned(id), won = g.keepWon(id), card = el('div', 'gcard gpage gdec gkeep' + (own ? ' gdec-own' : '')); card.dataset.decor = id;
+    const pic = this.picOf('decor/' + id + '.webp' + (this.o.bust || ''), false), info = el('div', 'gpage-i');
+    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? this.t('fete_kept') : this.t('fete_win_it')));
+    if (own) { const mv = el('button', 'gbtn galt gsmallbtn gpage-go', this.t('dec_move')); mv.type = 'button'; mv.addEventListener('click', () => h.move(id)); info.append(mv); }
+    else if (won) { const go = el('button', 'gbtn gsmallbtn gpage-go', this.t('fete_put')); go.type = 'button'; go.dataset.feteput = id; go.addEventListener('click', () => h.buy(id)); info.append(go); }
+    card.append(pic, info); b.append(card);
+    this.viewable(card, h, { pv: ['decor', id], pic: 'decor/' + id + '.webp', name: g.decorName(id), words: this.t('decl_' + id), facts: [] });
   }
   // the shop's Coops shelf (23 Nov 2026, Audrey: "we need to add the coops", then, of it: "Only the seasonal coops should be in
   // there and when you click on it you should have a bigger picture ideally 3D/ 360 and some copy"): the season's collection,

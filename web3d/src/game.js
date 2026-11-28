@@ -308,6 +308,7 @@ export const TEXT = {
     book_tab_eggs: 'Eggs', eggs_hens: 'Your hens’ eggs · {n} of {all}', eggs_rare: 'Rare finds · {n} of {all}', eggs_rare_note: 'Now and then a rare egg turns up in a nest.', eggs_keep: 'Every egg you find counts towards two milestones, with keepsakes for your shelf.', egg_new: '🥚 New in your egg collection: {breed} · {egg}', rare_found: '✨ {hen} laid {what}! +{c} coins', rare_found_new: '✨ {hen} laid {what}! +{c} coins · new in your egg collection', rare_sp: 'Speckled', rare_dy: 'Double yolk', rare_fy: 'Fairy egg', rare_gold: 'Golden', rare_apple: 'Apple egg', rare_ht: 'Heart egg', rare_sp_a: 'a speckled egg', rare_dy_a: 'a double-yolk egg', rare_fy_a: 'a tiny fairy egg', rare_ht_a: 'a heart egg', rare_sp_d: 'Now and then from the brown-egg breeds', rare_dy_d: 'Two yolks in one big egg', rare_fy_d: 'A tiny egg, most often a young hen’s first', rare_gold_d: 'Found in the daily egg hunt', rare_apple_d: 'From the apple tree of a Glutton hen', rare_ht_d: 'Now and then from a best friend', mile_eggbook: 'Egg collector', mile_eggbook_d: 'Breeds’ eggs in your collection', mile_rarefind: 'Rare finds', mile_rarefind_d: 'Kinds of rare egg found',
     tricks_t: 'Tricks', trick_follow: 'Follow me', trick_follow_d: 'Follows {farmer} on a walk round the farm', trick_hop: 'Hop up', trick_hop_d: 'Hops up onto {farmer}’s arms', trick_come: 'Come here', trick_come_d: 'Runs over when {farmer} calls', trick_try: 'Try it', trick_lock: '🔒 {level}', trick_new: '🎓 {name} has learned a new trick: {trick}! +{xp} XP', trick_well: '{name}: {trick} ✓', busy_trick: '{farmer} is doing a trick with {name}.', next_trick: 'a trick with {name}',
     arr_t: '✨ New on your farm: {line}', arr_l: '{names} are waiting in the basket by the fire. Put down their Pagoda and they move straight in.', arr_go: 'Put down their Pagoda', arr_more: 'Then: {n} more trios to put down',
+    fete_title: 'Sunday fête', fete_sub: 'This week’s goals, for the village fête on Sunday.', fete_left: '{n} days left', fete_last: 'Last day: until midnight', fete_keep_t: 'This week’s keepsake: {name}', fete_keep_l: 'For your farm, to keep: {n} of the 5 goals win it.', fete_won: 'Won! Yours to keep.', fete_put: 'Put it down', fete_prize_t: 'This week’s prize: {c} coins', fete_prize_l: '{n} of the 5 goals win it.', fete_note: 'Missed a week? Nothing lost: new goals every Monday.', fete_goal: '🎪 {goal}: done! {n} of 5', fete_got_keep: '🎪 Four goals done! {name}: yours to keep.', fete_got_coins: '🎪 Four goals done: +{c} coins!', fete_jobs: 'Sunday fête · {n} of 5 goals', fete_see: 'See the goals', fete_win_it: '🎪 Win it at the Sunday fête', fete_kept: '🎪 Won at the Sunday fête', fete_new: 'New goals for this week!', fete_eggs: 'Collect {n} eggs', fete_cuddle_all: 'Cuddle every bird once', fete_cuddle: 'Cuddle {n} different birds', fete_groom: 'Groom a bird for a show', fete_fish: 'Catch {n} fish', fete_orders: 'Deliver {n} village orders', fete_veg: 'Pick {n} vegetables', fete_wheat: 'Harvest the wheat {n} times', fete_hunt: 'Find the golden egg on {n} days', fete_trick: 'Do {n} tricks with your birds', fete_feed: 'Fill a feeder {n} times', dec_fete_bunting: 'Fête bunting', decl_fete_bunting: 'Ribboned maypole posts, bunting in the fête’s colours and a cake on a straw bale. Won at the Sunday fête.', fete_placed: '🎪 {name}: up on your farm!',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -701,6 +702,7 @@ export const TEXT = {
     book_tab_eggs: 'Œufs', eggs_hens: 'Les œufs de vos poules · {n} sur {all}', eggs_rare: 'Trouvailles rares · {n} sur {all}', eggs_rare_note: 'De temps en temps, un œuf rare apparaît dans un nid.', eggs_keep: 'Chaque œuf trouvé compte pour deux objectifs, avec des souvenirs pour votre étagère.', egg_new: '🥚 Nouveau dans votre collection d’œufs : {breed} · {egg}', rare_found: '✨ {hen} a pondu {what} ! +{c} pièces', rare_found_new: '✨ {hen} a pondu {what} ! +{c} pièces · nouveau dans votre collection', rare_sp: 'Tacheté', rare_dy: 'Double jaune', rare_fy: 'Œuf de fée', rare_gold: 'Œuf d’or', rare_apple: 'Œuf du pommier', rare_ht: 'Œuf cœur', rare_sp_a: 'un œuf tacheté', rare_dy_a: 'un œuf à double jaune', rare_fy_a: 'un minuscule œuf de fée', rare_ht_a: 'un œuf cœur', rare_sp_d: 'De temps en temps, chez les races aux œufs bruns', rare_dy_d: 'Deux jaunes dans un gros œuf', rare_fy_d: 'Un tout petit œuf, souvent le premier d’une jeune poule', rare_gold_d: 'Trouvé lors de la chasse à l’œuf du jour', rare_apple_d: 'Du pommier d’une poule gourmande', rare_ht_d: 'De temps en temps, chez une meilleure amie', mile_eggbook: 'Collection d’œufs', mile_eggbook_d: 'Œufs de races dans votre collection', mile_rarefind: 'Trouvailles rares', mile_rarefind_d: 'Sortes d’œufs rares trouvées',
     tricks_t: 'Tours', trick_follow: 'Suis-moi', trick_follow_d: 'Suit {farmer} en promenade sur la ferme', trick_hop: 'Hop, dans les bras', trick_hop_d: 'Saute dans les bras de {farmer}', trick_come: 'Viens ici', trick_come_d: 'Accourt quand {farmer} appelle', trick_try: 'Essayer', trick_lock: '🔒 {level}', trick_new: '🎓 {name} a appris un nouveau tour : {trick} ! +{xp} XP', trick_well: '{name} : {trick} ✓', busy_trick: '{farmer} fait un tour avec {name}.', next_trick: 'un tour avec {name}',
     arr_t: '✨ Nouveau sur votre ferme : {line}', arr_l: '{names} attendent dans le panier près du feu. Posez leur Pagode et ils s’y installent aussitôt.', arr_go: 'Poser leur Pagode', arr_more: 'Ensuite : encore {n} trios à poser',
+    fete_title: 'La fête du dimanche', fete_sub: 'Les objectifs de la semaine, pour la fête du village dimanche.', fete_left: 'Encore {n} jours', fete_last: 'Dernier jour : jusqu’à minuit', fete_keep_t: 'Le souvenir de la semaine : {name}', fete_keep_l: 'Pour votre ferme, à garder : {n} des 5 objectifs le gagnent.', fete_won: 'Gagné ! À garder pour toujours.', fete_put: 'L’installer', fete_prize_t: 'Le prix de la semaine : {c} pièces', fete_prize_l: '{n} des 5 objectifs le gagnent.', fete_note: 'Une semaine manquée ? Rien de perdu : de nouveaux objectifs chaque lundi.', fete_goal: '🎪 {goal} : fait ! {n} sur 5', fete_got_keep: '🎪 Quatre objectifs atteints ! {name} : à vous pour toujours.', fete_got_coins: '🎪 Quatre objectifs atteints : +{c} pièces !', fete_jobs: 'La fête du dimanche · {n} objectifs sur 5', fete_see: 'Voir les objectifs', fete_win_it: '🎪 À gagner à la fête du dimanche', fete_kept: '🎪 Gagné à la fête du dimanche', fete_new: 'De nouveaux objectifs cette semaine !', fete_eggs: 'Ramasser {n} œufs', fete_cuddle_all: 'Câliner chaque oiseau une fois', fete_cuddle: 'Câliner {n} oiseaux différents', fete_groom: 'Pomponner un oiseau pour un concours', fete_fish: 'Pêcher {n} poissons', fete_orders: 'Livrer {n} commandes du village', fete_veg: 'Récolter {n} légumes', fete_wheat: 'Moissonner le blé {n} fois', fete_hunt: 'Trouver l’œuf d’or {n} jours', fete_trick: 'Faire {n} tours avec vos oiseaux', fete_feed: 'Remplir une mangeoire {n} fois', dec_fete_bunting: 'Guirlande de fête', decl_fete_bunting: 'Des mâts enrubannés, des fanions aux couleurs de la fête et un gâteau sur une botte de paille. Gagnée à la fête du dimanche.', fete_placed: '🎪 {name} : installée sur votre ferme !',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -1107,6 +1109,44 @@ function jobsFor(day, lv) {
   return [first, ...rest].map(k => ({ k, n: JOBS[k].n(lv), got: 0, paid: false }));
 }
 
+// ---- the Sunday fête (28 Nov 2026, Audrey's pick "3 the Sunday fête" of the eight ideas, drawn as the game's own card →
+// "Yes, as drawn"): five goals for the week, new every Monday on the phone's calendar, each counted as the farm goes about
+// its play; four of the five win the week's keepsake, a decoration for the farm to keep (FETE.keeps, in order; each
+// shown to Audrey first: the fête bunting, "Yes, put it in (Recommended)"); once all are had, coins instead. A week
+// missed loses nothing. Goals: the eggs and a cuddle for every bird always, three more from what the farm has opened
+// (the week's own numbers choose them). A week begun part way through (the first, or a new farm): its targets for the
+// days left (two at least)
+const fiveOf = n => Math.max(5, Math.round(n / 5) * 5);
+export const FETE = {
+  level: 3, need: 4, start: new Date(2026, 10, 23).getTime(),      // (from level 3, the villagers' fête; the first fête's week: Monday 23 Nov 2026)
+  keeps: ['fete_bunting'],
+  prize: L => 300 + 30 * L,      // (all the keepsakes had: coins)
+  goals: {
+    eggs: { e: '🥚', on: () => true, n: g => Math.min(150, fiveOf(3.5 * g.layers())), scale: true, min: 5, max: 300 },
+    cuddle: { e: '♥', on: () => true, n: g => Math.max(1, Math.min(40, g.data.birds.length)), min: 1, max: 60 },
+    groom: { e: '🎀', on: g => g.level >= SHOWS.v.level, n: () => 1, min: 1, max: 1 },
+    fish: { e: '🐟', on: g => g.fishOpen('pond'), n: g => g.level >= 15 ? 8 : 5, scale: true, min: 2, max: 20 },
+    orders: { e: '🧺', on: g => g.ordersOpen(), n: g => Math.min(6, 3 + Math.floor(g.level / 12)), scale: true, min: 2, max: 12 },
+    veg: { e: '🥕', on: g => g.gardenOpen(), n: g => fiveOf(12 + 4 * g.garden().beds.length), scale: true, min: 5, max: 120 },
+    wheat: { e: '🌾', on: g => !!g.data.wheat, n: () => 3, scale: true, min: 2, max: 10 },
+    hunt: { e: '✨', on: g => g.huntOpen(), n: () => 3, scale: true, min: 2, max: 7 },
+    trick: { e: '🎓', on: g => g.data.birds.some(b => g.tricksOf(b).some(t => t.open)), n: () => 3, min: 2, max: 10 },
+    feed: { e: '🌾', on: () => true, n: () => 3, scale: true, min: 2, max: 14 },
+  },
+};
+export const FETE_IDS = Object.keys(FETE.goals);
+// the Monday a week begins (the phone's calendar), as a day's number YYYYMMDD; the days left in it
+export const weekKey = t => { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); };
+const weekLeft = t => { const d = new Date(t); const m = new Date(d); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() + (7 - ((d.getDay() + 6) % 7))); return Math.max(0, (m.getTime() - t) / 86400e3); };
+// the week's five: the eggs, a cuddle for every bird, and three of the others the farm has opened (or as many as it has)
+function feteFor(week, g, now) {
+  const on = FETE_IDS.filter(k => k !== 'eggs' && k !== 'cuddle' && k !== 'feed' && FETE.goals[k].on(g));
+  const pick = on.sort((a, b) => hash01(week + '|' + g.data.made + '|' + a) - hash01(week + '|' + g.data.made + '|' + b)).slice(0, 3);
+  while (pick.length < 3) pick.push(pick.includes('feed') ? null : 'feed');
+  const f = Math.max(2, Math.min(7, weekLeft(now))) / 7;
+  return ['eggs', 'cuddle', ...pick.filter(Boolean)].slice(0, 5).map(k => { const G = FETE.goals[k], n0 = G.n(g); return [k, G.scale && f < 1 ? Math.max(G.min, k === 'eggs' ? fiveOf(n0 * f) : Math.round(n0 * f)) : n0]; });
+}
+
 // ---- decorations (release 1 step 9d; the 2D game's eight, Audrey: "Decorations and outfits (Recommended)"): bought with
 // coins from the level each comes at, put anywhere on your land (the duck house on the pond), moved later. They only change
 // how the farm looks. XP a fiftieth of the price (the 2D game's half). Starting values (the balance is step 11)
@@ -1121,7 +1161,9 @@ export const DECOR = {
   tractor: { level: 44, price: 60000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026)
   orchard: { level: 45, price: 70000, grand: true },      // ("Yes put it on but the glouton chickens would go in and try to steal apples and the farmer can run after them", 24 Nov 2026)
   tree_house: { level: 46, price: 80000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: its swing, a red squirrel, its window lit at night)
-  hot_air_balloon: { level: 47, price: 92000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: bobbing on its ropes, its pennant, its burner's flame)
+  hot_air_balloon: { level: 47, price: 92000, grand: true },
+  // (the Sunday fête's keepsakes, 28 Nov 2026: not sold, won (FETE.keeps); put down free, anywhere on the land)
+  fete_bunting: { level: 1, price: 0, keep: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: bobbing on its ropes, its pennant, its burner's flame)
   clock_tower: { level: 48, price: 105000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: the farm's own time on its clocks, its bell on the hour)
   topiary_garden: { level: 49, price: 120000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: the last grand decoration; butterflies, little birds on its hedge)
 };
@@ -1678,11 +1720,15 @@ export function checkFarm(d, now = Date.now()) {
     const won = typeof r.dress === 'string' && DRESSES[r.dress] && place === 1 && r.id[0] !== 'v' && inSeason(r.dress, t) && dresses.includes(r.dress);      // (a dress won with it)
     out.shows.res.push({ id: r.id, bird: r.bird, place, of, coins: place <= 3 ? (was ? O : T).prize[place - 1] : 0, xp: XP_SHOW + (place <= 3 ? (was ? O : T).xp[place - 1] : 0), t, seen: r.seen === true, ...(won ? { dress: r.dress } : {}) });
   }
+  // the Sunday fête's keepsakes won (28 Nov 2026): in their order, no more than weeks have gone by since the first fête
+  { const kp = Array.isArray(d.keeps) ? d.keeps : [], most = Math.max(0, Math.min(FETE.keeps.length, Math.floor((now + TZ_SLACK - FETE.start) / (7 * 86400e3)) + 1)), keeps = [];
+    for (let i = 0; i < most && kp[i] === FETE.keeps[i]; i++) keeps.push(kp[i]);
+    if (keeps.length) out.keeps = keeps; }
   // the decorations bought: each known one once, from its level, where it stands (on the quarter-metre; the duck house on the
-  // pond, no spot); the farm (main.js) then makes sure each stands where one can
+  // pond, no spot); the farm (main.js) then makes sure each stands where one can; a keepsake only once it's been won
   out.decor = [];
   for (const x of Array.isArray(d.decor) ? d.decor.slice(0, Object.keys(DECOR).length) : []) {      // (as many as there are: it was 8, the first eight's number, and a ninth bought was lost on a reload, 24 Nov 2026)
-    if (!x || !DECOR[x.id] || out.decor.some(o => o.id === x.id) || L < DECOR[x.id].level) continue;
+    if (!x || !DECOR[x.id] || out.decor.some(o => o.id === x.id) || L < DECOR[x.id].level || (DECOR[x.id].keep && !(out.keeps || []).includes(x.id))) continue;
     const X = spotNum(x.x), Z = spotNum(x.z);
     out.decor.push(DECOR[x.id].pond ? { id: x.id } : { id: x.id, x: X === null ? null : X, z: Z === null ? null : Z });
   }
@@ -1738,6 +1784,18 @@ export function checkFarm(d, now = Date.now()) {
     out.jobs = { day: jb.day, lv: jbLv, seen: jb.seen === true, list: want.map((w, i) => { const r = jb.list[i] || {}, got = r.k === w.k ? int(r.got, 0, w.n, 0) : 0; return { k: w.k, n: w.n, got, paid: r.paid === true && got >= w.n }; }) };
     if (jb.bonus === true && out.jobs.list.every(j => j.paid)) out.jobs.bonus = true;      // (the worms for all three done: given)
   } else out.jobs = null;
+  // the Sunday fête's week (28 Nov 2026): a week not ahead of this one, its goals known ones (each once) with targets within
+  // reason, how far each has got no further than its target, the birds cuddled for it the farm's own, won only with four done
+  const wk = d.wk && typeof d.wk === 'object' ? d.wk : null;
+  if (wk && typeof wk.w === 'string' && /^\d{8}$/.test(wk.w) && wk.w <= weekKey(now + TZ_SLACK) && Array.isArray(wk.g) && wk.g.length >= 3 && wk.g.length <= 5) {
+    const g = [];
+    for (const x of wk.g) { if (!Array.isArray(x) || typeof x[0] !== 'string' || !Object.hasOwn(FETE.goals, x[0]) || g.some(y => y[0] === x[0])) { g.length = 0; break; } const G = FETE.goals[x[0]]; g.push([x[0], int(x[1], G.min, G.max, G.min)]); }
+    if (g.length) {
+      const ids = new Set(out.birds.map(b => b.id)), c = Array.isArray(wk.c) ? [...new Set(wk.c.filter(v => typeof v === 'string' && ids.has(v)))].slice(0, 200) : [];
+      const p = g.map(([k, n], i) => k === 'cuddle' ? Math.min(n, c.length) : int(Array.isArray(wk.p) ? wk.p[i] : 0, 0, n, 0));
+      out.wk = { w: wk.w, g, p, c, won: wk.won === true && p.filter((v, i) => v >= g[i][1]).length >= FETE.need, seen: wk.seen === true };
+    }
+  }
   if (!('first' in d)) {                             // a farm from before eggs: its good mum's first egg too
     const mum = out.birds.find(b => b.pers === 'mum') || out.birds.find(b => b.sex === 'h');
     if (mum) out.first = { hen: mum.id, t: firstEggAt(now) };
@@ -2084,7 +2142,8 @@ export class Game {
   tricksOf(b) { if (!b || kindOf(b.breed)) return []; const lv = this.trustLevel(b); return TRICK_IDS.map((id, i) => ({ id, ...TRICKS[id], open: lv >= TRICKS[id].trust, learned: !!((b.tk || 0) & (1 << i)) })); }
   trickDone(id, trick) {
     const b = this.bird(id), i = TRICK_IDS.indexOf(trick), T = this.tricksOf(b)[i]; if (!T || !T.open) return null;
-    if (T.learned) return { learned: false, xp: 0 };
+    this.feteAdd('trick', 1);
+    if (T.learned) { this.save(); return { learned: false, xp: 0 }; }
     b.tk = (b.tk || 0) | (1 << i); this.data.xp += T.xp; this.save();
     return { learned: true, xp: T.xp };
   }
@@ -2136,6 +2195,7 @@ export class Game {
     const gr = Math.round(Math.max(0, Math.min(100, +groom || 0)));
     this.shows().in.push({ id, bird: birdId, at: now, ...(gr ? { g: gr } : {}) });
     s.done = this.job('show', 1, now);
+    if (gr > 0) this.feteAdd('groom', 1, null, now);      // (the Sunday fête's "Groom a bird for a show")
     return s;
   }
   // the judging: every show whose morning has come; her place among the others, the prize, a rosette for her card
@@ -2171,7 +2231,7 @@ export class Game {
   lookedAtShows(now = Date.now()) { const k = showIdAt('v', now).slice(1); if (this.shows().seen !== k) { this.shows().seen = k; this.save(); } }
   // ---- decorations: which can be bought (their level come, not yet on the farm), buying one where it goes, moving it
   decorOwned(id) { return (this.data.decor || []).find(x => x.id === id) || null; }
-  decorNext(id) { return !this.decorOwned(id) && this.level >= DECOR[id].level; }
+  decorNext(id) { return !this.decorOwned(id) && this.level >= DECOR[id].level && (!DECOR[id].keep || this.keepWon(id)); }      // (a keepsake: once won)
   buyDecor(id, at, clear = []) {
     const D = DECOR[id]; if (!D || !this.decorNext(id) || this.data.coins < D.price) return null;
     const X = at ? spotNum(at.x) : null, Z = at ? spotNum(at.z) : null;
@@ -2342,7 +2402,7 @@ export class Game {
   harvestWheat(now = Date.now(), k = 0) {
     const w = this.wheat(k); if (!w || !w.ripe || now < w.ripe) return null;
     const g = this.data.grain || 0, add = Math.max(0, Math.min(WHEAT.grain, this.shelf('grain') - g));
-    w.ripe = 0; this.data.grain = Math.round((g + add) * 100) / 100; this.data.xp += WHEAT.xp; this.tallyAdd('wheat', 1, false); this.save();
+    w.ripe = 0; this.data.grain = Math.round((g + add) * 100) / 100; this.data.xp += WHEAT.xp; this.tallyAdd('wheat', 1, false); this.feteAdd('wheat', 1, null, now); this.save();
     return { grain: Math.round(add), xp: WHEAT.xp, store: this.data.grain };      // (a whole number to say: "+4.63 grain" with the store nearly full read oddly)
   }
   placeWheat(at, clear = [], k = 0) {
@@ -2467,7 +2527,7 @@ export class Game {
     if (sp === 'grain') { const g = this.data.grain || 0; grain = Math.max(0, Math.min(SURPRISE.grain, this.shelf('grain') - g)); this.data.grain = Math.round((g + grain) * 100) / 100; }
     this.data.coins += coins; this.data.xp += P.xp;
     B.list = B.list.filter(x => x !== o); B.done = (B.done || 0) + 1; B.next = Math.max(B.next || 0, Math.round(now + ORDERS.gap));
-    this.save();
+    this.feteAdd('orders', 1, null, now); this.save();
     return { id, who: o.who, coins, xp: P.xp, surprise: sp, worms, grain: Math.round(grain), extra: sp === 'coins' ? coins - P.coins : 0 };      // (the grain said as a whole number)
   }
   declineOrder(id, now = Date.now()) {
@@ -2550,7 +2610,7 @@ export class Game {
     const T = this.huntToday(now); if (T.found) return null;
     const P = huntPay(T.streak);
     this.data.hunt = { last: T.day, streak: T.streak, n: T.n + 1 };
-    this.data.coins += P.coins; this.data.xp += P.xp; this.save();
+    this.data.coins += P.coins; this.data.xp += P.xp; this.feteAdd('hunt', 1, null, now); this.save();
     return { ...P, streak: T.streak, n: T.n + 1, hen: T.hen };
   }
   // ---- farm moments: the one going on (a hen out: which, where, since when), if any; whether one may begin now (the farm's
@@ -2708,7 +2768,7 @@ export class Game {
     const b = this.garden().beds[i], C = CROPS[b.crop], B = this.vegBasket(), crop = b.crop;
     const n = Math.max(0, Math.min(C.n, this.shelf(crop) - (B[crop] || 0)));
     if (!n) return { crop, n: 0, full: true, kept: true };      // (the basket has all of those it can hold: left in the bed for now)
-    B[crop] = (B[crop] || 0) + n; b.crop = null; b.ripe = 0; this.data.xp += C.xp; this.tallyAdd('veg', n, false); this.save();
+    B[crop] = (B[crop] || 0) + n; b.crop = null; b.ripe = 0; this.data.xp += C.xp; this.tallyAdd('veg', n, false); this.feteAdd('veg', n, null, now); this.save();
     return { crop, n, full: n < C.n, xp: C.xp };
   }
   // a bed more (GARDEN.more): the next one (its level, its price, whether it can be bought now: the level and the coins), null
@@ -2839,7 +2899,7 @@ export class Game {
   }
   landFish() {
     const b = this.bite; if (!b) return null;
-    this.bite = null;
+    this.bite = null; this.feteAdd('fish');
     const R = FISH_RULES[b.id], f = this.fishBag(), g = f.got[b.id], first = !g, best = !first && b.cm > g[1];
     f.got[b.id] = [g ? g[0] + 1 : 1, g ? Math.max(g[1], b.cm) : b.cm];
     // (a legendary one: its photo paid now, and back it goes; any other into the keep net, sold at the end of the trip; the
@@ -3003,6 +3063,39 @@ export class Game {
     this.save();
     return done;
   }
+  // ---- the Sunday fête (28 Nov 2026): this week's goals (new on Monday), how each stands; something done that one counts
+  // (feteAdd: the goal it finishes just now, and the keepsake, or the coins, once four are done: said by main.js from
+  // feteNews); this week's keepsake (the next not yet had; null: coins); the keepsakes won
+  layers() { return this.data.birds.filter(b => b.sex === 'h').length; }
+  feteOpen() { return this.level >= FETE.level; }
+  fete(now = Date.now()) {
+    const w = weekKey(now), F = this.data.wk;
+    if (!F || F.w !== w) { this.data.wk = { w, g: feteFor(w, this, now), p: [0, 0, 0, 0, 0], c: [], won: false, seen: false }; this.save(); }
+    return this.data.wk;
+  }
+  feteGoals(now = Date.now()) { const F = this.fete(now); return F.g.map(([k, n], i) => ({ k, n, have: Math.min(n, F.p[i] || 0), done: (F.p[i] || 0) >= n, e: FETE.goals[k].e })); }
+  feteCount(now = Date.now()) { return this.feteGoals(now).filter(x => x.done).length; }
+  feteKeep() { const had = this.data.keeps || []; return FETE.keeps.find(k => !had.includes(k)) || null; }
+  keepWon(id) { return !!this.data && (this.data.keeps || []).includes(id); }
+  feteText(x) { return x.k === 'cuddle' && x.n >= this.data.birds.length ? this.t('fete_cuddle_all') : this.t('fete_' + x.k, { n: x.n }); }
+  feteAdd(k, n = 1, id = null, now = Date.now()) {
+    if (!this.data || !this.feteOpen()) return null;
+    const F = this.fete(now), i = F.g.findIndex(x => x[0] === k); if (i < 0) return null;
+    const need = F.g[i][1], was = (F.p[i] || 0) >= need;
+    if (was) return null;
+    if (k === 'cuddle') { if (!id || F.c.includes(id)) return null; F.c.push(id); F.p[i] = Math.min(need, F.c.length); }
+    else F.p[i] = Math.min(need, (F.p[i] || 0) + n);
+    if (F.p[i] < need) return null;
+    let won = null;
+    if (!F.won && this.feteCount(now) >= FETE.need) {
+      F.won = true; const ks = this.feteKeep();
+      if (ks) { (this.data.keeps || (this.data.keeps = [])).push(ks); won = { keep: ks }; }
+      else { const c = FETE.prize(this.level); this.data.coins += c; won = { coins: c }; }
+    }
+    const r = { k, text: this.feteText({ k, n: need }), count: this.feteCount(now), won };
+    (this.feteNews || (this.feteNews = [])).push(r);
+    return r;
+  }
   // ---- the milestones: the tally; what each stands at; its steps reached and collected; those with a step to collect;
   // one collected (its next step: coins, XP, and at its last the keepsake)
   tallyAdd(k, n = 1, save = true) { if (!this.data || !(n > 0)) return; const T = this.data.tally || (this.data.tally = {}); T[k] = Math.min(1e9, (T[k] || 0) + n); if (save) this.save(); }
@@ -3075,7 +3168,7 @@ export class Game {
     if (b.trust < TRUST_AT[3]) { b.trust++; b.exp = Math.min(1e7, b.exp + EXP_CUDDLE); }
     const lv = this.trustLevel(b), xp = (lv > lv0 && lv === 3 ? XP_BEST : 0) + FRESH.cuddle;
     this.data.xp += xp;
-    const done = this.job('cuddle', 1, now);
+    const done = this.job('cuddle', 1, now); this.feteAdd('cuddle', 1, b.id, now);
     return { trust: b.trust, level: lv, up: lv > lv0 ? lv : 0, xp, star: this.stars(b, now) > s0, done };
   }
   coop(id) { return this.data.coops.find(c => c.id === id); }
@@ -3295,7 +3388,7 @@ export class Game {
     const worth = n * this.eggPrice(c) + Math.min(c.bonus || 0, n * MAX_STARS * STAR_EGG), keptVal = Math.round(worth * kept / n), coins = worth - keptVal, xp = n * XPV.egg + fresh * FRESH.xp;
     P.eggs += kept; P.val += keptVal;
     c.eggs = 0; c.bonus = 0; c.lt = []; this.data.coins += coins; this.data.xp += xp;
-    this.tallyAdd('eggs', n, false);
+    this.tallyAdd('eggs', n, false); this.feteAdd('eggs', n, null, now);
     const done = this.job('eggs', n);
     const newEgg = this.eggFound(c.breed), rare = this.rareRoll(c, n, now);
     return { n, fresh, coins: coins + (rare ? rare.coins : 0), xp: xp + (rare ? rare.xp : 0), done, kept, sold, toOrder: 0, to: [], newEgg, rare };
@@ -3322,7 +3415,7 @@ export class Game {
     if (q.grain) this.data.grain = Math.max(0, Math.round(((this.data.grain || 0) - q.grain) * 100) / 100);
     q.xp = q.scraps ? 0 : Math.round(XPV.fill * q.buy / cap); this.data.xp += q.xp;
     q.level = c.feed / cap;
-    q.done = this.job('feed', 1, now);
+    q.done = this.job('feed', 1, now); this.feteAdd('feed', 1, null, now);
     return q;
   }
   // a coop's own feed: its favourite vegetable; what mixing it in would take (state: 'on' while it lasts, 'level' before the

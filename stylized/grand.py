@@ -1233,4 +1233,85 @@ def topiary_garden_dec(seed=161, name='topiary_garden'):
     return finish(objs, name)
 
 
-GRAND = {'fountain': fountain_dec, 'rose_arbour': rose_arbour_dec, 'dovecote': dovecote_dec, 'tractor': tractor_dec, 'orchard': orchard_dec, 'tree_house': tree_house_dec, 'hot_air_balloon': hot_air_balloon_dec, 'clock_tower': clock_tower_dec, 'topiary_garden': topiary_garden_dec}
+# ------------------------------------------------------------------ the Sunday fête's keepsakes (28 Nov 2026)
+FETE_FLAGS_AT = 2.22      # (the fête bunting's strings swing about the line between the posts' tops, this high: main.js feteFlags)
+
+
+def fete_bunting_dec(seed=171, name='fete_bunting', part=None):
+    """The first week's keepsake from the Sunday fête (Audrey's "Yes, as drawn", 28 Nov 2026: "This week's keepsake: fête
+    bunting. For your farm, to keep"): two white maypole posts, ribbons wound round them and a gold ball on top, a rosette
+    on each; two strings of bunting sagging between them in the fête's colours; a straw bale at one foot with a gingham
+    cloth and a little cake stand on it, a tin bucket of wildflowers at the other. About 3.6 m across.
+    (part: None all of it, as in the pictures; for the game 'base' all but the strings, 'flags' the two strings of bunting
+    about the line between the posts' tops (FETE_FLAGS_AT high), the browser swings them in the breeze)"""
+    random.seed(seed)
+    objs = []; keep = []
+    white = C('fbwhite', '#f4f0e6', rough=0.6, var=0.03); gold = C('fbgold', '#e2b13c', rough=0.35, metal=0.6)
+    rib = [C('fbribR', '#d9473a', rough=0.55), C('fbribB', '#3f7fc4', rough=0.55)]
+    cols = ['#d9473a', '#f2c230', '#4f97d6', '#5fae58', '#ee8fb4', '#f7f3ea', '#f08a3a']
+    fm = [C('fbflag%d' % i, h, rough=0.7, sheen=0.2) for i, h in enumerate(cols)]
+    rope = C('fbrope', '#cdbb98', rough=0.9)
+    X = 1.7; H = 2.35
+    for sd in (-1, 1):
+        x = sd * X
+        objs.append(cyl('fbpost', 0.045, H, (x, 0, H / 2), m=white, verts=12))
+        objs.append(cyl('fbfoot', 0.11, 0.06, (x, 0, 0.03), m=C('fbfootm', '#8a6a48', rough=0.85), verts=12))
+        for j, m_ in enumerate(rib):      # (two ribbons wound round the post, red and blue, as on a maypole)
+            for k in range(84):
+                t = k / 84; z = 0.18 + t * (H - 0.3); a = t * math.tau * 5.5 + j * math.pi
+                p0 = Vector((x + math.cos(a) * 0.05, math.sin(a) * 0.05, z))
+                objs.append(box('fbrib', (0.03, 0.012, 0.04), tuple(p0), (0.35, 0, a + math.pi / 2), m=m_, bevel=0.0, segs=1))
+        objs.append(sphere('fbball', 0.075, (x, 0, H + 0.06), m=gold, seg=14, rings=10))
+        # a rosette: petals round a gold heart, two tails
+        c = Vector((x, -0.055, 1.62))
+        for k in range(10):
+            a = k / 10 * math.tau
+            objs.append(box('fbpet', (0.05, 0.012, 0.03), tuple(c + Vector((math.cos(a) * 0.045, 0, math.sin(a) * 0.045))), (0, a, 0), m=rib[0 if sd < 0 else 1], bevel=0.006, segs=1))
+        objs.append(cyl('fbros', 0.03, 0.015, tuple(c + Vector((0, -0.01, 0))), (math.pi / 2, 0, 0), m=gold, verts=14))
+        for t in (-1, 1): objs.append(box('fbtail', (0.028, 0.006, 0.13), tuple(c + Vector((t * 0.025, 0.004, -0.1))), (0, t * 0.18, 0), m=rib[0 if sd < 0 else 1], bevel=0.003, segs=1))
+    # two strings of bunting, sagging between the posts
+    n0 = len(objs)
+    for (z0, sag, n, off) in ((2.22, 0.42, 17, 0), (1.86, 0.3, 15, 3)):
+        pts = []
+        for i in range(41):
+            u = i / 40; x = -X + 2 * X * u; z = z0 - sag * 4 * u * (1 - u)
+            pts.append(Vector((x, 0, z)))
+        for i in range(40):      # (the cord)
+            a, b = pts[i], pts[i + 1]; m_ = (a + b) / 2; d = b - a
+            objs.append(cyl('fbcord', 0.006, d.length, tuple(m_), (0, math.atan2(d.x, d.z), 0), m=rope, verts=5, bevel=0))
+        for k in range(n):
+            u0 = (k + 0.5) / n; ua, ub = u0 - 0.45 / n, u0 + 0.45 / n
+            def at(u): return Vector((-X + 2 * X * u, 0, z0 - sag * 4 * u * (1 - u)))
+            A, B = at(ua), at(ub); tip = (A + B) / 2 + Vector((random.uniform(-0.01, 0.01), random.uniform(-0.03, 0.03), -0.17))
+            flag(objs, tuple(A), tuple(B), tuple(tip), fm[(k + off) % len(fm)], name='fbflag')
+    strings = objs[n0:]
+    if part == 'flags':
+        for o in objs[:n0]: bpy.data.objects.remove(o, do_unlink=True)
+        for o in strings: o.location.z -= FETE_FLAGS_AT
+        return finish(strings, name)
+    if part == 'base':
+        for o in strings: bpy.data.objects.remove(o, do_unlink=True)
+        del objs[n0:]
+    # a straw bale with a gingham cloth and a little cake stand, and a bucket of wildflowers
+    bale(objs, (-1.05, 0.25, 0.19), (0.75, 0.42, 0.38), 0.0, straw_ms(), C('fbtwine', '#b99a62', rough=0.9))
+    pink, pale = C('fbcheck', '#e47f86', rough=0.7), C('fbcheck2', '#f6dcdc', rough=0.7)
+    for i in range(8):      # (a gingham cloth: pink and pale squares, over the edge at the front)
+        for j in range(6): objs.append(box('fbsq', (0.08, 0.08, 0.008), (-1.05 - 0.28 + i * 0.08, 0.25 - 0.2 + j * 0.08, 0.392), m=pink if (i + j) % 2 else pale, bevel=0.0, segs=1))
+    for i in range(8): objs.append(box('fbsq', (0.08, 0.008, 0.08), (-1.05 - 0.28 + i * 0.08, 0.25 - 0.244, 0.355), m=pink if i % 2 else pale, bevel=0.0, segs=1))
+    objs.append(cyl('fbstandf', 0.02, 0.12, (-1.05, 0.25, 0.46), m=white, verts=10))
+    objs.append(cyl('fbplate', 0.13, 0.012, (-1.05, 0.25, 0.525), m=white, verts=20))
+    objs.append(cyl('fbcake', 0.09, 0.08, (-1.05, 0.25, 0.575), m=C('fbsponge', '#e9c98c', rough=0.8), verts=20))
+    objs.append(cyl('fbjam', 0.092, 0.012, (-1.05, 0.25, 0.585), m=C('fbjamm', '#c0303a', rough=0.5), verts=20))
+    objs.append(cyl('fbicing', 0.092, 0.012, (-1.05, 0.25, 0.62), m=white, verts=20))
+    for k in range(6): a = k / 6 * math.tau; objs.append(sphere('fbberry', 0.016, (-1.05 + math.cos(a) * 0.06, 0.25 + math.sin(a) * 0.06, 0.635), m=C('fbstraw2', '#d23a3a', rough=0.5), seg=8, rings=6))
+    tin = C('fbtin', '#9aa6ad', rough=0.4, metal=0.7)
+    objs.append(cyl('fbbucket', 0.13, 0.26, (1.15, 0.2, 0.13), m=tin, verts=18, r2=0.105))
+    for k in range(26):
+        a = random.uniform(0, math.tau); r = random.uniform(0, 0.1); h = random.uniform(0.3, 0.52)
+        objs.append(cyl('fbstem', 0.005, h, (1.15 + math.cos(a) * r, 0.2 + math.sin(a) * r, h / 2), (random.uniform(-0.15, 0.15), random.uniform(-0.15, 0.15), 0), m=C('fbstemm', '#5d8f3f'), verts=4, bevel=0))
+        objs.append(sphere('fbbloom', 0.038, (1.15 + math.cos(a) * r * 1.4, 0.2 + math.sin(a) * r * 1.4, h + 0.01), (1, 1, 0.6), m=fm[[0, 1, 4, 5, 6][k % 5]], seg=9, rings=6))
+        if k % 3 == 0: objs.append(flat_leaf('fbleaf', (1.15 + math.cos(a) * r, 0.2 + math.sin(a) * r, h * 0.6), Quaternion((0, 0, 1), a) @ Quaternion((1, 0, 0), 0.9), 0.09, 0.03, C('fbleafm', '#5d8f3f'), both=True, fold=0.004))
+    return finish(objs, name)
+
+
+GRAND = {'fountain': fountain_dec, 'rose_arbour': rose_arbour_dec, 'dovecote': dovecote_dec, 'tractor': tractor_dec, 'orchard': orchard_dec, 'tree_house': tree_house_dec, 'hot_air_balloon': hot_air_balloon_dec, 'clock_tower': clock_tower_dec, 'topiary_garden': topiary_garden_dec, 'fete_bunting': fete_bunting_dec}
