@@ -10355,10 +10355,11 @@ function trickStep(b, dt, o) {
     const q = T.way[0];
     if (!q || goTo(q, b.speed * T.pace)) { T.way.shift(); if (!T.way.length) { if (T.mode === 'in') { trickHome(b); return o; } T.mode = 'wait'; } }
   } else if (T.mode === 'follow' && F && TRICK.trail) {
-    const tr = TRICK.trail, GAP = 0.6;
+    const tr = TRICK.trail, GAP = 0.55;
     // (a little to his left of his steps, so she's seen beside his legs as he comes towards you, not hidden behind him: where the
     // ground's free there)
-    const aim = i => { const q = tr[i], pv = tr[Math.max(0, i - 1)], ux = q[0] - pv[0], uz = q[1] - pv[1], ul = Math.hypot(ux, uz); if (ul < 1e-3 || i < 2) return q; const s2 = [q[0] - uz / ul * 0.26, q[1] + ux / ul * 0.26]; return navGrid().freeAt(s2[0], s2[1]) ? s2 : q; };
+    const aim = i => { const q = tr[i], pv = tr[Math.max(0, i - 1)], ux = q[0] - pv[0], uz = q[1] - pv[1], ul = Math.hypot(ux, uz); if (ul < 1e-3 || i < 2) return q;
+      for (const k of [0.44, 0.3]) { const s2 = [q[0] - uz / ul * k, q[1] + ux / ul * k]; if (navGrid().freeAt(s2[0], s2[1]) && navGrid().clearLine(q[0], q[1], s2[0], s2[1])) return s2; } return q; };      // (28 Nov: 0.26 was still hidden behind him from the usual view)
     while (T.i < tr.length - 1 && (Math.hypot(tr[T.i][0] - p.x, tr[T.i][1] - p.z) < 0.05 || Math.hypot(aim(T.i)[0] - p.x, aim(T.i)[1] - p.z) < 0.05)) T.i++;
     let rem = Math.hypot(tr[T.i][0] - p.x, tr[T.i][1] - p.z); for (let k = T.i; k < tr.length - 1; k++) rem += Math.hypot(tr[k + 1][0] - tr[k][0], tr[k + 1][1] - tr[k][1]);
     rem += Math.hypot(F.x - tr[tr.length - 1][0], F.z - tr[tr.length - 1][1]);
