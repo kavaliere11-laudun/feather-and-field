@@ -204,7 +204,7 @@ export class GameUI {
     for (const [l, k] of this.navs) { const t = this.t(k); if (l.textContent !== t) l.textContent = t; }
     this.shopBtn.setAttribute('aria-label', this.t('shop_title')); this.panBtn.setAttribute('aria-label', this.t('pantry_title'));
     { const P = this.g.pantryBag(); this.pdot.hidden = !(this.g.pantryFull() || (!P.seen && P.eggs > 0)); }
-    const mr = this.g.milesReady() + this.g.waitingCoops().length + this.g.rareWaiting().length; this.bdot.hidden = !mr; this.bdot.textContent = mr ? String(mr) : ''; this.bdot.classList.toggle('gnum1', mr > 0);      // (milestones to collect, coops waiting to be placed, rare babies waiting for a choice)
+    const mr = this.g.milesReady() + this.g.waitingCoops().length + this.g.rareWaiting().length + this.g.rareCoops().filter(l => this.g.coopFree(l)).length; this.bdot.hidden = !mr; this.bdot.textContent = mr ? String(mr) : ''; this.bdot.classList.toggle('gnum1', mr > 0);      // (milestones to collect, coops waiting to be placed, rare babies waiting for a choice; 28 Nov 2026: a bought rare trio waiting by the fire for its Pagoda too)
     this.jdot.hidden = !jr && !jn; this.jdot.textContent = jr ? String(jr) : ''; this.jdot.classList.toggle('gnum1', jr > 0);
     this.jobsBtn.setAttribute('aria-label', this.t('jobs_aria') + (jr ? ' · ' + this.t('jobs_ready', { n: jr }) : jn ? ' · ' + this.t('jobs_new') : ''));
     const sd = this.g.showsDot(); this.sdot.hidden = !sd; this.showsBtn.setAttribute('aria-label', this.t('shows_aria') + (sd ? ' · ' + this.t('shows_new') : ''));
@@ -776,12 +776,12 @@ export class GameUI {
     if (tiles.childNodes.length) body.append(tiles);
     if (!n && up && UPGRADES.includes(base) && !TH.length) notes.append(el('p', 'gnote', this.t('up_top')));
     body.append(notes);
-    // small extras: the nine together and Apple's "Restore purchases"; a seasonal dress owned
+    // small extras: the nine together; a seasonal dress owned ("Restore purchases" in Settings only: 28 Nov 2026, Audrey's
+    // choice "Settings only", the coop's card simpler)
     const extra = el('div', 'gcoop-extra');
     if (TH.length && up.pay && up.pay.on && (g.level >= PAY_LEVEL || TH.some(T => T.owned))) {
       for (const T of TH) { const all = T.season && g.level >= PAY_LEVEL && g.themeLeft(T.id) > 1 ? up.pay.all(T.id) : null; if (!all) continue;
         const ab = btn('gbtn gsmallbtn gpay', this.t('pay_all', { p: all })); ab.dataset.themego = 'all'; ab.addEventListener('click', () => up.pay.onAll(T.id)); extra.append(ab); }
-      const rb = btn('gbtn gsmallbtn galt', this.t('pay_restore')); rb.dataset.themego = 'restore'; rb.addEventListener('click', () => up.pay.onRestore()); extra.append(rb);
     }
     for (const id of (up && up.onDress ? g.data.dresses || [] : [])) {         // (a seasonal dress owned: put on, or taken off)
       const on = coop.dress === id, name = g.dressName(id), d = btn('gbtn gsmallbtn' + (on ? ' galt' : ''), this.t(on ? 'dress_off' : 'dress_on', { name })); d.dataset.dress = id;
@@ -826,6 +826,21 @@ export class GameUI {
     im.addEventListener('error', () => im.replaceWith(el('span', 'gemoji', g.isDuck(breed) ? '🦆' : g.kindOf(breed) === 'pea' ? '🦚' : '🐔')), { once: true });
     return im;
   }
+  // ---- a rare trio just bought (28 Nov 2026, Audrey: "After spending money for these I should be offered to immediately add
+  // them in the game"): its picture, its birds, "Put down their Pagoda" (h.place) or Later; how many more trios are waiting
+  arrivedCard(line, h = {}) {
+    const g = this.g, b = this.open('arrived', this.t('arr_t', { line: g.breedName(line) }), true), birds = g.basket().filter(y => y.breed === line).sort((a2, b2) => (b2.sex === 'r') - (a2.sex === 'r'));
+    this.bird = null;
+    const top = el('div', 'garr-top'), pic = this.breedPic(line); pic.classList.add('garr-pic');
+    top.append(pic, el('p', 'gtext', (h.thanks ? this.dt('thanks_t') + ' ' : '') + this.t('arr_l', { names: g.andList(birds.map(x => x.name)) }))); b.append(top);
+    const more = g.rareCoops().filter(l => l !== line && g.coopFree(l)).length;
+    if (more) b.append(el('p', 'gnote gcenter', this.t('arr_more', { n: more })));
+    const row = el('div', 'gfox-row'), go = el('button', 'gbtn', this.t('arr_go')), later = el('button', 'gbtn galt', this.t('later'));
+    go.type = later.type = 'button'; go.dataset.arrived = line;
+    go.addEventListener('click', () => { this.close(); if (h.place) h.place(line); });
+    later.addEventListener('click', () => this.close());
+    row.append(go, later); b.append(row);
+  }
   // ---- Your coops: a new breed's coop waiting to be placed (h.place(breed)), each coop on the farm (h.move(id)), the next breed
   coopsSheet(h) {
     const g = this.g, b = this.open('coops', this.t('coops_title'));
@@ -846,17 +861,24 @@ export class GameUI {
       b.append(c);
     }
     if (g.basket().length) {                            // (each rare colour's: its birds, and its own coop to build: release 2 step 3)
-      const c = el('div', 'gcard gbasket'), hd = el('div', 'gcard-h'), price = RARE.coop.toLocaleString(g.locale());
+      // (28 Nov 2026, Audrey: "This is really bad page and experience": each colour a tile, its picture, its name, its three
+      // birds' names in one line, and its button; two or three a row)
+      const c = el('div', 'gcard gbasket'), hd = el('div', 'gcard-h'), price = RARE.coop.toLocaleString(g.locale()), tiles = el('div', 'gbk-tiles');
       hd.append(el('span', 'gemoji', '🧺'), el('span', 'gcard-t', this.t('basket_t')));
       c.append(hd);
       for (const line of [...new Set(g.basket().map(x => x.breed))]) {
-        for (const x of g.basket().filter(y => y.breed === line)) c.append(el('p', 'gtext', x.name + ' · ' + this.t('rare_of', { line: g.breedName(x.breed), kind: this.t(x.sex === 'h' ? 'hen' : 'rooster') })));
+        const t = el('div', 'gbk-tile'), birds = g.basket().filter(y => y.breed === line).sort((a2, b2) => (b2.sex === 'r') - (a2.sex === 'r'));
+        t.dataset.line = line;
+        t.append(this.breedPic(line), el('p', 'gbk-tn', g.breedName(line)), el('p', 'gnote gbk-tb', g.andList(birds.map(x => x.name))));
         if (g.rareCoops().includes(line) && h.place) {
-          const free = g.coopFree(line), can = free || g.data.coins >= RARE.coop, go = el('button', 'gbtn gsmallbtn grare-build', free ? this.t('rare_build_free') : this.t(can ? 'rare_build' : 'rare_build_no', { c: price })); go.type = 'button'; go.disabled = !can; go.dataset.line = line;
-          go.addEventListener('click', () => h.place(line)); c.append(go);
+          const free = g.coopFree(line), can = free || g.data.coins >= RARE.coop, go = el('button', 'gbtn gsmallbtn grare-build', free ? this.t('place_btn') : this.t(can ? 'rare_build' : 'rare_build_no', { c: price })); go.type = 'button'; go.disabled = !can; go.dataset.line = line;
+          go.addEventListener('click', () => h.place(line)); t.append(go);
         }
+        tiles.append(t);
       }
-      c.append(el('p', 'gnote', this.t('basket_note', { c: price }))); b.append(c);
+      c.append(tiles);
+      if (g.rareCoops().some(l => !g.coopFree(l))) c.append(el('p', 'gnote', this.t('basket_note', { c: price })));
+      b.append(c);
     }
     for (const coop of g.data.coops) {
       const row = el('div', 'gcard gcooprow'), info = el('div', 'gcoopinfo');
@@ -1567,6 +1589,7 @@ export class GameUI {
     if (a) a.onfinish = end; else setTimeout(end, 3000);
   }
   thanksDemo(line) {
+    if (this.kind === 'arrived') return;      // (a rare trio bought: its own card says thank you, with its Pagoda to put down)
     const b = this.open('thanksdemo', '🎉 ' + this.dt('thanks_t'));
     b.append(el('p', 'gtext', line)); if (!this.o.pay) b.append(el('p', 'gnote', this.dt('preview')));
     const r = this.coins.getBoundingClientRect(), from = { x: innerWidth / 2, y: innerHeight * 0.55 };

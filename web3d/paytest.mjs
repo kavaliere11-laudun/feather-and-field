@@ -105,10 +105,12 @@ else {
   ok('…"Move this coop": the move begins', mv, mv);
   await p.evaluate(() => window.__farm.move.cancel()); await run(0.5);
 }
-// the four trios: a short word
+// the four trios: the first one's card at once (28 Nov 2026, Audrey: "After spending money for these I should be offered to
+// immediately add them in the game"), and how many more are waiting
 await close(); await p.evaluate(() => window.__farm.book()); await run(0.3);
-await tapSel('.giap-adopt-all'); await run(1.5); const said = await hintT(); const s3 = await S();
-ok('the four trios arrive: a short word (no names), twelve birds in the basket', s3.basket.length === 12 && (fr ? /Vos 4 nouveaux trios/ : /Your 4 new trios/).test(said) && said.length < 90, { said, n: s3.basket.length });
+await tapSel('.giap-adopt-all'); await run(1.5); const s3 = await S();
+const arr = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s && window.__farm.gameUI().kind === 'arrived' ? { t: s.innerText, go: !!s.querySelector('[data-arrived]') } : null; });
+ok('the four trios arrive: twelve birds in the basket, the first trio\'s card at once with "Put down their Pagoda", "Then: 3 more trios"', s3.basket.length === 12 && arr && arr.go && (fr ? /encore 3 trios/ : /3 more trios/).test(arr.t), { arr, n: s3.basket.length });
 await shoot('5_trios');
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');

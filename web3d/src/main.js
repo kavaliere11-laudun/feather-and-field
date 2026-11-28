@@ -87,7 +87,19 @@ function paidTrios(list) {
   if (document.getElementById('loading') !== null) { setTimeout(() => paidTrios(list), 1000); return; }
   const names = list.flatMap(x => x.names); if (!names.length) return;
   if (list.some(x => game.data.coops.some(c => c.breed === x.line))) { try { sessionStorage.setItem('ff3d.loaded', '1'); } catch (e) { /* */ } location.reload(); return; }
-  hint(names.length > 3 ? game.t('pay_trios', { n: list.length }) : game.t('pay_trio', { names: game.andList(names) })); if (gameUI) gameUI.refresh();      // (15 Nov 2026: several trios at once: not all their names in one word)
+  if (gameUI) gameUI.refresh();
+  if (arrivedNext(list.map(x => x.line), true)) return;      // (28 Nov 2026, Audrey: "After spending money for these I should be offered to immediately add them in the game": their card at once)
+  hint(names.length > 3 ? game.t('pay_trios', { n: list.length }) : game.t('pay_trio', { names: game.andList(names) }));      // (15 Nov 2026: several trios at once: not all their names in one word)
+}
+// a bought rare trio waiting by the fire for its Pagoda (free): its card, to put it down there and then; the next one after
+// each is put down; once as the farm opens too (showNews). lines: the ones just bought first
+let ARRIVED_SHOWN = false;
+function arrivedNext(lines = [], thanks = false) {
+  const wait = game.rareCoops().filter(l => game.coopFree(l)), line = lines.find(l => wait.includes(l)) || wait[0];
+  if (!line || !gameUI || MOVE.plot) return false;
+  ARRIVED_SHOWN = true; holdBird(null); henOff();
+  gameUI.arrivedCard(line, { thanks, place: b => startPlace(b) });
+  return true;
 }
 // the shop's other things for real money (store.js; gameui.js o.pay): a bag of coins ('bag:purse'), a rare trio
 // ('trio:sil_paint'), the four ('trios'), the Pantry's bigger shelves ('shelves'), a collector's shelf breed ('shelf:sil_buff')
@@ -3105,17 +3117,43 @@ function penSpec(plot, spotsOnly = false) {      // (spotsOnly: just where he go
     },
     noLift(b) { return !!(b && b.train); },      // (the peacock: stroked where he stands, not picked up)
     // tricks with trust (28 Nov 2026; farmlife.js): Follow me: his way round the yard and back, and her following (behind him: Bird)
-    followLoop() {      // (round the open part of the yard: two spots far apart in it, clear of what's in it, the far one first; then back to where he started)
+    followLoop(hen) {      // (round the open part of the yard, the far side first, away from her; then back to where he started by another way where there is one)
       if (DK || plot.callPen) return null;
-      const Yd = PEN.yard, mine = [plot.fb, plot.pb], ok = q => q[0] > Yd.min[0] + 0.22 && q[0] < Yd.max[0] - 0.22 && q[1] > Yd.min[2] + 0.05 && q[1] < Yd.max[2] - 0.2
-        && !PEN.obstacles.some(o => Math.hypot(q[0] - o[0], q[1] - o[2]) < o[3] + 0.14) && !(plot.block || []).some(o => !mine.includes(o) && Math.hypot(q[0] - o[0], q[1] - o[1]) < o[2] + 0.14);
-      const grid = []; for (let x = Yd.min[0] + 0.25; x < Yd.max[0] - 0.2; x += 0.15) for (let z = Yd.min[2] + 0.1; z < Yd.max[2] - 0.2; z += 0.15) if (ok([x, z])) grid.push([x, z]);
-      if (grid.length < 2) return null;
-      const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const p1 = grid.reduce((a, q) => d(q, CB) > d(a, CB) ? q : a), p2 = grid.reduce((a, q) => Math.min(d(q, CB), d(q, p1)) > Math.min(d(a, CB), d(a, p1)) ? q : a);
-      if (d(p1, CB) < 0.5) return null;
-      const world = [p1, ...(Math.min(d(p2, CB), d(p2, p1)) > 0.35 ? [p2] : []), CB].map(q => W(q[0], q[1]));
-      return P.around ? P.around(world) : world;
+      // (28 Nov 2026, Audrey's "Clipping", his boot through the coop's ramp in the film: the way found on a fine grid of the
+      // yard clear of what's in it (the ramp, the feeder, the water, the nests' fronts, the toys) by a margin, step by step,
+      // then straightened only where the straight line is clear too)
+      const Yd = PEN.yard, mine = [plot.fb, plot.pb], M = 0.11, st = 0.09;
+      const free = q => q[0] > Yd.min[0] + 0.2 && q[0] < Yd.max[0] - 0.2 && q[1] > Yd.min[2] + 0.05 && q[1] < Yd.max[2] - 0.18
+        && !PEN.obstacles.some(o => Math.hypot(q[0] - o[0], q[1] - o[2]) < o[3] + M) && !(plot.block || []).some(o => !mine.includes(o) && Math.hypot(q[0] - o[0], q[1] - o[1]) < o[2] + M);
+      const d = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1]);
+      const line = (a, c) => { const n = Math.max(1, Math.ceil(d(a, c) / 0.04)); for (let k = 1; k < n; k++) if (!free([a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n])) return false; return true; };
+      const N = []; for (let x = Yd.min[0] + 0.2; x < Yd.max[0] - 0.2; x += st) for (let z = Yd.min[2] + 0.05; z < Yd.max[2] - 0.18; z += st) if (free([x, z])) N.push([x, z]);
+      if (N.length < 6) return null;
+      const near = (q, R) => N.map((n, i) => i).filter(i => i !== q && d(N[i], N[q]) < R);
+      const nb = N.map((n, i) => near(i, st * 1.5).filter(j => line(N[i], N[j])));
+      let s0 = 0; for (let i = 1; i < N.length; i++) if (d(N[i], CB) < d(N[s0], CB)) s0 = i;      // (where he stands, tucked by the feeder: the nearest clear spot to it)
+      if (d(N[s0], CB) > 0.45) return null;
+      const walk = (from, cost) => { const D = N.map(() => Infinity), pv = N.map(() => -1), done = N.map(() => false); D[from] = 0;
+        for (;;) { let u = -1; for (let i = 0; i < N.length; i++) if (!done[i] && D[i] < Infinity && (u < 0 || D[i] < D[u])) u = i; if (u < 0) break; done[u] = true;
+          for (const w of nb[u]) { const c = D[u] + d(N[u], N[w]) * cost(w); if (c < D[w]) { D[w] = c; pv[w] = u; } } }
+        return { D, pv }; };
+      const path = (pv, to) => { const P2 = []; for (let i = to; i >= 0; i = pv[i]) P2.unshift(i); return P2; };
+      const A = walk(s0, () => 1);
+      const hl = hen && hen.root ? [hen.root.position.x, hen.root.position.z] : null;      // (the birds stand in the pen's own frame)
+      const away = i => { const q = N[i]; if (!hl) return d(q, CB); const a = [q[0] - CB[0], q[1] - CB[1]], h = [hl[0] - CB[0], hl[1] - CB[1]], c = (a[0] * h[0] + a[1] * h[1]) / Math.max(1e-6, Math.hypot(...a) * Math.hypot(...h)); return d(q, CB) * (1.5 - 0.5 * c); };
+      const R = 1.5;      // (a short walk round, a few metres even in the Deluxe's big garden)
+      let p1 = -1; for (let i = 0; i < N.length; i++) if (A.D[i] < Infinity && d(N[i], CB) > 0.5 && d(N[i], CB) < R && (p1 < 0 || away(i) > away(p1))) p1 = i;
+      if (p1 < 0) return null;
+      // (then a second spot off to the side, as far as can be from the line out, so the way round is a loop, not there and back
+      // the same way; each leg found step by step round what's in the yard, then straightened)
+      const area = i => Math.abs((N[p1][0] - CB[0]) * (N[i][1] - CB[1]) - (N[p1][1] - CB[1]) * (N[i][0] - CB[0])) / 2;
+      let p2 = -1; for (let i = 0; i < N.length; i++) if (A.D[i] < Infinity && d(N[i], CB) < R && (p2 < 0 || area(i) > area(p2))) p2 = i;
+      const straight = idx => { const pts = idx.map(i => N[i]), S2 = [pts[0]]; for (let i = 0; i < pts.length - 1;) { let j = i + 1; while (j + 1 < pts.length && line(pts[i], pts[j + 1])) j++; S2.push(pts[j]); i = j; } return S2; };      // (straightened along the way, never across it)
+      const legs = [s0, p1, ...(p2 >= 0 && area(p2) > 0.06 ? [p2] : []), s0], out = path(A.pv, p1);
+      let simple = straight(out);
+      for (let k = 1; k < legs.length - 1; k++) simple = [...simple, ...straight(path(walk(legs[k], () => 1).pv, legs[k + 1])).slice(1)];
+      if (simple.length > 1 && d(simple[simple.length - 1], CB) > 0.05) simple.push(CB);
+      return simple.map(q => W(q[0], q[1]));
     },
     follow(b, on) { const C = b && b.cuddle; if (!C) return; if (on) { C.home = { spot: C.spot, face: C.face }; C.follow = true; } else if (C.follow) { C.follow = false; if (C.home) { C.spot = C.home.spot; C.face = C.home.face; } } },
     // where the farmer crouches, facing h (world), for his right hand to rest on the peacock's back (his 'petTall' pose: the
@@ -6453,6 +6491,7 @@ function showNews() {
     gameUI.levelUpCard(L, game.landForSale(), () => { if (SALE.at) focusOn(SALE.at.x, SALE.at.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); }, game.newAt(L, game.data.lvSeen || 1), b => startPlace(b));
   }
   else if (game.fishOpen('pond') && !(game.data.fish && game.data.fish.gift)) { const w = game.fishGift(); if (w) hint('🎣 ' + game.t('fish_new') + ' · 🪱 ' + game.t('fish_gift', { n: w })); }      // (a farm the pond's opened for without a new level, 7 Nov 2026: its tin of worms)
+  else if (!ARRIVED_SHOWN && game.rareCoops().some(l => game.coopFree(l))) arrivedNext();      // (a bought rare trio still waiting for its Pagoda: offered as the farm opens)
   else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
   else if (account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
   else if (notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
@@ -7965,6 +8004,7 @@ function tickMove(dt) {
 }
 function placeCoop() {
   const p = MOVE.plot; if (!p || !MOVE.spot || !MOVE.spot.ok) return false;
+  let rareDone = false;      // (a rare trio's Pagoda put down: the next bought trio's card after)
   const at = MOVE.at, from = MOVE.from;
   if (from && at.x === from.x && at.z === from.z && at.deg === from.deg) { endMove(false); return true; }
   // its gate must open onto the farm: the walking grid with it there, and what's in its way gone
@@ -7980,7 +8020,7 @@ function placeCoop() {
   if (p.draft) {                                            // a new breed's coop: on the farm now, its trio with it
     const c = game.placeCoop(p.draft, at, [...ids]);
     if (!c) { [V.trees, V.bushes, V.rocks] = keep; endMove(false); return false; }
-    const rare = !!p.draft.rare; p.gc = c; delete p.draft;
+    const rare = !!p.draft.rare; p.gc = c; delete p.draft; rareDone = rare;
     const names = joinNames(game.birdsIn(c.id).sort((a, b) => (b.sex === 'r') - (a.sex === 'r')).map(b => b.name));
     said = game.t(rare ? 'rare_home' : 'welcome_trio', { names });      // (a rare colour's: its birds from the basket, home at last)
     gameUI.refresh(); if (rare) gameUI.bumpCoins();
@@ -7991,6 +8031,7 @@ function placeCoop() {
   for (const o of clear) clearAway(o);
   endMove(true);
   hint(said); if (after) hintNext(after);
+  if (rareDone && game.rareCoops().some(l => game.coopFree(l))) setTimeout(() => { if (!gameUI.isOpen && !MOVE.plot) arrivedNext(); }, 2500);      // (more bought trios waiting: the next one's card)
   return true;
 }
 function endMove(placed) {

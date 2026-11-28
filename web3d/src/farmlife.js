@@ -371,7 +371,7 @@ export class FarmLife {
         L.push(() => TK.seq('come', [TK.walk(P.around ? P.around([P.crouchAt]) : [P.crouchAt]), TK.face(P.toHen)]),
           () => { call = () => P.callHen(hen, false); ready = call(); return null; },
           wait('turn', 15),
-          () => { if (!there()) return null; loop = P.followLoop ? P.followLoop() : null; if (!loop) return null;
+          () => { if (!there()) return null; loop = P.followLoop ? P.followLoop(hen) : null; if (!loop) return null;
             return TK.seq('lead', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }), () => { P.follow(hen, true); return null; },
               TK.walk(loop, 'lead'), () => { P.follow(hen, false); return null; }, TK.face(P.toHen), wait('turn', 6),
               TK.act('crouch', 0.7, W => { W.pose = 'pet'; W.face = 'happy'; }), stroke(2.0), TK.say('clever'), TK.act('happy', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; })]); },

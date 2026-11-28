@@ -332,6 +332,16 @@
   .gxegg.miss .gxegg-shell { box-shadow: none; border: 2px dashed #cfc7b4; }
   .gxegg-heart { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 12px; color: #e46a86; line-height: 1; }
   .gxegg-n { overflow-wrap: anywhere; }
+  /* the basket by the fire as tiles, and a rare trio just bought (28 Nov 2026) */
+  .gbk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 6px; }
+  .gbk-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 16px; background: #fffaf0; text-align: center; min-width: 0; }
+  .gbk-tile .gbreed-i { width: 84px; height: 84px; object-fit: contain; }
+  .gbk-tile .gbk-tn { margin: 0; font: 700 15px/1.2 var(--display, Fredoka), sans-serif; color: #2f3b25; }
+  .gbk-tile .gbk-tb { margin: 0; }
+  .gbk-tile .gbtn { margin-top: auto; width: 100%; } .gbk-tile .gbk-tb { margin-bottom: 4px; }
+  .garr-top { display: flex; align-items: center; gap: 14px; }
+  .garr-top .garr-pic { width: 110px; height: 110px; flex: none; object-fit: contain; }
+  .garr-top .gtext { margin: 0; min-width: 0; }
   /* tricks with trust (28 Nov 2026) */
   .gtrick { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
   .gtrick-t { flex: 1; min-width: 0; }

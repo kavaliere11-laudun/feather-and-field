@@ -98,17 +98,35 @@ await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .giap-adopt
 const c1 = (await S()).coins;
 await tapSel('.giap-adopt[data-adopt="sil_paint"]'); await run(1.5); s = await S(); txt = await sheetT();
 ok('a Paint trio adopted: a rooster and two hens in the basket by the fire, their Pagoda free, thanked, no coins taken', s.trios.join() === 'sil_paint' && s.basket.sort().join() === 'sil_paint:h,sil_paint:h,sil_paint:r' && s.gift.join() === 'sil_paint' && s.coins === c1 && (fr ? /pie/ : /Paint/).test(txt), { s, txt });
+const arr = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s && window.__farm.gameUI().kind === 'arrived' ? { title: s.querySelector('h2').textContent, text: s.innerText, go: !!s.querySelector('[data-arrived=sil_paint]'), pic: !!s.querySelector('.garr-pic') } : null; });
+ok('…and at once its card: "New on your farm: Paint Silkie", its picture and birds, "Put down their Pagoda" or Later (28 Nov 2026)', arr && arr.go && arr.pic && (fr ? /soie pie/ : /Paint/).test(arr.title), arr);
+await shoot('3b_arrived');
 await close(); await p.evaluate(() => window.__farm.coopsSheet()); await run(0.3);
 let build = await btns('.grare-build');
-ok('Your coops: "Put down their Pagoda (yours already)"', build.length === 1 && (fr ? /déjà à vous/ : /yours already/).test(build[0]), build);
+ok('Your coops: the basket as picture tiles, "Put down their Pagoda"', build.length === 1 && (fr ? /L’installer/ : /Place it/).test(build[0]) && (await p.evaluate(() => document.querySelectorAll('.gsheet .gbk-tile .gbreed-i').length)) === 1, build);
 await shoot('4_basket');
 await p.evaluate(() => { const g = window.__farm.game(); g.data.coins = 100; g.save(); });      // (too few for a rare coop's 2,500: free all the same)
+{ const tw = await p.evaluate(() => { const f = window.__farm, g = f.game(), w = g.waitingCoops()[0]; if (!w) return null; const seen = [];
+    for (let i = 0; i < 2; i++) { f.gameUI().close(); f.place(w); seen.push(f.plots.find(q => q.draft).birds.map(b => b.name + ':' + b.pers).join()); f.move.cancel(); }
+    return { w, seen }; });
+  ok('a new breed\'s coop picked up, put back and picked up again: the same three birds (28 Nov 2026: "I saw a coop with it and it disappeared")', !tw || (tw.seen[0] && tw.seen[0] === tw.seen[1]), tw); }
+const ng = await p.evaluate(() => { const g = window.__farm.game(); for (const b of g.data.birds) if (b.pers === 'glutton') b.pers = 'brave'; g.save(); g.noGlut = () => 2; return [2]; });      // (as on a farm whose last two coops came with no Glutton)      // (no Glutton anywhere: the next Pagoda brings one)
 await close(); const put = await p.evaluate(() => { const f = window.__farm; const r = f.place('sil_paint'); const st = f.move.state(); return { r, ok: st.ok, put: f.move.place() }; });
 await run(2); await close(); s = await S();
 ok('…put down for nothing: the Paint Pagoda on the farm with its three birds, the basket empty', put.put && s.coops.includes('sil_paint') && s.rare.filter(x => /paint/.test(x)).length === 3 && s.basket.length === 0 && s.gift.length === 0 && s.coins === 100, { put, s });
 await p.evaluate(() => window.__farm.book()); await run(0.3);
 await tapSel('.giap-adopt-all'); await run(1.5); s = await S();
+{ const gl = await p.evaluate(() => { const g = window.__farm.game(), c = g.data.coops.find(x => x.breed === 'sil_paint'); return g.birdsIn(c.id).map(b => b.sex + ':' + b.pers); });
+  await p.evaluate(() => { delete window.__farm.game().noGlut; });
+  ok('the Paint Pagoda: a Glutton hen when the last two coops had none (28 Nov 2026, Audrey: "still no apple glutton"), its rooster never one', (ng[0] < 2 || gl.includes('h:glutton')) && !gl.includes('r:glutton'), { ng, gl }); }
 ok('the four: a trio of each of the other three in the basket, the Paint still one trio', s.trios.length === 4 && s.basket.length === 9 && s.gift.length === 3 && s.rare.filter(x => /paint/.test(x)).length === 3, s);
+const arr4 = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s && window.__farm.gameUI().kind === 'arrived' ? s.innerText : null; });
+ok('…and the first one\'s card at once, "Then: 2 more trios to put down"', arr4 && (fr ? /encore 2 trios/ : /2 more trios/).test(arr4), arr4);
+await shoot('4b_arrived_more'); await close();
+await p.evaluate(() => window.__farm.coopsSheet()); await run(0.3);
+await p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden]) .gbasket'); if (e) e.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(400);
+ok('Your coops: the basket by the fire, a tile for each colour waiting', (await p.evaluate(() => document.querySelectorAll('.gsheet:not([hidden]) .gbk-tile').length)) === 3);
+await shoot('4c_basket_tiles');
 await close(); await reload(); s = await S();
 ok('a reload: kept, nothing given twice, not flagged', s.trios.length === 4 && s.basket.length === 9 && s.rare.filter(x => /paint/.test(x)).length === 3 && !s.edited, s);
 // the Pantry's bigger shelves
