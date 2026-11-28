@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -867,13 +867,14 @@ export class GameUI {
     // (the breeds, the fish once fishing's open, the milestones: tabs)
     {
       const tabs = el('div', 'gbooktabs'), tab = (k, label, dot) => { const t = el('button', 'gchip' + ((this.bookTab || 'birds') === k ? ' on' : ''), label); t.type = 'button'; t.dataset.tab = k; if (dot) { const d = el('span', 'gdot'); t.append(d); } t.addEventListener('click', () => { this.bookTab = k; this.bookSheet(h); }); return t; };
-      tabs.append(tab('birds', '🐔 ' + this.t('book_tab_birds')));
+      tabs.append(tab('birds', '🐔 ' + this.t('book_tab_birds')), tab('eggs', '🥚 ' + this.t('book_tab_eggs')));      // (the egg collection, 28 Nov 2026)
       if (g.level >= PAY_LEVEL) tabs.append(tab('shelf', '✨ ' + this.t('book_tab_shelf')));      // (the collector's shelf, 21 Nov 2026: from level 3, its first breed at 8)
       if (g.fishOpen('pond')) tabs.append(tab('fish', '🐟 ' + this.t('book_tab_fish')));
       tabs.append(tab('miles', '🏅 ' + this.t('mile_tab'), g.milesReady() > 0)); b.append(tabs);
       if (this.bookTab === 'shelf' && g.level >= PAY_LEVEL) { this.shelfPages(b, h); return; }
       if (this.bookTab === 'fish' && g.fishOpen('pond')) { this.fishPages(b); return; }
       if (this.bookTab === 'miles') { this.milePages(b, h); return; }
+      if (this.bookTab === 'eggs') { this.eggPages(b); return; }
     }
     // (what used to wait under the Coops button: a new breed's coop to place, a rare baby to choose for, the basket by the fire)
     for (const breed of g.waitingCoops()) {
@@ -1136,6 +1137,27 @@ export class GameUI {
   // ---- the milestones (10 Nov 2026; game.js MILES): the keepsakes won on their shelf, then each milestone: its name, what
   // it counts, how far along (the number, the next step's), its steps as stars (won ones gold), Collect when a step's
   // reached (h.mile(id): main.js); the secret one unnamed till it's won
+  // ---- the egg collection (28 Nov 2026, Audrey: "each breed lays specific eggs"; drawn first, "Yes, as drawn"): each
+  // breed's egg in the order the breeds come, found (its shell, its breed) or a dashed outline; the rare finds, found with
+  // how many, or an outline; a tap on a found one says what it is
+  eggPages(b) {
+    const g = this.g, got = g.eggsFound(), rares = RARE_IDS.filter(k => g.rareFound(k) > 0);
+    const RARE_LOOK = { sp: { c: '#d9b48c', dots: '#7a4a2c' }, dy: { c: '#dcae7f', s: 1.25 }, fy: { c: '#efe4cf', s: 0.6 }, gold: { c: 'linear-gradient(160deg, #ffe58a, #e2a92a)' }, apple: { c: 'linear-gradient(160deg, #ff8a7a, #d8402e)' }, ht: { c: '#f3e6d6', heart: true } };
+    const egg = (look, name, on, tip) => {
+      const e = el('button', 'gxegg' + (on ? '' : ' miss')), sh = el('span', 'gxegg-shell');
+      e.type = 'button'; e.disabled = !on;
+      if (look.s) sh.style.setProperty('--s', look.s);
+      if (on) { sh.style.background = look.dots ? `radial-gradient(circle at 30% 32%, ${look.dots} 0 1.6px, transparent 2.4px), radial-gradient(circle at 64% 52%, ${look.dots} 0 1.6px, transparent 2.4px), radial-gradient(circle at 44% 74%, ${look.dots} 0 1.2px, transparent 2px), radial-gradient(circle at 70% 24%, ${look.dots} 0 1.1px, transparent 1.9px), ${look.c}` : look.c; if (look.heart) sh.append(el('span', 'gxegg-heart', '♥')); }
+      e.append(sh, el('span', 'gxegg-n', on ? name : '?'));
+      if (on && tip) e.addEventListener('click', () => { if (this.o.say) this.o.say(tip); });
+      return e;
+    };
+    const card = (emoji, title, list) => { const c = el('div', 'gcard'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', emoji), el('span', 'gcard-t', title)); c.append(hd); const row = el('div', 'gxeggs'); row.append(...list); c.append(row); return c; };
+    b.append(card('🧺', this.t('eggs_hens', { n: got.length, all: EGG_IDS.length }), EGG_IDS.map(k => egg(EGG_LOOK[k], g.kindName(k), got.includes(k), g.kindName(k) + ': ' + this.t('egg_' + k)))));
+    const rc = card('✨', this.t('eggs_rare', { n: rares.length, all: RARE_IDS.length }), RARE_IDS.map(k => { const n = g.rareFound(k); return egg(RARE_LOOK[k], this.t('rare_' + k) + (n > 1 ? ' ×' + n.toLocaleString(g.locale()) : ''), n > 0, this.t('rare_' + k) + ': ' + this.t('rare_' + k + '_d')); }));
+    rc.querySelector('.gcard-h').after(el('p', 'gnote', this.t('eggs_rare_note')));
+    b.append(rc, el('p', 'gnote gcenter', '🪺 ' + this.t('eggs_keep')));
+  }
   milePages(b, h = {}) {
     const g = this.g, fmt = n => n.toLocaleString(g.locale());
     const kept = MILE_IDS.filter(id => g.mileClaimed(id) >= MILES[id].at.length);

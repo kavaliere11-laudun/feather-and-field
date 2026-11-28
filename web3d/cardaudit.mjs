@@ -117,6 +117,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     ['basket', `window.__farm.basketCard()`],      // (Mrs Potts' basket, 28 Nov 2026)
     ['coops', `${U}.coopsSheet({})`],
     ['book', `${U}.bookSheet({})`],
+    ['bookeggs', `(() => { const g = ${G}; g.data.eg = { b: ['rir', 'orp', 'sil', 'mar'], r: { sp: 2, dy: 1, fy: 1, ht: 1 } }; g.data.hunt = g.data.hunt || { last: '', streak: 0, n: 3 }; ${U}.bookTab = 'eggs'; ${U}.bookSheet({}); ${U}.bookTab = 'birds'; })()`],      // (the egg collection, 28 Nov 2026)
     ['shows', `${U}.showsSheet({})`],
     ['showday', `${U}.showDayCard('Harvest Fair', () => {}, () => {})`],
     ['showres', `(() => { const g = ${G}, h = g.data.birds.find(x => x.sex === 'h'), r = g.data.birds.find(x => x.sex === 'r'); ${U}.showResults([{ bird: h.id, place: 1, id: 'c20261106', coins: 120, xp: 30 }, { bird: r.id, place: 2, id: 'b20261106', coins: 60, xp: 20 }, { bird: h.id, place: 7, id: 'v20261106', coins: 0, xp: 5 }]); })()`],

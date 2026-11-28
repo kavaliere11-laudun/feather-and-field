@@ -39,7 +39,7 @@ import { Ads } from './ads.js';
 import { Age } from './age.js';
 import { Sound, FARM } from './sound.js';
 import { register, tr, urlLang, registered } from './lang.js';
-import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS } from './game.js';
+import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
@@ -2397,7 +2397,7 @@ function batchCoops() {
 // where the eggs lie, from her seat: under her breast, towards the window (further in, the window's top would hide them)
 const NEST_SLOTS = [[0, 0.08], [0.06, 0.06], [-0.06, 0.07], [0.045, 0.12], [-0.045, 0.12], [0.0, 0.03]];
 const nestOf = plot => COOPS.nests['house_' + plot.breed];
-const EGG_COLOUR = { rir: '#b97a4f', orp: '#dcae7f', leg: '#a9d4ca', bra: '#d9b48c', pol: '#f3f0e9', aya: '#ecdcc3', sus: '#e8d6b6', mar: '#6e3f26', ara: '#8fd0c8', coc: '#d9b48c', sil: '#efe4cf', call: '#d3e8de', pea: '#eadcbc' };      // (the call ducks': a pale green-blue duck egg)      // (a Polish's white; an Ayam Cemani's cream, not black)
+const eggColourOf = b => (EGG_LOOK[baseBreed(b)] || EGG_LOOK.sil).c;      // (each breed's own egg, game.js EGG_LOOK: one list for the farm and the Book's egg collection; a Silkie colour's or a Polish colour's, its breed's)
 const EGG_MATS = {}, EGG_GEO = new THREE.SphereGeometry(0.5, 10, 8);
 const GRAIN = new THREE.MeshLambertMaterial({ color: '#d9b45a' }), GRAIN_GEO = new THREE.CylinderGeometry(0.135, 0.135, 0.02, 20);
 // the call ducks in their pen (callpen.js): their pond (coops.json ponds), the Deluxe's way over its bridge (paths), the
@@ -2421,7 +2421,7 @@ function addCallDucks(plot, r, trio = null) {
   }
 }
 function addNest(frame, plot) {
-  const m = EGG_MATS[plot.breed] || (EGG_MATS[plot.breed] = new THREE.MeshStandardMaterial({ color: EGG_COLOUR[plot.breed], roughness: 0.45 }));
+  const m = EGG_MATS[plot.breed] || (EGG_MATS[plot.breed] = new THREE.MeshStandardMaterial({ color: eggColourOf(plot.breed), roughness: 0.45 }));
   const eggs = new THREE.InstancedMesh(EGG_GEO, m, NEST_SLOTS.length);
   eggs.userData.moves = true; eggs.receiveShadow = true; eggs.castShadow = false;
   frame.add(eggs);
@@ -3295,7 +3295,7 @@ function buildNightVisit() {
     busyPlot: p => inside.open && inside.plot === p,
     // the game (release 3): tonight's visit played on the farm: the eggs in the nest he goes for; taken, gone from it
     eggsAt: p => GAME_MODE && FOXLIVE && p.gc && !geeseOwned() && !dogOwned() ? ((game.coop(p.gc.id) || {}).eggs || 0) : 0,      // (the guards: never, as the game has it)
-    eggColour: p => EGG_COLOUR[p.breed] || '#efe4cf',
+    eggColour: p => eggColourOf(p.breed),
     tookEggs: p => { if (GAME_MODE && p.gc) { game.foxTakeNow(p.gc.id); p.gc = game.coop(p.gc.id) || p.gc; if (p.nest) { p.nest.count = 0; showEggs(p); } bubbleText(Date.now(), p); } },
     toCamera: (x, z) => Math.atan2(camera.position.x - x, camera.position.z - z),     // which way faces the player
     // a first visit 2-4 minutes into a night, then every 15-30 minutes (automated tests only get one with ?visit)
@@ -5553,7 +5553,7 @@ function bubbleFor(plot) {
   const mk = (cls, onTap) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'gbub ' + cls; e.hidden = true; e.addEventListener('click', ev => { ev.stopPropagation(); onTap(); }); document.body.append(e); return e; };
   const eggs = mk('geggs', () => collectAt(plot)), feed = mk('gfeed', () => feederCard(plot));
   const brood = mk('gbrood', () => { const c = game.coop(plot.gc.id), m = c && c.brood && plot.birds.find(b => b.gid === c.brood.hen); if (m) openBirdCard(m); });
-  eggs.style.setProperty('--egg', EGG_COLOUR[plot.breed]);
+  eggs.style.setProperty('--egg', eggColourOf(plot.breed));
   return (plot.bub = { eggs, feed, brood, n: -1, f: '', b: '' });
 }
 function bubbleText(now = Date.now(), only = null) {
@@ -5660,19 +5660,26 @@ function placeBubbles() {
     put(B.brood, !!B.b, G.win[0] - 0.55, G.win[2] - 0.05, 0.52);
   }
 }
+// the egg collection (28 Nov 2026): a breed's first egg collected, a rare find: said after the sale
+function eggNews(r) {
+  if (!r) return;
+  if (r.rare) hintNext(game.t(r.rare.first ? 'rare_found_new' : 'rare_found', { hen: r.rare.hen, what: game.t('rare_' + r.rare.k + '_a'), c: r.rare.coins.toLocaleString(game.locale()) }));
+  if (r.newEgg) hintNext(game.t('egg_new', { breed: game.kindName(r.newEgg), egg: game.t('egg_' + r.newEgg) }));
+}
 // the welcome-back card's "Collect all eggs": every nest's eggs fly to the coins at once, sold
 function collectAll() {
   gameUI.close();
-  let n = 0, coins = 0, kept = 0, xp = 0; const done = [];
+  let n = 0, coins = 0, kept = 0, xp = 0; const done = [], news = [];
   for (const plot of gamePlots()) {
     if (!plot.gc.eggs) continue;
     const B = bubbleFor(plot), at = B.eggs.hidden ? null : B.eggs.getBoundingClientRect();
     const r = game.collect(plot.gc.id); if (!r) continue;
-    n += r.n; coins += r.coins; kept += r.kept; xp += r.xp; if (r.done) done.push(...[].concat(r.done));
+    n += r.n; coins += r.coins; kept += r.kept; xp += r.xp; if (r.done) done.push(...[].concat(r.done)); news.push(r);
     plot.gc = game.coop(plot.gc.id); plot.nest.count = 0; showEggs(plot); bubbleText(Date.now(), plot);
-    gameUI.flyEggs(at ? { x: at.left + at.width / 2, y: at.top + at.height / 2 } : { x: canvas.clientWidth / 2, y: canvas.clientHeight * 0.6 }, r.n, EGG_COLOUR[plot.breed]);
+    gameUI.flyEggs(at ? { x: at.left + at.width / 2, y: at.top + at.height / 2 } : { x: canvas.clientWidth / 2, y: canvas.clientHeight * 0.6 }, r.n, eggColourOf(plot.breed));
   }
   if (n) { hint(game.soldText({ kept, sold: n - kept, coins, xp })); guideDid('eggs'); }
+  news.forEach(eggNews);
   jobsDone(done);
   return { n, coins };
 }
@@ -6011,8 +6018,8 @@ function collectAt(plot) {
   if (at) from = { x: at.left + at.width / 2, y: at.top + at.height / 2 };
   else { const G = nestOf(plot); bubV.set(G.seat[0], G.win[1] + 0.1, 0.5); plot.frame.localToWorld(bubV); bubV.project(camera); from = { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; }
   plot.gc = game.coop(plot.gc.id); plot.nest.count = 0; showEggs(plot); bubbleText(Date.now(), plot);
-  gameUI.flyEggs(from, r.n, EGG_COLOUR[plot.breed]);
-  hint(game.soldText(r));
+  gameUI.flyEggs(from, r.n, eggColourOf(plot.breed));
+  hint(game.soldText(r)); eggNews(r);
   jobsDone(r.done); guideDid('eggs');
 }
 // ---- broody hens and chicks (game.js broodTick): the farm follows the save. A hen whose brood has just begun walks in
@@ -8512,7 +8519,7 @@ function pantrySheet(note) {
 function bookSheet(fromButton = false) {
   holdBird(null); henOff();
   if (fromButton && (game.waitingCoops().length || game.rareWaiting().length)) gameUI.bookTab = 'birds';      // (something waiting there: the breeds first)
-  gameUI.bookSheet({ egg: EGG_COLOUR, place: b => { gameUI.close(); startPlace(b); }, coops: () => coopsSheet(), shelf: b => shelfBuy(b), got: b => shelfGot(b, null), mile: id => {      // (a milestone's step collected: its coins, XP, and at the last its keepsake)
+  gameUI.bookSheet({ egg: Object.fromEntries(Object.entries(EGG_LOOK).map(([k, v]) => [k, v.c])), place: b => { gameUI.close(); startPlace(b); }, coops: () => coopsSheet(), shelf: b => shelfBuy(b), got: b => shelfGot(b, null), mile: id => {      // (a milestone's step collected: its coins, XP, and at the last its keepsake)
     const r = game.claimMile(id); if (!r) return;
     hint(game.t(r.keepsake ? 'mile_keep' : 'mile_got', { name: game.t('mile_' + id), c: r.coins.toLocaleString(game.locale()), xp: r.xp }));
     gameUI.refresh(); gameUI.bumpCoins(); bookSheet();
@@ -11226,7 +11233,7 @@ function insideTap(x, y) {
     if (GAME_MODE && inside.plot.gc) {
       const r = game.collect(inside.plot.gc.id);
       tag.textContent = r ? game.soldText(r) : game.t('no_eggs');
-      if (r) { gameUI.refresh(); gameUI.bumpCoins(); jobsDone(r.done); }
+      if (r) { gameUI.refresh(); gameUI.bumpCoins(); eggNews(r); jobsDone(r.done); }
     } else tag.textContent = n.count ? (n.count === 1 ? vt('eggs1') : vt('eggsn', { n: n.count })) : vt('no_eggs_here');
     n.count = 0; if (inside.eggs) inside.eggs.count = 0;
     tagBird = null; tagSpot.set(nb[0], nb[1] + 0.3, nb[2]); tag.classList.add('on'); fieldTag = 2.4;
@@ -11284,7 +11291,7 @@ function buildReplayCast(rec) {
     firstIn: Infinity, again: () => Infinity,
     say(text, at, secs) { tag.textContent = text; tagBird = null; tagSpot.copy(at); tag.classList.add('on'); fieldTag = secs; },
     hint: () => {},                                 // (the film has its own cards)
-    eggsAt: p => replay && replay.rec && replay.rec.eggs > 0 && p.index === replay.rec.coop ? replay.rec.eggs : 0, eggColour: p => EGG_COLOUR[p.breed] || '#efe4cf',
+    eggsAt: p => replay && replay.rec && replay.rec.eggs > 0 && p.index === replay.rec.coop ? replay.rec.eggs : 0, eggColour: p => eggColourOf(p.breed),
   });
   visit.dogName = () => dogName;
   const c = { fam, visit, geese: null, dog: null };
@@ -11575,7 +11582,8 @@ window.__farm = {
   bottomWords: () => ({ cuddle: henT('cuddle'), fill: henT('fill').replace('{c}', '120'), dog: dogT('rename', 'Bartholomew'), farmer: nightVisit ? nightVisit.T('send') : '' }),
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
-  basketCard: () => gameUI.basketCard({ take: takeBasket }),      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
+  basketCard: () => gameUI.basketCard({ take: takeBasket }),
+  eggNews: r => eggNews(r),      // (tests: what's said for a breed's first egg or a rare find)      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
   notes: () => notes,                                       // (the store app's reminders: notetest.mjs)
   ads: () => ads && { on: ads.on, left: ads.left(), privacy: ads.privacy, busy: ads.busy },
   age: () => age && { band: age.band(), st: age.st, api: age.api },

@@ -22,8 +22,8 @@ await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await run(1); a
 // ---- the Book: a Milestones tab, 15 of them, the secret one unnamed
 await p.evaluate(() => window.__farm.bookOpen('miles')); await run(0.2);
 let M = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('.gbooktabs [data-tab]')].map(x => x.dataset.tab), cards: [...document.querySelectorAll('.gmile')].map(c => ({ id: c.dataset.mile, t: c.querySelector('.gcard-t').textContent, stars: c.querySelectorAll('.gmile-stars span').length, on: c.querySelectorAll('.gmile-stars .on').length, go: !!c.querySelector('[data-collect]'), note: c.querySelector('.gnote').textContent })), keeps: document.querySelectorAll('.gkeep').length, on: document.querySelectorAll('.gkeep.on').length, sub: document.querySelector('.gsheet .gsub').textContent }));
-ok('the Book: tabs for the breeds, the collector\'s shelf, the fish and the milestones', M.tabs.join() === 'birds,shelf,fish,miles', M.tabs);
-ok('15 milestones, none to collect on a new farm; a shelf of 15 empty places', M.cards.length === 15 && M.cards.every(c => !c.go && c.on === 0) && M.keeps === 15 && M.on === 0, M);
+ok('the Book: tabs for the breeds, the eggs, the collector\'s shelf, the fish and the milestones', M.tabs.join() === 'birds,eggs,shelf,fish,miles', M.tabs);
+ok('17 milestones (with the egg collection\'s two), none to collect on a new farm; a shelf of 17 empty places', M.cards.length === 17 && M.cards.every(c => !c.go && c.on === 0) && M.keeps === 17 && M.on === 0, M);
 const sec = M.cards.find(c => c.id === 'love'), coinsCard = M.cards.find(c => c.id === 'coins');
 ok('the secret one: "???", nothing about a salmon or a frog', sec && sec.t === '???' && !/salmon|saumon|frog|grenouille/i.test(sec.note), sec);
 ok('one about coins earned, in four steps; Rusty\'s three: first visit, got in, sent home', coinsCard && coinsCard.stars === 4 && ['foxfirst', 'foxin', 'rusty'].every(id => M.cards.some(c => c.id === id)), coinsCard);
