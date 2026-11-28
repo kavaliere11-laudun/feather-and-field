@@ -20,7 +20,7 @@ const URL0 = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11
 let fails = 0;
 const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' · ' + JSON.stringify(info).slice(0, 300) : '')); if (!cond) fails++; };
 // the "online" farms: { uid: { farm, n, at, lv, coins, made } }; offline: a phone that can't reach it
-const cloud = {}; let offline = new Set();
+const cloud = {}; let offline = new Set(), lost = new Set(), hang = new Set();      // (lost: the save goes up but its answer never comes back; hang: nor does anything ever come)
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function phone(tag) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: LANG === 'fr' ? 'fr-FR' : 'en-GB' });
@@ -29,7 +29,9 @@ async function phone(tag) {
   await ctx.exposeFunction('__fakeCloud', (op, a) => {
     if (offline.has(tag)) throw new Error('offline');
     if (op === 'get') return cloud[a.uid] || null;
-    if (op === 'put') { const cur = cloud[a.uid]; if ((cur ? cur.n : 0) !== a.base) return { conflict: true }; cloud[a.uid] = { ...a.doc, n: a.base + 1, at: Date.now() }; return { n: a.base + 1, at: cloud[a.uid].at }; }
+    if (op === 'put') { const cur = cloud[a.uid]; if ((cur ? cur.n : 0) !== a.base) return { conflict: true }; cloud[a.uid] = { ...a.doc, n: a.base + 1, at: Date.now() };
+      if (lost.has(tag)) throw new Error('lost'); if (hang.has(tag)) return new Promise(() => {});
+      return { n: a.base + 1, at: cloud[a.uid].at }; }
     if (op === 'del') { delete cloud[a.uid]; return true; }
   });
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.tag = tag;
@@ -109,6 +111,26 @@ await setCoins(A, 580); await flush(A);
 await B.evaluate(() => { const f = window.__farm; f.accountMark(); f.game().seenNow(Date.now() + 1000); });
 await use(B);
 ok('B comes back after A played (B\'s game saved by itself as it came back): B takes A\'s farm, not asked', (await coins(B)) === 580 && (await acct(B)).st.n === cloud[UID].n && (await acct(B)).info.asks === 0 && !(await B.evaluate(() => !!document.querySelector('.gsheet:not([hidden]) .gtwo-here'))), { coins: await coins(B), st: (await acct(B)).st, n: cloud[UID].n, asks: (await acct(B)).info.asks });
+await use(A);
+
+// 3c. A's save goes up but its answer never comes back (put away mid-save; the app closed or updated): A opens again and
+// plays: not asked, its farm goes up (28 Nov 2026, 20:35, Audrey's iPhone: "Which farm to keep?", the tablet not opened
+// since the morning, the same level and coins on both)
+lost.add('A'); await setCoins(A, 590); await flush(A); lost.delete('A');
+ok('A: a save that went up, its answer lost', cloud[UID].coins === 590 && (await acct(A)).st.n !== cloud[UID].n, { n: cloud[UID].n, st: (await acct(A)).st });
+await setCoins(A, 592);      // (played on, not gone up yet, and the app closed)
+await A.reload({ waitUntil: 'domcontentloaded' }); await farmOpen(A); await A.evaluate(() => { const f = window.__farm; f.pause(true); f.gameUI().close(); });
+await use(A); await setCoins(A, 595); await flush(A);
+ok('A opens again and plays: not asked, its farm goes up', cloud[UID].coins === 595 && (await acct(A)).st.n === cloud[UID].n && (await acct(A)).info.asks === 0 && !(await A.evaluate(() => !!document.querySelector('.gsheet:not([hidden]) .gtwo-here'))), { coins: cloud[UID].coins, st: (await acct(A)).st, asks: (await acct(A)).info.asks });
+// …and a save whose answer never comes at all: not waited on for good
+await A.evaluate(() => { window.__acctWait = 1500; });
+hang.add('A'); await setCoins(A, 597); await flush(A); hang.delete('A');
+ok('A: no answer at all: not waited on (offline, tried again)', (await acct(A)).status === 'offline' && cloud[UID].coins === 597, (await acct(A)).status);
+await setCoins(A, 598); await A.reload({ waitUntil: 'domcontentloaded' }); await farmOpen(A); await A.evaluate(() => { const f = window.__farm; f.pause(true); f.gameUI().close(); });
+await use(A); await flush(A);
+ok('A plays on, the app closed and opened again: not asked, its farm goes up', cloud[UID].coins === 598 && (await acct(A)).st.n === cloud[UID].n && (await acct(A)).info.asks === 0, { coins: cloud[UID].coins, st: (await acct(A)).st });
+await use(B);
+ok('B comes back: takes A\'s farm, not asked', (await coins(B)) === 598 && (await acct(B)).info.asks === 0, { coins: await coins(B) });
 await use(A);
 
 // 4. both change: A offline meanwhile

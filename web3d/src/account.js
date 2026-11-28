@@ -23,6 +23,13 @@
 // synchronised? I should be able to open the phone and the tablet and just carry on": asked "Which farm to keep?" every
 // time, the game's own save on opening counted as new play.
 //
+// A save that reached the online side but whose answer never came back (the game put away mid-save, the phone asleep, the
+// app closed or updated): the phone keeps the seals of the farms it has sent (sent), so finding one of them online it knows
+// that farm is its own and simply carries on; and the online side is never waited on for more than WAIT. 28 Nov 2026, 20:35,
+// Audrey's iPhone, the tablet not opened since the morning: "Which farm to keep?", this phone at 20:31 against online at
+// 18:43, the same level and coins: the 18:43 save had gone up but its answer was lost, and the phone waited on it for good,
+// sending nothing more.
+//
 // The online side (cloud.js, Firebase: Google sign-in, the Firestore document) is its own file, loaded only once it's
 // needed (signed in, or Settings opened); ?account=fake on the game's page puts a pretend one in its place, for the tests.
 import { SAVE_KEY, checkFarm, levelOf } from './game.js';
@@ -31,7 +38,9 @@ import { FIREBASE, ACCOUNT_LIVE } from './firebase-config.js';
 export const DEBOUNCE = 45e3;             // no connection: tried again this long after
 export const SOON = 10e3;                  // a change goes up this long after at most (straight away when the game is put away)
 const MARK_MS = 180e3;                     // how long after opening or coming back the farm as found counts (mark)
-const MAX = 800000;                        // the most a farm may weigh online (the rules allow a little more)
+const MAX = 800000;
+const WAIT = () => (typeof window !== 'undefined' && window.__acctWait) || 20e3;      // (the online side not answering after this long: offline, tried again later)
+const within = p => new Promise((res, rej) => { const t = setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'unavailable' })), WAIT()); p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });                        // the most a farm may weigh online (the rules allow a little more)
 const params = new URLSearchParams(location.search);
 const FAKE = params.get('account') === 'fake';
 const EMU = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && params.get('emu');      // (the Firebase emulators, only from a test page)
@@ -53,13 +62,14 @@ const NATIVE = (() => {
 })();
 // a one-time word for Sign in with Apple: Apple is given it hashed (FFSignInPlugin), Firebase checks the token against it
 const nonce = () => { const a = new Uint8Array(32); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); };
-const SYNC_KEY = FAKE ? 'ff3d.cloud.fake' : 'ff3d.cloud';      // { uid, n, s, fresh? }: the account, the save's number and the farm's seal then (the pretend account's kept apart)
+const SYNC_KEY = FAKE ? 'ff3d.cloud.fake' : 'ff3d.cloud';      // { uid, n, s, fresh?, sent? }: the account, the save's number and the farm's seal then (the pretend account's kept apart)
 
 function readSync() {
   try {
     const v = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
     if (!v || typeof v.uid !== 'string' || !/^[\w-]{1,128}$/.test(v.uid)) return {};
-    return { uid: v.uid, n: Number.isInteger(v.n) && v.n >= 0 ? v.n : 0, s: typeof v.s === 'string' && /^[0-9a-f]{8}$/.test(v.s) ? v.s : '', fresh: v.fresh === true };
+    const sent = Array.isArray(v.sent) ? v.sent.filter(x => typeof x === 'string' && /^[0-9a-f]{8}$/.test(x)).slice(0, 4) : [];
+    return { uid: v.uid, n: Number.isInteger(v.n) && v.n >= 0 ? v.n : 0, s: typeof v.s === 'string' && /^[0-9a-f]{8}$/.test(v.s) ? v.s : '', fresh: v.fresh === true, ...(sent.length ? { sent } : {}) };
   } catch (e) { return {}; }
 }
 function writeSync(v) { try { if (v) localStorage.setItem(SYNC_KEY, JSON.stringify(v)); else localStorage.removeItem(SYNC_KEY); } catch (e) { /* */ } }
@@ -224,13 +234,15 @@ export class Account {
     finally { this.busy = false; if (this.again) { this.again = false; setTimeout(() => this.sync('again'), 50); } }
   }
   async step(why) {
-    const uid = this.user.uid, st = this.st.uid === uid ? this.st : { uid }, here = readLocal();
+    const uid = this.user.uid, here = readLocal();
+    let st = this.st.uid === uid ? this.st : { uid };
     const m = this.mark && Date.now() - this.mark.at < MARK_MS ? this.mark : null;
     const found = !!(m && st.s && m.s === st.s);                        // (opened, or back on screen, with the farm last in step: only the game's own saves since)
     this.set('syncing');
-    const doc = await this.cloud.get();
+    const doc = await within(this.cloud.get());
     const online = doc && farmOf(doc.farm);
     const n = doc ? doc.n : 0;
+    if (online && st.sent && st.sent.includes(online.s)) { st = { uid, n, s: online.s }; this.st = st; writeSync(st); this.info.found = (this.info.found || 0) + 1; }      // (a farm this phone sent: it did go up, its answer lost)
     if (!online) {                                                       // nothing online (or nothing usable): this phone's goes up
       if (here) return this.up(here, n);
       this.st = { uid, n, s: '', ...(st.fresh ? { fresh: true } : {}) }; writeSync(this.st); return this.set('empty');
@@ -253,7 +265,9 @@ export class Account {
     this.set('ask');                                                     // (not chosen yet: asked again when the game comes back)
   }
   async up(here, base) {
-    const r = await this.cloud.put({ farm: here.text, lv: here.sum.lv, coins: here.sum.coins, made: here.sum.made }, base);
+    const uid = this.user.uid, was = this.st.uid === uid ? this.st : { uid };
+    this.st = { ...was, uid, sent: [here.s, ...(was.sent || []).filter(x => x !== here.s)].slice(0, 4) }; writeSync(this.st);      // (sent: known again online if its answer never comes)
+    const r = await within(this.cloud.put({ farm: here.text, lv: here.sum.lv, coins: here.sum.coins, made: here.sum.made }, base));
     if (r && r.conflict) { this.again = true; return; }               // (another phone saved meanwhile: look again)
     this.info.ups++;
     this.st = { uid: this.user.uid, n: r.n, s: here.s }; writeSync(this.st);
