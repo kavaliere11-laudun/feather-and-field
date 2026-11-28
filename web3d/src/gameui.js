@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -223,7 +223,8 @@ export class GameUI {
     this.sheet.classList.toggle('gbird', kind === 'bird'); document.body.classList.toggle('gbirdopen', kind === 'bird');      // (a bird's card: beside her, not over her: index.html, 13 Nov 2026)
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
-    this.sheet.classList.toggle('gupd', kind === 'upgraded');      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
+    this.sheet.classList.toggle('gupd', kind === 'upgraded');
+    this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
     return this.body;
@@ -1172,6 +1173,24 @@ export class GameUI {
     });
     if (g.jobsReady() >= 2) { const all = el('button', 'gbtn', this.t('job_claim_all')); all.type = 'button'; all.dataset.jobs = 'all'; all.addEventListener('click', () => h.claimAll && h.claimAll()); b.append(all); }
     b.append(el('p', 'gnote gcenter', this.t('jobs_note') + (g.fishOpen('pond') && !J.bonus ? ' ' + this.t('jobs_note2', { n: JOBS_BONUS }) : '')));
+  }
+  // ---- Mrs Potts' basket (28 Nov 2026, Audrey's "Yes, as drawn"): the seven in a row, the ones taken faded, today's lit,
+  // the seventh's golden egg shown ahead; Take (h.take: main.js); a day missed loses nothing
+  basketCard(h = {}) {
+    const g = this.g, b = this.open('basket', '🧺 ' + this.t('bk_title')), n = BASKET.gifts.length, cur = g.basketNext();
+    this.bird = null;
+    const E = { coins: '🪙', worms: '🪱', carrot: '🥕', straw: '🍓', grain: '🌾', gold: '🥚' }, row = el('div', 'gbk-days');
+    b.append(el('p', 'gtext', this.t('bk_text')));
+    for (let i = 0; i < n; i++) {
+      const gi = g.basketGift(i), show = i <= cur || i === n - 1;
+      const d = el('div', 'gbk-day' + (i < cur ? ' done' : i === cur ? ' today' : '') + (i === n - 1 ? ' big' : ''));
+      d.append(el('span', 'gbk-d', this.t('bk_day', { n: i + 1 })), el('b', 'gbk-e', show ? E[gi.k] : '🧺'),
+        el('span', 'gbk-n', !show ? '' : gi.k === 'gold' ? this.t('bk_t_gold') : (gi.k === 'coins' ? gi.c : gi.n).toLocaleString(g.locale())));
+      row.append(d);
+    }
+    const now = g.basketGift(cur), go = el('button', 'gbtn', E[now.k] + ' ' + this.t('bk_take', { what: g.basketWords(now) }));
+    go.type = 'button'; go.dataset.basket = 'take'; go.addEventListener('click', () => { if (h.take) h.take(); });
+    b.append(row, go, el('p', 'gnote gcenter', this.t('bk_note')));
   }
   // ---- village orders (7 Nov 2026): each villager's basket, what's in it and what's still wanted, what it pays (and a
   // surprise, if it hides one); a ready one delivered (h.deliver(id): main.js, the farmer takes it to the stall), or one

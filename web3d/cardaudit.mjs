@@ -114,6 +114,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     ['land', `${U}.landCard(${G}.landForSale() || { price: 120 }, () => {})`],      // (the field for sale, as the game gives it: 28 Nov 2026, a bare 3 had shown "{c}")
     ['level', `${U}.levelSheet()`],
     ['levelup', `${U}.levelUpCard(12, null, () => {}, [], null)`],
+    ['basket', `window.__farm.basketCard()`],      // (Mrs Potts' basket, 28 Nov 2026)
     ['coops', `${U}.coopsSheet({})`],
     ['book', `${U}.bookSheet({})`],
     ['shows', `${U}.showsSheet({})`],

@@ -6387,6 +6387,12 @@ function sellRare(id) {
 // opened, or the page shown again): the welcome-back summary first (release 1 step 9f)
 let newsFrom = Infinity, openedAt = 0, AWAY = null, hiddenAt = 0;
 const AWAY_MIN = 3600e3;
+// Mrs Potts' basket (28 Nov 2026): taken, the card goes and the gift is said
+let BASKET_SHOWN = !!navigator.webdriver && !params.has('basket');      // (the automated checks: none unless ?basket, as the farm moments)
+function takeBasket() {
+  const r = game.takeBasket(); gameUI.close();
+  if (r) { hint(game.t('bk_got', { what: game.basketWords(r) })); gameUI.refresh(); if (FISHING && FISHING.on) FISHING.refreshBar(); }
+}
 function showNews() {
   if (!GAME_MODE || !game.data || gameUI.isOpen || inside.open || MOVE.plot || DMOVE.id || SHOWDAY || GUIDE_UI.intro || performance.now() < newsFrom) return;
   if (AWAY) {
@@ -6406,6 +6412,7 @@ function showNews() {
     gameUI.levelUpCard(L, game.landForSale(), () => { if (SALE.at) focusOn(SALE.at.x, SALE.at.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); }, game.newAt(L, game.data.lvSeen || 1), b => startPlace(b));
   }
   else if (game.fishOpen('pond') && !(game.data.fish && game.data.fish.gift)) { const w = game.fishGift(); if (w) hint('🎣 ' + game.t('fish_new') + ' · 🪱 ' + game.t('fish_gift', { n: w })); }      // (a farm the pond's opened for without a new level, 7 Nov 2026: its tin of worms)
+  else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
   else if (account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
   else if (notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
 }
@@ -11567,7 +11574,8 @@ window.__farm = {
   guideOff: () => { if (GUIDE_UI.card) GUIDE_UI.card.hidden = true; },
   bottomWords: () => ({ cuddle: henT('cuddle'), fill: henT('fill').replace('{c}', '120'), dog: dogT('rename', 'Bartholomew'), farmer: nightVisit ? nightVisit.T('send') : '' }),
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
-  accountMark: () => account && (account.mark = account.snap()),      // (tests: the game as it comes back on screen, before its own save)
+  accountMark: () => account && (account.mark = account.snap()),
+  basketCard: () => gameUI.basketCard({ take: takeBasket }),      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
   notes: () => notes,                                       // (the store app's reminders: notetest.mjs)
   ads: () => ads && { on: ads.on, left: ads.left(), privacy: ads.privacy, busy: ads.busy },
   age: () => age && { band: age.band(), st: age.st, api: age.api },

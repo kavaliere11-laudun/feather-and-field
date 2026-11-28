@@ -62,7 +62,7 @@ if (STORE) await ctx.addInitScript(() => {
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
 const log = [], seen = new Set(); let pic = 0, lastHint = '';
-const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&nbsp`;      // (nbsp: French spaces as players see them, 28 Nov 2026)
+const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp`;      // (nbsp: French spaces as players see them, 28 Nov 2026)
 let qaSeen = 0, qaAll = [], qaBusy = false;
 const qaPoll = async () => {
   if (!QA) return;
@@ -86,7 +86,7 @@ const once = async (key, name) => { if (seen.has(key)) return; seen.add(key); aw
 const hintNow = async () => { const h = await p.evaluate(() => { const e = document.getElementById('hint'); return e && e.classList.contains('on') ? e.textContent : ''; }); if (h && h !== lastHint) { lastHint = h; await note('word', h); } return h; };
 const cardNow = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s ? { kind: window.__farm.gameUI().kind, text: s.innerText } : null; });
 const click = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e || e.disabled) return false; e.click(); return true; }, sel);
-const NEWS = /^(levelup|congrats|showres|showday|rare|fox|away|chick|notesask|acctask)$/;
+const NEWS = /^(levelup|congrats|showres|showday|rare|fox|away|chick|notesask|acctask|basket)$/;
 let inCards = false;
 const act = async (secs = 1.5) => { await run(secs); await hintNow(); if (!inCards) { const c = await cardNow(); if (c && NEWS.test(c.kind)) await cards('popped up'); } };      // (a card that opens by itself mid-visit, a new level's: noted and dealt with, not closed unseen)
 const safe = async (what, f) => { try { await f(); } catch (e) { await note('ERROR in ' + what, e.message.split('\n')[0]); } };
@@ -109,6 +109,7 @@ const cards1 = async (where) => {
       const placed = await placeCoop(); if (placed) continue;
     }
     if (/^(congrats|news|showres|rare|grown)$/.test(c.kind) && await click('.gsheet .gbtn:not(.galt)')) { await act(1); continue; }
+    if (c.kind === 'basket' && await click('.gsheet [data-basket=take]')) { await act(1); continue; }      // (Mrs Potts' basket: taken)
     if (c.kind === 'showday' && await click('.gsheet .gbtn.galt')) { await act(1); continue; }      // ("Just the results")
     if (/^gintro|^intro|welcome|story/.test(c.kind)) { await click('.gsheet .gbtn:not(.galt)'); await act(0.4); continue; }
     await p.evaluate(() => window.__farm.gameUI().close()); await act(0.5);

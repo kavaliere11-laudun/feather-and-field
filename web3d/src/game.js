@@ -304,6 +304,7 @@ export const TEXT = {
     vis_given: '{e} {name} paid you double! +{c} coins, +{x} XP', vis_bye: '{name} couldn’t wait any longer. She’ll come again another day.', vis_bye_no: '{name} will come again another day.',
     vis_say_hi: 'Yoo-hoo! Anyone home?', vis_say_thanks: 'Thank you, dear!', vis_say_bye: 'Never mind, dear. Another time!',
     // the daily egg hunt (7 Nov 2026)
+    bk_title: 'Mrs Potts’ basket', bk_text: 'Mrs Potts left a basket by your stall: “A little something for you, dear!”', bk_day: 'Day {n}', bk_take: 'Take {what}', bk_note: 'One basket each day you play. Missed a day? The next one waits for you.', bk_got: '🧺 From Mrs Potts: {what}', bk_t_gold: 'Golden egg', bk_w_coins: '{n} coins', bk_w_worms: '{n} worms', bk_w_carrot: '{n} carrots', bk_w_straw: '{n} strawberries', bk_w_grain: 'a sack of grain (+{n})', bk_w_gold: 'a golden egg (+{n} coins)',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -693,6 +694,7 @@ export const TEXT = {
     vis_given: '{e} {name} vous a payé le double\u00a0! +{c} pièces, +{x} XP', vis_bye: '{name} ne pouvait plus attendre. Elle reviendra un autre jour.', vis_bye_no: '{name} reviendra un autre jour.',
     vis_say_hi: 'Ohé\u00a0! Il y a quelqu’un\u00a0?', vis_say_thanks: 'Merci, mon petit\u00a0!', vis_say_bye: 'Tant pis, mon petit. Une autre fois\u00a0!',
     // la chasse à l’œuf du jour (7 nov. 2026)
+    bk_title: 'Le panier de Mme Potts', bk_text: 'Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! »', bk_day: 'Jour {n}', bk_take: 'Prendre {what}', bk_note: 'Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.', bk_got: '🧺 De la part de Mme Potts : {what}', bk_t_gold: 'Œuf d’or', bk_w_coins: '{n} pièces', bk_w_worms: '{n} vers', bk_w_carrot: '{n} carottes', bk_w_straw: '{n} fraises', bk_w_grain: 'un sac de grain (+{n})', bk_w_gold: 'un œuf d’or (+{n} pièces)',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -1221,6 +1223,13 @@ export const SURPRISE = { worms: 10, grain: 20, coins: 0.5 };
 // and XP, more for each day in a row up to a week (20 + 10 a day: 30 .. 90 coins; 3 + 1 a day XP), and all of them
 // counted. Saved: the day the last was found, how many days in a row, how many in all
 export const HUNT = { level: 2, coins: 20, coinsDay: 10, xp: 3, xpDay: 1, week: 7 };
+// Mrs Potts' basket (28 Nov 2026, Audrey's pick from the ideas to bring players back, her "Yes, as drawn"): from the level
+// the villagers come (3), a little basket by the stall each day the farm is played, seven in turn, the seventh a golden egg;
+// a day missed loses nothing (the next one waits). Each gift is something the farm already has; where it can't be given
+// (fishing or the garden not open yet, a full bag or shelf), coins in its place
+export const BASKET = { level: 3, gifts: [
+  { k: 'coins', c: 50, cl: 5 }, { k: 'worms', n: 5, c: 40 }, { k: 'carrot', n: 6, c: 40 }, { k: 'grain', n: 30, c: 40 },
+  { k: 'coins', c: 80, cl: 8 }, { k: 'straw', n: 4, c: 60 }, { k: 'gold', c: 100, cl: 10, xp: 20 }] };
 // ---- farm moments (17 Nov 2026, Audrey's pick from the test players' ideas: "Farm moments"; the first one built 20 Nov,
 // "Carry on"): now and then, as the farm opens or the game comes back after a while, a little surprise. The first: a hen
 // out of her pen somewhere on the farm; found and tapped, the farmer carries her home (a cuddle's worth of love, a few
@@ -1719,6 +1728,8 @@ export function checkFarm(d, now = Date.now()) {
   // the day's free-coins videos (24 Nov 2026): a day never ahead of today, no more than ADS.day
   const ad = d.ads && typeof d.ads === 'object' ? d.ads : null;
   if (ad && typeof ad.d === 'string' && /^\d{8}$/.test(ad.d) && ad.d <= dayKey(now + TZ_SLACK) && Number.isInteger(ad.n) && ad.n >= 0 && ad.n <= ADS.day) out.ads = { d: ad.d, n: ad.n };
+  const bk = d.bk;                                                     // (Mrs Potts' basket: the day the last was taken, never ahead of today, and the next of the seven)
+  if (bk && typeof bk === 'object' && typeof bk.d === 'string' && /^\d{8}$/.test(bk.d) && bk.d <= dayKey(now + TZ_SLACK) && Number.isInteger(bk.i) && bk.i >= 0 && bk.i < BASKET.gifts.length) out.bk = { d: bk.d, i: bk.i };
   const fl = fx && fx.last && typeof fx.last === 'object' ? fx.last : null;
   if (fl && typeof fl.key === 'string' && /^\d{8}$/.test(fl.key) && fl.key <= out.fox.seen && (foxNight(fl.key) || doorStuck(out.coops.find(c => c.id === fl.coop), fl.key)) && Number.isInteger(fl.t) && Math.abs(fl.t - foxAt(fl.key)) <= TZ_SLACK && fl.t <= now + TZ_SLACK && out.coops.some(c => c.id === fl.coop)) {
     const by = ['geese', 'dog', 'team', 'farmer'].includes(fl.by) && fl.open === true && (fl.by === 'farmer' || (fl.by === 'dog' ? out.animals && out.animals.dog : fl.by === 'geese' ? out.animals && out.animals.geese : out.animals && out.animals.geese && out.animals.dog)) ? fl.by : null;
@@ -2410,6 +2421,31 @@ export class Game {
     const coins = Math.round((o.got.eggs || 0) * ORDERS.worth.eggs + (o.got.fish || 0) * ORDERS.worth.fish + (o.got.honey || 0) * HONEY.price);
     this.data.coins += coins; B.list = B.list.filter(x => x !== o); B.next = Math.max(B.next || 0, Math.round(now + ORDERS.gap)); this.save();
     return { coins };
+  }
+  // ---- Mrs Potts' basket: due once a day from its level; what each of the seven holds (k, n or coins), as it would be
+  // given now (where it can't be, its coins); taken: given, the next one tomorrow
+  basketDue(now = Date.now()) { return !!this.data && this.level >= BASKET.level && (!this.data.bk || this.data.bk.d !== dayKey(now)); }
+  basketNext() { return this.data.bk ? this.data.bk.i : 0; }
+  basketGift(i) {
+    const G = BASKET.gifts[i], L = this.level, coins = (G.c || 0) + (G.cl || 0) * L;
+    if (G.k === 'coins') return { k: 'coins', c: coins };
+    if (G.k === 'gold') return { k: 'gold', c: coins, xp: G.xp };
+    if (G.k === 'worms') { const f = this.fishBag(), n = Math.min(G.n, FISHING.maxWorms - f.worms); return this.fishOpen('pond') && n > 0 ? { k: 'worms', n } : { k: 'coins', c: G.c }; }
+    if (G.k === 'grain') { const n = Math.floor(Math.min(G.n, this.shelf('grain') - (this.data.grain || 0))); return n > 0 ? { k: 'grain', n } : { k: 'coins', c: G.c }; }
+    const B = this.gardenOpen() ? this.vegBasket() : null, n = B && this.cropOpen(G.k) ? Math.min(G.n, this.shelf(G.k) - (B[G.k] || 0)) : 0;
+    return n > 0 ? { k: G.k, n } : { k: 'coins', c: G.c };
+  }
+  basketWords(G) { return this.t('bk_w_' + G.k, { n: (G.k === 'coins' || G.k === 'gold' ? G.c : G.n).toLocaleString(this.locale()) }); }
+  takeBasket(now = Date.now()) {
+    if (!this.basketDue(now)) return null;
+    const i = this.basketNext(), g = this.basketGift(i);
+    if (g.k === 'coins' || g.k === 'gold') { this.data.coins += g.c; if (g.xp) this.data.xp += g.xp; }
+    else if (g.k === 'worms') this.fishBag().worms += g.n;
+    else if (g.k === 'grain') this.data.grain = Math.round(((this.data.grain || 0) + g.n) * 100) / 100;
+    else { const B = this.vegBasket(); B[g.k] = (B[g.k] || 0) + g.n; }
+    this.data.bk = { d: dayKey(now), i: (i + 1) % BASKET.gifts.length };
+    this.save();
+    return { ...g, i };
   }
   // ---- the daily egg hunt: open from level 2; today's (its day, found or not, the hen who hid it, the days in a row it
   // would make, how many found in all); found (paid, counted)
