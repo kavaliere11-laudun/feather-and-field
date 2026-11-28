@@ -324,6 +324,16 @@
   /* Today's jobs (release 1 step 9c) */
   .gjob .gbar-xp { margin: 2px 0 0; }
   .gjobrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+  /* Mrs Potts' basket (28 Nov 2026): the seven in a row */
+  .gsheet.gbk { width: min(560px, 74vw); max-width: none; }      /* (wider for its seven, clear of the buttons at the sides) */
+  .gbk-days { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+  .gbk-day { flex: 1 1 0; max-width: 60px; min-width: 0; border-radius: 14px; background: #f1ede0; padding: 6px 2px 5px; text-align: center; font: 700 11px/1.2 var(--body, Nunito), sans-serif; color: #6c745f; }
+  .gbk-day .gbk-d { display: block; white-space: nowrap; }
+  .gbk-day .gbk-n { display: block; font-size: 10.5px; overflow-wrap: anywhere; }
+  .gbk-day .gbk-e { display: block; font-size: 22px; line-height: 1.25; }
+  .gbk-day.done { opacity: .55; }
+  .gbk-day.today { background: #fff3c4; box-shadow: 0 0 0 2px #e7b93c; color: #3c4a2c; }
+  .gbk-day.big:not(.today) { background: #e9f3e2; }
   .gjobrow .gnote { margin: 0; }
   .gjob-done { background: #fff3cf; } .gjob-paid { opacity: 0.7; }
   .gjob-ok { color: var(--meadow); font-weight: 800; font-size: 14.5px; }
@@ -1033,6 +1043,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1795876122"></script>
+<script src="app.js?v=1795881711"></script>
 </body>
 </html>
