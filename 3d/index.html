@@ -324,6 +324,14 @@
   /* Today's jobs (release 1 step 9c) */
   .gjob .gbar-xp { margin: 2px 0 0; }
   .gjobrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+  /* the egg collection (28 Nov 2026): each breed's egg, a dashed outline until found (gx: .gegg is the egg flying to the pantry) */
+  .gxeggs { display: flex; flex-wrap: wrap; gap: 10px 6px; justify-content: center; margin: 8px 0 2px; }
+  .gxegg { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; width: 58px; min-height: 64px; padding: 0; border: 0; background: none; font: 700 10.5px/1.15 var(--body, Nunito), sans-serif; color: #5f6b55; text-align: center; cursor: pointer; }
+  .gxegg:disabled { cursor: default; color: #a9a593; }
+  .gxegg-shell { --s: 1; position: relative; width: calc(24px * var(--s)); height: calc(31px * var(--s)); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset -4px -5px 0 rgba(0, 0, 0, 0.1), 0 2px 3px rgba(60, 50, 30, 0.18); }
+  .gxegg.miss .gxegg-shell { box-shadow: none; border: 2px dashed #cfc7b4; }
+  .gxegg-heart { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 12px; color: #e46a86; line-height: 1; }
+  .gxegg-n { overflow-wrap: anywhere; }
   /* Mrs Potts' basket (28 Nov 2026): the seven in a row */
   .gsheet.gbk { width: min(560px, 74vw); max-width: none; }      /* (wider for its seven, clear of the buttons at the sides) */
   .gbk-days { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
@@ -1043,6 +1051,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1795881711"></script>
+<script src="app.js?v=1795883184"></script>
 </body>
 </html>
