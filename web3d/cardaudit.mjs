@@ -107,6 +107,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
   const cards = [
     ['hen', `(() => { const g = ${G}, b = g.data.birds.find(x => x.pers === 'glutton') || g.data.birds[1]; ${U}.birdCard(b); })()`],
     ['rooster', `${U}.birdCard(${G}.data.birds.find(x => x.sex === 'r'))`],
+    ['henbest', `(() => { const g = ${G}, b = g.data.birds.find(x => x.sex === 'h'); const was = b.trust; b.trust = 15; b.tk = 1; ${U}.birdCard(b); b.trust = was; delete b.tk; })()`],      // (a best friend: her tricks, 28 Nov 2026)
     ['chick', `(() => { const g = ${G}, c = g.data.coops[0], m = g.data.birds.find(x => x.sex === 'h'); ${U}.chickCard('Nutmeg', c, m, 5400e3, null); })()`],
     ['young', `(() => { const g = ${G}, c = g.data.coops[0], m = g.data.birds.find(x => x.sex === 'h'); ${U}.youngCard('Nutmeg', 'h', c, m, 5400e3, null); })()`],
     ['coop', `${U}.coopCard(${G}.data.coops[0], () => {}, () => {})`],

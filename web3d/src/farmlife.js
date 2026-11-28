@@ -37,12 +37,13 @@ export const FARMER_TEXT = register('say', {
   wormsH: ['Thank you, my lovely!', 'Merci, ma belle !'], wormsR: ['Thanks, old chap!', 'Merci, mon brave !'],      // (worms from a hen or a rooster)
   found: ['There you are!', 'Te voilà, toi !'], homego: ['Home you go!', 'Allez, à la maison !'],      // (a hen out, brought home: main.js farm moments)
   caught: ['Caught you, little thief!', 'Je te tiens, petite voleuse !'], chase: ['Come back here!', 'Reviens ici !'],      // (the orchard's apple thief, chased and caught: 24 Nov 2026)
-  visit: ['Here you are!', 'Et voilà !'],      // (a visitor at the stall, given what she'd like: main.js farm moments)
+  visit: ['Here you are!', 'Et voilà !'],
+  follow: ['Follow me!', 'Suis-moi !'], hop: ['Up you come!', 'Hop, dans mes bras !'], come: ['Come here!', 'Viens ici !'], clever: ['Clever bird!', 'Bravo !'],      // (tricks with trust, 28 Nov 2026)      // (a visitor at the stall, given what she'd like: main.js farm moments)
   fishgot: ['Got one!', 'Attrapé !'], fishnew: ['A new fish!', 'Un nouveau poisson !'], fishbig: ['What a beauty!', 'Quelle beauté !'],      // (fishing: fishing.js)
   role: { m: ['farmer', 'fermier'], f: ['farmer', 'fermière'] },
 });
 const OUT_AT = 6.4, IN_AT = 22.6, TORCH_AT = 21.2;       // (out of the house, in for the night, the torch lit: hours)
-const SPEED = { walk: 1.0, hurry: 1.45, run: 2.15, dash: 3.2, sprint: 4.6 };      // (dash: to a job he's been asked for)
+const SPEED = { walk: 1.0, hurry: 1.45, run: 2.15, dash: 3.2, sprint: 4.6, lead: 0.36 };      // (lead: slowly round the yard, a hen following him: tricks, 28 Nov 2026)      // (dash: to a job he's been asked for)
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -290,8 +291,9 @@ export class FarmLife {
   // out after Rusty)
   visitPen(P, kind, hen, n) {
     if (!P || this.home || this.running) return false;
-    const t = this.penTask(P, kind, hen, n); t.job = { kind, hen, plot: P.plot };
-    if ((kind === 'cuddle' || kind === 'worms') && P.reserve) P.reserve(hen);
+    const trick = kind === 'follow' || kind === 'hop' || kind === 'come';
+    const t = this.penTask(P, kind, hen, n); t.job = { kind: trick ? 'trick' : kind, hen, plot: P.plot };
+    if ((kind === 'cuddle' || kind === 'worms' || trick) && P.reserve) P.reserve(hen);
     if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = t; else this.task = t;
     return true;
   }
@@ -347,6 +349,49 @@ export class FarmLife {
         ]) : null,
         () => { P.wormsDone(hen); P.letGo(hen); return null; },
         TK.act('up', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; }));
+    } else if (kind === 'follow' || kind === 'hop' || kind === 'come') {
+      // tricks with trust (28 Nov 2026, Audrey's pick, drawn first): Follow me: she comes, then follows him round her yard
+      // as he walks slowly, back to where they started, a stroke; Hop up: crouched, his hands held out low, she hops up into
+      // them with a flap and he stands with her in his arms; Come here: at the back of the yard, facing you, he calls and waves,
+      // she runs over to him, a stroke. "Clever bird!", hearts. (P.followLoop, follow: main.js penSpec)
+      let ready = null, heart = 0.3;
+      const sm = u => u * u * (3 - 2 * u), step = (a, b, u) => Math.max(0, Math.min(1, (u - a) / (b - a)));
+      const stroke = secs => TK.act('stroke', secs, (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; W.look = [0, -0.4]; if (u > heart) { heart += 0.5; P.heart(hen); } });
+      let call = null;      // (how she's called: asked again a moment later while she's busy, laying say, for up to 6 s)
+      const wait = (pose, max) => ({ name: 'wait', t: 0, again: 0, run(Lf, dt) { this.t += dt; const W = Lf.want; W.pose = pose; W.face = 'happy'; W.look = [0, -0.4];
+        if (!ready && call && this.t < 6) { if ((this.again -= dt) <= 0) { this.again = 0.5; ready = call(); } return false; }
+        return !ready || ready() || this.t > max; } });
+      const there = () => ready && ready();
+      if (kind === 'come') {
+        L.push(() => TK.seq('come', [TK.walk(P.around ? P.around([P.crouchAt]) : [P.crouchAt]), TK.face(P.toHen), TK.say('come'), TK.act('beckon', 1.3, STAND.wave), () => { call = () => { const r = P.callHen(hen, false); if (r) hen.pace = 2.5; return r; }; ready = call(); return null; }]),      // (from the back of the yard, facing you: she runs over)
+          wait('turn', 15),
+          () => there() ? TK.seq('praise', [TK.act('crouch', 0.7, W => { W.pose = 'pet'; W.face = 'happy'; }), stroke(2.4), TK.say('clever'), TK.act('happy', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; })]) : null);
+      } else if (kind === 'follow') {
+        let loop = null;
+        L.push(() => TK.seq('come', [TK.walk(P.around ? P.around([P.crouchAt]) : [P.crouchAt]), TK.face(P.toHen)]),
+          () => { call = () => P.callHen(hen, false); ready = call(); return null; },
+          wait('turn', 15),
+          () => { if (!there()) return null; loop = P.followLoop ? P.followLoop() : null; if (!loop) return null;
+            return TK.seq('lead', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }), () => { P.follow(hen, true); return null; },
+              TK.walk(loop, 'lead'), () => { P.follow(hen, false); return null; }, TK.face(P.toHen), wait('turn', 6),
+              TK.act('crouch', 0.7, W => { W.pose = 'pet'; W.face = 'happy'; }), stroke(2.0), TK.say('clever'), TK.act('happy', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; })]); },
+          () => { if (P.follow) P.follow(hen, false); return null; });
+      } else {
+        L.push(() => TK.seq('come', [TK.walk(P.around ? P.around([P.crouchAt]) : [P.crouchAt]), TK.face(P.toHen)]),
+          TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; }),
+          () => { call = () => P.callHen(hen, false); ready = call(); return null; },
+          wait('pet', 15),
+          () => there() ? TK.seq('hopup', [
+            TK.act('hands', 0.5, W => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; }), TK.say('hop'),
+            TK.act('hop', 0.75, (W, u, Lf) => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; if (P.lift) P.lift(hen, 0.32 * sm(step(0.1, 1, u)), Lf, true); }),
+            TK.act('rise', 1.0, (W, u, Lf) => { W.pose = 'cuddle'; W.face = 'happy'; if (P.lift) P.lift(hen, 0.32 + 0.68 * sm(step(0, 0.85, u)), Lf); }),
+            TK.act('hug', 3.0, (W, u, Lf) => { W.pose = 'cuddle'; W.face = 'cuddle'; W.hug = u; W.hugK = 0; if (P.lift) P.lift(hen, 1, Lf); if (u > heart) { heart += 0.55; P.heart(hen); } }),
+            TK.say('clever'),
+            TK.act('lower', 1.1, (W, u, Lf) => { W.pose = u < 0.35 ? 'cuddle' : 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; if (P.lift) P.lift(hen, 1 - sm(step(0.2, 0.95, u)), Lf); }),
+            () => { if (P.lift) P.lift(hen, 0, null); return null; },
+          ]) : null);
+      }
+      L.push(() => { P.letGo(hen); return null; }, TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }));
     } else {
       // a proper cuddle (Audrey, 25 Oct: "Could you do a proper cuddle?"): a crouch, she hurries over and settles in front of
       // him; he scoops her up in both hands and stands with her held against his chest, stroking her back and swaying a

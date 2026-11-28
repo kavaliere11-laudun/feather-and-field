@@ -641,7 +641,7 @@ async function start() {
     retireOldCache();
     loading.querySelector('.msg').textContent = game.t('loading');
     turnSideways();
-    gameUI = new GameUI(game, { version: VERSION, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: () => shopSheet(), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
+    gameUI = new GameUI(game, { version: VERSION, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: () => shopSheet(), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
     // (a new farm: grandma's story, then who's farming, while the farm loads; automated checks skip the story unless ?story)
     if (!game.data) welcome = (!navigator.webdriver || params.has('story') ? gameUI.story() : Promise.resolve()).then(() => gameUI.welcome());
   }
@@ -3104,6 +3104,20 @@ function penSpec(plot, spotsOnly = false) {      // (spotsOnly: just where he go
         ? () => !b.cuddle || (b.cuddle.ready && Math.hypot(b.root.position.x - at[0], b.root.position.z - at[1]) < 0.16) : null;      // (there in front of him: only then is she picked up)
     },
     noLift(b) { return !!(b && b.train); },      // (the peacock: stroked where he stands, not picked up)
+    // tricks with trust (28 Nov 2026; farmlife.js): Follow me: his way round the yard and back, and her following (behind him: Bird)
+    followLoop() {      // (round the open part of the yard: two spots far apart in it, clear of what's in it, the far one first; then back to where he started)
+      if (DK || plot.callPen) return null;
+      const Yd = PEN.yard, mine = [plot.fb, plot.pb], ok = q => q[0] > Yd.min[0] + 0.22 && q[0] < Yd.max[0] - 0.22 && q[1] > Yd.min[2] + 0.05 && q[1] < Yd.max[2] - 0.2
+        && !PEN.obstacles.some(o => Math.hypot(q[0] - o[0], q[1] - o[2]) < o[3] + 0.14) && !(plot.block || []).some(o => !mine.includes(o) && Math.hypot(q[0] - o[0], q[1] - o[1]) < o[2] + 0.14);
+      const grid = []; for (let x = Yd.min[0] + 0.25; x < Yd.max[0] - 0.2; x += 0.15) for (let z = Yd.min[2] + 0.1; z < Yd.max[2] - 0.2; z += 0.15) if (ok([x, z])) grid.push([x, z]);
+      if (grid.length < 2) return null;
+      const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const p1 = grid.reduce((a, q) => d(q, CB) > d(a, CB) ? q : a), p2 = grid.reduce((a, q) => Math.min(d(q, CB), d(q, p1)) > Math.min(d(a, CB), d(a, p1)) ? q : a);
+      if (d(p1, CB) < 0.5) return null;
+      const world = [p1, ...(Math.min(d(p2, CB), d(p2, p1)) > 0.35 ? [p2] : []), CB].map(q => W(q[0], q[1]));
+      return P.around ? P.around(world) : world;
+    },
+    follow(b, on) { const C = b && b.cuddle; if (!C) return; if (on) { C.home = { spot: C.spot, face: C.face }; C.follow = true; } else if (C.follow) { C.follow = false; if (C.home) { C.spot = C.home.spot; C.face = C.home.face; } } },
     // where the farmer crouches, facing h (world), for his right hand to rest on the peacock's back (his 'petTall' pose: the
     // hand HAND ahead of him and to his right; on the back BACK behind where he stands, a little to the farmer's side)
     handSpot(b, h) {
@@ -3172,7 +3186,7 @@ function penSpec(plot, spotsOnly = false) {      // (spotsOnly: just where he go
     letGo(b) { if (b && b.isGoose) { b.pen.release(b); return; } if (b) { b.called = false; if (b.cuddle) { b.cuddle.carry = null; b.cuddle.done = true; } b.shadowY = undefined; b.root.position.y = 0.015; if (b.rig.shut) b.rig.sleepy(false); } },
     // lifted k of the way from where she settled (0) into his arms (1): in front of his chest, across his arms with her head
     // to his left, sitting, her eyes shut once she's up; her shadow stays on the ground
-    lift(b, k, Lf) {
+    lift(b, k, Lf, hop) {      // (hop: Hop up, she hops up into his hands, a flap and a higher arc: tricks)
       const C = b.cuddle; if (!C) return;
       if (!Lf || k <= 0) { C.carry = null; b.shadowY = undefined; if (!b.isGoose) { b.root.position.y = 0.015; if (b.rig.shut) b.rig.sleepy(false); } else if (C.from) { b.pos.x = C.from.x; b.pos.z = C.from.z; } return; }
       // (20 Nov 2026, Audrey: "Clipping while holding the hen": she sits on his forearms, both under her (the cuddle pose),
@@ -3181,8 +3195,8 @@ function penSpec(plot, spotsOnly = false) {      // (spotsOnly: just where he go
       const hold = v.set((wl.x + wr.x) / 2 + Math.sin(h) * STRAY_SEAT[1], Math.max(wl.y, wr.y) + STRAY_SEAT[0], (wl.z + wr.z) / 2 + Math.cos(h) * STRAY_SEAT[1]).applyMatrix4(inv);
       const ground = C.from || (C.from = { x: b.root.position.x, z: b.root.position.z, yaw: b.root.rotation.y });
       const ry = (h + Math.PI / 2) - plot.group.rotation.y, dy = Math.atan2(Math.sin(ry - ground.yaw), Math.cos(ry - ground.yaw));
-      const arc = Math.sin(k * Math.PI) * 0.06;
-      C.carry = { k, x: ground.x + (hold.x - ground.x) * k, y: 0.015 + (hold.y - 0.015) * k + arc, z: ground.z + (hold.z - ground.z) * k, yaw: ground.yaw + dy * Math.min(1, k * 1.4) };
+      const arc = hop ? Math.sin(Math.min(1, k / 0.32) * Math.PI) * 0.2 : Math.sin(k * Math.PI) * 0.06;
+      C.carry = { k, x: ground.x + (hold.x - ground.x) * k, y: 0.015 + (hold.y - 0.015) * k + arc, z: ground.z + (hold.z - ground.z) * k, yaw: ground.yaw + dy * Math.min(1, k * 1.4), flap: hop && k < 0.31 ? 1 : 0 };
       b.shadowY = 0.015;
       if (!b.isGoose) b.rig.sleepy(k > 0.9); else C.carry.y -= 0.05;      // (a call duck: her eyes shut by her own pose; held a little lower, she's smaller)
     },
@@ -4464,17 +4478,19 @@ class Bird {
       if (act.type === 'cuddle') {                 // settled in front of the farmer, facing him, till he's done (greeting him at the fence: standing)
         const C = this.cuddle, G = C && C.greet; sitGoal = G || (C && C.dig) || this.train ? 0 : 1;      // (the peacock stands to be stroked)
         if (C && !C.done) {
+          if (C.follow && this.plot.farmer) { const F = this.plot.farmer, d = F.dir || 0; C.spot = [F.x - Math.sin(d) * 0.45, F.z - Math.cos(d) * 0.45]; C.face = Math.atan2(F.x - C.spot[0], F.z - C.spot[1]); }      // (Follow me: half a metre behind him, wherever he goes: tricks)
           const p = this.root.position, off = G || C.carry ? 0 : Math.hypot(C.spot[0] - p.x, C.spot[1] - p.z);
-          if (C.carry) { const K = C.carry; p.set(K.x, K.y, K.z); this.root.rotation.y = K.yaw; }      // (in his arms, or on the way up or down)
+          if (C.carry) { const K = C.carry; p.set(K.x, K.y, K.z); this.root.rotation.y = K.yaw; if (K.flap) { flap = 1; sitGoal = 0; } }      // (in his arms, or on the way up or down; hopping up: wings going)
           else if (C.hop) {                        // (no way through on foot: a flutter over to him, wings going)
             const H = C.hop, u = Math.min(1, (H.t += dt) / 0.75), e = u * u * (3 - 2 * u);
             p.x = H.from[0] + (C.spot[0] - H.from[0]) * e; p.z = H.from[1] + (C.spot[1] - H.from[1]) * e; p.y = 0.015 + Math.sin(u * Math.PI) * 0.26;
             this.root.rotation.y = Math.atan2(C.spot[0] - H.from[0], C.spot[1] - H.from[1]); flap = 1; sitGoal = 0; this.shadowY = 0.015;
             if (u >= 1) { C.hop = null; p.y = 0.015; this.shadowY = undefined; }
-          } else if (off > 0.06) {                 // (not quite there yet: the last little steps up to him)
-            const r = this.stepToward(C.spot[0], C.spot[1], dt, 0.8, !(C.stuck > 1.2)); walking = r.walking; C.stuck = r.blocked || C.stuck > 1.2 ? (C.stuck || 0) + dt : 0; sitGoal = 0;
+          } else if (off > 0.06) {                 // (not quite there yet: the last little steps up to him; following him: keeping up)
+            const r = this.stepToward(C.spot[0], C.spot[1], dt, C.follow ? 1.8 : 0.8, !(C.stuck > 1.2)); walking = r.walking; C.stuck = r.blocked || C.stuck > 1.2 ? (C.stuck || 0) + dt : 0; sitGoal = 0;
             if (C.stuck > 2.2 && !G) { C.hop = { t: 0, from: [p.x, p.z] }; C.stuck = 0; C.hopped = (C.hopped || 0) + 1; }      // (stuck behind him or something: hop it)
           } else this.turnTo(C.face, dt);
+          if (C.follow) sitGoal = 0;                  // (following him: on her feet)
           C.ready = off < 0.12; if (G) { if (!G.t) heartOver(this); G.t += dt; if (G.t > 2.6) C.done = true; }
           if (C.dig && !C.carry) {                 // (worms for him, penSpec dig: two kicks back, head down to peck one up, head up with it)
             const t = C.dig.t;
@@ -5284,7 +5300,7 @@ function tickJobs() {
   const q = JOBQ.shift(); JOBQ.running = true; JOBQ.after = performance.now() + 400;
   try { q.run(); } catch (e) { console.error(e); } finally { JOBQ.running = false; }
 }
-const BUSY = { text: '', kinds: ['cuddle', 'worms', 'fill', 'treat', 'fish', 'geese', 'sow', 'harvest', 'honey', 'garden', 'order', 'cheer', 'fox', 'work', 'stray'] };
+const BUSY = { text: '', kinds: ['trick', 'cuddle', 'worms', 'fill', 'treat', 'fish', 'geese', 'sow', 'harvest', 'honey', 'garden', 'order', 'cheer', 'fox', 'work', 'stray'] };
 // the cards with a job's buttons, opened again when he's busy or free (their buttons waiting, or back)
 function tickBusy() {
   tickJobs();
@@ -5303,6 +5319,24 @@ function tickBusy() {
 }
 let DOCK_WATER = 'pond', FEEDER_PLOT = null, TREAT_COOP = null;
 let CATCH_DUE = false;      // (a trip over with fish in the keep net: its card as soon as no other is open)
+// tricks with trust (28 Nov 2026): from her card; the farmer comes and does it with her (busy: on his list); the first time
+// each, learned (its XP, said)
+function gameTrick(id, trick) {
+  if (farmerAsleep()) return null;
+  const gb = game.bird(id), T = gb && game.tricksOf(gb).find(t => t.id === trick); if (!T || !T.open) return null;
+  gameUI.close(); holdBird(null);
+  const go = () => {
+    const b = birdOf(id);
+    if (!b || !farmLife || farmLife.home || farmLife.running || b.busy() || b.nightNow(0.3)) { if (b) heartsOver(b, 1); return; }
+    const P = penSpec(b.plot);
+    if (P && farmLife.visitPen(P, trick, b)) wake(1500); else heartsOver(b, 1);
+  };
+  const later = jobGate('trick', 'trick:' + id, gb.name, go);
+  if (!later) go();
+  const r = game.trickDone(id, trick);
+  if (r && r.learned) { (later ? hintNext : hint)(game.t('trick_new', { name: gb.name, trick: game.t('trick_' + trick), xp: r.xp })); gameUI.refresh(); gameUI.bumpCoins(); }
+  return r;
+}
 function gameWorms(id) {
   if (farmerAsleep()) return null;
   const busyNow = !!farmerJob() || JOBQ.length > 0;      // (10 Nov 2026, Audrey: "It should let me validate the action cuddle instead of just saying it's on the list that's confusing. Same for all CTa": accepted at once; the farmer busy: counted now, hearts over the bird, no visit)
@@ -11583,7 +11617,8 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
-  eggNews: r => eggNews(r),      // (tests: what's said for a breed's first egg or a rare find)      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
+  eggNews: r => eggNews(r),
+      // (tests: what's said for a breed's first egg or a rare find)      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
   notes: () => notes,                                       // (the store app's reminders: notetest.mjs)
   ads: () => ads && { on: ads.on, left: ads.left(), privacy: ads.privacy, busy: ads.busy },
   age: () => age && { band: age.band(), st: age.st, api: age.api },

@@ -306,6 +306,7 @@ export const TEXT = {
     // the daily egg hunt (7 Nov 2026)
     bk_title: 'Mrs Potts’ basket', bk_text: 'Mrs Potts left a basket by your stall: “A little something for you, dear!”', bk_day: 'Day {n}', bk_take: 'Take {what}', bk_note: 'One basket each day you play. Missed a day? The next one waits for you.', bk_got: '🧺 From Mrs Potts: {what}', bk_t_gold: 'Golden egg', bk_w_coins: '{n} coins', bk_w_worms: '{n} worms', bk_w_carrot: '{n} carrots', bk_w_straw: '{n} strawberries', bk_w_grain: 'a sack of grain (+{n})', bk_w_gold: 'a golden egg (+{n} coins)',
     book_tab_eggs: 'Eggs', eggs_hens: 'Your hens’ eggs · {n} of {all}', eggs_rare: 'Rare finds · {n} of {all}', eggs_rare_note: 'Now and then a rare egg turns up in a nest.', eggs_keep: 'Every egg you find counts towards two milestones, with keepsakes for your shelf.', egg_new: '🥚 New in your egg collection: {breed} · {egg}', rare_found: '✨ {hen} laid {what}! +{c} coins', rare_found_new: '✨ {hen} laid {what}! +{c} coins · new in your egg collection', rare_sp: 'Speckled', rare_dy: 'Double yolk', rare_fy: 'Fairy egg', rare_gold: 'Golden', rare_apple: 'Apple egg', rare_ht: 'Heart egg', rare_sp_a: 'a speckled egg', rare_dy_a: 'a double-yolk egg', rare_fy_a: 'a tiny fairy egg', rare_ht_a: 'a heart egg', rare_sp_d: 'Now and then from the brown-egg breeds', rare_dy_d: 'Two yolks in one big egg', rare_fy_d: 'A tiny egg, most often a young hen’s first', rare_gold_d: 'Found in the daily egg hunt', rare_apple_d: 'From the apple tree of a Glutton hen', rare_ht_d: 'Now and then from a best friend', mile_eggbook: 'Egg collector', mile_eggbook_d: 'Breeds’ eggs in your collection', mile_rarefind: 'Rare finds', mile_rarefind_d: 'Kinds of rare egg found',
+    tricks_t: 'Tricks', trick_follow: 'Follow me', trick_follow_d: 'Follows {farmer} round the yard', trick_hop: 'Hop up', trick_hop_d: 'Hops up onto {farmer}’s arms', trick_come: 'Come here', trick_come_d: 'Runs over when {farmer} calls', trick_try: 'Try it', trick_lock: '🔒 {level}', trick_new: '🎓 {name} has learned a new trick: {trick}! +{xp} XP', trick_well: '{name}: {trick} ✓', busy_trick: '{farmer} is doing a trick with {name}.', next_trick: 'a trick with {name}',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -697,6 +698,7 @@ export const TEXT = {
     // la chasse à l’œuf du jour (7 nov. 2026)
     bk_title: 'Le panier de Mme Potts', bk_text: 'Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! »', bk_day: 'Jour {n}', bk_take: 'Prendre {what}', bk_note: 'Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.', bk_got: '🧺 De la part de Mme Potts : {what}', bk_t_gold: 'Œuf d’or', bk_w_coins: '{n} pièces', bk_w_worms: '{n} vers', bk_w_carrot: '{n} carottes', bk_w_straw: '{n} fraises', bk_w_grain: 'un sac de grain (+{n})', bk_w_gold: 'un œuf d’or (+{n} pièces)',
     book_tab_eggs: 'Œufs', eggs_hens: 'Les œufs de vos poules · {n} sur {all}', eggs_rare: 'Trouvailles rares · {n} sur {all}', eggs_rare_note: 'De temps en temps, un œuf rare apparaît dans un nid.', eggs_keep: 'Chaque œuf trouvé compte pour deux objectifs, avec des souvenirs pour votre étagère.', egg_new: '🥚 Nouveau dans votre collection d’œufs : {breed} · {egg}', rare_found: '✨ {hen} a pondu {what} ! +{c} pièces', rare_found_new: '✨ {hen} a pondu {what} ! +{c} pièces · nouveau dans votre collection', rare_sp: 'Tacheté', rare_dy: 'Double jaune', rare_fy: 'Œuf de fée', rare_gold: 'Œuf d’or', rare_apple: 'Œuf du pommier', rare_ht: 'Œuf cœur', rare_sp_a: 'un œuf tacheté', rare_dy_a: 'un œuf à double jaune', rare_fy_a: 'un minuscule œuf de fée', rare_ht_a: 'un œuf cœur', rare_sp_d: 'De temps en temps, chez les races aux œufs bruns', rare_dy_d: 'Deux jaunes dans un gros œuf', rare_fy_d: 'Un tout petit œuf, souvent le premier d’une jeune poule', rare_gold_d: 'Trouvé lors de la chasse à l’œuf du jour', rare_apple_d: 'Du pommier d’une poule gourmande', rare_ht_d: 'De temps en temps, chez une meilleure amie', mile_eggbook: 'Collection d’œufs', mile_eggbook_d: 'Œufs de races dans votre collection', mile_rarefind: 'Trouvailles rares', mile_rarefind_d: 'Sortes d’œufs rares trouvées',
+    tricks_t: 'Tours', trick_follow: 'Suis-moi', trick_follow_d: 'Suit {farmer} dans l’enclos', trick_hop: 'Hop, dans les bras', trick_hop_d: 'Saute dans les bras de {farmer}', trick_come: 'Viens ici', trick_come_d: 'Accourt quand {farmer} appelle', trick_try: 'Essayer', trick_lock: '🔒 {level}', trick_new: '🎓 {name} a appris un nouveau tour : {trick} ! +{xp} XP', trick_well: '{name} : {trick} ✓', busy_trick: '{farmer} fait un tour avec {name}.', next_trick: 'un tour avec {name}',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -943,6 +945,12 @@ const PEAHEN_NAMES = ['Saffron', 'Jasmine', 'Opal', 'Lotus', 'Indigo', 'Amber', 
 const PEACOCK_NAMES = ['Raja', 'Augustus', 'Sapphire', 'Peregrine', 'Kingsley', 'Monsoon', 'Caspian'];      // (the peafowl's)
 const ROO_NAMES = ['Rupert', 'Albert', 'Barnaby', 'Chester', 'Percy', 'Reginald', 'Gus', 'Hamish', 'Basil', 'Monty', 'Fergus'];
 const FARMER_DEFAULT = register('farmer', { m: ['Arthur', 'Arthur'], f: ['Rosie', 'Rose'] });
+// Tricks with trust (28 Nov 2026, Audrey's pick from the ideas to bring players back, drawn first, "Yes, as drawn"): a
+// chicken who trusts the farmer learns tricks, done on the farm from her card: Follow me (Trusting: she follows him round
+// her yard), Hop up and Come here (Best friend: she hops up onto his arms; she runs over when he calls her). The first time
+// each: learned, a little XP; after, for the fun of it. Saved on the bird as tk, a bit for each, checked against her trust
+export const TRICKS = { follow: { e: '🐾', trust: 2, xp: 10 }, hop: { e: '💪', trust: 3, xp: 15 }, come: { e: '📣', trust: 3, xp: 15 } };
+export const TRICK_IDS = Object.keys(TRICKS);
 export const TRUST_AT = [0, 3, 8, 15];                 // cuddles for Shy, Friendly, Trusting, Best friend
 // experience (release 1 step 7): 100 a star, up to 5; it comes with time on the farm (a little each day, up to two and a
 // half stars' worth), cuddles (each one that counts while trust is still growing) and raising chicks (the mum more than
@@ -1623,6 +1631,8 @@ export function checkFarm(d, now = Date.now()) {
     if (sex === 'h') nb.laid = int(b.laid, 0, now, now);          // (when she last laid, or was due to: never ahead of now)
     nb.happy = int(b.happy, 0, now + HAPPY_MS, 0);                     // (happy after a cuddle till then: at most 6 hours on)
     if (typeof b.worm === 'string' && /^\d{8}$/.test(b.worm) && b.worm <= dayKey(now + TZ_SLACK)) nb.worm = b.worm;      // (the day she last found worms for the farmer: never ahead of today)
+    { const lv = TRUST_AT.filter(n => nb.trust >= n).length - 1, ok = TRICK_IDS.reduce((m, id, i) => m | (lv >= TRICKS[id].trust ? 1 << i : 0), 0), tk = int(b.tk, 0, 7, 0) & ok;      // (tricks learned: only those her trust allows; a chicken's)
+      if (tk && !kindOf(coop.breed)) nb.tk = tk; }
     // her rosettes (1st, 2nd, 3rd at the Village, County and National): a show a day at most since she came
     const most = Math.floor((now - nb.since) / DAY_MS) + 1, ros = Array.isArray(b.ros) && b.ros.length === 9 && b.ros.every(n => Number.isInteger(n) && n >= 0) ? b.ros : null;
     nb.ros = ros && ros.reduce((a, n) => a + n, 0) <= most ? ros.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -2057,6 +2067,14 @@ export class Game {
   expOf(b, now = Date.now()) { return b.exp + Math.min(EXP_TIME_MAX, Math.floor(Math.max(0, now - b.since) / DAY_MS) * EXP_DAY); }
   stars(b, now = Date.now()) { return Math.min(MAX_STARS, Math.floor(this.expOf(b, now) / 100)); }
   starPart(b, now = Date.now()) { return this.stars(b, now) >= MAX_STARS ? 1 : (this.expOf(b, now) % 100) / 100; }      // (on the way to the next star)
+  // ---- tricks with trust: hers (a chicken's), each open or not, learned or not; done (the first time: learned, its XP)
+  tricksOf(b) { if (!b || kindOf(b.breed)) return []; const lv = this.trustLevel(b); return TRICK_IDS.map((id, i) => ({ id, ...TRICKS[id], open: lv >= TRICKS[id].trust, learned: !!((b.tk || 0) & (1 << i)) })); }
+  trickDone(id, trick) {
+    const b = this.bird(id), i = TRICK_IDS.indexOf(trick), T = this.tricksOf(b)[i]; if (!T || !T.open) return null;
+    if (T.learned) return { learned: false, xp: 0 };
+    b.tk = (b.tk || 0) | (1 << i); this.data.xp += T.xp; this.save();
+    return { learned: true, xp: T.xp };
+  }
   happyLeft(b, now = Date.now()) { return Math.max(0, (b.happy || 0) - now); }
   // ---- shows (release 1 step 9): the shows open now, a show's name, who may enter, a bird's score and chance; entering;
   // the judging (showTick, at 7:00 the next morning, whenever the farm next looks)

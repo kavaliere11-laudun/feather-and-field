@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -461,6 +461,20 @@ export class GameUI {
     tc.append(el('p', 'gnote', this.t('trust_body')));
     if (g.fishOpen('pond')) tc.append(el('p', 'gnote', this.t('worms_how')));
     body.append(tc);
+    // tricks with trust (28 Nov 2026, "Yes, as drawn"): each with what it is; Try it once her trust allows (by day: h.trick,
+    // main.js), else the trust it needs; a tick once learned
+    const TK = g.tricksOf(b);
+    if (TK.length) {
+      const kc = el('div', 'gcard gtricks'), kh = el('div', 'gcard-h'); kh.append(el('span', 'gemoji', '🎓'), el('span', 'gcard-t', this.t('tricks_t'))); kc.append(kh);
+      for (const T of TK) {
+        const row = el('div', 'gtrick'), t = el('div', 'gtrick-t'), nm = el('p', 'gtrick-n', T.e + ' ' + this.t('trick_' + T.id) + (T.learned ? ' ✓' : ''));
+        t.append(nm, el('p', 'gnote', this.t('trick_' + T.id + '_d', { farmer }))); row.append(t); row.dataset.trick = T.id;
+        if (!T.open) row.append(el('span', 'gtrick-lock', this.t('trick_lock', { level: this.t('trust_lv' + T.trust) })));
+        else if (state !== 'night') { const go = el('button', 'gbtn gsmallbtn', this.t('trick_try')); go.type = 'button'; go.dataset.try = T.id; go.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T.id); }); row.append(go); }
+        kc.append(row);
+      }
+      body.append(kc);
+    }
     // shows: her rosettes (by show and place), a champion, the show she's entered in
     const sc = el('div', 'gcard'), ros = g.rosettesOf(b), ent = g.showOf(b.id);
     sc.append(el('div', 'glabel', this.t('rosettes')));
