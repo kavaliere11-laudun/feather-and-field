@@ -1038,7 +1038,8 @@ export class GameUI {
       c.dataset.rare = line; img.alt = name; img.decoding = 'async'; img.src = 'book/' + line + '.webp' + (this.o.bust || ''); pic.append(img);
       side.append(el('p', 'gtext gtheme-n', name));
       const pr = PAY ? PAY.price('trio:' + line) : this.money(RARE_PRICE);
-      if (pg.found) side.append(el('p', 'gcoop-fx', '✓ ' + this.t('shelf_had')));
+      if (g.coopFree(line)) { const go = el('button', 'gbtn gsmallbtn', this.t('place_btn')); go.type = 'button'; go.dataset.place = line; go.addEventListener('click', () => h.place && h.place(line)); side.append(go); }      // (bought, its Pagoda not down yet: put it down from here, Audrey 29 Nov 2026)
+      else if (pg.found) side.append(el('p', 'gcoop-fx', '✓ ' + this.t('shelf_had')));
       else if (pr) { const bs = el('div', 'gtheme-b'), go = el('button', 'gbtn gsmallbtn gpay giap-adopt', pr); go.type = 'button'; go.dataset.adopt = line; go.setAttribute('aria-label', this.dt('adopt', { p: pr }));
         go.addEventListener('click', () => this.payFor('trio:' + line, { what: name, price: RARE_PRICE, done: () => this.thanksDemo(this.dt('thanks_rare', { breed: name })) })); bs.append(go); side.append(bs); }
       c.append(pic, side); tiles.append(c);
@@ -1165,10 +1166,14 @@ export class GameUI {
     }
     b.append(list);
     if (g.data.shelves) b.append(el('p', 'gnote gcenter', this.t('pantry_big_on')));
-    else if (IAP_DEMO || (this.payOn() && this.o.pay.price('shelves'))) {
-      const card = el('div', 'gcard giap'), go = el('button', 'gbtn gsmallbtn gpay', this.t('pantry_big_t') + ' · ' + (this.o.pay ? this.o.pay.price('shelves') : this.money(1.99))); go.type = 'button'; go.dataset.shelves = '1';
-      go.addEventListener('click', () => this.payFor('shelves', { what: this.t('pantry_big_t'), price: 1.99, done: () => this.thanksDemo(this.t('pantry_big_on')) }));
-      card.append(el('span', 'gcard-t', '✨ ' + this.t('pantry_big_t')), el('p', 'gnote', this.t('pantry_big_d')), go); b.append(card);
+    else if (g.shelvesForCoins()) {      // (for coins, and for money beside it where Apple's price is had: 29 Nov 2026)
+      const card = el('div', 'gcard giap'), btns = el('div', 'gtheme-b gbuy-row'), broke = g.data.coins < PANTRY.coins, bt = this.coinFill(el('button', 'gbtn gsmallbtn' + (broke ? ' galt' : '')), PANTRY.coins);
+      bt.type = 'button'; bt.disabled = broke; bt.dataset.shelvesgo = 'coins'; bt.addEventListener('click', () => { if (!bt.disabled && h.bigCoins) h.bigCoins(); }); btns.append(bt);
+      if (IAP_DEMO || (this.payOn() && this.o.pay.price('shelves'))) {
+        const go = el('button', 'gbtn gsmallbtn gpay', this.o.pay && this.o.pay.price('shelves') ? this.o.pay.price('shelves') : this.money(1.99)); go.type = 'button'; go.dataset.shelves = '1'; go.setAttribute('aria-label', this.t('pay_buy', { p: go.textContent }));
+        go.addEventListener('click', () => this.payFor('shelves', { what: this.t('pantry_big_t'), price: 1.99, done: () => this.thanksDemo(this.t('pantry_big_on')) })); btns.append(go);
+      }
+      card.append(el('span', 'gcard-t', '✨ ' + this.t('pantry_big_t')), el('p', 'gnote', this.t('pantry_big_d')), btns); b.append(card);
     }
     b.append(el('p', 'gnote gcenter', this.t('pantry_grow')));
   }

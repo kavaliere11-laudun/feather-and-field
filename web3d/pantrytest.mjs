@@ -6,7 +6,7 @@ const L = process.env.LANG || 'en', fr = L === 'fr';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: 874, height: 402 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: fr ? 'fr-FR' : 'en-GB', timezoneId: 'Europe/London' });
 ctx.setDefaultTimeout(180000); ctx.setDefaultNavigationTimeout(180000);
-await ctx.addInitScript(() => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || new Date('2026-11-09T10:00:00Z').getTime()); Date.now = () => window.__T; });
+await ctx.addInitScript(() => { window.__noRare = true; let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || new Date('2026-11-09T10:00:00Z').getTime()); Date.now = () => window.__T; });
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 let fails = 0; const ok = (m, c, d) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || d === undefined ? '' : ' · ' + JSON.stringify(d).slice(0, 700))); if (!c) fails++; };
@@ -68,6 +68,17 @@ await p.evaluate(() => { const g = window.__farm.game(); g.data.pantry = { eggs:
 await p.reload({ waitUntil: 'domcontentloaded' }); await load();
 const V = await p.evaluate(() => { const d = window.__farm.game().data; return { p: d.pantry, sh: d.shelves }; });
 ok('a save with silly pantry numbers: put right (eggs no more than a shelf can ever hold, their worth no more than eggs fetch, no negative honey, no shelves unbought)', V.p.eggs <= 200 && V.p.val <= V.p.eggs * 40 && V.p.honey === 0 && !('x' in V.p) && V.sh === undefined, V);
+// ---- the bigger shelves for coins (29 Nov 2026, Audrey: "Bigger shelves should also be bought with game money"; "5,000 coins")
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = f.xpFor(8) + 1; g.data.lvSeen = 8; g.data.coins = 4200; g.save(); f.gameUI().close(); f.pantrySheet(); }); await run(0.1);
+const B0 = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), c = S.querySelector('[data-shelvesgo="coins"]'); return { card: (S.querySelector('.giap') || {}).innerText || '', btn: c ? c.textContent : null, off: c ? c.disabled : null }; });
+ok('the Pantry: "✨ Bigger shelves" for 🪙 5,000 (short of coins: how close, no buying)', B0.btn && /5[,\s\u202f\u00a0.]?000/.test(B0.btn) && B0.off && /Bigger shelves|Étagères plus grandes/.test(B0.card), B0);
+const B1 = await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.coins = 6000; g.save(); f.pantrySheet(); const e0 = g.shelf('eggs'); document.querySelector('[data-shelvesgo="coins"]').click(); return { e0, e1: g.shelf('eggs'), coins: g.data.coins, sh: g.data.shelves, shc: g.data.shelvesC, note: document.querySelector('.gsheet:not([hidden])').innerText.includes('✓') }; });
+ok('6,000 coins: bought (5,000 taken), every shelf half as big again, "Bigger shelves: yours ✓"', B1.coins === 1000 && B1.sh === true && B1.shc === true && B1.e1 >= Math.round(B1.e0 * 1.45) && B1.note, B1);
+await p.reload({ waitUntil: 'domcontentloaded' }); await load();
+const B2 = await p.evaluate(() => { const g = window.__farm.game(); return { sh: g.data.shelves, shc: g.data.shelvesC }; });
+ok('kept over a reload (outside the app too: Apple\'s word doesn\'t take coins\' shelves away)', B2.sh === true && B2.shc === true, B2);
+const B3 = await p.evaluate(() => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)); d.xp = f.xpFor(2); const o = f.check(d); return { sh: o.shelves, shc: o.shelvesC }; });
+ok('save check: shelves bought with coins before their level: dropped', !B3.shc, B3);
 ok('no page errors', errs.length === 0, errs);
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 await b.close(); process.exit(fails ? 1 : 0);

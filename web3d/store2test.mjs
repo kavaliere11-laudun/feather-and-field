@@ -126,6 +126,14 @@ await shoot('4b_arrived_more'); await close();
 await p.evaluate(() => window.__farm.coopsSheet()); await run(0.3);
 await p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden]) .gbasket'); if (e) e.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(400);
 ok('Your coops: the basket by the fire, a tile for each colour waiting', (await p.evaluate(() => document.querySelectorAll('.gsheet:not([hidden]) .gbk-tile').length)) === 3);
+// the shop's Chickens shelf: a trio bought but its Pagoda not down yet: "Place it" there too (29 Nov 2026, Audrey: "We should also be offered here to put them in the game if they are not in already")
+await close(); await p.evaluate(() => window.__farm.deco.shop('hens')); await run(0.3);
+const shp = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) [data-rare]')].map(t => ({ l: t.dataset.rare, place: !!t.querySelector('[data-place]'), on: /✓/.test(t.innerText) })));
+ok('the shop\'s Chickens shelf: the Paint (on the farm) "✓ On your farm"; the three waiting: "Place it"', shp.find(x => x.l === 'sil_paint').on && shp.filter(x => x.l !== 'sil_paint').every(x => x.place && !x.on), shp);
+await shoot('4d_shop_place');
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-rare="sil_lav"] [data-place], .gsheet:not([hidden]) [data-rare] [data-place]').click()); await run(0.5);
+const mv = await p.evaluate(() => { const st = window.__farm.move.state(); const r = { on: !!st, kind: window.__farm.gameUI().isOpen }; window.__farm.move.cancel(); return r; });
+ok('…a tap on "Place it": the shop closes, the Pagoda to put down', mv.on && !mv.kind, mv);
 await shoot('4c_basket_tiles');
 await close(); await reload(); s = await S();
 ok('a reload: kept, nothing given twice, not flagged', s.trios.length === 4 && s.basket.length === 9 && s.rare.filter(x => /paint/.test(x)).length === 3 && !s.edited, s);

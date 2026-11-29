@@ -1249,7 +1249,7 @@ export const ordersMax = L => L >= ORDERS.more.level ? ORDERS.more.max : ORDERS.
 // new: they were sold as collected; the grain store, the vegetable basket and the fish box are its other shelves). A
 // shelf's size: its base, 5% more for each level past 5, half as much again with the bigger shelves bought. Sold from
 // there, a shelf at a time (what the open orders still want is kept unless asked); the orders take from it when they go
-export const PANTRY = { base: { eggs: 24, honey: 6, grain: 120, carrot: 30, straw: 30, pump: 10, lettuce: 30, peas: 30, corn: 16, beet: 16, sunf: 12, fish: 12 }, grow: 0.05, from: 5, bought: 1.5, price: { honey: 15, grain: 1, carrot: 3, straw: 4, pump: 18, lettuce: 2, peas: 3, corn: 8, beet: 10, sunf: 14 }, eggMax: 40 };
+export const PANTRY = { coins: 5000, coinsLv: 3, base: { eggs: 24, honey: 6, grain: 120, carrot: 30, straw: 30, pump: 10, lettuce: 30, peas: 30, corn: 16, beet: 16, sunf: 12, fish: 12 }, grow: 0.05, from: 5, bought: 1.5, price: { honey: 15, grain: 1, carrot: 3, straw: 4, pump: 18, lettuce: 2, peas: 3, corn: 8, beet: 10, sunf: 14 }, eggMax: 40 };
 export const PANTRY_IDS = ['eggs', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf', 'fish'];
 const shelfSize = (k, level, big) => Math.round(PANTRY.base[k] * (1 + PANTRY.grow * Math.max(0, pace(level) - PANTRY.from)) * (big ? PANTRY.bought : 1));      // (grows at the old road's pace: `pace`)      // (a shelf's size at a level; the save's check: no shelf holds more than its size at the save's own level)
 export const ORDER_ITEMS = ['eggs', 'fish', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf'];
@@ -1499,7 +1499,7 @@ function fits(c, r) {
 function putPaid(d, P) {
   const real = P.keys, was = (d.paid || []).slice().sort(), back = [], shelves = d.shelves === true;
   if (real.length) d.paid = real.slice(); else delete d.paid;
-  if (P.shelves) d.shelves = true; else delete d.shelves;      // (the Pantry's bigger shelves: Apple's word too)
+  if (P.shelves || d.shelvesC === true) d.shelves = true; else delete d.shelves;      // (the Pantry's bigger shelves: Apple's word too, or bought with coins: 29 Nov 2026)
   if (d.trios) { d.trios = d.trios.filter(l => P.trios.includes(l)); if (!d.trios.length) delete d.trios; }      // (a trio Apple doesn't know of: forgotten, and its free Pagoda with it; the birds a farm has stay)
   if (d.gift) { d.gift = d.gift.filter(l => (d.trios || []).includes(l)); if (!d.gift.length) delete d.gift; }
   for (const c of d.coops) if (c.theme && !(d.themes || []).includes(c.theme + '_' + baseBreed(c.breed)) && !real.includes(c.theme + '_' + baseBreed(c.breed))) { c.tier = Number.isInteger(c.tier0) ? c.tier0 : c.tier; delete c.tier0; delete c.theme; back.push(c.id); }
@@ -1785,6 +1785,7 @@ export function checkFarm(d, now = Date.now()) {
   { const pn = d.pantry && typeof d.pantry === 'object' ? d.pantry : {}, eggs = int(pn.eggs, 0, shelfSize('eggs', levelOf(out.xp), d.shelves === true), 0);
     out.pantry = { eggs, val: int(pn.val, 0, eggs * PANTRY.eggMax, 0), honey: int(pn.honey, 0, shelfSize('honey', levelOf(out.xp), d.shelves === true), 0) }; if (pn.seen === true) out.pantry.seen = true; }
   if (d.shelves === true) out.shelves = true;
+  if (d.shelvesC === true && levelOf(out.xp) >= PANTRY.coinsLv) { out.shelvesC = true; out.shelves = true; }      // (bought with coins, from their level)
   // when the farm was last open (for the welcome-back summary): never ahead of now
   out.lastSeen = Number.isFinite(d.lastSeen) && d.lastSeen > 0 ? Math.min(d.lastSeen, now) : now;
   // the first day's guide: the step reached, done or not (a farm from before it: done)
@@ -2492,6 +2493,10 @@ export class Game {
   // ---- the pantry
   pantryBag() { return this.data.pantry || (this.data.pantry = { eggs: 0, val: 0, honey: 0 }); }
   shelf(k) { return shelfSize(k, this.level, !!this.data.shelves); }
+  // the bigger shelves for coins (29 Nov 2026, Audrey: "Bigger shelves should also be bought with game money"; her price,
+  // "5,000 coins (Recommended)"), beside Apple's price: from level 3, for good
+  shelvesForCoins() { return !this.data.shelves && this.level >= PANTRY.coinsLv; }
+  buyShelves() { if (!this.shelvesForCoins() || this.data.coins < PANTRY.coins) return false; this.data.coins -= PANTRY.coins; this.data.shelvesC = true; this.data.shelves = true; this.save(); return true; }
   shelfOpen(k) { return k === 'eggs' ? true : k === 'honey' ? !!this.data.honey : k === 'grain' ? !!this.data.wheat || (this.data.grain || 0) > 0 : k === 'fish' ? this.fishOpen('pond') : this.cropOpen(k) || !!(this.data.garden && this.data.garden.veg && this.data.garden.veg[k] > 0); }
   wantedOf(k) { if (!this.ordersOpen() || !this.data.orders) return 0; return Math.min(this.storeOf(k), this.data.orders.list.reduce((a, o) => a + Math.max(0, (o.items[k] || 0) - (o.got[k] || 0)), 0)); }      // (what the open orders still want of a shelf, of what's on it)
   // what n things off a shelf fetch (the eggs: their share of what they're worth; the fish: the biggest ones, the orders taking the smallest)
@@ -2607,6 +2612,7 @@ export class Game {
   }
   rareRoll(c, n, now = Date.now(), r = Math.random) {
     const k = baseBreed(c.breed); if (kindOf(c.breed) || !EGG_LOOK[k]) return null;      // (the ducks' and the peafowl's eggs: none rare)
+    if (typeof window !== 'undefined' && window.__noRare) return null;      // (an automated check counting coins to the egg: none rare)
     const hens = this.birdsIn(c.id).filter(b => b.sex === 'h');
     const young = hens.filter(b => now - (b.since || 0) < 3 * 86400e3), friend = hens.filter(b => this.trustLevel(b) >= 3);
     for (let i = 0; i < Math.min(n, 12); i++) {
