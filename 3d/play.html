@@ -74,8 +74,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1795943868") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1795943868") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1795945711") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1795945711") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -126,7 +126,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1795943868") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1795945711") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -304,9 +304,14 @@
   .gbub.gsale { background: #fff1c2; } .gbub.gsale::after { border-top-color: #fff1c2; }
   /* (20 Nov 2026, farm moments: a hen out: her name over her, and "🐔 A hen is out!" beside the coins, a gentle pulse) */
   .gbub.gstraybub { background: #fff; font-weight: 800; } .gbub.gstraybub::after { border-top-color: #fff; }
-  .gmom { padding: 0 14px; background: #fff1c2; font-weight: 700; font-size: 14px; animation: gmomp 2.4s ease-in-out infinite; }
+  /* a moment's tag beside the coins (29 Nov 2026, Audrey: "too agressive and bad for the eyes … something soft"): it settles in
+     once, then stays still while a soft golden glow comes and goes round it (the words never move) */
+  .gmom { position: relative; padding: 0 14px; background: #fff1c2; font-weight: 700; font-size: 14px; animation: gmomin 0.7s ease-out backwards; }
+  .gmom::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; box-shadow: 0 0 12px 3px rgba(244, 180, 54, 0.55); opacity: 0; pointer-events: none; animation: gmomglow 4.2s ease-in-out 0.7s infinite; }
   .gmom[hidden] { display: none; }
-  @keyframes gmomp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes gmomin { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+  @keyframes gmomglow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .gmom, .gmom::after { animation: none; } }
   .gfloat.gpeep { font: italic 800 15px var(--display); color: #fff8d6; }      /* (a lost chick's peeps) */
   .gfloat.gworry { font: 800 20px var(--display); }      /* (its mum, worried: ❔ over her) */
   .gfloat { position: fixed; z-index: 7; left: 0; top: 0; pointer-events: none; font: 800 19px var(--display); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 8px rgba(0, 0, 0, 0.35); white-space: nowrap; }      /* (a worm caught in the rain: "🪱 +1" floats up from it) */
@@ -1091,6 +1096,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1795943868"></script>
+<script src="app.js?v=1795945711"></script>
 </body>
 </html>
