@@ -1333,8 +1333,8 @@ export class GameUI {
     const g = this.g, b = this.open('runner', '🏁 ' + this.t('fd_pick')), list = g.raceRunners().slice(0, 9), fast = list.length ? g.raceSpeed(list[0]) : 1;
     this.bird = null;
     b.append(el('p', 'gtext gfete-sub', this.t(list.length ? 'fd_pick_l' : 'fd_pick_none')));
-    b.append(el('p', 'gnote gfete-sub', '🏁 ' + this.t('fd_pick_train')));      // (training makes them faster: their card)
-    const tiles = el('div', 'gbk-tiles');
+    b.append(el('p', 'gnote gfete-sub', '🏁 ' + this.t('fd_pick_train')));      // (training makes them faster: the training ground, or their card)
+    const tiles = el('div', 'gbk-tiles gtg-tiles');      // (small tiles, as the training ground's: big pictures had the buttons below the fold on a phone, QA of 29 Nov 2026)
     for (const bd of list) {
       const t = el('div', 'gbk-tile'); t.dataset.runner = bd.id;
       const n = Math.max(1, Math.min(5, Math.round(1 + 4 * (g.raceSpeed(bd) - 0.42) / 0.36)));

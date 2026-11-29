@@ -143,7 +143,8 @@ const placeIt = async (what) => {      // (a decoration or the kennel being plac
   await click('.gmove-go'); await act(2);
   return true;
 };
-const shopTab = async (tab) => { await p.evaluate(() => window.__farm.deco.shop()); await act(0.4); if (tab !== 'decor') { await click(`.gsheet .gchip[data-tab="${tab}"]`); await act(0.3); } await once('shop:' + tab, 'shop_' + tab); };
+// (the decorations' tab clicked too since the QA of 29 Nov 2026: the shop opens on the tab it was last on)
+const shopTab = async (tab) => { await p.evaluate(() => window.__farm.deco.shop()); await act(0.4); { await click(`.gsheet .gchip[data-tab="${tab}"]`); await act(0.3); } await once('shop:' + tab, 'shop_' + tab); };
 const closeCard = () => p.evaluate(() => window.__farm.gameUI().close());
 const farmNow = () => p.evaluate(() => { const f = window.__farm, g = f.game(), d = g.data; return { coins: d.coins, level: g.level, paid: d.paid || [], trios: d.trios || [], gift: d.gift || [], shelves: !!d.shelves, birds: d.birds.length, coops: d.coops.map(c => c.breed + (c.theme ? '(' + c.theme + ')' : '') + ':' + c.tier), basket: g.basket().length, edited: !!g.edited }; });
 const moneyOpen = async (what) => {      // (the card its button is on, opened; the button's selector)

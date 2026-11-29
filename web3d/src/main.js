@@ -7854,7 +7854,8 @@ function tickUpgrade(dt) {
   }
   if (UPG.cardIn >= 0 && (UPG.cardIn -= dt) < 0 && UPG.card) {      // (another card open: a new level's, say: it waits for it, a little while)
     const c = UPG.card;
-    if ((gameUI.isOpen || MOVE.plot || DMOVE.id) && (c.wait = (c.wait || 0) + 0.5) < 45) UPG.cardIn = 0.5;
+    if (SHOWDAY) UPG.cardIn = 0.5;                          // (a show, the hen race, a training run: after it, not over it; the QA of 29 Nov 2026)
+    else if ((gameUI.isOpen || MOVE.plot || DMOVE.id) && (c.wait = (c.wait || 0) + 0.5) < 45) UPG.cardIn = 0.5;
     else { UPG.card = null; upgradedCard(c.p, c.fresh); }
   }
   const p = UPG.p; if (!p) { if (UPG.puffs.length) wake(200); return; }
@@ -7894,7 +7895,7 @@ function upgradeDone(now = false) {
 }
 // its card: the new look and what it brings; each new play thing, how the birds play with it; "Watch them play"
 function upgradedCard(p, fresh) {
-  if (!p.gc || gameUI.isOpen || MOVE.plot || DMOVE.id) return;
+  if (!p.gc || gameUI.isOpen || MOVE.plot || DMOVE.id || SHOWDAY) return;
   const kind = fresh.includes('swing') ? 'swing' : fresh.includes('xylo') ? 'xylo' : fresh.find(k => k !== 'ball') || null;
   const who = kind && !nightAt(p) ? playWho(p) : null;
   gameUI.upgradedCard(game.coop(p.gc.id), fresh, who ? () => watchPlay(p, fresh, kind) : null);
@@ -9453,7 +9454,9 @@ function startDecor(id) {
   if (!own && (isK ? !game.animalNext('dog') || game.data.coins < ANIMALS.dog.price : !game.decorNext(id) || game.data.coins < DECOR[id].price)) return false;
   gameUI.close(); holdBird(null); henOff(); tagBird = null; tag.classList.remove('on');
   let at = own && own.x !== null ? { x: own.x, z: own.z, deg: own.deg || 45 } : null;
-  if (!at) { at = decorFreeNear(id, view.target.x, view.target.z, 40, true, isW ? WHEAT_DEGS : isK ? [KENNEL_DEG] : [45], true); if (!at) { hint(game.t('dec_no_room')); return false; } }
+  if (!at) { at = decorFreeNear(id, view.target.x, view.target.z, 40, true, isW ? WHEAT_DEGS : isK ? [KENNEL_DEG] : [45], true);
+    if (!at && id === 'training_ground') at = decorFreeNear(id, view.target.x, view.target.z, 40, true, [135, 0, 90], true);      // (the training ground, long: any way round when it won't go the usual way; 29 Nov 2026 QA, no room for it at level 4)
+    if (!at) { hint(game.t('dec_no_room')); return false; } }
   DMOVE.id = id; DMOVE.buy = !own; DMOVE.from = own && own.x !== null ? { ...at } : null; DMOVE.at = { ...at }; DMOVE.moved = false; DMOVE.nav = false;
   DMOVE.item = addDecor(id, at.x, at.z, at.deg);
   decorLifeAgain(id);                                       // (its bees and birds wait till it's down)
