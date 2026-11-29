@@ -138,7 +138,7 @@ ok('closed: back to the farm, the result seen; a winner\'s sash on her', after.s
 await p.evaluate(id => window.__farm.gameUI().birdCard(window.__farm.game().bird(id)), bisId); await run(0.2);
 bc = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
 ok('her card: "🎗️ Best in show at the Sunday fête"', jd.r.p !== 1 || (fr ? /🎗️ Plus belle volaille de la fête du dimanche/ : /🎗️ Best in show at the Sunday fête/).test(bc), bc.slice(0, 260));
-await shot('13_bis_sash');
+await p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden]) .gbis'); if (e) e.scrollIntoView({ block: 'center' }); }); await shot('13_bis_sash');
 await close();
 await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
 let t3 = await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-fd="bis"]').innerText.replace(/\s+/g, ' '));
