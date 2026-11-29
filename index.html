@@ -75,8 +75,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1795970876") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1795970876") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1795990038") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1795990038") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -127,7 +127,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1795970876") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1795990038") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -394,6 +394,13 @@
   .gbk-tile .gbk-tn { margin: 0; font: 700 15px/1.2 var(--display, Fredoka), sans-serif; color: #2f3b25; }
   .gbk-tile .gbk-tb { margin: 0; }
   .gbk-tile .gbtn { margin-top: auto; width: 100%; } .gbk-tile .gbk-tb { margin-bottom: 4px; }
+  /* (the training ground's hens, 29 Nov 2026: two to a row, each her picture beside her name, her fitness and Train her; six at most, no scrolling) */
+  .gtg-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 6px; margin-top: 2px; }
+  .gtg-tiles .gbk-tile { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: center; column-gap: 8px; row-gap: 1px; padding: 5px 8px 6px; text-align: left; }
+  .gtg-tiles .gbk-tile .gbreed-i { grid-row: 1 / 4; width: 44px; height: 44px; } .gtg-tiles .gbk-tn { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
+  .gtg-tiles .gbk-tile .gbk-tb { grid-column: 2; margin: 0; } .gtg-tiles .gbolt { font-size: 12px; }
+  .gtg-tiles .gbk-tile > .gbtn, .gtg-tiles .gbk-tile > .gnote:last-child { grid-column: 2; width: 100%; margin: 2px 0 0; padding: 6px 8px; font-size: 14px; white-space: nowrap; }
+  .gtg-move { margin: 8px auto 0; display: block; width: auto; padding: 7px 22px; }
   .garr-top { display: flex; align-items: center; gap: 14px; }
   .garr-top .garr-pic { width: 110px; height: 110px; flex: none; object-fit: contain; }
   .garr-top .gtext { margin: 0; min-width: 0; }
@@ -474,6 +481,10 @@
   .gcoop-ts .gbtn { margin: 0; white-space: nowrap; } .gcoop-ts .gtheme-b { gap: 5px; } .gcoop-ts .gtheme-b .gbtn { padding: 7px 10px; font-size: 14px; } .gcoop-tile .gtheme-pic, .gcoop-tile .gtheme-pic img { width: 88px; height: 88px; } 
   .gcoop-notes { display: flex; flex-direction: column; gap: 4px; } .gcoop-notes:empty { display: none; } .gcoop-notes .gnote { margin: 0; } .gcoop-why { display: flex; align-items: center; gap: 8px; } .gcoop-why[hidden] { display: none; }
   .gcoop-extra { display: flex; flex-wrap: wrap; gap: 6px; } .gcoop-extra .gbtn { margin: 0; }
+  .gcoop-tiles:not(.gcshelf) > .gcoop-tile.gtheme-r { display: flex; } .gcoop-tiles:not(.gcshelf) > .gcoop-tile.gtheme .gcoop-ts { flex: 1 1 auto; }
+  .gcoop-tiles:not(.gcshelf) > .gcoop-tile:nth-child(2) ~ *, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:has(~ .gcoop-tile) { gap: 8px; }
+  .gcoop-tiles:not(.gcshelf) > .gcoop-tile:nth-child(2) .gtheme-pic, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:nth-child(2) .gtheme-pic img, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:has(~ .gcoop-tile) .gtheme-pic, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:has(~ .gcoop-tile) .gtheme-pic img { width: 74px; height: 74px; }      /* (two tiles side by side: smaller pictures, so a building's coins and its £ fit on one line) */
+  .gcoop-tiles:not(.gcshelf) .gtheme-b .gbtn { padding: 6px 9px; } .gcoop-ts .gtheme-b .gbtn.gpay { padding: 6px 9px; font-size: 13.5px; }      /* (a building's buttons from just after its picture: the coins, the one and the nine side by side when there's room, 29 Nov 2026) */
   .gcoop-acts.gstick .gbtn { font-size: 16px; padding: 11px 8px; flex: 1; } .gcoop-wait { flex: 1; margin: 0; align-self: center; text-align: center; font: 600 15px var(--display); color: var(--ink-2); } .gcoop-wait.ghappy { color: #d9537a; }
   @media (orientation: landscape) and (min-aspect-ratio: 5/4) { .gsheet.gcoop { width: min(580px, 68vw); top: max(12px, env(safe-area-inset-top)); max-height: calc(100% - 24px); } .gsheet.gcoop .gsheet-body { gap: 9px; } }
   .gdock-w { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .gdock-w .gtext { margin: 0; font: 600 20px var(--display); } .gdock-w .gbtn { margin: 0; white-space: nowrap; }
@@ -870,6 +881,22 @@
   .gcuddle { background: #e0566f; box-shadow: 0 4px 14px rgba(224, 86, 111, 0.35); margin-top: 0; padding: 11px 18px; }
   .gworms { margin-top: 8px; padding: 11px 18px; }
   .ghappy { color: #c4475f; }
+  /* the bird's card (29 Nov 2026, Audrey: "Too much to scroll here", her choice "Tabs"): the farmer's jobs side by side, then
+     tabs, one part at a time */
+  .gsheet.gbird .gsheet-body { gap: 6px; } .gsheet.gbird .gbirdstars { margin: 0; }
+  .gbird-tabs.gtight .gchip:not(.on) .gbt-t { display: none; } .gbird-tabs.gtight .gchip:not(.on) { flex: 0 0 auto; padding: 6px 12px; } .gbird-tabs.gtight .gchip.on { flex: 1 1 auto; }
+  @media (max-width: 760px) { .gbird-tabs .gchip:not(.on) .gbt-t { display: none; } .gbird-tabs .gchip:not(.on) { flex: 0 0 auto; padding: 6px 12px; } .gbird-tabs .gchip.on { flex: 1 1 auto; } .gsheet.gbird .gbird-acts .gbtn, .gsheet.gbird .gbird-st { font-size: 13.5px; padding: 6px 4px; white-space: normal; line-height: 1.1; text-overflow: clip; overflow-wrap: anywhere; } }      /* (a narrow card: the picked tab's words, the others their picture) */
+  @media (max-height: 390px) { .gsheet.gbird .gbirdstars { flex-wrap: nowrap; } .gsheet.gbird .gbirdstars .gstarnum { display: none; } .gsheet.gbird .gbird-pane .gtext { font-size: 13.5px; line-height: 1.25; } .gsheet.gbird .gbird-pane > p { margin: 2px 0; } .gsheet.gbird .gbird-pane .gforever, .gsheet.gbird .gbird-pane .gnote { font-size: 12.5px; } .gsheet.gbird .gsheet-body { gap: 5px; } }      /* (the smallest phones sideways: the bar alone, the words a little smaller) */
+  .gbird-acts { display: flex; gap: 6px; margin: 2px 0 2px; } .gbird-acts > * { flex: 1 1 0; min-width: 0; margin: 0; }
+  .gbird-acts .gbtn { padding: 7px 6px; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+  .gbird-st { display: flex; align-items: center; justify-content: center; padding: 7px 6px; border-radius: 999px; background: #eef1e8; font: 700 14px var(--display); color: #6d7a69; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gbird-st.ghappy { color: #c4475f; background: #fbe9ec; } .gbird-st.gfound { color: var(--meadow); background: #e5f1df; }
+  .gbird-tabs { flex-wrap: nowrap; margin: 0 0 4px; } .gbird-tabs .gchip { flex: 1 1 auto; min-width: 0; padding: 6px 6px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  .gbird-pane > p { margin: 3px 0; } .gbird-pane .gtext { font-size: 14.5px; } .gbird-pane > .gcard-h { margin: 2px 0; }
+  .gbird-trust { flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 2px; } .gbird-trust .ghearts { font-size: 15px; } .gbird-trust .gcard-t { font-size: 15.5px; } .gbird-need { margin: 0; font-size: 12.5px; }
+  .gbird-pane .gforever { margin-top: 6px; font-size: 13px; font-weight: 600; color: #7b8577; }
+  .gbird-pane .gtrick { padding: 0; gap: 8px; } .gbird-pane .gtrick-n { margin: 0; font-size: 14.5px; line-height: 1.2; } .gbird-pane .gtrick .gnote { font-size: 12px; line-height: 1.2; }
+  .gbird-pane .gtrick .gbtn { padding: 6px 12px; font-size: 14px; } .gbird-pane .gtrick-lock { font-size: 12.5px; }
   /* (more to read below: the words fade out just above the buttons kept at the bottom, or at the card's bottom edge, so it reads
      as "scroll for more", not cut off: Audrey 6 Nov, "Cut message"; gameui.js sets .gmore while there's more below) */
   .gstick::before { content: ''; position: absolute; left: -16px; right: -16px; bottom: 100%; height: 30px; pointer-events: none; opacity: 0; transition: opacity .2s;
@@ -1125,6 +1152,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1795970876"></script>
+<script src="app.js?v=1795990038"></script>
 </body>
 </html>
