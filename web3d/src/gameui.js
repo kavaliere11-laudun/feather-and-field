@@ -1329,6 +1329,14 @@ export class GameUI {
     b.append(tiles);
     void fast;
   }
+  // before her first race (29 Nov 2026, Audrey: "Before the first one the player plays, add a popup to explain"): what
+  // happens and what to do, three lines with their pictures; Let's race! (h.go)
+  raceHelpCard(h = {}) {
+    const b = this.open('racehelp', '🏁 ' + this.t('fd_help_t'), true);
+    this.bird = null;
+    for (const [e, k] of [['🐔', 'fd_help_1'], ['👆', 'fd_help_2'], ['🏆', 'fd_help_3']]) { const r = el('div', 'gfd-help'); r.append(el('span', 'gfd-help-e', e), el('p', 'gtext', this.t(k))); b.append(r); }
+    const go = el('button', 'gbtn', this.t('fd_help_go')); go.type = 'button'; go.dataset.racego = '1'; go.addEventListener('click', () => h.go && h.go()); b.append(go);
+  }
   raceResult(r = {}) {
     const b = this.open('feterace', '🏁 ' + this.t('fd_race'), true), MEDAL = ['🥇', '🥈', '🥉', '🎀'];
     this.bird = null;

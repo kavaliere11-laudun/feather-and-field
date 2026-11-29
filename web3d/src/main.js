@@ -7509,7 +7509,7 @@ function blockers() {
   }
   const fh = V.props.find(p => p.model === 'farmhouse');
   if (fh) { const h = fh.deg * DEG; out.push({ c: [fh.pos[0] + Math.sin(h) * 2.4, fh.pos[2] + Math.cos(h) * 2.4], r: 1.2 }); }
-  out.push({ c: [FOX_DEN[0], FOX_DEN[1]], r: 1.6 });
+  out.push({ c: [FOX_DEN[0], FOX_DEN[1]], r: 2.6 }, { c: [FOX_FIELD[0], FOX_FIELD[1]], r: FOX_FIELD[2] + 2.6, fox: true });      // (the foxes' den and the meadow they play in: no coop, no decoration there; 29 Nov 2026, Audrey: "You should not allow a coop to be put on the fox area please")
   if (GAME_MODE) {      // (the kitchen garden's and the wheat fields' fixed places: nothing else stands there, whether they're open yet or not)
     const G = FIXED.garden; out.push({ fixed: 'garden', inv: place(G.x, 0, G.z, G.deg, 1).invert(), x0: GARDEN_FOOT[0], x1: GARDEN_FOOT[2], z0: GARDEN_FOOT[1], z1: GARDEN_FOOT[3] });
     for (const k of ['wheat', 'wheat2']) { const W = FIXED[k]; out.push({ fixed: k, inv: place(W.x, 0, W.z, W.deg, 1).invert(), x0: -2.35, x1: 2.35, z0: -1.35, z1: 1.35 }); }
@@ -8655,7 +8655,8 @@ async function startBisDay(r) {
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
   wake(1000);
 }
-function runnerSheet() { holdBird(null); gameUI.runnerSheet({ pick: id => { gameUI.close(); startFeteRace(id); } }); }
+function runnerSheet() { holdBird(null); gameUI.runnerSheet({ pick: id => { gameUI.close(); if (game.data.raceHelp) return startFeteRace(id);      // (her first race: how it works first)
+  gameUI.raceHelpCard({ go: () => { game.data.raceHelp = true; game.save(); gameUI.close(); startFeteRace(id); } }); } }); }
 async function startFeteRace(id) {
   if (SHOWDAY || !game.feteDayOn() || game.fd().race) return false;
   const at = showSpot(), gb = game.bird(id), real = allBirds.find(x => x.gid === id);
@@ -8678,10 +8679,14 @@ async function startFeteRace(id) {
   return true;
 }
 // her name over her in the race (which one is hers), while it runs
-let RACE_TAG = null;
+let RACE_TAG = null, RACE_TIP = null;
 function raceTag() {
   const S = SHOWDAY, u = S && S.hers && !S.done ? S.hers : null;
   const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
+  // (and what to do, steady at the top while it runs: get ready, then tap anywhere for her)
+  const T = RACE_TIP || (RACE_TIP = (() => { const e = document.createElement('div'); e.className = 'grace-tip'; e.hidden = true; document.body.append(e); return e; })());
+  const tip = !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
+  if (T.textContent !== tip) T.textContent = tip; T.hidden = !tip;
   if (!u || gameUI.isOpen) { B.hidden = true; return; }
   const t = '⭐ ' + (S.ctx.name || ''); if (B.textContent !== t) B.textContent = t;
   const b = u.b, w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.rig.scale * (b.size || 1) * 1.15, w.z).project(camera);

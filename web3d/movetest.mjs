@@ -111,6 +111,9 @@ await p.evaluate(() => { const g = window.__farm.game(), d = JSON.parse(JSON.str
 await p.reload({ waitUntil: 'domcontentloaded' }); await load();
 s = await saved(); a = await at();
 ok('a farm from before coops could be moved: its coop on the home spot, not flagged', s.x === -30 && s.z === -13.75 && s.deg === 90 && a.join() === '-30,-13.75,90' && !s.edited, { s, a });
+// the foxes' meadow and den (29 Nov 2026, Audrey: "You should not allow a coop to be put on the fox area please"): no coop there, even on land that's yours
+const fx = await p.evaluate(() => { const f = window.__farm, g = f.game(), was = g.data.land.slice(); g.data.land = [...Array(40).keys()]; f.land && f.land(); const at = [[-8, -33, 0], [-8, -33, 90], [-6.5, -31.5, 45], [-7.5, -36, 0], [-11, -34, 0]].map(([x, z, d]) => f.coopSpot(x, z, d)); g.data.land = was; return at; });
+ok('the foxes\' meadow and den: no coop there', fx.every(r => !r.ok) && fx.slice(0, 3).every(r => r.why === 'move_room'), fx);
 ok('no page errors', errs.length === 0, errs);
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 await b.close();

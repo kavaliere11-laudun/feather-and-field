@@ -63,9 +63,15 @@ await shot('3_pick');
 const view0 = await p.evaluate(() => window.__farm.viewAt());
 const pays = await p.evaluate(() => [1, 2, 3, 4].map(n => window.__farm.game().racePay(n)));      // (at her level before the race)
 const coins0 = await p.evaluate(() => window.__farm.game().data.coins), id = pick.ids[0], name = await p.evaluate(id => window.__farm.game().bird(id).name, id);
-await p.evaluate(id => document.querySelector(`[data-pick="${id}"]`).click(), id);
+await p.evaluate(id => document.querySelector(`[data-pick="${id}"]`).click(), id); await run(0.2);
+const help = await p.evaluate(() => { const u = window.__farm.gameUI(), S = document.querySelector('.gsheet:not([hidden])'); return { kind: u.kind, rows: S ? S.querySelectorAll('.gfd-help').length : 0, t: S ? S.innerText.replace(/\s+/g, ' ') : '' }; });
+ok('her first race: "How the hen race works" first, three lines (the race, tap anywhere, the faster the better), Let\'s race!', help.kind === 'racehelp' && help.rows === 3 && (fr ? /Touchez l’écran n’importe où/ : /Tap anywhere on the screen/).test(help.t), help);
+await shot('4a_help');
+await p.evaluate(() => document.querySelector('[data-racego]').click());
 await p.waitForFunction(() => { const s = window.__farm.showDay(); return s && s.cheer; }, null, { timeout: 60000 });
 await run(1.2);
+const tip1 = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : null; });
+ok('at the start: "Get ready to tap!" at the top', (fr ? /Préparez-vous à toucher/ : /Get ready to tap/).test(tip1 || ''), tip1);
 let sd = await said();
 const rc = await p.evaluate(() => { const s = window.__farm.showDay(); return { n: s.runners ? s.runners.length : null, body: document.body.classList.contains('showday'), skip: !!document.querySelector('.gskip:not([hidden])') }; });
 ok('picked: the race on the show field, four hens in their lanes, "Ready, steady…", Skip', rc.n === 4 && rc.body && sd.some(t => (fr ? /À vos marques/ : /Ready, steady/).test(t)), { rc, sd: sd.slice(-2) });
@@ -73,6 +79,8 @@ await shot('4_ready');
 await run(1.8);
 sd = await said();
 ok('"Go! Tap to cheer her on!"', sd.some(t => (fr ? /Partez\s!\sTouchez pour encourager/ : /Go! Tap to cheer/).test(t) && t.includes(name)), sd.slice(-2));
+const tip2 = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : null; });
+ok('racing: "👆 Tap anywhere to cheer <name> on!" at the top, steady', tip2 && tip2.includes(name) && /👆/.test(tip2), tip2);
 // a tap a spurt (taps on the field, as she would)
 const tapXY = [W / 2, H / 2];
 const spurt0 = await p.evaluate(() => { const s = window.__farm.showDay(); return s.hers.boost || 0; });
@@ -98,6 +106,7 @@ await close();
 const again = await p.evaluate(id => window.__farm.race(id), pick.ids[pick.ids.length - 1]);
 const coins1 = await p.evaluate(() => window.__farm.game().data.coins);
 ok('a second race the same Sunday: none, nothing paid again', again === false && coins1 === res.coins, { again, coins1 });
+ok('her first race\'s help: seen, not again', await p.evaluate(() => window.__farm.game().data.raceHelp === true));
 // ---- Best in show (as drawn): "Judged at 4 pm", "Enter <her best bird>"; entered; judged at 4; watched; its result; a sash
 await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
 const t2 = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), t = S.querySelector('[data-fd="bis"]'), t1 = S.querySelector('[data-fd="race"]'), go = t && t.querySelector('[data-fdbis]');
