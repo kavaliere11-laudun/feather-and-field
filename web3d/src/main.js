@@ -5954,12 +5954,21 @@ function appleSpot(plot, side) {
 // (clear of the lanes, other coops, the buildings, on the farm's own land) and there's a way over to it; null: neither
 function appleSideFor(p, c) {
   const yaw = p.group.rotation.y, cx = Math.sin(VIEW_AZ0), cz = Math.cos(VIEW_AZ0), lx = cx * Math.cos(yaw) - cz * Math.sin(yaw);
-  for (const side of lx < 0 ? ['l', 'r'] : ['r', 'l']) {
-    if (!coopSpot(spotOf(c), { ...c, ap: { ...(c.ap || {}), side } }).ok) continue;
+  for (const soft of [false, true]) for (const side of lx < 0 ? ['l', 'r'] : ['r', 'l']) {      // (as it should first, then softly: the water's edge, close by another coop, wild land)
+    if (!apFits(c, c.tier, side, soft)) continue;
     if (appleSpot(p, side)) return side;
   }
   return null;
 }
+// a coop (at a look) with its apple tree's corner on a side: the whole as it should be, or (soft) the coop as it should be
+// without it and the corner softly; the result's clear: what's cleared for it
+function apSpot(gc, tier, side, soft = true) {
+  const g = { ...gc, tier: tier ?? gc.tier, ap: { ...(gc.ap || {}), side } }, S = coopSpot(spotOf(gc), g);
+  if (S.ok || !soft) return S;
+  if (!coopSpot(spotOf(gc), { ...g, ap: { ...g.ap, side: null } }).ok) return S;
+  const S2 = coopSpot(spotOf(gc), g, false, true); return S2.ok ? S2 : S;
+}
+function apFits(gc, tier, side, soft = true) { return apSpot(gc, tier, side, soft).ok; }
 // the tree beside a coop that has one (in its corner beside the pen)
 function dropApple(plot) { const A = plot.apple; if (A) { A.group.removeFromParent(); A.fall.removeFromParent(); plot.apple = null; } }
 function appleTree(plot) {
@@ -7510,7 +7519,10 @@ function blockers() {
 }
 // a coop at sp ({ x, z, deg }; self: the coop itself, in the save): whether it can stand there and if not why, and the
 // trees, bushes and rocks to clear
-function coopSpot(sp, self, quick = false) {      // (quick: only whether it's fine, stopping at the first thing wrong)
+// (soft: for an apple tree's corner beside a coop that stands as it should: by the water's edge, close by another coop or
+// over wild land beyond the farm's own is fine for it (29 Nov 2026, Audrey's Pagoda grown to Cosy, its tree gone: "Upgraded
+// this coop and the apple tree went, probably due to lack of space"); never on a lane, a building or another coop)
+function coopSpot(sp, self, quick = false, soft = false) {      // (quick: only whether it's fine, stopping at the first thing wrong)
   const a = sp.deg * DEG, c = Math.cos(a), s = Math.sin(a), B = blockers(), v = new THREE.Vector3();
   const others = GAME_MODE ? game.data.coops.filter(o => o !== self && !(self && self.id && o.id === self.id)) : [], F = footOf(self), A = apronOf(self);
   let land = false, lane = false, room = false, near = false;
@@ -7522,13 +7534,13 @@ function coopSpot(sp, self, quick = false) {      // (quick: only whether it's f
       if (f < 0) {
         if (nearLines(V.paths, x, z, gate ? V.pathHalf + 0.5 : V.pathHalf + 0.02)) { if (!gate) lane = true; }
         else if (nearLines(V.paths, x, z, V.pathHalf + 0.4)) { /* its verge */ }
-        else if (nearLines(V.streams, x, z, V.streamHalf + 0.7) || inPondAt(x, z, 0.6)) lane = true; else land = true;
-      } else if (!owned(f)) land = true;
+        else if (soft ? nearLines(V.streams, x, z, V.streamHalf + 0.12) || inPondAt(x, z, 0.12) : nearLines(V.streams, x, z, V.streamHalf + 0.7) || inPondAt(x, z, 0.6)) lane = true; else if (!soft) land = true;
+      } else if (!owned(f) && !soft) land = true;
       if (!room) for (const b of B) {
         if (b.r) { if (Math.hypot(x - b.c[0], z - b.c[1]) < b.r) { room = true; break; } continue; }
         v.set(x, 0, z).applyMatrix4(b.inv); if (v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1) { room = true; break; }
       }
-      if (!near) for (const o of others) { const [ox, oz] = inSpot(o, x, z); if (rectGap(footOf(o), ox, oz) < 0.35 || rectGap(apronOf(o), ox, oz) < 0.2) { near = true; break; } }
+      if (!near) for (const o of others) { const [ox, oz] = inSpot(o, x, z); if (rectGap(footOf(o), ox, oz) < (soft ? 0.04 : 0.35) || rectGap(apronOf(o), ox, oz) < (soft ? 0 : 0.2)) { near = true; break; } }
       if (quick && (lane || land || room || near)) return;
     }
   };
@@ -7555,6 +7567,7 @@ function settleCoops() {
   }
   for (const c of game.data.coops) {
     if (coopSpot(c, c).ok) continue;
+    if (c.ap && c.ap.side && apFits(c, c.tier, c.ap.side)) continue;      // (its tree's corner softly: by the water, close by a coop, wild land)
     if (c.ap && c.ap.side && coopSpot(c, { ...c, ap: { ...c.ap, side: null } }).ok) { game.appleOff(c.id); continue; }      // (its apple tree's corner no good: the tree goes, planted again where there's room; the coop stays)
     const f = freeSpot(c); if (f) { Object.assign(c, f); changed = true; }
   }
@@ -7624,7 +7637,10 @@ function themeCoop(p, t, buy) {
       let S = coopSpot(spotOf(gc), { ...gc, tier: 4 }), fl = null, of = false;
       if (!S.ok && gc.ap && gc.ap.side) {
         const other = gc.ap.side === 'l' ? 'r' : 'l', S1 = coopSpot(spotOf(gc), { ...gc, tier: 4, ap: { ...gc.ap, side: other } });
+        const Sa = apSpot(gc, 4, gc.ap.side), Sb = apSpot(gc, 4, other);      // (else the tree's corner softly, its side first)
         if (S1.ok) { S = S1; fl = other; }
+        else if (Sa.ok) S = Sa;
+        else if (Sb.ok) { S = Sb; fl = other; }
         else { const S2 = coopSpot(spotOf(gc), { ...gc, tier: 4, ap: { ...gc.ap, side: null } }); if (S2.ok) { S = S2; of = true; } }
       }
       return { S, fl, of };
@@ -7744,7 +7760,10 @@ function tryUpgrade(p) {
     let S = coopSpot(spotOf(gc), { ...gc, tier: n.tier }), off = false, flip = null;
     if (!S.ok && gc.ap && gc.ap.side) {      // (no room for its bigger pen with the apple tree's corner: the tree goes to the other side if there's room there (11 Nov 2026: "Always keep it"); only with no room on either side does it wait)
       const other = gc.ap.side === 'l' ? 'r' : 'l', S1 = coopSpot(spotOf(gc), { ...gc, tier: n.tier, ap: { ...gc.ap, side: other } });
+      const Sa = apSpot(gc, n.tier, gc.ap.side), Sb = apSpot(gc, n.tier, other);      // (else the tree's corner softly, its side first: 29 Nov 2026)
       if (S1.ok) { S = S1; flip = other; }
+      else if (Sa.ok) S = Sa;
+      else if (Sb.ok) { S = Sb; flip = other; }
       else { const S2 = coopSpot(spotOf(gc), { ...gc, tier: n.tier, ap: { ...gc.ap, side: null } }); if (S2.ok) { S = S2; off = true; } }
     }      // (no room for its bigger pen with the apple tree's corner: the tree moves, the coop grows)
     return { S, off, flip };
@@ -11954,7 +11973,8 @@ window.__farm = {
   bottomWords: () => ({ cuddle: henT('cuddle'), fill: henT('fill').replace('{c}', '120'), dog: dogT('rename', 'Bartholomew'), farmer: nightVisit ? nightVisit.T('send') : '' }),
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
-  fete: () => feteSheet(), feteNews: () => feteNews(), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
+  feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),
