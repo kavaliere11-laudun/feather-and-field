@@ -41,6 +41,7 @@ import { Sound, FARM } from './sound.js';
 import { register, tr, urlLang, registered } from './lang.js';
 import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
+import { FeteRace } from './fete.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
 import { buildIntro } from './intro.js';
@@ -3388,6 +3389,7 @@ function tickFoxes(dt) {
   if (farmerLineup) { farmerLineup.update(dt); wake(100); }
   if (ShowLineup.on) { ShowLineup.on.update(dt); wake(100); }
   if (SHOWDAY) { SHOWDAY.update(dt); wake(100); }
+  if (SHOWDAY || RACE_TAG) raceTag();
   if (nightVisit) nightVisit.update(dt, clockHour(), { plot: VISIT_PLOT });
   if (FOXLIVE && nightVisit && nightVisit.state === 'idle' && nightVisit.ended) foxLiveDone();
   if (farmDog) farmDog.separate();                   // (Biscuit out of Rusty's way, after everyone has moved)
@@ -4483,7 +4485,10 @@ class Bird {
     if (this.route) { this.legTime = (this.legTime || 0) + dt; if (this.legTime > 8) this.nextLeg(); }       // never stuck on a leg
     if (this.answerIn > 0) { this.answerIn -= dt; if (this.answerIn <= 0 && !this.act) { this.act = { type: 'crow', left: 2.0 }; this.wait = Math.max(this.wait, 2.0); } }
     const act = this.act;
-    if (this.stray) {                                // (out of her pen, somewhere on the farm: farm moments, strayStep)
+    if (this.drive) {                                // (steps from outside: the fête's hen race, fete.js)
+      const o = this.drive(this, dt);
+      walking = o.walking; peckGoal = o.peck; kick = o.kick; sitGoal = o.sit; ruffle = o.ruffle; flap = o.flap;
+    } else if (this.stray) {                                // (out of her pen, somewhere on the farm: farm moments, strayStep)
       const o = strayStep(this, dt);
       walking = o.walking; peckGoal = o.peck; kick = o.kick; sitGoal = o.sit; ruffle = o.ruffle; flap = o.flap;
       if (kick) { A.kickLeg = o.leg; A.kickT += dt; }
@@ -5048,7 +5053,7 @@ function bedUnder(r) {
   return bi;
 }
 function tapAt(x, y) {
-  if (SHOWDAY) return;                                   // (the show day: watch, or Skip)
+  if (SHOWDAY) { if (SHOWDAY.cheer && SHOWDAY.cheer()) wake(300); return; }      // (the show day: watch, or Skip; the fête's race: a tap, her spurt)
   if (huntTap(x, y)) return;                             // (today's golden egg: a tap on it, or near it)
   ndc.set(x / canvas.clientWidth * 2 - 1, -(y / canvas.clientHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -5539,7 +5544,7 @@ function openBirdCard(b) {
   const size = Math.min(view.size, 1.35), up = 0.32 * size / PITCH_SIN;      // (upright: her feet a third of the way up the screen, her head under the top bar)
   focusOn(w.x + VIEW_DIR.x / hz * up, w.z + VIEW_DIR.z / hz * up, size);
 }
-function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'showres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
+function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'showres' || k === 'feterace') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
 
 // ---- the game's eggs and feed (game.js has the rules; here they're seen). Once a second: the lays that are due. A hen
 // whose time has just come walks in and lays (the egg counts when it's in the straw, gameLaid); one that can't go yet
@@ -6515,7 +6520,8 @@ function showNews() {
   else if (game.fishOpen('pond') && !(game.data.fish && game.data.fish.gift)) { const w = game.fishGift(); if (w) hint('🎣 ' + game.t('fish_new') + ' · 🪱 ' + game.t('fish_gift', { n: w })); }      // (a farm the pond's opened for without a new level, 7 Nov 2026: its tin of worms)
   else if (!ARRIVED_SHOWN && game.rareCoops().some(l => game.coopFree(l))) arrivedNext();      // (a bought rare trio still waiting for its Pagoda: offered as the farm opens)
   else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }
-  else if (!FETE_SHOWN && game.feteOpen() && !game.fete().seen) { FETE_SHOWN = true; feteSheet(); }      // (a new week's goals: once, as the farm opens)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
+  else if (!FETE_SHOWN && game.feteOpen() && !game.fete().seen) { FETE_SHOWN = true; feteSheet(); }      // (a new week's goals: once, as the farm opens)
+  else if (!FETE_DAY_SHOWN && game.feteDayOn() && !game.fd().seen) { FETE_DAY_SHOWN = true; game.fd().seen = true; game.save(); feteDaySheet(); }      // (Sunday: the fête's card, once)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
   else if (account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
   else if (notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
 }
@@ -8552,7 +8558,7 @@ function showSpot() {
 // trees on the tent's ground and in front of it (nearer the view, up to 8 m: a tall crown in front covers a lot) step
 // aside; back once it's over. In the usual view's terms: u across the screen, v up it (as showSpot)
 const WOODS_ASIDE = [];
-function woodsAside(at) {
+function woodsAside(at, front = 8, side = 6.2) {      // (front, side: how far down the screen and to the sides; the fête's race: more, its track in front of the tent)
   for (const h of WOODS_ASIDE.splice(0)) { h.mesh.setMatrixAt(h.i, h.m); h.mesh.instanceMatrix.needsUpdate = true; }
   if (at) {
     const u0 = (at.x - at.z) * R2, v0 = (-at.z - at.x) * R2, m = new THREE.Matrix4(), p = new THREE.Vector3(), none = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -8560,7 +8566,7 @@ function woodsAside(at) {
       for (let i = 0; i < mesh.count; i++) {
         mesh.getMatrixAt(i, m); p.setFromMatrixPosition(m);
         const u = (p.x - p.z) * R2, v = (-p.z - p.x) * R2;
-        if (Math.abs(u - u0) < 6.2 && v > v0 - 8 && v < v0 + 3.6) { WOODS_ASIDE.push({ mesh, i, m: m.clone() }); mesh.setMatrixAt(i, none); mesh.instanceMatrix.needsUpdate = true; }
+        if (Math.abs(u - u0) < side && v > v0 - front && v < v0 + 3.6) { WOODS_ASIDE.push({ mesh, i, m: m.clone() }); mesh.setMatrixAt(i, none); mesh.instanceMatrix.needsUpdate = true; }
       }
     }
   }
@@ -8585,6 +8591,44 @@ async function startShowDay(r, list) {
   const c = SHOWDAY.centre(), asp = innerWidth / Math.max(1, innerHeight); focusOn(c.x, c.z, Math.min(view.max, Math.max(2.25, 6.2 / (2 * asp))));      // (the whole tent across the screen, upright too)
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
   wake(1000);
+}
+// ---- the fête day (29 Nov 2026, Audrey's "Yes, as drawn", "Tap to cheer her on"): Sundays, its card (the pill beside the
+// coins, and once as the farm opens); the hen race: a runner picked, on the show field (fete.js, run as show day is:
+// SHOWDAY, so the farm keeps still meanwhile), a tap a spurt for her; her place paid (game.js raceDone), its card; closed:
+// back to the farm, the view where it was
+let FETE_DAY_SHOWN = !!navigator.webdriver && !params.has('feteday');      // (the automated checks: none as the farm opens unless ?feteday)
+function feteDaySheet() { holdBird(null); henOff(); gameUI.feteDayCard({ race: () => runnerSheet() }); }
+function runnerSheet() { holdBird(null); gameUI.runnerSheet({ pick: id => { gameUI.close(); startFeteRace(id); } }); }
+async function startFeteRace(id) {
+  if (SHOWDAY || !game.feteDayOn() || game.fd().race) return false;
+  const at = showSpot(), gb = game.bird(id), real = allBirds.find(x => x.gid === id);
+  if (!at || !gb) return false;
+  holdBird(null); henOff();
+  try { await loadShow(loadGLB, loadJSON); } catch (e) { return false; }
+  if (SHOWDAY) return false;
+  SHOWDAY = new FeteRace({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK,
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed), speed: game.raceSpeed(gb) },
+    title: game.t('fd_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => hint(game.t('fd_' + k, { name: gb.name })),
+    onEnd: place => { const r = game.raceDone(id, place); gameUI.refresh(); if (r) gameUI.bumpCoins(); gameUI.raceResult({ place, name: gb.name, ...(r || {}) }); } });
+  { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }      // (in the outfit he wears on the farm)
+  SHOWDAY.real = real; if (real) real.root.visible = false;
+  woodsAside(at, 14, 9); document.body.classList.add('showday');
+  if (farmLife) farmLife.group.visible = false;
+  showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; setViewAz(VIEW_AZ0, VIEW_EL0); viewTurn = null;
+  const c = SHOWDAY.centre(), asp = innerWidth / Math.max(1, innerHeight); focusOn(c.x, c.z, Math.min(view.max, Math.max(2.1, 7.4 / (2 * asp))));      // (the whole track across the screen)
+  gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
+  wake(1000);
+  return true;
+}
+// her name over her in the race (which one is hers), while it runs
+let RACE_TAG = null;
+function raceTag() {
+  const S = SHOWDAY, u = S && S.hers && !S.done ? S.hers : null;
+  const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
+  if (!u || gameUI.isOpen) { B.hidden = true; return; }
+  const t = '⭐ ' + (S.ctx.name || ''); if (B.textContent !== t) B.textContent = t;
+  const b = u.b, w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.rig.scale * (b.size || 1) * 1.15, w.z).project(camera);
+  bubAt(B, (bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight);
 }
 function endShowDay() {
   if (!SHOWDAY) return;
@@ -10562,6 +10606,7 @@ function strayPill() {
   else if (m && m.k === 'rain' && RAIN.on) { key = 'rain' + LANG; text = game.t('mom_rain'); tap = () => hint(game.t('mom_rain_hint')); }
   else if (m && m.k === 'snow' && SNOWF.on) { key = 'snow' + LANG; text = game.t('mom_snow'); tap = () => hint(game.t('mom_snow_hint')); }
   else if (m && m.k === 'chick' && STRAY.bird && !STRAY.bird.stray.called) { key = 'chick' + m.c + m.i + LANG; text = game.t('mom_chick'); tap = () => { const c = game.coop(m.c), mum = c && c.brood && game.bird(c.brood.hen); hint(game.t('mom_chick_hint', { name: mum ? mum.name : '' })); }; }
+  else if (!m && game.feteDayOn() && !SHOWDAY) { key = 'feteday' + LANG; text = game.t('fd_pill'); tap = () => feteDaySheet(); }      // (Sundays: the fête)
   else if (m && m.k === 'visit') { key = 'visit' + m.who + m.t + LANG; text = game.t('mom_visit', { e: game.villagerEmoji(m.who), name: game.villagerName(m.who) }); tap = () => { if (!visitCard()) hint(game.t('mom_visit_hint', { name: game.villagerName(m.who) })); }; }      // (a visitor: her card)
   if (STRAY.pillOn === key) return; STRAY.pillOn = key;
   gameUI.momentPill(text, tap);
@@ -11871,7 +11916,7 @@ window.__farm = {
   bottomWords: () => ({ cuddle: henT('cuddle'), fill: henT('fill').replace('{c}', '120'), dog: dogT('rename', 'Bartholomew'), farmer: nightVisit ? nightVisit.T('send') : '' }),
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
-  fete: () => feteSheet(), feteNews: () => feteNews(), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  fete: () => feteSheet(), feteNews: () => feteNews(), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

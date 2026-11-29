@@ -332,6 +332,11 @@
   .gxegg.miss .gxegg-shell { box-shadow: none; border: 2px dashed #cfc7b4; }
   .gxegg-heart { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 12px; color: #e46a86; line-height: 1; }
   .gxegg-n { overflow-wrap: anywhere; }
+  /* the fête day (29 Nov 2026, as drawn) */
+  .gfd-tiles { grid-template-columns: minmax(170px, 260px); justify-content: center; }
+  .gfd-e { font-size: 44px; line-height: 1.1; }
+  .gfd-pace { letter-spacing: 1px; }
+  .gfd-medal { font-size: 64px; text-align: center; line-height: 1.1; margin: 4px 0; }
   /* the Sunday fête (28 Nov 2026, as drawn) */
   .gfete-sub { margin: 0 0 6px; font-size: 14px; color: #5d6654; }
   .gfete-goals { padding: 6px 14px; }
@@ -397,7 +402,8 @@
   .gskip[hidden] { display: none; }
   /* (9 Nov 2026: the show day's Skip sat on the corner column's Home button; while the show plays the column, the compass and
      the farm's bubbles are put away) */
-  body.showday .gacts, body.showday #compass, body.showday .gbub { display: none !important; }
+  body.showday .gacts, body.showday #compass, body.showday .gbub:not(.graceb) { display: none !important; }
+  .gbub.graceb { pointer-events: none; }
   .gresult .gcard-h { align-items: flex-start; gap: 10px; } .gresult .gtext { margin: 0; }
   .gdot { position: absolute; top: -2px; right: -2px; width: 13px; height: 13px; border-radius: 50%; background: #e2412f; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
   .gdot[hidden] { display: none; }

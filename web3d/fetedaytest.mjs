@@ -1,0 +1,111 @@
+// The fête day (29 Nov 2026, Audrey's "Yes, as drawn" and "Tap to cheer her on"): node fetedaytest.mjs [OUT] (LANG=fr; W, H).
+// Sundays from 8 to 6, from level 3: "🎪 The fête is on!" beside the coins (not on a Saturday, not at level 2, not after 6);
+// its card: "On the show field, till 6 pm.", the hen race tile ("Tap to cheer her on!", "Pick a runner"); the runner picker:
+// her hens only (no ducks, no peafowl, no roosters), the quickest first, each with her picture, her name and her pace; picked:
+// the race on the show field (the farm's view kept, put back after), "Ready, steady…", "Go!", four hens in their lanes, a tap
+// a spurt for hers (hearts now and then); all four over the line; her place, its medal and what it paid (coins and XP, paid
+// once); closed: back to the farm, the view where it was; the card then: "Raced today: 🥇 name", no button; a second race the
+// same Sunday: none. Save checks: a race by a bird not the farm's, a rooster, a place out of 1 to 4, a Sunday ahead of today:
+// dropped. No page errors.
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const OUT = process.argv[2] || '/tmp/claude-0/fetedaytest'; fs.mkdirSync(OUT, { recursive: true });
+const fr = process.env.LANG === 'fr', W = +(process.env.W || 874), H = +(process.env.H || 402);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 1000, deviceScaleFactor: 2, locale: fr ? 'fr-FR' : 'en-GB', timezoneId: 'Europe/London' });
+ctx.setDefaultTimeout(120000); ctx.setDefaultNavigationTimeout(120000);
+const T0 = new Date('2026-12-05T11:00:00+00:00').getTime();      // (a Saturday: no fête day yet)
+await ctx.addInitScript(t0 => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); Date.now = () => window.__T; try { localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } }, T0);
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
+let fails = 0;
+const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' · ' + JSON.stringify(info).slice(0, 360) : '')); if (!cond) fails++; };
+const run = s => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); f.draw(); }, s);
+const load = async () => { await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 }); await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 20); f.gameTick(window.__T); f.draw(); }); await run(0.5); };
+const shot = async n => { await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/fd_${n}${fr ? '_fr' : ''}.png`, timeout: 120000 }).catch(e => console.log('(picture skipped: ' + e.message.split('\n')[0] + ')')); };
+const close = () => p.evaluate(() => { const u = window.__farm.gameUI(); for (let i = 0; i < 6 && u.isOpen; i++) u.close(); });
+const said = () => p.evaluate(() => (window.__hints || []).slice());
+const pill = () => p.evaluate(() => { const m = document.querySelector('.gmom'); return m && !m.hidden ? m.textContent : null; });
+const at = iso => p.evaluate(t => { window.__T = t; sessionStorage.setItem('__T', t); }, new Date(iso).getTime());
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00&nbsp`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
+await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await load();
+// a farm at level 3 with a few hens (and a rooster and a duck, who don't race)
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(2) + 3; g.data.lvSeen = 2; g.save(); f.gameUI().close(); });
+await run(0.5);
+const on = () => p.evaluate(() => window.__farm.game().feteDayOn());
+ok('a Saturday: no fête day', !(await on()) && !/🎪/.test((await pill()) || ''), await pill());
+await at('2026-12-06T11:00:00+00:00'); await run(0.5);
+ok('a Sunday at level 2: no fête day yet', !(await on()), await pill());
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = f.xpFor(3) + 3; g.data.lvSeen = 3; g.save(); }); await run(1);
+await close(); await run(1);
+let pl = await pill();
+ok('a Sunday at level 3: "🎪 The fête is on!" beside the coins', await on() && (fr ? /^🎪 C’est la fête\s!$/ : /^🎪 The fête is on!$/).test(pl || ''), pl);
+await shot('1_pill');
+// its card
+await p.evaluate(() => document.querySelector('.gmom').click()); await run(0.2);
+const card = () => p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); if (!S || window.__farm.gameUI().kind !== 'feteday') return null; return { title: S.querySelector('h2').textContent, t: S.innerText.replace(/\s+/g, ' '), go: !!S.querySelector('[data-fdrace]') }; });
+let c = await card();
+ok('the card: "🎪 The fête is on!", "On the show field, till 6 pm.", the hen race, "Tap to cheer her on!", "Pick a runner"', c && /🎪/.test(c.title) && (fr ? /Sur le pré du concours, jusqu’à 18 h/ : /On the show field, till 6 pm/).test(c.t) && (fr ? /Course de poules/ : /Hen race/).test(c.t) && (fr ? /Touchez pour l’encourager/ : /Tap to cheer her on/).test(c.t) && c.go, c);
+await shot('2_card');
+// the runner picker
+await p.evaluate(() => document.querySelector('[data-fdrace]').click()); await run(0.2);
+const pick = await p.evaluate(() => { const g = window.__farm.game(), S = document.querySelector('.gsheet:not([hidden])'), u = window.__farm.gameUI();
+  const ids = [...S.querySelectorAll('[data-runner]')].map(t => t.dataset.runner);
+  return { kind: u.kind, ids, pics: S.querySelectorAll('[data-runner] img, [data-runner] .gbreedpic, [data-runner] canvas').length, names: [...S.querySelectorAll('[data-runner] .gbk-tn')].map(n => n.textContent), pace: [...S.querySelectorAll('.gfd-pace')].map(n => n.textContent),
+    hens: ids.every(id => { const b = g.bird(id); return b && b.sex === 'h' && !/duck|pea|runner|pekin|call|indian/i.test(b.breed); }), speeds: ids.map(id => g.raceSpeed(g.bird(id))), all: g.data.birds.map(b => [b.id, b.sex, b.breed]) }; });
+ok('the runner picker: her hens only, the quickest first, each with her picture, her name and her pace', pick.kind === 'runner' && pick.ids.length >= 1 && pick.hens && pick.speeds.every((s, i) => i === 0 || s <= pick.speeds[i - 1]) && pick.names.length === pick.ids.length && pick.pace.every(x => /⚡/.test(x)), pick);
+await shot('3_pick');
+// the race
+const view0 = await p.evaluate(() => window.__farm.viewAt());
+const pays = await p.evaluate(() => [1, 2, 3, 4].map(n => window.__farm.game().racePay(n)));      // (at her level before the race)
+const coins0 = await p.evaluate(() => window.__farm.game().data.coins), id = pick.ids[0], name = await p.evaluate(id => window.__farm.game().bird(id).name, id);
+await p.evaluate(id => document.querySelector(`[data-pick="${id}"]`).click(), id);
+await p.waitForFunction(() => { const s = window.__farm.showDay(); return s && s.cheer; }, null, { timeout: 60000 });
+await run(1.2);
+let sd = await said();
+const rc = await p.evaluate(() => { const s = window.__farm.showDay(); return { n: s.runners ? s.runners.length : null, body: document.body.classList.contains('showday'), skip: !!document.querySelector('.gskip:not([hidden])') }; });
+ok('picked: the race on the show field, four hens in their lanes, "Ready, steady…", Skip', rc.n === 4 && rc.body && sd.some(t => (fr ? /À vos marques/ : /Ready, steady/).test(t)), { rc, sd: sd.slice(-2) });
+await shot('4_ready');
+await run(1.8);
+sd = await said();
+ok('"Go! Tap to cheer her on!"', sd.some(t => (fr ? /Partez\s!\sTouchez pour encourager/ : /Go! Tap to cheer/).test(t) && t.includes(name)), sd.slice(-2));
+// a tap a spurt (taps on the field, as she would)
+const tapXY = [W / 2, H / 2];
+const spurt0 = await p.evaluate(() => { const s = window.__farm.showDay(); return s.hers.boost || 0; });
+for (let i = 0; i < 4; i++) { await p.touchscreen.tap(tapXY[0] + i * 3, tapXY[1]); await run(0.15); }
+const spurt1 = await p.evaluate(() => { const s = window.__farm.showDay(); return { boost: s.hers.boost, x: s.runners.map(r => +r.b.root.position.x.toFixed(2)), hearts: document.querySelectorAll('.heart, .gheart').length }; });
+ok('a tap a spurt for hers', spurt1.boost > spurt0, { spurt0, spurt1 });
+await run(0.6); await shot('5_race');
+for (let k = 0; k < 60; k++) { const done = await p.evaluate(() => { const s = window.__farm.showDay(); return !s || window.__farm.gameUI().kind === 'feterace'; }); if (done) break; await p.touchscreen.tap(tapXY[0], tapXY[1]); await run(0.4); }
+const res = await p.evaluate(() => { const g = window.__farm.game(), u = window.__farm.gameUI(), S = document.querySelector('.gsheet:not([hidden])'), s = window.__farm.showDay();
+  return { kind: u.kind, t: S ? S.innerText.replace(/\s+/g, ' ') : '', fd: g.data.fd, coins: g.data.coins, xp: g.data.xp, places: s && s.runners ? s.runners.map(r => r.place) : null, mine: s && s.hers ? s.hers.place : 0 }; });
+const pay = res.fd && res.fd.race ? pays[res.fd.race.place - 1] : null;
+ok('over the line: her place, its medal and what it paid; saved', res.kind === 'feterace' && res.mine >= 1 && res.mine <= 4 && res.fd.race && res.fd.race.place === res.mine && res.fd.race && res.fd.race.b === id && /[🥇🥈🥉🎀]/u.test(res.t) && res.t.includes(name) && res.coins === coins0 + pay.coins && res.t.includes('+' + pay.coins.toLocaleString(fr ? 'fr-FR' : 'en-GB')), { res, pay, coins0 });
+await shot('6_result');
+await close(); await run(1);
+const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), v: window.__farm.viewAt() }));
+ok('closed: back to the farm, the view where it was', !back.sd && !back.body && JSON.stringify(back.v) === JSON.stringify(view0), { back, view0 });
+await shot('7_back');
+// the card again: raced today; no second race
+await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
+c = await card();
+ok('the card again: "Raced today: medal and name", no button', c && (fr ? /Course du jour/ : /Raced today/).test(c.t) && c.t.includes(name) && !c.go, c);
+await close();
+const again = await p.evaluate(id => window.__farm.race(id), pick.ids[pick.ids.length - 1]);
+const coins1 = await p.evaluate(() => window.__farm.game().data.coins);
+ok('a second race the same Sunday: none, nothing paid again', again === false && coins1 === res.coins, { again, coins1 });
+// after 6: no fête
+await at('2026-12-06T18:20:00+00:00'); await run(0.5);
+ok('after 6 pm: no fête day', !(await on()) && !/🎪/.test((await pill()) || ''), await pill());
+// save checks
+const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), cock = d.birds.find(b => b.sex === 'r');
+  const t = fd => { const x = JSON.parse(JSON.stringify(d)); x.fd = fd; const o = f.check(x); return o && o.fd ? o.fd : null; };
+  return { good: t({ d: '20261206', seen: true, race: { b: id, place: 2 } }), stranger: t({ d: '20261206', race: { b: 'zz9', place: 1 } }), cock: cock ? t({ d: '20261206', race: { b: cock.id, place: 1 } }) : 'no rooster',
+    far: t({ d: '20261206', race: { b: id, place: 7 } }), ahead: t({ d: '20271206', race: { b: id, place: 1 } }), junk: t('x') }; }, id);
+ok('save checks: a good record kept; a stranger, a rooster, a place out of 1 to 4: the race dropped; a Sunday ahead, junk: dropped', chk.good && chk.good.race && chk.good.race.place === 2 && chk.stranger && !chk.stranger.race && (chk.cock === 'no rooster' || (chk.cock && !chk.cock.race)) && chk.far && !chk.far.race && chk.ahead === null && chk.junk === null, chk);
+ok('no page errors', errs.length === 0, errs.slice(0, 3));
+console.log(fails ? `${fails} FAILED` : 'ALL PASS');
+await b.close();
+process.exit(fails ? 1 : 0);

@@ -1268,6 +1268,45 @@ export class GameUI {
     if (!F.seen) { F.seen = true; g.save(); }
     b.dataset.done = String(done);
   }
+  // ---- the fête day (29 Nov 2026, Audrey's "Yes, as drawn"): Sundays, "The fête is on!": the hen race (Pick a runner,
+  // h.race; run today: her medal and name); a runner picked from her hens, the quickest first (h.pick(id)); the race's
+  // result (her medal, her place, what it paid; closed: back to the farm, main.js)
+  feteDayCard(h = {}) {
+    const g = this.g, b = this.open('feteday', '🎪 ' + this.t('fd_title')), F = g.fd(), MEDAL = ['🥇', '🥈', '🥉', '🎀'];
+    this.bird = null;
+    b.append(el('p', 'gtext gfete-sub', this.t('fd_sub')));
+    const tiles = el('div', 'gbk-tiles gfd-tiles'), t1 = el('div', 'gbk-tile gfd-tile'); t1.dataset.fd = 'race';
+    const e1 = el('div', 'gfd-e', F.race ? MEDAL[F.race.place - 1] : '🏁');
+    t1.append(e1, el('p', 'gbk-tn', this.t('fd_race')));
+    if (F.race) { const bd = g.bird(F.race.b); t1.append(el('p', 'gnote gbk-tb', this.t('fd_raced', { medal: MEDAL[F.race.place - 1], name: bd ? bd.name : '' }))); }
+    else {
+      t1.append(el('p', 'gnote gbk-tb', this.t('fd_race_l')));
+      if (h.race) { const go = el('button', 'gbtn gsmallbtn', this.t('fd_race_go')); go.type = 'button'; go.dataset.fdrace = '1'; go.addEventListener('click', () => h.race()); t1.append(go); }
+    }
+    tiles.append(t1); b.append(tiles);
+  }
+  runnerSheet(h = {}) {
+    const g = this.g, b = this.open('runner', '🏁 ' + this.t('fd_pick')), list = g.raceRunners().slice(0, 9), fast = list.length ? g.raceSpeed(list[0]) : 1;
+    this.bird = null;
+    b.append(el('p', 'gtext gfete-sub', this.t('fd_pick_l')));
+    const tiles = el('div', 'gbk-tiles');
+    for (const bd of list) {
+      const t = el('div', 'gbk-tile'); t.dataset.runner = bd.id;
+      const n = Math.max(1, Math.min(5, Math.round(1 + 4 * (g.raceSpeed(bd) - 0.48) / 0.3)));
+      t.append(this.breedPic(bd.breed), el('p', 'gbk-tn', bd.name), el('p', 'gnote gbk-tb gfd-pace', '⚡'.repeat(n)));
+      const go = el('button', 'gbtn gsmallbtn', this.t('fd_go_her')); go.type = 'button'; go.dataset.pick = bd.id; go.addEventListener('click', () => h.pick && h.pick(bd.id)); t.append(go);
+      tiles.append(t);
+    }
+    b.append(tiles);
+    void fast;
+  }
+  raceResult(r = {}) {
+    const b = this.open('feterace', '🏁 ' + this.t('fd_race'), true), MEDAL = ['🥇', '🥈', '🥉', '🎀'];
+    this.bird = null;
+    b.append(el('div', 'gfd-medal', MEDAL[(r.place || 4) - 1]), el('p', 'gtext gcenter', this.t('fd_place_' + (r.place || 4), { name: r.name || '' })));
+    if (r.coins) b.append(el('p', 'gnote gcenter', this.t('fd_paid', { c: r.coins.toLocaleString(this.g.locale()), xp: r.xp })));
+    const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.raceok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
+  }
   // ---- Mrs Potts' basket (28 Nov 2026, Audrey's "Yes, as drawn"): the seven in a row, the ones taken faded, today's lit,
   // the seventh's golden egg shown ahead; Take (h.take: main.js); a day missed loses nothing
   basketCard(h = {}) {
