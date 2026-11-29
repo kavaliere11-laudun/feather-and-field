@@ -19,6 +19,8 @@ export const FARMER_TEXT = register('say', {
   night: ['Goodnight, girls!', 'Bonne nuit, les filles !'],
   hello: ['Hello!', 'Coucou !'],
   dog: ['Good boy, {dog}!', 'Brave chien, {dog} !'],
+  fetch: ['Fetch, {dog}!', 'Va chercher, {dog} !'],                    // (a game of fetch with the dog, 29 Nov 2026)
+  outfit: ['How do I look?', 'Ça me va bien ?'],                        // (a new outfit: showing it off)
   ducks: ['Hello, ducks!', 'Bonjour, les canards !'],
   feed: ['Dinner time!', 'À table !'],                                 // (the 2D game's own lines)
   cuddle: ['There, there…', 'Là, là…'],
@@ -262,6 +264,7 @@ export class FarmLife {
       if (R() < 0.35) L.push(TK.say('ducks'), TK.act('wave', 2, STAND.wave));
       return TK.seq('pond', L);
     }
+    if ((force === 'fetch' || (!force && R() < 0.12)) && this.o.fetch) { const t = this.o.fetch(this); if (t) return t; }      // (now and then: a game of fetch with the dog, 29 Nov 2026)
     if (pick < 0.82 && K && dog && dog.dog && dog.dog.root.visible && Math.hypot(dog.dog.pos.x - K[0], dog.dog.pos.z - K[1]) < 1.6 && !(dog.guard && !dog.guard.done)) {
       // Biscuit at home: he trots over to sit in front of where the farmer stops (on the player's side, a little round, so
       // both show), waits wagging, and gets a crouch and a pat ("Good boy!"), his hello in answer
@@ -558,6 +561,52 @@ export class FarmLife {
     if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
     return seq;
   }
+  // ---- a pat for the dog wherever he is (his card's Pat him, 29 Nov 2026): over to a spot a metre from him on the player's
+  // side; he trots over to sit in front of it, wagging (dog.js awaitPat), and gets a crouch and a pat, his hello in answer
+  patDog(D, heart) {
+    if (this.home || this.running || !D || !D.dog) return null;
+    const d = D.dog, nav = this.o.nav, cam = this.o.toCamera ? this.o.toCamera(d.pos.x, d.pos.z) : 0;
+    let at = null; for (const t of [0.5, -0.5, 0, 1, -1, 1.6, -1.6, Math.PI]) { const x = d.pos.x + Math.sin(cam + t) * 1.0, z = d.pos.z + Math.cos(cam + t) * 1.0; if (!nav || nav.freeAt(x, z)) { at = [x, z]; break; } }
+    if (!at) return null;
+    let h = 0.3;
+    const greet = L => {
+      const a = Math.atan2(d.pos.x - at[0], d.pos.z - at[1]), wait = D.awaitPat ? D.awaitPat(L, at[0] + Math.sin(a) * 0.62, at[1] + Math.cos(a) * 0.62) : null;
+      if (!wait) return TK.act('about', 1.5, STAND.about);
+      const meet = { name: 'meet', t: 0, run(L, dt) { this.t += dt; L.turnTo(Math.atan2(d.pos.x - L.pos.x, d.pos.z - L.pos.z), dt, 3); L.want.face = 'happy'; return wait.ready && this.t > 0.4 || this.t > 8; } };
+      return TK.seq('patting', [meet, TK.say('dog'), TK.act('pat', 3.2, (W, u) => { STAND.pat(W, u); if (u > h && heart) { h += 1.1; heart(); } }), () => { if (D.tapped) D.tapped(d); return null; }, TK.act('about', 1.5, STAND.about)]);
+    };
+    const seq = TK.seq('pat', [TK.path(at[0], at[1], 'hurry'), greet]);
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    return seq;
+  }
+  // ---- fetch with the dog (29 Nov 2026, Audrey: "Farmer and dog should interact"): he goes over near him (o.at), calls
+  // "Fetch!", and the dog brings his ball (dog.js playWith); each time it's at his feet: down for it, up, and a throw out
+  // over the grass (o.throwTo: a clear way); after the last, a crouch and a pat, his hello, hearts. o: { at, dog (FarmDog),
+  // st, throws, throwTo(Lf) → heading, heart(), end() }. Returns the task (next() queues it; asked from his card: now)
+  playDog(o, now = false) {
+    if (this.home || this.running) return null;
+    const D = o.dog, d = D.dog, st = o.st, B = D.ball; let ended = false;
+    const end = () => { if (!ended) { ended = true; st.over = true; if (o.end) o.end(); } return null; };
+    const toDog = Lf => Math.atan2(d.pos.x - Lf.pos.x, d.pos.z - Lf.pos.z);
+    const waitBall = max => ({ name: 'waitball', t: 0, run(Lf, dt) { this.t += dt; Lf.turnTo(toDog(Lf), dt, 3); const W = Lf.want; W.pose = 'hips'; W.face = 'happy'; W.look = [0, -0.3];
+      return (st.given && B.state === 'ground') || this.t > max || st.over; } });
+    const pick = TK.act('pick', 0.8, (W, u, Lf) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.5]; if (u > 0.45 && B.state === 'ground' && st.given) { st.given = false; D.holdBall(() => Lf.handTip()); } });
+    const thrown = { k: 0 };
+    const toss = () => { let h = null; return [{ name: 'aim', t: 0, run(Lf, dt) { this.t += dt; if (h === null) h = o.throwTo(Lf); return Lf.turnTo(h, dt, 5) < 0.1 || this.t > 1.2; } },
+      TK.act('throw', 0.8, (W, u, Lf) => { W.pose = 'feed'; W.face = 'happy'; W.scatter = u; if (u > 0.42 && B.state === 'hand') { D.throwBall(Lf.handTip(), h ?? Lf.heading); thrown.k++; } }),
+      TK.act('watch', 1.0, W => { W.pose = 'hips'; W.face = 'happy'; W.look = [0, 0]; })]; };
+    const L = [TK.path(o.at[0], o.at[1], 'hurry'), () => TK.face(toDog(this)), TK.say('fetch'), () => { if (!o.start || !o.start()) { st.fail = true; st.over = true; } return null; }, TK.act('call', 1.0, STAND.wave)];
+    for (let i = 0; i < (o.throws || 3); i++) L.push(waitBall(25), () => st.given && !st.over ? TK.seq('fetch1', [pick, ...toss()]) : null);
+    let heart = 0.2;
+    L.push(waitBall(25), () => st.fail ? null : TK.seq('patdog', [() => TK.face(toDog(this)), TK.act('crouch', 0.6, W => { W.pose = 'pet'; W.face = 'happy'; }), end,
+      TK.act('pat', 2.8, (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; if (u > heart) { heart += 0.9; if (o.heart) o.heart(); } }),
+      () => { if (D.tapped) D.tapped(d); return null; }, TK.say('dog'), TK.act('about', 1.2, STAND.about)]));
+    const seq = TK.seq('dogplay', L), run = seq.run.bind(seq);
+    seq.run = (Lf, dt) => { const done = run(Lf, dt); if (done) end(); return done; };
+    seq.drop = end;
+    if (now) { if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; }
+    return seq;
+  }
   // ---- work about the farm (main.js: sowing and harvesting the wheat, the honey): he hurries to `at` ([x, z]), turns to
   // `face`, says `say`, then `acts` ([name, secs, set(want, u, life)], 'camera': turning to face the player, or 'done': done() there), then a moment's look
   // about. done() once ('done', or the end of the acts, or straight away if he never gets there); pail: carrying the pail all the while. Named 'pen': he isn't
@@ -715,6 +764,15 @@ export class FarmLife {
   pailAt() { const b = this.f.rig.B.pail; b.updateWorldMatrix(true, false); return b.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.08, 0)); }
   // where a handful of corn leaves his hand (the right hand, a little ahead of it)
   handTip() { return this.f.rig.B.wristR.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(Math.sin(this.heading) * 0.08, 0, Math.cos(this.heading) * 0.08)); }
+  // a new outfit on (29 Nov 2026, Audrey: "When I buy an outfit I should have a zoom in on the farmer celebrating"): to the
+  // player, a twirl, arms up for joy, "How do I look?", a wave
+  showOff() {
+    if (this.home || this.running || this.pen) return false;
+    let h0 = null;
+    this.task = TK.seq('showoff', [TK.face('camera'), TK.act('twirl', 1.3, (W, u, Lf) => { if (h0 === null) h0 = Lf.heading; const k = u / 1.3, e = k * k * (3 - 2 * k); Lf.heading = h0 + Math.PI * 2 * e; W.pose = 'turn'; W.face = 'happy'; }),
+      TK.act('joy', 1.6, (W, u) => { W.pose = 'stretch'; W.face = 'happy'; }), TK.say('outfit'), TK.act('wave', 2.2, STAND.wave)]);
+    return true;
+  }
   // tapped: a wave and "Hello!" (not indoors, nor while chasing Rusty off)
   tapped() {
     if (this.home || this.running || this.pen || (this.task && /^(out|home|pen)$/.test(this.task.name))) return false;

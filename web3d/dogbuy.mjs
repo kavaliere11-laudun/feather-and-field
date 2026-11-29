@@ -114,12 +114,35 @@ await p.tap('.gmove-go'); await run(1.2);
 s = await st();
 const back = await p.evaluate(() => { const f = window.__farm, D = f.dog(), [lx, lz] = D.local(D.dog.pos.x, D.dog.pos.z); return { lx: +lx.toFixed(2), lz: +lz.toFixed(2), k: [D.k.x, D.k.z] }; });
 ok('his kennel moved: the save, the dog back at it, the message', !!sp2 && m.ok && s.kennel[0] === sp2.x && s.kennel[1] === sp2.z && back.k[0] === sp2.x && back.lx > 0.6 && back.lx < 2.2 && T.moved.test(s.hint), { sp2, m, s, back });
-// a tap on the kennel: the Animals shelf
+// a tap on the kennel: his own card (29 Nov 2026, Audrey: "When I click on the dog house it should open something about the
+// dog, not the shop"): his picture, Play fetch, Pat him, See him, Rename, Move his kennel
 const ks = await p.evaluate(() => { const f = window.__farm, k = f.game().kennel(); f.dog().reset(); f.dog().update(1 / 30, 12); f.lookAt(k.x, k.z, 2.4); f.step(1 / 30, 2); f.draw(); return f.screenOf(k.x, k.z, 0.55); });
 await p.touchscreen.tap(ks.x, ks.y); await run(0.4);
-const shelf = await p.evaluate(() => ({ kind: window.__farm.gameUI().kind, dog: !!document.querySelector('.gsheet [data-animal="dog"]'), on: (document.querySelector('.gshop-tabs .gchip.on') || {}).dataset, prev: !!document.querySelector('.gsheet:not([hidden]) .gprev-on') }));
-ok('a tap on his kennel: the Animals shelf', shelf.kind === 'shop' && shelf.dog && shelf.on && shelf.on.tab === 'animals', shelf);
-await p.evaluate(() => window.__farm.gameUI().close());
+const dc = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, pic: !!(S && S.querySelector('.gdog-top .gpic')), btns: S ? [...S.querySelectorAll('[data-dog]')].map(b => b.dataset.dog) : [], t: S ? S.innerText.replace(/\s+/g, ' ') : '' }; });
+ok('a tap on his kennel: his own card (picture; Play fetch, Pat him; See him, Rename, Move his kennel)', dc.kind === 'dog' && dc.pic && dc.btns.join() === 'fetch,pat,ani_see_dog,ani_rename,ani_move_kennel' && /Pepper/.test(dc.t), dc);
+if (SHOTS) await p.screenshot({ path: `${SHOTS}/dog_card_${fr ? 'fr' : 'en'}.png` });
+// Play fetch: the farmer over to him, the ball brought to his feet, picked up, thrown three times, chased and brought back; then a pat
+await p.evaluate(() => { const f = window.__farm, L = f.farmer(); if (L.home) { L.home = false; } });
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-dog="fetch"]').click());
+const seenF = { hand: 0, air: 0, given: 0, task: '', pat: 0 };
+for (let i = 0; i < 200; i++) {
+  await run(0.5);
+  const q = await p.evaluate(() => { const f = window.__farm, D = f.dog(), L = f.farmer(), d = D.dog; return { b: D.ball.state, doing: D.doing, task: L.task && L.task.name, pose: L.want && L.want.pose, patting: !!(L.want && L.want.patting), dd: +Math.hypot(d.pos.x - L.pos.x, d.pos.z - L.pos.z).toFixed(2), spd: +(d.spd || 0).toFixed(2), sub: (() => { const T = d.task && d.task.inner; return T ? T.name + (T.cur ? '>' + (T.cur().name || '') : '') : (d.task && d.task.name) || '-'; })() }; });
+  if (q.b === 'mouth') (seenF.mlog || (seenF.mlog = [])).length < 40 && seenF.mlog.push(q.dd + '/' + q.spd + '/' + q.sub);
+  (seenF.log || (seenF.log = [])).push(q.b[0] + ':' + (q.task || '-') + ':' + (q.doing || '-') + ':' + (q.pose || '-'));
+  if (q.b === 'hand') seenF.hand++; if (q.b === 'air') seenF.air++; if (q.task) seenF.task = seenF.task || q.task; if (q.patting) seenF.pat++;
+  if (SHOTS && q.b === 'hand' && !seenF.shot) { seenF.shot = 1; await p.screenshot({ path: `${SHOTS}/dog_fetch_${fr ? 'fr' : 'en'}.png` }); }
+  if (seenF.pat && !q.patting && q.task !== 'dogplay') break;
+}
+console.log('M', (seenF.mlog || []).join(' '));
+ok('Play fetch: the farmer goes over, the ball in his hand and thrown (three times), then a pat', seenF.task === 'dogplay' && seenF.hand >= 2 && seenF.air >= 3 && seenF.pat > 0, { ...seenF, log: undefined });
+// Pat him: the farmer over to him wherever he is, he comes and sits, a pat
+await p.evaluate(() => window.__farm.dogCard()); await run(0.2);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-dog="pat"]').click());
+let patted = 0, waited = 0;
+for (let i = 0; i < 60 && !patted; i++) { await run(0.5); const q = await p.evaluate(() => { const f = window.__farm, D = f.dog(), L = f.farmer(); return { patting: !!(L.want && L.want.patting), doing: D.doing }; }); if (q.doing === 'pat') waited = 1; if (q.patting) patted = 1; }
+ok('Pat him: he comes and sits, the farmer crouches for a pat', waited && patted, { waited, patted });
+await run(4);
 // a reload keeps him
 await p.reload({ waitUntil: 'domcontentloaded' }); await load();
 s = await st();

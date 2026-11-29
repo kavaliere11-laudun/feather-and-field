@@ -1759,6 +1759,21 @@ export class GameUI {
     this.flyEggs(from, 6, null, null, 'gcoin giap-fly');      // (the coins flying up to the purse: the eggs' flight; nothing counted)
     const ok = el('button', 'gbtn', 'OK'); ok.type = 'button'; ok.addEventListener('click', () => this.close()); b.append(ok);
   }
+  // ---- the dog's own card (29 Nov 2026, Audrey: "When I click on the dog house it should open something about the dog, not
+  // the shop"): his picture and name; Play fetch and Pat him with the farmer (by day, him awake: h.fetch, h.pat), or that
+  // he's asleep; See him, Rename, Move his kennel
+  dogCard(h = {}) {
+    const g = this.g, name = h.name || 'Biscuit', b = this.open('dog', '🐕 ' + this.t('ani_dog', { name }));
+    this.bird = null;
+    const top = el('div', 'gdog-top'), pic = this.picOf('decor/dog.webp' + (this.o.bust || ''), false);
+    const side = el('div', 'gdog-side'); side.append(el('p', 'gtext', this.t(h.asleep ? 'dog_asleep' : 'dog_line', { name })));
+    const row = el('div', 'gdog-play'), mk = (cls, k, f, e) => { const x = el('button', cls, (e ? e + ' ' : '') + this.t(k, { name })); x.type = 'button'; x.addEventListener('click', f); return x; };
+    if (!h.asleep) { const f = mk('gbtn gsmallbtn', 'dog_fetch', () => h.fetch && h.fetch(), '🎾'); f.dataset.dog = 'fetch'; const p = mk('gbtn gsmallbtn', 'dog_pat', () => h.pat && h.pat(), '♥'); p.dataset.dog = 'pat'; row.append(f, p); side.append(row); }
+    top.append(pic, side); b.append(top);
+    const more = el('div', 'gani-btns gdog-more');
+    for (const [k, f, e] of [['ani_see_dog', h.see, '👀'], ['ani_rename', h.rename, '✏️'], ['ani_move_kennel', h.move, '✥']]) if (f) { const x = mk('gbtn galt gsmallbtn', k, f, e); x.dataset.dog = k; more.append(x); }
+    b.append(more);
+  }
   // the animals (the shop's second shelf, release 3: the guardians): each with its picture, what it is, and Buy (h.buyAnimal:
   // the geese come at once; the dog's kennel is placed first, like a decoration), or its level to come, or not enough coins
   // yet; one on the farm: where it lives, See (h.see); the dog: Move his kennel (h.moveKennel), Rename (h.rename)
@@ -1789,6 +1804,35 @@ export class GameUI {
       card.append(pic, info); b.append(card);
       this.viewable(card, h, { pv: ['animal', id], pic: 'decor/' + id + '.webp', name: g.animalName(id), words: this.t('anil_' + id), facts: own ? [] : ['⭐ ' + this.t('dec_xp', { xp: animalXp(id) })] });
     }
+  }
+  // ---- the farmer's own card (29 Nov 2026, Audrey: "The farmer should be able to change outfits by me clicking on the farmer
+  // directly, it should give me a popup with options"): his outfits as tiles, each its picture and name: Wear (h.wear) or
+  // ✓ Wearing; one not bought: its price (h.buyOutfit), or the level it comes at
+  farmerCard(h = {}) {
+    const g = this.g, look = g.data.farmer.look === 'f' ? 'f' : 'm', fmt = n => n.toLocaleString(g.locale());
+    const b = this.open('farmer', '🧑‍🌾 ' + this.t('wardrobe_t', { farmer: g.farmerName() }));
+    this.bird = null;
+    const tiles = el('div', 'gbk-tiles gward');
+    const ids = Object.keys(OUTFITS).sort((a, c) => (g.outfitOwned(c) ? 1 : 0) - (g.outfitOwned(a) ? 1 : 0));      // (his own first)
+    for (const id of ids) {
+      const O = OUTFITS[id], own = g.outfitOwned(id), on = g.outfitWorn() === id, lock = !own && g.level < O.level, broke = !own && !lock && g.data.coins < O.price;
+      const t = el('div', 'gbk-tile gward-t' + (on ? ' on' : '') + (lock ? ' glock' : '')); t.dataset.outfit = id;
+      const pic = el('img', 'gward-i'); pic.alt = ''; pic.decoding = 'async'; pic.src = 'outfits/card_' + look + (id === 'classic' ? '' : '_' + id) + '.webp' + (this.o.bust || '');
+      t.append(pic, el('p', 'gbk-tn', g.outfitName(id)));
+      if (on) t.append(el('p', 'gnote gfound', '✓ ' + this.t('out_wearing')));
+      else if (own) { const w = el('button', 'gbtn gsmallbtn', this.t('out_wear')); w.type = 'button'; w.dataset.wear = id; w.addEventListener('click', () => h.wear && h.wear(id)); t.append(w); }
+      else if (lock) t.append(el('p', 'gnote', '🔒 ' + this.t('dec_level', { n: O.level })));
+      else { const go = this.coinFill(el('button', 'gbtn gsmallbtn' + (broke ? ' galt' : '')), O.price); go.type = 'button'; go.disabled = broke; go.dataset.buyout = id; go.setAttribute('aria-label', this.t('out_buy', { c: fmt(O.price) })); go.addEventListener('click', () => { if (!go.disabled && h.buyOutfit) h.buyOutfit(id); }); t.append(go); }
+      tiles.append(t);
+    }
+    b.append(tiles);
+  }
+  // the first new outfit: how to change any time (tap the farmer)
+  outfitTipCard() {
+    const b = this.open('outfittip', '👕 ' + this.t('outfit_tip_t'), true);
+    this.bird = null;
+    b.append(el('p', 'gtext gcenter', this.t('outfit_tip', { farmer: this.g.farmerName() })));
+    const ok = el('button', 'gbtn', 'OK'); ok.type = 'button'; ok.dataset.tipok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
   }
   // the farmer's outfits (the shop's third shelf): each with its picture (the 2D game's, for the farm's farmer), what it is,
   // and Buy and wear (h.buyOutfit), Wear (h.wear), "Wearing", or the level it comes at

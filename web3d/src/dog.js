@@ -79,6 +79,7 @@ export class FarmDog {
     const h = this.hour, R = this.r;
     if (this.guard) { this.guard.done = true; this.guard = null; }
     if (this.ball.state === 'mouth') return this.wrap(this.dropBall());                 // (interrupted while carrying it)
+    if (this.ball.state === 'hand') { this.ball.state = 'ground'; this.ball.where = null; this.ball.mesh.position.y = BALL_R; }      // (the farmer's game over: it's where it was)
     if (DOG_NIGHT(h)) return this.wrap(this.bedTask());
     if (this.asleep) return this.wrap(this.wakeTask());
     // the day: what he fancies, by the time of day (more rounds morning and evening, a nap after lunch), never the same
@@ -134,6 +135,45 @@ export class FarmDog {
     d.todo = [this.wrap(task)]; d.task = null; this.last = 'pat'; this.doing = 'pat';
     return task;
   }
+
+  // ---- fetch with the farmer (29 Nov 2026, Audrey: "Farmer and dog should interact. Same as dog and geese"): he gets
+  // his ball and brings it to the farmer, drops it at his feet and sits, wagging, eyes on it; the farmer picks it up
+  // (holdBall: in his hand) and throws it (throwBall); off he goes after it, pounces on it and brings it back; again, till
+  // the farmer's done (st.over). st: { over, given (the ball at the farmer's feet) }; farmer: { pos }
+  playWith(farmer, st) {
+    if (this.asleep || this.guard || this.bedtime) return null;
+    const self = this, B = this.ball, d = this.dog; let sub = null;
+    const task = { name: 'fetchplay', t: 0, run(f, dt) {
+      this.t += dt; if (st.over || this.t > 150) return true;
+      if (sub) { if (!sub.run(f, dt)) return false; sub = null; }
+      const fp = farmer.pos, toF = Math.atan2(fp.x - f.pos.x, fp.z - f.pos.z);
+      if (B.state === 'hand' || (B.state === 'ground' && st.given)) {      // (his or at his feet: sit, eyes on it, tail going)
+        f.turnTo(toF, dt, 4); f.A.sitGoal = B.state === 'hand' ? 0 : 1; f.A.crouchGoal = B.state === 'hand' ? 0.35 : 0; f.A.earsGoal = 1; f.A.wagGoal = 1; f.A.wideGoal = 0.5; f.A.lookPitchGoal = -0.2; playFace(f, 0.6);
+        return false;
+      }
+      if (B.state === 'air' || B.state === 'roll') { sub = self.chaseBall(); return false; }
+      if (B.state === 'ground') { sub = self.fetch(this.t > 2); return false; }
+      if (B.state === 'mouth') {                                           // (to him with it: in front of him, facing him)
+        const bring = { name: 'bring', t: 0, run(f, dt) {      // (straight back to him across the grass, proud, tail going)
+          // (to his side as the player sees them, so neither hides the other: the side nearer the dog)
+          this.t += dt; const cam = self.toCamera(fp.x, fp.z), own = Math.atan2(f.pos.x - fp.x, f.pos.z - fp.z), sides = [cam + Math.PI / 2, cam - Math.PI / 2];
+          if (this.a === undefined) this.a = Math.abs(wrap(sides[0] - own)) < Math.abs(wrap(sides[1] - own)) ? sides[0] : sides[1];
+          const a = this.a, x = fp.x + Math.sin(a) * 0.62, z = fp.z + Math.cos(a) * 0.62, dd = Math.hypot(x - f.pos.x, z - f.pos.z);
+          if (dd < 0.1 || this.t > 12) return true;
+          if (self.nav && !self.nav.clearLine(f.pos.x, f.pos.z, x, z, 0.12)) { if (!this.g) this.g = self.go(x, z, 'trot'); return this.g.run(f, dt); }
+          f.moveTo(x, z, dt, dd > 0.45 ? 'trot' : 'walk', true); f.A.wagGoal = 1; f.A.earsGoal = 0.7; f.A.tailUpGoal = 0.2; return false;
+        } };
+        sub = seq(bring, { name: 'faceF', t: 0, run(f, dt) { this.t += dt; return f.turnTo(Math.atan2(fp.x - f.pos.x, fp.z - f.pos.z), dt, 5) < 0.08 || this.t > 2; } }, self.dropBall(), { name: 'given', run() { st.given = true; return true; } });
+        return false;
+      }
+      return false;
+    } };
+    d.todo = [this.wrap(task)]; d.task = null; this.last = 'play'; this.doing = 'fetchplay';
+    return task;
+  }
+  // the ball in the farmer's hand (where(): its place each frame), and thrown from there along `heading`
+  holdBall(where) { const B = this.ball; this.group.add(B.mesh); B.state = 'hand'; B.where = where; B.vel.set(0, 0, 0); }
+  throwBall(from, heading, fwd = 3.2, up = 2.6) { const B = this.ball; this.group.add(B.mesh); B.mesh.position.copy(from); B.vel.set(Math.sin(heading) * fwd, up, Math.cos(heading) * fwd); B.state = 'air'; B.where = null; }
 
   // ---- getting about
   // along the village grid to (x, z): trotting, walking or running; sniff: nose down along the ground, stopping now and then
@@ -317,7 +357,7 @@ export class FarmDog {
     const self = this, B = this.ball;
     return { name: 'fetch', t: 0, stage: 0, run(f, dt) {
       this.t += dt; const bp = B.mesh.position, d = Math.hypot(bp.x - f.pos.x, bp.z - f.pos.z), reach = 0.34 * f.q.S;
-      if (B.state !== 'ground' && B.state !== 'roll') return this.t > 8;
+      if (B.state !== 'ground' && B.state !== 'roll' && !(B.state === 'mouth' && this.got !== undefined)) return this.t > 8;      // (once he has it in his mouth: on with the rest of it, not a wait)
       if (this.stage === 0) {                                // up to it, nose to it
         const h = Math.atan2(bp.x - f.pos.x, bp.z - f.pos.z);
         if (d > reach + 0.03) {                              // (near enough: the rest is a turn to it and a reach of the neck)
@@ -634,6 +674,7 @@ export class FarmDog {
   }
   updateBall(dt) {
     const B = this.ball, p = B.mesh.position;
+    if (B.state === 'hand') { if (B.where) p.copy(B.where()); return; }      // (in the farmer's hand)
     if (B.state !== 'air' && B.state !== 'roll') return;
     B.vel.y -= 9.8 * dt;
     let nx = p.x + B.vel.x * dt, nz = p.z + B.vel.z * dt;

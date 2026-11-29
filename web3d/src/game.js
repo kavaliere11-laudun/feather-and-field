@@ -316,6 +316,8 @@ export const TEXT = {
     tr_part: 'Race training', tr_fit: 'Fitness', tr_need: 'Friendly hens can train and race: cuddle her more.', tr_done_today: 'Trained today: again tomorrow.', tr_day: 'Training is by day.', tr_left: '{n} laps left today', tr_left1: '1 lap left today', tr_btn: 'Train her', tr_res: '{name}: {c} clean jumps of {n}', tr_help_t: 'How training works', tr_help_1: 'She trots round the circuit and over four hurdles.', tr_help_2: 'As she comes up to one, a ring closes round it: tap when it turns green for a clean jump.', tr_help_3: 'Clean jumps make her fitter for the Sunday race. Three laps a day.', tr_help_go: 'Let’s train!', tr_tip_ready: 'Get ready…', tr_tip_go: '👆 Tap as the ring turns green!', fd_pick_none: 'No hen is Friendly enough to race yet: cuddle them!', fd_pick_train: 'Train them on the show field to make them faster: on her card, Race training.',
     coins_more: '{n} more',
     feed_h: '{h} h left', fill_free: 'Fill it (free)', fill_fav: 'Fill + 3 {crop}', fav_short: 'Their favourite: one more egg a day each, for 3 days',
+    dog_line: 'Your Border Collie. He loves his ball, and the farmer.', dog_asleep: 'Asleep in his kennel. Come back in the morning to play.', dog_fetch: 'Play fetch', dog_pat: 'Pat him',
+    wardrobe_t: '{farmer}’s outfits', outfit_tip_t: 'Change outfits any time', outfit_tip: 'Tap {farmer} on the farm to choose what to wear.',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -717,6 +719,8 @@ export const TEXT = {
     tr_part: 'Entraînement à la course', tr_fit: 'Forme', tr_need: 'Les poules amicales peuvent s’entraîner et courir : câlinez-la encore.', tr_done_today: 'Entraînée aujourd’hui : à demain.', tr_day: 'L’entraînement se fait de jour.', tr_left: 'Encore {n} tours aujourd’hui', tr_left1: 'Encore 1 tour aujourd’hui', tr_btn: 'L’entraîner', tr_res: '{name} : {c} sauts nets sur {n}', tr_help_t: 'L’entraînement', tr_help_1: 'Elle fait le tour du circuit et saute quatre obstacles.', tr_help_2: 'Quand elle approche d’un obstacle, un cercle se resserre autour : touchez quand il devient vert pour un saut net.', tr_help_3: 'Les sauts nets la mettent en forme pour la course du dimanche. Trois tours par jour.', tr_help_go: 'À l’entraînement !', tr_tip_ready: 'Prête…', tr_tip_go: '👆 Touchez quand le cercle devient vert !', fd_pick_none: 'Aucune poule n’est encore assez amicale pour courir : câlinez-les !', fd_pick_train: 'Entraînez-les sur le pré du concours pour qu’elles courent plus vite : sur sa fiche, Entraînement à la course.',
     coins_more: 'encore {n}',
     feed_h: 'encore {h} h', fill_free: 'La remplir (gratuit)', fill_fav: 'Remplir + 3 {crop}', fav_short: 'Leur préféré : un œuf de plus par jour chacune, pendant 3 jours',
+    dog_line: 'Votre border collie. Il adore sa balle, et le fermier.', dog_asleep: 'Il dort dans sa niche. Revenez demain matin pour jouer.', dog_fetch: 'Jouer à la balle', dog_pat: 'Le caresser',
+    wardrobe_t: 'Les tenues de {farmer}', outfit_tip_t: 'Changer de tenue quand vous voulez', outfit_tip: 'Touchez {farmer} dans la ferme pour choisir sa tenue.',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -1810,6 +1814,7 @@ export function checkFarm(d, now = Date.now()) {
   if (d.shelves === true) out.shelves = true;
   if (d.raceHelp === true) out.raceHelp = true;      // (the hen race's How it works, seen: 29 Nov 2026)
   if (d.trainHelp === true) out.trainHelp = true;      // (the training ground's How it works, seen)
+  if (d.outfitTip === true) out.outfitTip = true;      // (the first new outfit's how-to-change, seen: 29 Nov 2026)
   if (d.shelvesC === true && levelOf(out.xp) >= PANTRY.coinsLv) { out.shelvesC = true; out.shelves = true; }      // (bought with coins, from their level)
   // when the farm was last open (for the welcome-back summary): never ahead of now
   out.lastSeen = Number.isFinite(d.lastSeen) && d.lastSeen > 0 ? Math.min(d.lastSeen, now) : now;

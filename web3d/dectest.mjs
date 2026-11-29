@@ -132,7 +132,24 @@ await p.evaluate(() => document.querySelector('.gout[data-outfit="market"] .gbtn
 let m2 = await money(), w = await worn();
 const word3 = await p.evaluate(() => document.getElementById('hint').textContent);
 ok('Buy and wear: paid (1,200 coins, +24 XP), the farmer in it on the farm, the word', m2.coins === m1.coins - 1200 && m2.xp === m1.xp + 24 && w.save === 'market' && w.on === 'market' && (fr ? /enfile la tenue Jour de marché/ : /tries on the Market day outfit/).test(word3), { m1, m2, w, word3 });
+const so = await p.evaluate(() => { const f = window.__farm, L = f.farmer(); return { task: L.task && L.task.name, size: +f.view.size.toFixed(2) }; });
+ok('bought: the view in close on him, a twirl and arms up (29 Nov 2026)', so.task === 'showoff' && so.size <= 1.5, so);
 await run(1); await shot('7_farmer');
+await p.waitForTimeout(6200); await run(0.2);
+const tip = await p.evaluate(() => { const u = window.__farm.gameUI(), S = document.querySelector('.gsheet:not([hidden])'); return { kind: u.kind, t: S ? S.innerText : '', seen: window.__farm.game().data.outfitTip }; });
+ok('his first new outfit: then how to change any time ("tap the farmer")', tip.kind === 'outfittip' && (fr ? /Touchez/ : /Tap /).test(tip.t) && tip.seen === true, tip);
+await p.evaluate(() => window.__farm.gameUI().close());
+// tapping the farmer: his outfits (29 Nov 2026, Audrey: "change outfits by me clicking on the farmer directly")
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.2);
+const fc = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, tiles: [...S.querySelectorAll('.gward-t')].map(t => [t.dataset.outfit, !!t.querySelector('[data-wear]'), t.classList.contains('on')]) }; });
+ok('his card: his outfits, Market day worn, Wear on the classic', fc.kind === 'farmer' && fc.tiles.find(t => t[0] === 'market')[2] && fc.tiles.find(t => t[0] === 'classic')[1], fc);
+await shot('7b_farmer_card');
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-wear="classic"]').click()); await p.waitForTimeout(600); await run(0.5);
+w = await worn();
+ok('Wear from his card: on him, shown off, no tip again', w.save === 'classic' && await p.evaluate(() => { const L = window.__farm.farmer(); return L.task && L.task.name === 'showoff'; }), w);
+await p.waitForTimeout(6000); await run(0.2);
+ok('…and no how-to card the second time', await p.evaluate(() => window.__farm.gameUI().kind !== 'outfittip'));
+await p.evaluate(() => { const f = window.__farm; f.game().wearOutfit('market'); });
 await p.evaluate(() => window.__farm.deco.shop()); await run(0.3);
 await p.evaluate(() => document.querySelector('.gshop-tabs .gchip[data-tab="outfits"]').click()); await run(0.3);
 await p.evaluate(() => document.querySelector('.gout[data-outfit="classic"] .gbtn').click()); await p.waitForTimeout(500); await run(0.5);

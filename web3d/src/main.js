@@ -2929,13 +2929,35 @@ function buildFarmer() {
     return { coops, farm: [...S.farm, ...decorSpots] };          // (the farmer stops by the decorations too)
   };
   farmLife = new FarmLife(scene, { ownBubble: true, onScreen: (x, z, m = 0) => { if (inside.open || (replay && replay.on) || SHOWDAY) return true; const v = new THREE.Vector3(x, 0.9, z).project(camera), mx = m / (view.size * (canvas.clientWidth / Math.max(1, canvas.clientHeight))), my = m / view.size; return Math.abs(v.x) < 1 + mx && Math.abs(v.y) < 1 + my * 1.6; }, look: FARMER_LOOK, name: farmerName(), nav, door, groundY, spots, pond, grade: nightGrade, lang: LANG, onBridge, greet: greetFarmer, geeseFence, greetGeese,
-    kennel: kd && (HAS_DOG || (GAME_MODE && farmDog)) ? [kd[0], kd[1]] : null, dog: () => farmDog, visit: () => nightVisit, dogName: () => dogName,
+    kennel: kd && (HAS_DOG || (GAME_MODE && farmDog)) ? [kd[0], kd[1]] : null, dog: () => farmDog, visit: () => nightVisit, dogName: () => dogName, fetch: L => dogFetch(L, false),
     others: () => [...(geeseFlock ? geeseFlock.geese : []), ...(duckFlock ? duckFlock.ducks.filter(d => d.wet < 0.3) : []), ...(farmDog && farmDog.group.visible ? [farmDog.dog] : []),
       ...(VISIT.f && VISIT.f.root.visible && VISIT.phase ? [{ pos: VISIT.f.pos, root: VISIT.f.root, R: 0.5, noPush: true }] : [])],      // (a visitor: he goes round her)
     toCamera: (x, z) => Math.atan2(camera.position.x - x, camera.position.z - z), inView: (x, z) => inView(x, z, 2.2) }, rng(71));
   farmLife.f.ownShadow();                      // (his own shadow, following him: the farm's are kept, drawn only now and then)
 }
 
+// a game of fetch (29 Nov 2026, Audrey: "Farmer and dog should interact. Same as dog and geese"): the farmer goes over near
+// the dog (on the player's side of him, with room round them), calls him, and throws his ball out over clear grass three
+// times; then a pat (farmlife.js playDog, dog.js playWith). On his own rounds now and then when the dog's about, free and
+// in view; or from the dog's card (now: the view goes to them)
+function dogFetch(L, now) {
+  const D = farmDog; if (!D || !D.group.visible || D.asleep || D.guard || D.bedtime || !farmLife) return null;
+  const d = D.dog, nav = L.o.nav || navGrid(); if (!now && !inView(d.pos.x, d.pos.z, 1.5)) return null;
+  const cam = Math.atan2(camera.position.x - d.pos.x, camera.position.z - d.pos.z);
+  let at = null;
+  for (const t of [1.25, -1.25, 0.85, -0.85, 1.7, -1.7, 0.45, -0.45, 2.3, -2.3]) {      // (beside him as the player sees them: both in sight)
+    const x = d.pos.x + Math.sin(cam + t) * 1.3, z = d.pos.z + Math.cos(cam + t) * 1.3;
+    if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2))) { at = [x, z]; break; }
+  }
+  if (!at) return null;
+  const st = { over: false, given: false };
+  const throwTo = Lf => {      // (out over clear grass, about 3 m: the way he's facing first, then round)
+    for (let k = 0; k < 14; k++) { const h = Lf.heading + Math.PI + (k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.45), x = Lf.pos.x + Math.sin(h) * 3.2, z = Lf.pos.z + Math.cos(h) * 3.2;
+      if (!nav || (nav.clearLine(Lf.pos.x, Lf.pos.z, x, z, 0.25) && nav.freeAt(x, z))) return h; }
+    return Lf.heading;
+  };
+  return L.playDog({ at, dog: D, st, throws: 3, throwTo, start: () => !!D.playWith(L, st), heart: () => spawnHeart(new THREE.Vector3(d.pos.x, 0.75, d.pos.z)), end: () => {} }, now);
+}
 // ------------------------------------------------------------------ the farmer in a pen: a cuddle, or filling the feeder
 // Tap a hen by day: "♥ Cuddle" and "Fill the feeder" (the game's own words). The farmer comes to the pen, in through its open
 // gate (round the water dish), and either crouches for her (she hurries over and settles in front of him; he strokes her,
@@ -5236,7 +5258,7 @@ function tapAt(x, y) {
     if (GAME_MODE && gameUI && gameUI.kind === 'bird') gameUI.close();      // (a tap on nothing: the card goes)
     return;
   }
-  if (best.isFarmer) best.life.tapped(); else if (best.fam) best.fam.tapped(best); else if (best.isGoose) best.tapped(VIEW_DIR); else if (best.pond) best.pond.tapped(best); else best.tapped();
+  if (best.isFarmer) { best.life.tapped(); if (GAME_MODE && game.data && !SHOWDAY) { farmerCard(); return; } } else if (best.fam) best.fam.tapped(best); else if (best.isGoose) best.tapped(VIEW_DIR); else if (best.pond) best.pond.tapped(best); else best.tapped();
   if (GAME_MODE) { henOff(); if (best.gid) openBirdCard(best); else if (best.gameChick && best.plot.gc) chickCard(best); else if (geeseFlock && geeseFlock.geese.includes(best) && geeseOwned()) geeseCard(); else if (gameUI.kind === 'bird') gameUI.close(); }
   else if (best.role === 'dog') { dogTapped(); henOff(); }
   if (GAME_MODE && best.role === 'dog') dogTapped();          // (the game's dog: a button to rename him too)
@@ -9330,9 +9352,26 @@ async function buyOutfit(id) {
   gameUI.refresh(); gameUI.bumpCoins();
   await dressFarmer();
   gameUI.close();
-  if (farmLife && !farmLife.home) { const p = farmLife.pos; focusOn(p.x + 0.2, p.z + 0.2, Math.min(view.size, sideways() ? 2.2 : 2.8)); }
   hint(game.t('out_bought', { farmer: game.farmerName(), name: game.outfitName(id), xp: r.xp }));
+  showOffOutfit(true);
   return true;
+}
+// a new outfit on (29 Nov 2026, Audrey: "When I buy an outfit I should have a zoom in on the farmer celebrating and the first
+// time a do it a popup explaining how to change outfit"): the view in close on him, a twirl and arms up, hearts; the first
+// one bought: then how to change any time (tap him)
+function showOffOutfit(bought) {
+  if (!farmLife || farmLife.home) return;
+  const p = farmLife.pos; focusOn(p.x, p.z, Math.min(view.size, 1.45));
+  farmLife.showOff();
+  for (let i = 0; i < 3; i++) setTimeout(() => { if (farmLife) spawnHeart(new THREE.Vector3(farmLife.pos.x + (i - 1) * 0.25, 1.9, farmLife.pos.z)); }, 600 + i * 450);
+  if (bought && !game.data.outfitTip) setTimeout(() => { if (gameUI.isOpen) return; game.data.outfitTip = true; game.save(); gameUI.outfitTipCard(); }, 5600);
+  wake(6000);
+}
+// tapping the farmer: his outfits (Wear: on him, shown off; one not bought: bought there)
+function farmerCard() {
+  holdBird(null); henOff();
+  gameUI.farmerCard({ wear: async id => { if (!game.wearOutfit(id)) return; await dressFarmer(); gameUI.close(); hint(game.t('out_worn', { farmer: game.farmerName(), name: game.outfitName(id) })); showOffOutfit(false); },
+    buyOutfit: id => buyOutfit(id) });
 }
 async function wearOutfit(id) {
   if (!game.wearOutfit(id)) return false;
@@ -9341,8 +9380,18 @@ async function wearOutfit(id) {
   hint(game.t('out_worn', { farmer: game.farmerName(), name: game.outfitName(id) }));
   return true;
 }
+// the dog's own card: fetch and a pat with the farmer (the view to them), See him, Rename, Move his kennel
+function dogCard() {
+  if (!farmDog) return;
+  holdBird(null); henOff();
+  const D = farmDog, focusDog = () => { const p = D.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0)); };
+  gameUI.dogCard({ name: dogName, asleep: D.asleep || D.bedtime,
+    fetch: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running) { hint(game.t('up_busy', { farmer: farmerName() })); return; } if (dogFetch(farmLife, true)) focusDog(); else hint(game.t('up_busy', { farmer: farmerName() })); },
+    pat: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running || !farmLife.patDog || !farmLife.patDog(D, () => spawnHeart(new THREE.Vector3(D.dog.pos.x, 0.7, D.dog.pos.z)))) { hint(game.t('up_busy', { farmer: farmerName() })); return; } focusDog(); },
+    see: () => seeAnimal('dog'), rename: () => { gameUI.close(); openDogName(); }, move: () => { gameUI.close(); startDecor('kennel'); } });
+}
 function decorCard(id) {
-  if (id === 'kennel') { shopSheet('animals'); return; }         // (the dog's kennel: the Animals shelf, with his buttons)
+  if (id === 'kennel') { dogCard(); return; }         // (the dog's kennel: his own card, 29 Nov 2026)
   holdBird(null); henOff();
   gameUI.decorCard(id, () => startDecor(id));
 }
@@ -12024,7 +12073,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, laps) => startTraining(id, laps), trainStart: id => trainStart(id), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, laps) => startTraining(id, laps), trainStart: id => trainStart(id), dogCard: () => dogCard(), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),
