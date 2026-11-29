@@ -591,37 +591,36 @@ export class GameUI {
     if (this.o.rare) body.append(this.rareChoice(e, () => this.close()));
   }
   // ---- a coop's feeder: how full, how long it lasts, fill it (main.js sends the farmer)
+  // a coop's feeder (29 Nov 2026, Audrey: "We should not have to scroll, a touch too wordy. Add an option feed + treats at the
+  // same time"): how full, how long it lasts and the grain in store on one line, its bar; then side by side Fill it and
+  // Fill + their favourite (three of the breed's favourite vegetable mixed in as it's filled: one more egg a day each for
+  // three days, game.js FEEDS); under them, one short line on the favourite (or how long it's on for, or its level)
   feederSheet(coop, onFill, onFav) {
     const g = this.g, q = g.fillQuote(coop), left = g.feedLeft(coop), h = g.feedHours(coop);
     const b = this.open('feeder', this.t('feeder_title', { coop: g.coopName(coop) }));
     this.feederCoop = coop.id;
-    const pct = Math.round(left * 100);
+    const pct = Math.round(left * 100), top = el('div', 'gfeed-top');
+    top.append(el('p', 'gtext gfeedpct', (pct >= 99 ? this.t('feed_full') : pct <= 0 ? this.t('feed_empty') : this.t('feed_pct', { p: pct })) + (left > 0 ? ' · ' + this.t('feed_h', { h: Math.max(1, Math.round(h)) }) : '')));
+    if (g.data.grain >= 0.5) top.append(el('span', 'gfeed-grain', '🌾 ' + Math.floor(g.data.grain).toLocaleString(g.locale())));
     const bar = el('div', 'gbar-xp gfeedbar' + (left < 0.25 ? ' low' : '')); const fill = el('div', 'gbar-fill'); fill.style.width = Math.max(0, Math.min(100, pct)) + '%'; bar.append(fill);
-    b.append(el('p', 'gtext gfeedpct', pct >= 99 ? this.t('feed_full') : pct <= 0 ? this.t('feed_empty') : this.t('feed_pct', { p: pct })), bar);
-    b.append(el('p', 'gtext', left <= 0 ? this.t(g.dk('feed_empty_line', g.kindOf(coop.breed))) : h >= 71 ? this.t('feed_days') : h < 1.5 ? this.t('feed_hour') : this.t('feed_hours', { h: Math.round(h) })));
-    b.append(el('p', 'gnote', this.t(g.dk('feed_how', g.kindOf(coop.breed)))));
-    if (g.data.grain >= 0.5) b.append(el('p', 'gnote gfound', '🌾 ' + this.t('feed_grain', { n: Math.floor(g.data.grain) })));
-    const grain = q.grain >= 0.01 && !q.full && !q.broke && !q.scraps;
-    const go = el('button', 'gbtn', q.full ? this.t('fill_full') : q.broke ? this.t('fill_broke') : q.scraps ? this.t('fill_scraps') : grain && !q.cost ? this.t('fill_grain') : grain && !q.partial ? this.t('fill_grain_c', { c: q.cost }) : this.t(q.partial ? 'fill_part' : 'fill_btn', { c: q.cost }));
-    go.type = 'button'; go.disabled = !!(q.full || q.broke); if (go.disabled) go.classList.add('galt');
+    b.append(top, bar);
+    const grain = q.grain >= 0.01 && !q.full && !q.broke && !q.scraps, row = el('div', 'gfeed-row');
+    const go = el('button', 'gbtn', q.full ? this.t('fill_full') : q.broke ? this.t('fill_broke') : q.scraps ? this.t('fill_scraps') : grain && !q.cost ? this.t('fill_free') : grain && !q.partial ? this.t('fill_grain_c', { c: q.cost }) : this.t(q.partial ? 'fill_part' : 'fill_btn', { c: q.cost }));
+    go.type = 'button'; go.disabled = !!(q.full || q.broke); if (go.disabled) go.classList.add('galt'); go.dataset.fill = '1';
     go.addEventListener('click', () => { if (!go.disabled) onFill(); });
-    b.append(go);
-    // (its breed's own feed, 15 Nov 2026: three of its favourite vegetable mixed in, one more egg a day each for three days)
+    row.append(go); b.append(row);
+    // (its breed's own feed: Fill + 3 of it, beside Fill it; mixed in even when the feeder is full)
     const fs = g.favState(coop);
     if (fs && (g.gardenOpen() || fs.state === 'on')) {
-      const C = CROPS[fs.crop], name = this.t('crop_l_' + fs.crop), card = el('div', 'gcard gfav'), hd = el('div', 'gcard-h'); card.dataset.fav = fs.state;
-      hd.append(el('span', 'gemoji', C.e), el('span', 'gcard-t', this.t('fav_t', { crop: this.t('crop_' + fs.crop) }))); card.append(hd);
-      if (fs.state === 'on') card.append(el('p', 'gtext gfound', this.t('fav_on', { t: this.dur(fs.left) })));
-      else {
-        card.append(el('p', 'gnote', this.t('fav_how', { crop: name })));
-        if (fs.state === 'level') card.append(el('p', 'gnote', this.t('fav_lock', { crop: this.t('crop_' + fs.crop), l: fs.level })));
-        else {
-          card.append(el('p', 'gnote', C.e + ' ' + this.t('fav_have', { n: fs.have })));
-          const mix = el('button', 'gbtn gsmallbtn' + (fs.state === 'can' ? '' : ' galt'), this.t('fav_btn', { crop: name })); mix.type = 'button'; mix.disabled = fs.state !== 'can'; mix.dataset.mix = fs.crop;
-          mix.addEventListener('click', () => { if (!mix.disabled && onFav) onFav(); }); card.append(mix);
-        }
+      const C = CROPS[fs.crop], name = this.t('crop_l_' + fs.crop);
+      if (fs.state !== 'on' && fs.state !== 'level') {
+        const mix = el('button', 'gbtn' + (fs.state === 'can' ? ' gfeed-fav' : ' galt'), C.e + ' ' + this.t('fill_fav', { crop: name })); mix.type = 'button'; mix.disabled = fs.state !== 'can'; mix.dataset.mix = fs.crop;
+        mix.addEventListener('click', () => { if (!mix.disabled && onFav) onFav(); }); row.append(mix);
       }
-      b.append(card);
+      const line = el('p', 'gnote gfav-l'); line.dataset.fav = fs.state;
+      line.textContent = fs.state === 'on' ? C.e + ' ' + this.t('fav_on', { t: this.dur(fs.left) }) : fs.state === 'level' ? C.e + ' ' + this.t('fav_lock', { crop: this.t('crop_' + fs.crop), l: fs.level }) : C.e + ' ' + this.t('fav_short');
+      b.append(line);
+      if (fs.state !== 'level') { const st = top.querySelector('.gfeed-grain') || top.appendChild(el('span', 'gfeed-grain', '')); st.textContent = (st.textContent ? st.textContent + ' · ' : '') + C.e + ' ' + fs.have; }      // (the stores beside how full it is: the grain, their favourite)
     }
   }
   // ---- eggs flying from the nest to the coins, then the coins counted up
@@ -1134,7 +1133,14 @@ export class GameUI {
   coinLabel(price) { return price.toLocaleString(this.g.locale()); }
   // a coin price on a button (23 Nov 2026, Audrey: "Review the CTA they do take a lot of space maybe we need to get rid of
   // the progression bar CTA"): the game's own gold coin and the price, nothing else; short of coins, a quiet button
-  coinFill(btn, price) { btn.replaceChildren(el('span', 'gcoin gcoin-s'), document.createTextNode(this.coinLabel(price))); btn.classList.add('gcoinbtn'); return this.short(btn, price); }
+  // (29 Nov 2026, Audrey: "The colour of the CTa when I don't have enough money is confusing"; her choice "Grey, says what's
+  // missing": short of coins, the price with a padlock and, under it, how many more are needed)
+  coinFill(btn, price) {
+    const r = el('span', 'gcoin-r'); r.append(el('span', 'gcoin gcoin-s'), document.createTextNode(this.coinLabel(price)));
+    btn.replaceChildren(r); btn.classList.add('gcoinbtn'); this.short(btn, price);
+    if (btn.classList.contains('gshort')) { r.prepend(el('span', 'gshort-lock', '🔒')); btn.append(el('span', 'gshort-n', this.t('coins_more', { n: (price - Math.max(0, this.g.data.coins)).toLocaleString(this.g.locale()) }))); }
+    return btn;
+  }
   picOf(src, dark) {
     const pic = el('div', 'gpic');
     if (dark) { const sil = el('div', 'gsil'), u = 'url("' + src + '")'; sil.style.webkitMaskImage = u; sil.style.maskImage = u; sil.dataset.src = src; pic.append(sil); }

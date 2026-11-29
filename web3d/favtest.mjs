@@ -32,7 +32,7 @@ await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
 await load();
 const setLevel = (L, coins) => p.evaluate(([L, coins]) => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(L) + 5; g.data.lvSeen = L; g.fishBag().gift = true; g.data.coins = coins; g.save(); f.gameUI().close(); }, [L, coins]);
 const st = () => p.evaluate(() => { const g = window.__farm.game(), c = g.data.coops[0]; return { ...g.favState(c), fav: c.fav || null, veg: g.data.garden ? g.data.garden.veg.carrot : null, hens: g.birdsIn(c.id).filter(b => b.sex === 'h').length }; });
-const sheet = () => p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; f.gameUI().feederSheet(c, () => {}, () => { g.mixFav(c.id); f.gameUI().close(); }); const k = document.querySelector('.gsheet:not([hidden]) .gfav'); return k ? { state: k.dataset.fav, text: k.innerText, btn: !!k.querySelector('[data-mix]'), off: k.querySelector('[data-mix]') ? k.querySelector('[data-mix]').disabled : null } : null; });
+const sheet = () => p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; f.gameUI().feederSheet(c, () => {}, () => { g.mixFav(c.id); f.gameUI().close(); }); const S = document.querySelector('.gsheet:not([hidden])'), k = S.querySelector('.gfav-l'), m = S.querySelector('[data-mix]'); return k ? { state: k.dataset.fav, text: k.innerText + ' ' + (m ? m.innerText : ''), btn: !!m, off: m ? m.disabled : null } : null; });      // (the feeder's card on one screen, 29 Nov 2026: the favourite's button beside Fill it, its line under them)
 await setLevel(3, 500); await run(2);
 ok('level 3 (no garden yet): the feeder card says nothing of it', (await sheet()) === null);
 await setLevel(6, 500); await run(2);
@@ -44,7 +44,7 @@ s = await st(); c = await sheet();
 ok('level 7, no carrots: the button is there, not to be tapped', s.state === 'short' && c.btn && c.off, { s, c });
 await p.evaluate(() => { const g = window.__farm.game(); g.vegBasket().carrot = 7; g.save(); });
 c = await sheet(); await shoot('2_can');
-ok('with 7 carrots: "Mix it in · 3 carrots"', c.state === 'can' && c.btn && !c.off && (fr ? /Mélanger · 3 carottes/ : /Mix it in · 3 carrots/).test(c.text), c);
+ok('with 7 carrots: "Fill + 3 carrots" beside Fill it', c.state === 'can' && c.btn && !c.off && (fr ? /Remplir \+ 3 carottes/ : /Fill \+ 3 carrots/).test(c.text), c);
 const before = await p.evaluate(() => { const g = window.__farm.game(); return g.dueLays(Date.now() + 86400e3).length; });
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-mix]').click()); await run(0.5);
 s = await st();
