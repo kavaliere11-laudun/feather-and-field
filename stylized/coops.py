@@ -621,13 +621,15 @@ def windmill(seed=13, name='house_pol', M=None, sails='sails_pol', pal=None):
     objs.append(box('lcap', (0.09, 0.09, 0.02), (-0.54, -D2 - 0.26, 0.905), m=iron, bevel=0.004, segs=1))
     # a millstone leaning on its right wall and two sacks of flour (the hint: it grinds corn)
     stone_m = C('millstone', '#a39d93', rough=0.9, var=0.05)
-    objs.append(cyl('millstone', 0.17, 0.07, (W2 + 0.06, -0.04, 0.17), (0, math.radians(78), 0), m=stone_m, verts=20, bevel=0.01))
-    objs.append(cyl('millhole', 0.035, 0.08, (W2 + 0.065, -0.04, 0.17), (0, math.radians(78), 0), m=C('millhole', '#4d4740', rough=0.9), verts=10, bevel=0.0))
-    sack = C('floursack', '#e9dfc9', rough=0.95, var=0.04)
-    for k, (x, y) in enumerate(((W2 + 0.09, 0.2), (W2 + 0.05, 0.33))):
+    # (29 Nov 2026, Audrey: "Windmill base design needs fixing": the stone and the sacks stood half in the brick; now clear of
+    # the courses (they stand ~0.05 out from the wall), the stone's top just touching them)
+    objs.append(cyl('millstone', 0.17, 0.07, (W2 + 0.11, -0.04, 0.17), (0, math.radians(78), 0), m=stone_m, verts=20, bevel=0.01))
+    objs.append(cyl('millhole', 0.035, 0.08, (W2 + 0.115, -0.04, 0.17), (0, math.radians(78), 0), m=C('millhole', '#4d4740', rough=0.9), verts=10, bevel=0.0))
+    sack = C('floursack', '#e6d4ae', rough=0.95, var=0.04)      # (canvas, a touch warmer)
+    for k, (x, y) in enumerate(((W2 + 0.11, 0.215), (0.586, 0.416))):
         objs.append(sphere('sack', 0.09, (x, y, 0.09), (0.9, 0.8, 1.15), m=sack, ico=2, disp=0.12, seed=k))
         objs.append(cyl('sacktie', 0.03, 0.03, (x, y, 0.2), m=sack, verts=8, r2=0.012, bevel=0.0))
-    block('pol', W2 + 0.07, -0.04, 0.16); block('pol', W2 + 0.07, 0.26, 0.15)
+    block('pol', W2 + 0.13, -0.04, 0.16); block('pol', W2 + 0.11, 0.215, 0.12); block('pol', 0.586, 0.416, 0.12)
     MILLS[name] = dict(hub=[0.0, round(M_['hub'], 3), round(-M_['hub_y'], 3)], sails=sails)
     return finish(objs, name)
 
