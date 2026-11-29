@@ -65,7 +65,14 @@ export class FeteRace {
     };
     const XS = [X0 - 0.1, (X0 + X1) / 2, X1];
     for (const x of XS) post(x, ZA);
-    post(X1, Z0 + W + 0.25); this.ribbon = box(0.02, 0.06, W + 0.5, '#d9473a', X1, 0.78, Z0 + W / 2);
+    post(X1, Z0 + W + 0.25);
+    // the finish ribbon in two halves, each tied to its post: the winner breaks it and they swing aside past the line
+    const za = ZA + 0.04, zb = Z0 + W + 0.21, L = (zb - za) / 2;
+    this.ribbon = [[za, 1], [zb, -1]].map(([z, s]) => {
+      const h = new THREE.Group(); h.position.set(X1, 0.78, z); g.add(h);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.05, L), M('#d9473a')); m.position.z = s * L / 2; m.castShadow = true; h.add(m);
+      h.userData.s = s; return h;
+    });
     // the bunting: a cord sagging between the posts, its flags hanging from it (in their colours, turn about)
     const cord = M('#cdbb98'); let fk = 0;
     this.flags = new THREE.Group(); this.flags.position.set(0, PH - 0.05, ZA); g.add(this.flags);
@@ -130,7 +137,7 @@ export class FeteRace {
     }
     // the bunting in the breeze, the ribbon broken by the winner (swung aside)
     if (this.flags) this.flags.rotation.x = Math.sin(this.t * 1.3) * 0.04;
-    if (this.ribbon && this.places > 0) this.ribbon.rotation.y = Math.min(1.2, (this.ribbon.rotation.y || 0) + dt * 3);
+    if (this.ribbon && this.places > 0) for (const h of this.ribbon) { const s = h.userData.s, a = Math.min(1.25, Math.abs(h.rotation.y) + dt * 2.6); h.rotation.y = s * a; h.rotation.x = s * 0.22 * a / 1.25 + Math.sin(this.t * 5 + s) * 0.03 * a; }
     F.want = fw;
     if (dt > 0) F.update(dt); else F.update(1);
   }
