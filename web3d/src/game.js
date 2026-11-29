@@ -312,6 +312,8 @@ export const TEXT = {
     fd_pill: '🎪 The fête is on!', fd_title: 'The fête is on!', fd_sub: 'On the show field, till 6 pm.', fd_race: 'Hen race', fd_race_l: 'Tap to cheer her on!', fd_race_go: 'Pick a runner', fd_raced: 'Raced today: {medal} {name}', fd_pick: 'Pick a runner', fd_pick_l: 'The quickest first.', fd_go_her: 'Race her', fd_place_1: '{name} came first!', fd_place_2: '{name} came second!', fd_place_3: '{name} came third!', fd_place_4: '{name} came fourth: well run!', fd_paid: '+{c} coins · +{xp} XP', fd_ok: 'Back to the farm', fd_ready: 'Ready, steady…', fd_go: 'Go! Tap to cheer {name} on!', fd_won: 'Hooray, {name}!', fd_well: 'Well run, {name}!', fd_sign: 'Sunday fête', fd_sign_sub: 'Hen race',
     fd_bis: 'Best in show', fd_bis_l: 'Judged at 4 pm', fd_bis_go: 'Enter {name}', fd_bis_in: '{name} is entered · judged at 4 pm', fd_bis_late: 'Judged at 4 pm: see you next Sunday', fd_bis_said: '🏆 {name} is entered for Best in show: judged at 4 pm', fd_bis_t: 'Best in show!', fd_bis_b: 'It’s 4 o’clock at the fête: the judge is choosing Best in show.', fd_bis_1: '{name} is Best in show!', fd_bis_2: '{name} came second!', fd_bis_3: '{name} came third!', fd_bis_4: '{name}: highly commended!', fd_bis_sash: '🎗️ A Best in show sash for {name}’s card', bis_sash: 'Best in show at the Sunday fête', fd_bis_card_in: 'Entered for Best in show: judged at 4 pm',
     fd_help_t: 'How the hen race works', fd_help_1: 'Your hen races three village hens to the red ribbon.', fd_help_2: 'Tap anywhere on the screen to cheer her on: every tap is a burst of speed.', fd_help_3: 'The faster you tap, the better her place and the bigger the prize.', fd_help_go: 'Let’s race!', fd_tip_ready: 'Get ready to tap!', fd_tip_go: '👆 Tap anywhere to cheer {name} on!',
+    tr_sign: 'Training ground', tr_ready: 'Off she goes, {name}!', tr_go: 'Tap as the ring turns green!', tr_great: 'What a jumper!', tr_good: 'Well done, {name}!',
+    tr_part: 'Race training', tr_fit: 'Fitness', tr_need: 'Friendly hens can train and race: cuddle her more.', tr_done_today: 'Trained today: again tomorrow.', tr_day: 'Training is by day.', tr_left: '{n} laps left today', tr_left1: '1 lap left today', tr_btn: 'Train her', tr_res: '{name}: {c} clean jumps of {n}', tr_help_t: 'How training works', tr_help_1: 'She trots round the circuit and over four hurdles.', tr_help_2: 'As she comes up to one, a ring closes round it: tap when it turns green for a clean jump.', tr_help_3: 'Clean jumps make her fitter for the Sunday race. Three laps a day.', tr_help_go: 'Let’s train!', tr_tip_ready: 'Get ready…', tr_tip_go: '👆 Tap as the ring turns green!', fd_pick_none: 'No hen is Friendly enough to race yet: cuddle them!', fd_pick_train: 'Train them on the show field to make them faster: on her card, Race training.',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -709,6 +711,8 @@ export const TEXT = {
     fd_pill: '🎪 C’est la fête !', fd_title: 'C’est la fête !', fd_sub: 'Sur le pré du concours, jusqu’à 18 h.', fd_race: 'Course de poules', fd_race_l: 'Touchez pour l’encourager !', fd_race_go: 'Choisir une coureuse', fd_raced: 'Course du jour : {medal} {name}', fd_pick: 'Choisir une coureuse', fd_pick_l: 'Les plus rapides d’abord.', fd_go_her: 'Elle court', fd_place_1: '{name} est arrivée première !', fd_place_2: '{name} est arrivée deuxième !', fd_place_3: '{name} est arrivée troisième !', fd_place_4: '{name} est arrivée quatrième : belle course !', fd_paid: '+{c} pièces · +{xp} XP', fd_ok: 'Retour à la ferme', fd_ready: 'À vos marques, prêtes…', fd_go: 'Partez ! Touchez pour encourager {name} !', fd_won: 'Hourra, {name} !', fd_well: 'Belle course, {name} !', fd_sign: 'Fête du dimanche', fd_sign_sub: 'Course de poules',
     fd_bis: 'Plus belle volaille', fd_bis_l: 'Jugement à 16 h', fd_bis_go: 'Inscrire {name}', fd_bis_in: 'Inscription : {name} · jugement à 16 h', fd_bis_late: 'Jugement à 16 h : à dimanche prochain', fd_bis_said: '🏆 Inscription de {name} pour la plus belle volaille : jugement à 16 h', fd_bis_t: 'Plus belle volaille !', fd_bis_b: 'Il est 16 h à la fête : le juge choisit la plus belle volaille.', fd_bis_1: '{name} : plus belle volaille de la fête !', fd_bis_2: '{name} : 2e place !', fd_bis_3: '{name} : 3e place !', fd_bis_4: '{name} : mention spéciale du jury !', fd_bis_sash: '🎗️ Une écharpe de plus belle volaille sur la fiche de {name}', bis_sash: 'Plus belle volaille de la fête du dimanche', fd_bis_card_in: 'Inscription à la plus belle volaille : jugement à 16 h',
     fd_help_t: 'La course de poules', fd_help_1: 'Votre poule court contre trois poules du village jusqu’au ruban rouge.', fd_help_2: 'Touchez l’écran n’importe où pour l’encourager : chaque touche lui donne un coup d’accélérateur.', fd_help_3: 'Plus vous touchez vite, meilleure est sa place, et plus le prix est beau.', fd_help_go: 'C’est parti !', fd_tip_ready: 'Préparez-vous à toucher !', fd_tip_go: '👆 Touchez n’importe où pour encourager {name} !',
+    tr_sign: 'Terrain d’entraînement', tr_ready: 'C’est parti, {name} !', tr_go: 'Touchez quand le cercle devient vert !', tr_great: 'Quelle sauteuse !', tr_good: 'Bravo, {name} !',
+    tr_part: 'Entraînement à la course', tr_fit: 'Forme', tr_need: 'Les poules amicales peuvent s’entraîner et courir : câlinez-la encore.', tr_done_today: 'Entraînée aujourd’hui : à demain.', tr_day: 'L’entraînement se fait de jour.', tr_left: 'Encore {n} tours aujourd’hui', tr_left1: 'Encore 1 tour aujourd’hui', tr_btn: 'L’entraîner', tr_res: '{name} : {c} sauts nets sur {n}', tr_help_t: 'L’entraînement', tr_help_1: 'Elle fait le tour du circuit et saute quatre obstacles.', tr_help_2: 'Quand elle approche d’un obstacle, un cercle se resserre autour : touchez quand il devient vert pour un saut net.', tr_help_3: 'Les sauts nets la mettent en forme pour la course du dimanche. Trois tours par jour.', tr_help_go: 'À l’entraînement !', tr_tip_ready: 'Prête…', tr_tip_go: '👆 Touchez quand le cercle devient vert !', fd_pick_none: 'Aucune poule n’est encore assez amicale pour courir : câlinez-les !', fd_pick_train: 'Entraînez-les sur le pré du concours pour qu’elles courent plus vite : sur sa fiche, Entraînement à la course.',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -1131,6 +1135,13 @@ export const FETE = {
   // field; the hen race once a Sunday, her place paying a share of the 1st's coins, and some XP
   day: { from: 8, to: 18 },
   race: { pay: L => 60 + 12 * L, share: [1, 0.5, 0.25, 0.1], xp: [30, 15, 8, 4] },
+  // the race harder, and the training ground (29 Nov 2026, Audrey: "make it harder. Chickens needs to train to be good at
+  // it … They also need to love the farmer"; her choices "3 laps a day each", "Friendly to race, love helps", the training
+  // ground "Yes, as drawn"): a hen's pace from her fitness (0 to 100: 2 a clean jump, ½ a scrambled one, 12 jumps a day;
+  // fading 2 a day after a week untrained), a little from her stars and nature; only a Friendly hen (or more) races and
+  // trains; each cheer's burst, and the most it adds up to, bigger the more she loves the farmer
+  train: { laps: 3, clean: 2, scramble: 0.5, max: 100, fadeAfter: 7, fade: 2, trust: 1, xp: 2 },
+  pace: { base: 0.40, fit: 0.0025, star: 0.012, spurt: [0.13, 0.05], cap: [0.18, 0.065] },      // (balanced by /tmp racesim: untrained last; fitness 50 and Trusting, 2nd or 1st with quick cheering; 80, first)
   // Best in show (29 Nov 2026, as drawn: "Judged at 4 pm"): her best bird entered (free) till 4; judged at 4 against the
   // village's best five (a little stronger as the farm grows); 1st Best in show (a sash on her card), 2nd, 3rd, the rest
   // highly commended; each paid a share of the 1st's coins, and some XP
@@ -1691,6 +1702,12 @@ export function checkFarm(d, now = Date.now()) {
     if (typeof b.worm === 'string' && /^\d{8}$/.test(b.worm) && b.worm <= dayKey(now + TZ_SLACK)) nb.worm = b.worm;      // (the day she last found worms for the farmer: never ahead of today)
     { const lv = TRUST_AT.filter(n => nb.trust >= n).length - 1, ok = TRICK_IDS.reduce((m, id, i) => m | (lv >= TRICKS[id].trust ? 1 << i : 0), 0), tk = int(b.tk, 0, 7, 0) & ok;      // (tricks learned: only those her trust allows; a chicken's)
       if (tk && !kindOf(coop.breed)) nb.tk = tk; }
+    // her race training (29 Nov 2026): fitness 0 to 100 (no more than 24 a day since she came), when she last trained (not
+    // ahead of now), her laps that day (1 to 3; not ahead of today)
+    if (nb.sex === 'h' && !kindOf(coop.breed) && Number.isFinite(b.fit) && b.fit > 0 && Number.isFinite(b.fitAt) && b.fitAt <= now + TZ_SLACK && b.fitAt >= nb.since) {
+      nb.fit = Math.min(FETE.train.max, b.fit, (Math.floor((now - nb.since) / DAY_MS) + 1) * 24); nb.fitAt = b.fitAt;
+      if (typeof b.trd === 'string' && /^\d{8}$/.test(b.trd) && b.trd <= dayKey(now + TZ_SLACK) && Number.isInteger(b.trl) && b.trl >= 1 && b.trl <= FETE.train.laps) { nb.trd = b.trd; nb.trl = b.trl; }
+    }
     // her rosettes (1st, 2nd, 3rd at the Village, County and National): a show a day at most since she came
     const most = Math.floor((now - nb.since) / DAY_MS) + 1, ros = Array.isArray(b.ros) && b.ros.length === 9 && b.ros.every(n => Number.isInteger(n) && n >= 0) ? b.ros : null;
     nb.ros = ros && ros.reduce((a, n) => a + n, 0) <= most ? ros.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -1788,6 +1805,7 @@ export function checkFarm(d, now = Date.now()) {
     out.pantry = { eggs, val: int(pn.val, 0, eggs * PANTRY.eggMax, 0), honey: int(pn.honey, 0, shelfSize('honey', levelOf(out.xp), d.shelves === true), 0) }; if (pn.seen === true) out.pantry.seen = true; }
   if (d.shelves === true) out.shelves = true;
   if (d.raceHelp === true) out.raceHelp = true;      // (the hen race's How it works, seen: 29 Nov 2026)
+  if (d.trainHelp === true) out.trainHelp = true;      // (the training ground's How it works, seen)
   if (d.shelvesC === true && levelOf(out.xp) >= PANTRY.coinsLv) { out.shelvesC = true; out.shelves = true; }      // (bought with coins, from their level)
   // when the farm was last open (for the welcome-back summary): never ahead of now
   out.lastSeen = Number.isFinite(d.lastSeen) && d.lastSeen > 0 ? Math.min(d.lastSeen, now) : now;
@@ -3134,8 +3152,23 @@ export class Game {
   }
   bisUnseen() { const r = this.data.bisr; return r && !r.seen && this.bird(r.b) ? r : null; }
   bisSeen() { if (this.data.bisr && !this.data.bisr.seen) { this.data.bisr.seen = true; this.save(); } }
-  raceSpeed(b, now = Date.now()) { return 0.5 + 0.035 * this.stars(b, now) + ({ rebel: 0.04, brave: 0.03, mum: 0.01, glutton: -0.02 }[b.pers] || 0); }
-  raceRunners(now = Date.now()) { return this.data.birds.filter(b => b.sex === 'h' && !kindOf(b.breed)).sort((a, b) => this.raceSpeed(b, now) - this.raceSpeed(a, now)); }
+  raceSpeed(b, now = Date.now()) { const P = FETE.pace; return P.base + P.fit * this.fitness(b, now) + P.star * this.stars(b, now) + ({ rebel: 0.04, brave: 0.03, mum: 0.01, glutton: -0.02 }[b.pers] || 0); }
+  raceCheer(b) { const P = FETE.pace, L = Math.max(1, this.trustLevel(b)); return { spurt: P.spurt[0] + P.spurt[1] * L, cap: P.cap[0] + P.cap[1] * L }; }      // (each tap's burst, and the most: her love for the farmer)
+  raceRunners(now = Date.now()) { return this.data.birds.filter(b => b.sex === 'h' && !kindOf(b.breed) && this.trustLevel(b) >= FETE.train.trust).sort((a, b) => this.raceSpeed(b, now) - this.raceSpeed(a, now)); }
+  raceHens() { return this.data.birds.filter(b => b.sex === 'h' && !kindOf(b.breed)); }
+  // the training ground: her fitness now (faded after a week untrained), her laps left today, whether she can train, a
+  // session done (her clean and scrambled jumps): fitter, a little XP
+  fitness(b, now = Date.now()) { const T = FETE.train, f = +b.fit || 0, d = b.fitAt ? Math.floor((now - b.fitAt) / DAY_MS) : 0; return Math.max(0, Math.min(T.max, f - Math.max(0, d - T.fadeAfter) * T.fade)); }
+  trainLeft(b, now = Date.now()) { return b.trd === dayKey(now) ? Math.max(0, FETE.train.laps - (b.trl || 0)) : FETE.train.laps; }
+  canTrain(b, now = Date.now()) { return !!b && b.sex === 'h' && !kindOf(b.breed) && this.feteOpen() && this.trustLevel(b) >= FETE.train.trust && this.trainLeft(b, now) > 0; }
+  trainDone(id, laps, clean, now = Date.now()) {
+    const T = FETE.train, b = this.bird(id); if (!b || !this.canTrain(b, now)) return null;
+    const n = Math.max(1, Math.min(this.trainLeft(b, now), laps | 0)), jumps = n * 4, c = Math.max(0, Math.min(jumps, clean | 0));
+    const was = this.fitness(b, now), fit = Math.min(T.max, was + c * T.clean + (jumps - c) * T.scramble);
+    b.fit = Math.round(fit * 10) / 10; b.fitAt = now; const day = dayKey(now); b.trl = (b.trd === day ? b.trl || 0 : 0) + n; b.trd = day;
+    const xp = n * T.xp; this.data.xp += xp; this.save();
+    return { was, fit, clean: c, jumps, xp, laps: n };
+  }
   racePay(place) { const P = FETE.race; return { coins: Math.max(5, Math.round(P.pay(this.level) * P.share[place - 1] / 5) * 5), xp: P.xp[place - 1] }; }
   raceDone(id, place, now = Date.now()) {
     if (!this.feteDayOn(now) && !this.feteDayOn(now - 600e3)) return null;      // (a race begun just before 6: still paid)

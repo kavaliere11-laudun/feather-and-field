@@ -36,7 +36,8 @@ export class FeteRace {
       const me = lane === mine, B = me ? ctx.runner : { breed: rivals[k][0], kind: 'hen', colour: rivals[k++][2] || null };
       const z = R.z0 + R.lane * (lane + 0.5), b = ctx.newBird(plot, B.breed, B.kind || 'hen', B.colour || null, [R.x0 + 0.22, 0, z], Math.PI / 2, r);
       b.stay = true; plot.birds.push(b);
-      const run = { b, lane, z, x: R.x0 + 0.22, base: me ? ctx.runner.speed : 0.6 + r() * 0.13, boost: 0, mine: me, place: 0, wob: r() * 6.28, past: 0 };
+      const run = { b, lane, z, x: R.x0 + 0.22, base: me ? ctx.runner.speed : 0.64 + r() * 0.12,      // (the village's hens: quick ones since 29 Nov 2026, Audrey's "make it harder")
+         boost: 0, mine: me, place: 0, wob: r() * 6.28, past: 0 };
       b.drive = (bird, dt) => this.step(run, dt);
       this.runners.push(run);
     }
@@ -106,13 +107,13 @@ export class FeteRace {
     u.x = Math.min(R.x1 + 0.5, u.x + v * dt);
     if (!u.place && u.x >= R.x1) { u.place = ++this.places; if (u.mine) this.mineAt = this.t; }
     p.set(u.x, 0.015, u.z);
-    o.walking = v > 0.05; o.flap = !u.place && u.boost > 0.3 ? 1 : 0;
+    o.walking = v > 0.05; o.flap = !u.place && u.boost > 0.15 ? 1 : 0;
     return o;
   }
   // a tap: her spurt (during the race only)
   cheer() {
     const u = this.hers; if (this.phase !== 'go' || !u || u.place) return false;
-    u.boost = Math.min(RACE.spurtMax, u.boost + RACE.spurt); this.cheers++;
+    const R = this.ctx.runner; u.boost = Math.min(R.cap || RACE.spurtMax, u.boost + (R.spurt || RACE.spurt)); this.cheers++;      // (her burst, and the most it adds up to: her love for the farmer, game.js raceCheer)
     if (this.cheers % 3 === 1 && this.ctx.hearts) this.ctx.hearts(this.G.world(u.x, 0.45, u.z));
     return true;
   }

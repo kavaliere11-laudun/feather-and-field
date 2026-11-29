@@ -120,6 +120,9 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     ['feteday', `${U}.feteDayCard({ race() {} })`],      // (the fête day, 29 Nov 2026: its card, the runner picker, a race's result)
     ['runner', `${U}.runnerSheet({ pick() {} })`],
     ['feterace', `${U}.raceResult({ place: 2, name: 'Hazel', coins: 55, xp: 15 })`],
+    ['racehelp', `${U}.raceHelpCard({ go() {} })`],      // (the race's How it works, the training ground's, a session's result: 29 Nov 2026)
+    ['trainhelp', `${U}.trainHelpCard({ go() {} })`],
+    ['trainres', `${U}.trainResult({ name: 'Hazel', clean: 9, jumps: 12, was: 18, fit: 41, xp: 6 })`],
     ['bisres', `(() => { const g = ${G}, b = g.data.birds[0]; ${U}.bisResult({ d: '20261206', b: b.id, p: 1, c: 140, xp: 40 }); })()`],      // (Best in show's result, 29 Nov 2026)
     ['coops', `${U}.coopsSheet({})`],
     ['book', `${U}.bookSheet({})`],

@@ -348,6 +348,16 @@
     background: #fff1c2; color: var(--ink); font: 700 15px var(--display); text-align: center; box-shadow: var(--shadow); pointer-events: none; }
   .grace-tip[hidden] { display: none; }
   body.showday .gmom { display: none; }
+  .gtrain-fit { margin: 4px 0 6px; } .gbolt { font-size: 17px; opacity: 0.22; filter: grayscale(1); } .gbolt.on { opacity: 1; filter: none; }
+  .gtrain-fx { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 6px 0; } .gtrain-fx .gbolt { font-size: 22px; } .gtrain-arrow { font-size: 20px; color: var(--muted, #888); }
+  /* the training ground's ring round the hurdle ahead: closing in, green when a tap is a clean jump */
+  .gtrain-ring { position: fixed; z-index: 5; width: 0; height: 0; pointer-events: none; }
+  .gtrain-ring[hidden] { display: none; }
+  .gtrain-ring span { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); }
+  .gtrain-ring .gtr-i { width: 46px; height: 46px; border: 3px dashed rgba(255, 255, 255, 0.85); }
+  .gtrain-ring .gtr-o { width: 46px; height: 46px; border: 4px solid #fff; box-shadow: 0 0 8px rgba(0, 0, 0, 0.25); }
+  .gtrain-ring.green .gtr-o { border-color: #5fd16a; box-shadow: 0 0 14px rgba(95, 209, 106, 0.9); }
+  .gtrain-ring.green .gtr-i { border-color: #5fd16a; }
   .gfd-e { font-size: 44px; line-height: 1.1; }
   .gfd-pace { letter-spacing: 1px; }
   .gfd-medal { font-size: 64px; text-align: center; line-height: 1.1; margin: 4px 0; }

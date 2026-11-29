@@ -32,7 +32,7 @@ await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
 await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
 await load();
 // a farm at level 3 with a few hens (and a rooster and a duck, who don't race)
-await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(2) + 3; g.data.lvSeen = 2; g.save(); f.gameUI().close(); });
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(2) + 3; g.data.lvSeen = 2; for (const b of g.data.birds) b.trust = Math.max(b.trust || 0, 3); g.save(); f.gameUI().close(); });      // (her hens Friendly: only they race, 29 Nov 2026)
 await run(0.5);
 const on = () => p.evaluate(() => window.__farm.game().feteDayOn());
 ok('a Saturday: no fête day', !(await on()) && !/🎪/.test((await pill()) || ''), await pill());
