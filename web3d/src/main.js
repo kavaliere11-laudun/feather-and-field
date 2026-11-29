@@ -5544,7 +5544,7 @@ function openBirdCard(b) {
   const size = Math.min(view.size, 1.35), up = 0.32 * size / PITCH_SIN;      // (upright: her feet a third of the way up the screen, her head under the top bar)
   focusOn(w.x + VIEW_DIR.x / hz * up, w.z + VIEW_DIR.z / hz * up, size);
 }
-function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'showres' || k === 'feterace') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
+function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'showres' || k === 'feterace' || k === 'bisres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
 
 // ---- the game's eggs and feed (game.js has the rules; here they're seen). Once a second: the lays that are due. A hen
 // whose time has just come walks in and lays (the egg counts when it's in the straw, gameLaid); one that can't go yet
@@ -5599,6 +5599,7 @@ function gameTick(now = Date.now(), force = false) {
   if (live) { const dw = game.dawnWorms(now); if (dw) hint(game.t('dawn_worms', { n: dw })); }      // (the morning's worms; said before the day's other news, which stays on top)
   const news = game.broodTick(now);
   if (news.length) broodNews(news, now);
+  if (game.bisTick(now)) gameUI.refresh();                             // (the fête's Best in show judged at 4)
   if (game.showTick(now).length) gameUI.refresh();                    // (a show judged: its results card once the farm's free)
   const jd = game.jobs(now).day; if (jd !== jobsDay) { jobsDay = jd; gameUI.refresh(); }      // (midnight: new jobs, the clipboard's dot)
   for (const p of gamePlots()) syncBrood(p, now, live, news);
@@ -6512,6 +6513,8 @@ function showNews() {
   if (n) { holdBird(null); gameUI.congratsCard(n, n.t < openedAt - 2000); return; }
   const sr = game.unseenShows();                                           // (the show results: the show day first, by day)
   if (sr.length) { holdBird(null); if (!offerShowDay(sr)) gameUI.showResults(sr); return; }
+  const bz = game.bisUnseen();      // (Best in show judged: offered to watch, or its result)
+  if (bz) { holdBird(null); henOff(); if (!offerBisDay(bz)) gameUI.bisResult(bz); return; }
   const L = game.levelNews();                                               // (then a new level's card: what it brings)
   if (L && !gamePlots().some(p => p.fw)) {
     holdBird(null); syncLand(); gameUI.refresh();
@@ -8600,7 +8603,39 @@ async function startShowDay(r, list) {
 // should be a popup. After that it can become a CTa"; the automated checks: none unless ?feteday)
 const FD_AUTO = !navigator.webdriver || params.has('feteday');
 const fdHere = { mem: '', get() { try { return localStorage.getItem('ff3d.fdday') || fdHere.mem; } catch (e) { return fdHere.mem; } }, set(d) { fdHere.mem = d; try { localStorage.setItem('ff3d.fdday', d); } catch (e) { /* */ } } };
-function feteDaySheet() { holdBird(null); henOff(); gameUI.feteDayCard({ race: () => runnerSheet() }); }
+function feteDaySheet() { holdBird(null); henOff(); gameUI.feteDayCard({ race: () => runnerSheet(), bis: id => bisEnter(id) }); }
+// Best in show (as drawn): her best bird entered from the fête's card ("Enter <name>"), said; judged at 4 (game.js bisTick,
+// each tick); its result as the farm is free: "Best in show!" with Watch the judging (the show day's tent, its sign "Sunday
+// fête · Best in show", her place, the champion's rosette for a winner: showday.js) or Just the results; its card
+function bisEnter(id) { const r = game.bisEnter(id), bd = game.bird(id); if (!r || !bd) return; hint(game.t('fd_bis_said', { name: bd.name })); feteDaySheet(); }
+let bisOffered = '';
+function offerBisDay(r) {
+  const d = new Date(Date.now()), h = d.getHours() + d.getMinutes() / 60, key = r.d + r.b;
+  if (h < SHOW_DAY_HOURS[0] || h >= SHOW_DAY_HOURS[1] || bisOffered === key || gamePlots().some(p => p.fw) || (farmLife && farmLife.pen) || !showSpot() || !game.bird(r.b)) return false;
+  bisOffered = key;
+  gameUI.showDayCard('', () => startBisDay(r), () => gameUI.bisResult(r), { title: '🏆 ' + game.t('fd_bis_t'), body: game.t('fd_bis_b') });
+  return true;
+}
+async function startBisDay(r) {
+  const at = showSpot(), gb = game.bird(r.b), real = allBirds.find(x => x.gid === r.b);
+  if (SHOWDAY || !at || !gb) { gameUI.bisResult(r); return; }
+  holdBird(null); henOff();
+  try { await loadShow(loadGLB, loadJSON); } catch (e) { gameUI.bisResult(r); return; }
+  if (SHOWDAY) return;
+  const f = gb.sex === 'h';
+  SHOWDAY = new ShowDay({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: rng([...(r.d + r.b)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 11)), at, look: FARMER_LOOK,
+    bird: { breed: baseBreed(gb.breed), kind: f ? 'hen' : 'rooster', colour: real ? real.colour : lineColour(gb.breed) }, place: r.p, champTier: true,
+    title: game.t('fd_sign'), sub: game.t('fd_bis'), hearts: w => spawnHeart(w), say: k => hint(game.t('sd_' + k, { farmer: game.farmerName(), name: gb.name }, f)),
+    onEnd: () => { if (SHOWDAY) gameUI.bisResult(r); } });
+  { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }      // (in the outfit he wears on the farm)
+  SHOWDAY.real = real; if (real) real.root.visible = false;
+  woodsAside(at); document.body.classList.add('showday');
+  if (farmLife) farmLife.group.visible = false;
+  showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; setViewAz(VIEW_AZ0, VIEW_EL0); viewTurn = null;
+  const c = SHOWDAY.centre(), asp = innerWidth / Math.max(1, innerHeight); focusOn(c.x, c.z, Math.min(view.max, Math.max(2.25, 6.2 / (2 * asp))));
+  gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
+  wake(1000);
+}
 function runnerSheet() { holdBird(null); gameUI.runnerSheet({ pick: id => { gameUI.close(); startFeteRace(id); } }); }
 async function startFeteRace(id) {
   if (SHOWDAY || !game.feteDayOn() || game.fd().race) return false;
@@ -11919,7 +11954,7 @@ window.__farm = {
   bottomWords: () => ({ cuddle: henT('cuddle'), fill: henT('fill').replace('{c}', '120'), dog: dogT('rename', 'Bartholomew'), farmer: nightVisit ? nightVisit.T('send') : '' }),
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
-  fete: () => feteSheet(), feteNews: () => feteNews(), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  fete: () => feteSheet(), feteNews: () => feteNews(), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

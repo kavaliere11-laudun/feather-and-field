@@ -49,6 +49,8 @@ const card = () => p.evaluate(() => { const S = document.querySelector('.gsheet:
 let c = await card();
 ok('the card: "🎪 The fête is on!", "On the show field, till 6 pm.", the hen race, "Tap to cheer her on!", "Pick a runner"', c && /🎪/.test(c.title) && (fr ? /Sur le pré du concours, jusqu’à 18 h/ : /On the show field, till 6 pm/).test(c.t) && (fr ? /Course de poules/ : /Hen race/).test(c.t) && (fr ? /Touchez pour l’encourager/ : /Tap to cheer her on/).test(c.t) && c.go, c);
 await shot('2_card');
+const one = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), t2 = S.querySelector('[data-fd="bis"]'); t2.style.display = 'none'; const t1 = S.querySelector('[data-fd="race"]').getBoundingClientRect(), box = S.querySelector('.gfd-tiles').getBoundingClientRect(); t2.style.display = ''; return { gapL: Math.round(t1.left - box.left), gapR: Math.round(box.right - t1.right) }; });
+ok('a tile alone on the card: in the middle', Math.abs(one.gapL - one.gapR) <= 2 && one.gapL > 20, one);
 // the runner picker
 await p.evaluate(() => document.querySelector('[data-fdrace]').click()); await run(0.2);
 const pick = await p.evaluate(() => { const g = window.__farm.game(), S = document.querySelector('.gsheet:not([hidden])'), u = window.__farm.gameUI();
@@ -96,6 +98,62 @@ await close();
 const again = await p.evaluate(id => window.__farm.race(id), pick.ids[pick.ids.length - 1]);
 const coins1 = await p.evaluate(() => window.__farm.game().data.coins);
 ok('a second race the same Sunday: none, nothing paid again', again === false && coins1 === res.coins, { again, coins1 });
+// ---- Best in show (as drawn): "Judged at 4 pm", "Enter <her best bird>"; entered; judged at 4; watched; its result; a sash
+await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
+const t2 = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), t = S.querySelector('[data-fd="bis"]'), t1 = S.querySelector('[data-fd="race"]'), go = t && t.querySelector('[data-fdbis]');
+  const r1 = t1.getBoundingClientRect(), r2 = t && t.getBoundingClientRect(); return { t: t ? t.innerText.replace(/\s+/g, ' ') : null, id: go ? go.dataset.fdbis : null, best: window.__farm.game().bisBirds()[0].id, side: r2 && Math.abs(r1.top - r2.top) < 2 && r2.left > r1.right }; });
+ok('the card\'s second tile: "Best in show", "Judged at 4 pm", "Enter <her best bird>", beside the race', t2.t && (fr ? /Plus belle volaille.*Jugement à 16 h.*Inscrire/ : /Best in show.*Judged at 4 pm.*Enter/).test(t2.t) && t2.id === t2.best && t2.side, t2);
+await shot('9_bis_card');
+const bisId = t2.id, bisName = await p.evaluate(id => window.__farm.game().bird(id).name, bisId);
+await p.evaluate(id => { const b = window.__farm.game().bird(id); b.exp = 900; b.trust = 15; }, bisId);      // (her best, a champion's: so the sash can be seen)
+await p.evaluate(() => document.querySelector('[data-fdbis]').click()); await run(0.4);
+sd = await said();
+const ent = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); return { fd: window.__farm.game().data.fd.bis, t: S.querySelector('[data-fd="bis"]').innerText.replace(/\s+/g, ' '), btn: !!S.querySelector('[data-fdbis]') }; });
+ok('entered: said, "<name> is entered · judged at 4 pm", no button, saved', ent.fd && ent.fd.b === bisId && !ent.btn && ent.t.includes(bisName) && (fr ? /jugement à 16 h/ : /judged at 4 pm/).test(ent.t) && sd.some(t => t.includes('🏆') && t.includes(bisName)), { ent, sd: sd.slice(-1) });
+await close();
+await p.evaluate(id => window.__farm.gameUI().birdCard(window.__farm.game().bird(id)), bisId); await run(0.2);
+let bc = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
+ok('her card: "Entered for Best in show: judged at 4 pm"', (fr ? /Inscription à la plus belle volaille/ : /Entered for Best in show/).test(bc), bc.slice(0, 200));
+await close();
+await at('2026-12-06T15:59:00+00:00'); await run(1);
+ok('at 3:59: not judged yet', !(await p.evaluate(() => window.__farm.game().data.bisr)) && !(await p.evaluate(() => window.__farm.game().data.fd.bis.p)));
+const cb = await p.evaluate(() => window.__farm.game().data.coins);
+await at('2026-12-06T16:00:30+00:00'); await run(1.5);
+for (let i = 0; i < 4; i++) { if (await p.evaluate(() => { const u = window.__farm.gameUI(); return u.isOpen && u.kind === 'levelup'; })) { await close(); await run(1); } }      // (its XP may bring a level first)
+const jd = await p.evaluate(() => { const g = window.__farm.game(), u = window.__farm.gameUI(), S = document.querySelector('.gsheet:not([hidden])'); return { r: g.data.bisr, coins: g.data.coins, kind: u.isOpen ? u.kind : null, t: S ? S.innerText.replace(/\s+/g, ' ') : '' }; });
+ok('at 4: judged, paid; "Best in show!" offered: Watch the judging, or Just the results', jd.r && jd.r.b === bisId && jd.r.p >= 1 && jd.r.c > 0 && jd.coins >= cb + jd.r.c && jd.kind === 'showday' && (fr ? /Plus belle volaille/ : /Best in show!/).test(jd.t) && (fr ? /Regarder le jugement/ : /Watch the judging/).test(jd.t), jd);
+await shot('10_bis_offer');
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gbtn').click());
+await p.waitForFunction(() => { const s = window.__farm.showDay(); return s && s.judge; }, null, { timeout: 60000 });
+await run(6); await shot('11_bis_judging');
+const sg = await p.evaluate(() => !!document.querySelector('.gskip:not([hidden])'));
+await p.evaluate(() => document.querySelector('.gskip').click()); await run(1);
+for (let i = 0; i < 20; i++) { if (await p.evaluate(() => window.__farm.gameUI().kind === 'bisres')) break; await run(0.5); }
+const br = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: S ? S.innerText.replace(/\s+/g, ' ') : '' }; });
+ok('watched (Skip to the end): its result: her medal, "<name> is Best in show!", the sash, what it paid', br.kind === 'bisres' && br.t.includes(bisName) && (jd.r.p !== 1 || ((fr ? /plus belle volaille de la fête/ : /is Best in show!/).test(br.t) && /🎗️/.test(br.t))) && br.t.includes('+' + jd.r.c.toLocaleString(fr ? 'fr-FR' : 'en-GB')) && sg, { br, p: jd.r.p });
+await shot('12_bis_result');
+await close(); await run(1);
+const after = await p.evaluate(id => { const g = window.__farm.game(); return { seen: g.data.bisr.seen, sd: !!window.__farm.showDay(), sash: g.bird(id).bis || 0 }; }, bisId);
+ok('closed: back to the farm, the result seen; a winner\'s sash on her', after.seen && !after.sd && (jd.r.p !== 1 || after.sash === 1), after);
+await p.evaluate(id => window.__farm.gameUI().birdCard(window.__farm.game().bird(id)), bisId); await run(0.2);
+bc = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
+ok('her card: "🎗️ Best in show at the Sunday fête"', jd.r.p !== 1 || (fr ? /🎗️ Plus belle volaille de la fête du dimanche/ : /🎗️ Best in show at the Sunday fête/).test(bc), bc.slice(0, 260));
+await shot('13_bis_sash');
+await close();
+await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
+let t3 = await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-fd="bis"]').innerText.replace(/\s+/g, ' '));
+ok('the fête\'s card after: her medal and place', t3.includes(bisName) && /[🏆🥈🥉🎗]/u.test(t3), t3);
+await close();
+const keep = await p.evaluate(() => { const g = window.__farm.game(), F = g.data.fd, k = F.bis; delete F.bis; window.__farm.feteDay(); const t = document.querySelector('.gsheet:not([hidden]) [data-fd="bis"]').innerText.replace(/\s+/g, ' '); F.bis = k; window.__farm.gameUI().close(); return t; });
+ok('past 4 and not entered: "Judged at 4 pm: see you next Sunday", no button', (fr ? /à dimanche prochain/ : /see you next Sunday/).test(keep), keep);
+// a bird entered on Sunday, the game next opened on Monday: judged then, its result shown
+const mon = await p.evaluate(id => { const f = window.__farm, g = f.game(); g.data.fd = { d: '20261206', seen: true, bis: { b: id, at: new Date('2026-12-06T10:00:00+00:00').getTime() } }; g.data.bisr = null; g.save();
+  window.__T = new Date('2026-12-07T09:00:00+00:00').getTime(); sessionStorage.setItem('__T', window.__T); return true; }, bisId);
+await run(1.5);
+const mo = await p.evaluate(() => { const g = window.__farm.game(), u = window.__farm.gameUI(); return { r: g.data.bisr, kind: u.isOpen ? u.kind : null, fd: g.data.fd }; });
+ok('entered on Sunday, the game opened on Monday: judged then (Sunday\'s), its result offered', mon && mo.r && mo.r.d === '20261206' && (mo.kind === 'showday' || mo.kind === 'bisres'), mo);
+await close(); await p.evaluate(() => window.__farm.game().bisSeen());
+await at('2026-12-06T16:40:00+00:00');
 // after 6: no fête
 await at('2026-12-06T18:20:00+00:00'); await run(0.5);
 ok('after 6 pm: no fête day', !(await on()) && !/🎪/.test((await pill()) || ''), await pill());
@@ -104,6 +162,15 @@ const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = 
   const t = fd => { const x = JSON.parse(JSON.stringify(d)); x.fd = fd; const o = f.check(x); return o && o.fd ? o.fd : null; };
   return { good: t({ d: '20261206', seen: true, race: { b: id, place: 2 } }), stranger: t({ d: '20261206', race: { b: 'zz9', place: 1 } }), cock: cock ? t({ d: '20261206', race: { b: cock.id, place: 1 } }) : 'no rooster',
     far: t({ d: '20261206', race: { b: id, place: 7 } }), ahead: t({ d: '20271206', race: { b: id, place: 1 } }), junk: t('x') }; }, id);
+const chk2 = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), duck = d.birds.find(b => /call/.test(b.breed));
+  const t = (fd, bisr, bis) => { const x = JSON.parse(JSON.stringify(d)); x.fd = fd; x.bisr = bisr; const bb = x.birds.find(b => b.id === id); if (bis !== undefined) bb.bis = bis; const o = f.check(x); return { fd: o && o.fd, bisr: o && o.bisr, bis: o && o.birds.find(b => b.id === id).bis }; };
+  const at = h => new Date('2026-12-06T' + h + ':00:00+00:00').getTime();
+  return { good: t({ d: '20261206', bis: { b: id, at: at('10'), p: 1 } }, { d: '20261206', b: id, p: 1, c: 125, xp: 40, seen: false }, 1),
+    late: t({ d: '20261206', bis: { b: id, at: at('17') } }), other: t({ d: '20261206', bis: { b: id, at: at('10') - 86400e3 } }), stranger: t({ d: '20261206', bis: { b: 'zz9', at: at('10') } }),
+    place: t({ d: '20261206', bis: { b: id, at: at('10'), p: 9 } }), xp: t(null, { d: '20261206', b: id, p: 1, c: 125, xp: 999, seen: false }), rich: t(null, { d: '20261206', b: id, p: 1, c: 99999, xp: 40, seen: false }),
+    sashes: t(null, null, 99), duck: duck ? 'n/a' : 'no duck' }; }, bisId);
+ok('save checks, Best in show: a good record kept (entry, result, sash); entered after 4, another day, by a stranger: dropped; a place out of 1 to 4: dropped; a result with wrong XP or too many coins: dropped; more sashes than Sundays: dropped',
+  chk2.good.fd && chk2.good.fd.bis && chk2.good.fd.bis.p === 1 && chk2.good.bisr && chk2.good.bisr.p === 1 && chk2.good.bis === 1 && !chk2.late.fd.bis && !chk2.other.fd.bis && !chk2.stranger.fd.bis && chk2.place.fd.bis && chk2.place.fd.bis.p === undefined && !chk2.xp.bisr && !chk2.rich.bisr && chk2.sashes.bis === undefined, chk2);
 ok('save checks: a good record kept; a stranger, a rooster, a place out of 1 to 4: the race dropped; a Sunday ahead, junk: dropped', chk.good && chk.good.race && chk.good.race.place === 2 && chk.stranger && !chk.stranger.race && (chk.cock === 'no rooster' || (chk.cock && !chk.cock.race)) && chk.far && !chk.far.race && chk.ahead === null && chk.junk === null, chk);
 // the tag beside the coins: soft (still words, a glow that comes and goes; no growing and shrinking)
 await at('2026-12-06T12:00:00+00:00'); await run(1); await p.waitForTimeout(1500);      // (its settling in done, in real time)

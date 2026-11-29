@@ -487,8 +487,10 @@ export class GameUI {
       });
       if (champ) sc.append(el('p', 'gtext gchamp', '🏆 ' + this.t('champ_' + champ, {}, f)));
     }
+    if (b.bis) sc.append(el('p', 'gtext gchamp gbis', '🎗️ ' + this.t('bis_sash') + (b.bis > 1 ? ' ×' + b.bis : '')));      // (Best in show at the fête: her sash)
+    { const F = g.data.fd; if (F && F.bis && F.bis.b === b.id && !F.bis.p && g.feteDayOn()) sc.append(el('p', 'gtext gfound', '🏆 ' + this.t('fd_bis_card_in'))); }
     if (ent) sc.append(el('p', 'gtext gfound', this.t('show_card_in', { show: g.showName(ent.id), when: g.howLong(Math.max(60e3, g.showJudgedAt(ent.id) - Date.now())) })));
-    else if (!ros.some(n => n > 0)) sc.append(el('p', 'gnote', this.t('ros_none', {}, f)));
+    else if (!ros.some(n => n > 0) && !b.bis) sc.append(el('p', 'gnote', this.t('ros_none', {}, f)));
     body.append(sc);
     // her eggs, or her brood
     if (f && coop) {
@@ -1283,7 +1285,29 @@ export class GameUI {
       t1.append(el('p', 'gnote gbk-tb', this.t('fd_race_l')));
       if (h.race) { const go = el('button', 'gbtn gsmallbtn', this.t('fd_race_go')); go.type = 'button'; go.dataset.fdrace = '1'; go.addEventListener('click', () => h.race()); t1.append(go); }
     }
-    tiles.append(t1); b.append(tiles);
+    tiles.append(t1);
+    // Best in show (as drawn): "Judged at 4 pm", "Enter <her best bird>" (h.bis); entered: who, and when; judged: her medal
+    // and place; past 4 and not entered: next Sunday
+    const t2 = el('div', 'gbk-tile gfd-tile'), bz = F.bis, bd2 = bz && g.bird(bz.b), best = !bz && g.bisOpen() ? g.bisBirds()[0] : null, BM = ['🏆', '🥈', '🥉', '🎗️'];
+    t2.dataset.fd = 'bis';
+    t2.append(el('div', 'gfd-e', bz && bz.p ? BM[bz.p - 1] : '🏆'), el('p', 'gbk-tn', this.t('fd_bis')));
+    if (bz && bz.p && bd2) t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_' + bz.p, { name: bd2.name })));
+    else if (bz && bd2) t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_in', { name: bd2.name })));
+    else if (best) {
+      t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_l')));
+      if (h.bis) { const go = el('button', 'gbtn gsmallbtn', this.t('fd_bis_go', { name: best.name })); go.type = 'button'; go.dataset.fdbis = best.id; go.addEventListener('click', () => h.bis(best.id)); t2.append(go); }
+    } else t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_late')));
+    tiles.append(t2);
+    b.append(tiles);
+  }
+  // Best in show's result (as the show's: her medal, her place, what it paid; the sash for a winner; closed: back to the farm)
+  bisResult(r = {}) {
+    const b = this.open('bisres', '🏆 ' + this.t('fd_bis'), true), bd = this.g.bird(r.b), name = bd ? bd.name : '';
+    this.bird = null;
+    b.append(el('div', 'gfd-medal', ['🏆', '🥈', '🥉', '🎗️'][(r.p || 4) - 1]), el('p', 'gtext gcenter', this.t('fd_bis_' + (r.p || 4), { name })));
+    if (r.p === 1) b.append(el('p', 'gtext gcenter gfd-sash', this.t('fd_bis_sash', { name })));
+    if (r.c) b.append(el('p', 'gnote gcenter', this.t('fd_paid', { c: r.c.toLocaleString(this.g.locale()), xp: r.xp })));
+    const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.bisok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
   }
   runnerSheet(h = {}) {
     const g = this.g, b = this.open('runner', '🏁 ' + this.t('fd_pick')), list = g.raceRunners().slice(0, 9), fast = list.length ? g.raceSpeed(list[0]) : 1;
@@ -1376,10 +1400,10 @@ export class GameUI {
     b.append(btns);
   }
   // ---- show day: the results are in; watch the judging (onWatch: the scene) or just the results (onSkip)
-  showDayCard(show, onWatch, onSkip) {
-    const body = this.open('showday', '🎀 ' + this.t('showday_title'));
+  showDayCard(show, onWatch, onSkip, o = {}) {
+    const body = this.open('showday', o.title || '🎀 ' + this.t('showday_title'));
     this.bird = null;
-    body.append(el('p', 'gtext', this.t('showday_body', { show })));
+    body.append(el('p', 'gtext', o.body || this.t('showday_body', { show })));
     const go = el('button', 'gbtn', this.t('showday_watch')); go.type = 'button';
     go.addEventListener('click', () => { this.close(); onWatch(); });
     const no = el('button', 'gbtn galt', this.t('showday_results')); no.type = 'button';

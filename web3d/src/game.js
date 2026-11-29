@@ -310,6 +310,7 @@ export const TEXT = {
     arr_t: '✨ New on your farm: {line}', arr_l: '{names} are waiting in the basket by the fire. Put down their Pagoda and they move straight in.', arr_go: 'Put down their Pagoda', arr_more: 'Then: {n} more trios to put down',
     fete_title: 'Sunday fête', fete_sub: 'This week’s goals, for the village fête on Sunday.', fete_left: '{n} days left', fete_last: 'Last day: until midnight', fete_keep_t: 'This week’s keepsake: {name}', fete_keep_l: 'For your farm, to keep: {n} of the 5 goals win it.', fete_won: 'Won! Yours to keep.', fete_put: 'Put it down', fete_prize_t: 'This week’s prize: {c} coins', fete_prize_l: '{n} of the 5 goals win it.', fete_note: 'Missed a week? Nothing lost: new goals every Monday.', fete_goal: '🎪 {goal}: done! {n} of 5', fete_got_keep: '🎪 Four goals done! {name}: yours to keep.', fete_got_coins: '🎪 Four goals done: +{c} coins!', fete_jobs: 'Sunday fête · {n} of 5 goals', fete_see: 'See the goals', fete_win_it: '🎪 Win it at the Sunday fête', fete_kept: '🎪 Won at the Sunday fête', fete_new: 'New goals for this week!', fete_eggs: 'Collect {n} eggs', fete_cuddle_all: 'Cuddle every bird once', fete_cuddle: 'Cuddle {n} different birds', fete_groom: 'Groom a bird for a show', fete_fish: 'Catch {n} fish', fete_orders: 'Deliver {n} village orders', fete_veg: 'Pick {n} vegetables', fete_wheat: 'Harvest the wheat {n} times', fete_hunt: 'Find the golden egg on {n} days', fete_trick: 'Do {n} tricks with your birds', fete_feed: 'Fill a feeder {n} times', dec_fete_bunting: 'Fête bunting', decl_fete_bunting: 'Ribboned maypole posts, bunting in the fête’s colours and a cake on a straw bale. Won at the Sunday fête.', fete_placed: '🎪 {name}: up on your farm!',
     fd_pill: '🎪 The fête is on!', fd_title: 'The fête is on!', fd_sub: 'On the show field, till 6 pm.', fd_race: 'Hen race', fd_race_l: 'Tap to cheer her on!', fd_race_go: 'Pick a runner', fd_raced: 'Raced today: {medal} {name}', fd_pick: 'Pick a runner', fd_pick_l: 'The quickest first.', fd_go_her: 'Race her', fd_place_1: '{name} came first!', fd_place_2: '{name} came second!', fd_place_3: '{name} came third!', fd_place_4: '{name} came fourth: well run!', fd_paid: '+{c} coins · +{xp} XP', fd_ok: 'Back to the farm', fd_ready: 'Ready, steady…', fd_go: 'Go! Tap to cheer {name} on!', fd_won: 'Hooray, {name}!', fd_well: 'Well run, {name}!', fd_sign: 'Sunday fête', fd_sign_sub: 'Hen race',
+    fd_bis: 'Best in show', fd_bis_l: 'Judged at 4 pm', fd_bis_go: 'Enter {name}', fd_bis_in: '{name} is entered · judged at 4 pm', fd_bis_late: 'Judged at 4 pm: see you next Sunday', fd_bis_said: '🏆 {name} is entered for Best in show: judged at 4 pm', fd_bis_t: 'Best in show!', fd_bis_b: 'It’s 4 o’clock at the fête: the judge is choosing Best in show.', fd_bis_1: '{name} is Best in show!', fd_bis_2: '{name} came second!', fd_bis_3: '{name} came third!', fd_bis_4: '{name}: highly commended!', fd_bis_sash: '🎗️ A Best in show sash for {name}’s card', bis_sash: 'Best in show at the Sunday fête', fd_bis_card_in: 'Entered for Best in show: judged at 4 pm',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -705,6 +706,7 @@ export const TEXT = {
     arr_t: '✨ Nouveau sur votre ferme : {line}', arr_l: '{names} attendent dans le panier près du feu. Posez leur Pagode et ils s’y installent aussitôt.', arr_go: 'Poser leur Pagode', arr_more: 'Ensuite : encore {n} trios à poser',
     fete_title: 'La fête du dimanche', fete_sub: 'Les objectifs de la semaine, pour la fête du village dimanche.', fete_left: 'Encore {n} jours', fete_last: 'Dernier jour : jusqu’à minuit', fete_keep_t: 'Le souvenir de la semaine : {name}', fete_keep_l: 'Pour votre ferme, à garder : {n} des 5 objectifs le gagnent.', fete_won: 'Gagné ! À garder pour toujours.', fete_put: 'L’installer', fete_prize_t: 'Le prix de la semaine : {c} pièces', fete_prize_l: '{n} des 5 objectifs le gagnent.', fete_note: 'Une semaine manquée ? Rien de perdu : de nouveaux objectifs chaque lundi.', fete_goal: '🎪 {goal} : fait ! {n} sur 5', fete_got_keep: '🎪 Quatre objectifs atteints ! {name} : à vous pour toujours.', fete_got_coins: '🎪 Quatre objectifs atteints : +{c} pièces !', fete_jobs: 'La fête du dimanche · {n} objectifs sur 5', fete_see: 'Voir les objectifs', fete_win_it: '🎪 À gagner à la fête du dimanche', fete_kept: '🎪 Gagné à la fête du dimanche', fete_new: 'De nouveaux objectifs cette semaine !', fete_eggs: 'Ramasser {n} œufs', fete_cuddle_all: 'Câliner chaque oiseau une fois', fete_cuddle: 'Câliner {n} oiseaux différents', fete_groom: 'Pomponner un oiseau pour un concours', fete_fish: 'Pêcher {n} poissons', fete_orders: 'Livrer {n} commandes du village', fete_veg: 'Récolter {n} légumes', fete_wheat: 'Moissonner le blé {n} fois', fete_hunt: 'Trouver l’œuf d’or {n} jours', fete_trick: 'Faire {n} tours avec vos oiseaux', fete_feed: 'Remplir une mangeoire {n} fois', dec_fete_bunting: 'Guirlande de fête', decl_fete_bunting: 'Des mâts enrubannés, des fanions aux couleurs de la fête et un gâteau sur une botte de paille. Gagnée à la fête du dimanche.', fete_placed: '🎪 {name} : installée sur votre ferme !',
     fd_pill: '🎪 C’est la fête !', fd_title: 'C’est la fête !', fd_sub: 'Sur le pré du concours, jusqu’à 18 h.', fd_race: 'Course de poules', fd_race_l: 'Touchez pour l’encourager !', fd_race_go: 'Choisir une coureuse', fd_raced: 'Course du jour : {medal} {name}', fd_pick: 'Choisir une coureuse', fd_pick_l: 'Les plus rapides d’abord.', fd_go_her: 'Elle court', fd_place_1: '{name} est arrivée première !', fd_place_2: '{name} est arrivée deuxième !', fd_place_3: '{name} est arrivée troisième !', fd_place_4: '{name} est arrivée quatrième : belle course !', fd_paid: '+{c} pièces · +{xp} XP', fd_ok: 'Retour à la ferme', fd_ready: 'À vos marques, prêtes…', fd_go: 'Partez ! Touchez pour encourager {name} !', fd_won: 'Hourra, {name} !', fd_well: 'Belle course, {name} !', fd_sign: 'Fête du dimanche', fd_sign_sub: 'Course de poules',
+    fd_bis: 'Plus belle volaille', fd_bis_l: 'Jugement à 16 h', fd_bis_go: 'Inscrire {name}', fd_bis_in: 'Inscription : {name} · jugement à 16 h', fd_bis_late: 'Jugement à 16 h : à dimanche prochain', fd_bis_said: '🏆 Inscription de {name} pour la plus belle volaille : jugement à 16 h', fd_bis_t: 'Plus belle volaille !', fd_bis_b: 'Il est 16 h à la fête : le juge choisit la plus belle volaille.', fd_bis_1: '{name} : plus belle volaille de la fête !', fd_bis_2: '{name} : 2e place !', fd_bis_3: '{name} : 3e place !', fd_bis_4: '{name} : mention spéciale du jury !', fd_bis_sash: '🎗️ Une écharpe de plus belle volaille sur la fiche de {name}', bis_sash: 'Plus belle volaille de la fête du dimanche', fd_bis_card_in: 'Inscription à la plus belle volaille : jugement à 16 h',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -1127,6 +1129,10 @@ export const FETE = {
   // field; the hen race once a Sunday, her place paying a share of the 1st's coins, and some XP
   day: { from: 8, to: 18 },
   race: { pay: L => 60 + 12 * L, share: [1, 0.5, 0.25, 0.1], xp: [30, 15, 8, 4] },
+  // Best in show (29 Nov 2026, as drawn: "Judged at 4 pm"): her best bird entered (free) till 4; judged at 4 against the
+  // village's best five (a little stronger as the farm grows); 1st Best in show (a sash on her card), 2nd, 3rd, the rest
+  // highly commended; each paid a share of the 1st's coins, and some XP
+  bis: { at: 16, rivals: 5, mean: L => Math.min(74, 56 + 0.35 * L), sd: 7, pay: L => 80 + 15 * L, share: [1, 0.5, 0.25, 0.1], xp: [40, 20, 10, 5] },
   goals: {
     eggs: { e: '🥚', on: () => true, n: g => Math.min(150, fiveOf(3.5 * g.layers())), scale: true, min: 5, max: 300 },
     cuddle: { e: '♥', on: () => true, n: g => Math.max(1, Math.min(40, g.data.birds.length)), min: 1, max: 60 },
@@ -1686,6 +1692,9 @@ export function checkFarm(d, now = Date.now()) {
     // her rosettes (1st, 2nd, 3rd at the Village, County and National): a show a day at most since she came
     const most = Math.floor((now - nb.since) / DAY_MS) + 1, ros = Array.isArray(b.ros) && b.ros.length === 9 && b.ros.every(n => Number.isInteger(n) && n >= 0) ? b.ros : null;
     nb.ros = ros && ros.reduce((a, n) => a + n, 0) <= most ? ros.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    // her Best in show sashes (the fête day, 29 Nov 2026): one a Sunday at most, since the fêtes began and since she came
+    const sun = Math.min(Math.floor((now - FETE.start) / (7 * DAY_MS)) + 1, Math.floor((now - nb.since) / (7 * DAY_MS)) + 1);
+    if (Number.isInteger(b.bis) && b.bis >= 1 && b.bis <= sun && !kindOf(nb.breed)) nb.bis = b.bis;
     out.birds.push(nb);
   }
   // the eggs' star bonus (a coin an egg for each star of the hen who laid it): at most five stars' worth for each egg
@@ -1795,8 +1804,15 @@ export function checkFarm(d, now = Date.now()) {
   const fd = d.fd && typeof d.fd === 'object' ? d.fd : null;
   if (fd && typeof fd.d === 'string' && /^\d{8}$/.test(fd.d) && fd.d <= dayKey(now + TZ_SLACK)) {
     const rc = fd.race && typeof fd.race === 'object' && out.birds.some(b => b.id === fd.race.b && b.sex === 'h') && Number.isInteger(fd.race.place) && fd.race.place >= 1 && fd.race.place <= 4 ? { b: fd.race.b, place: fd.race.place } : null;
-    out.fd = { d: fd.d, seen: fd.seen === true, ...(rc ? { race: rc } : {}) };
+    const bz = fd.bis && typeof fd.bis === 'object' ? fd.bis : null, bb = bz && out.birds.find(b => b.id === bz.b);
+    const bh = bz && Number.isFinite(bz.at) ? new Date(bz.at) : null;
+    const bs = bb && !kindOf(bb.breed) && bh && dayKey(bz.at) === fd.d && bh.getHours() >= FETE.day.from && bh.getHours() < FETE.bis.at
+      ? { b: bz.b, at: bz.at, ...(Number.isInteger(bz.p) && bz.p >= 1 && bz.p <= 4 ? { p: bz.p } : {}) } : null;      // (entered that Sunday, between 8 and 4, by one of the farm's chickens)
+    out.fd = { d: fd.d, seen: fd.seen === true, ...(rc ? { race: rc } : {}), ...(bs ? { bis: bs } : {}) };
   }
+  const br = d.bisr && typeof d.bisr === 'object' ? d.bisr : null;      // (Best in show's last result, kept till it's been shown)
+  if (br && typeof br.d === 'string' && /^\d{8}$/.test(br.d) && br.d <= dayKey(now + TZ_SLACK) && out.birds.some(b => b.id === br.b) && Number.isInteger(br.p) && br.p >= 1 && br.p <= 4
+    && Number.isInteger(br.c) && br.c >= 0 && br.c <= FETE.bis.pay(TOP_LEVEL) && FETE.bis.xp[br.p - 1] === br.xp) out.bisr = { d: br.d, b: br.b, p: br.p, c: br.c, xp: br.xp, seen: br.seen === true };
   // the Sunday fête's week (28 Nov 2026): a week not ahead of this one, its goals known ones (each once) with targets within
   // reason, how far each has got no further than its target, the birds cuddled for it the farm's own, won only with four done
   const wk = d.wk && typeof d.wk === 'object' ? d.wk : null;
@@ -3083,7 +3099,32 @@ export class Game {
   // the fête day (29 Nov 2026): on now (a Sunday, its hours, the fête's level); the Sunday's own record (new each Sunday);
   // a hen's pace in the race (her stars, her nature), the hens fastest first; her place: paid, once a Sunday
   feteDayOn(now = Date.now()) { if (!this.data || !this.feteOpen()) return false; const d = new Date(now), h = d.getHours(); return d.getDay() === 0 && h >= FETE.day.from && h < FETE.day.to; }
-  fd(now = Date.now()) { const day = dayKey(now), F = this.data.fd; if (!F || F.d !== day) this.data.fd = { d: day, seen: false }; return this.data.fd; }
+  fd(now = Date.now()) { const day = dayKey(now), F = this.data.fd; if (!F || F.d !== day) { if (F && F.bis && !F.bis.p) this.bisTick(now); this.data.fd = { d: day, seen: false }; } return this.data.fd; }      // (an entry not judged yet: judged first)
+  // Best in show: open till 4 on the fête day; her chickens, the best first (her stars, her trust: as at the shows); entered;
+  // judged at 4 (or as soon as the farm is open after): her place among the village's best, paid, kept to be shown
+  bisAt(day) { const m = /^(\d{4})(\d{2})(\d{2})$/.exec(day || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], FETE.bis.at).getTime() : Infinity; }
+  bisOpen(now = Date.now()) { return this.feteDayOn(now) && new Date(now).getHours() < FETE.bis.at; }
+  bisScore(b, now = Date.now()) { const s = 50 + 9 * Math.min(MAX_STARS, this.expOf(b, now) / 100) + 2 * this.trustLevel(b); return b.pers === 'diva' ? s * 1.08 : s; }
+  bisBirds(now = Date.now()) { return this.data.birds.filter(b => !kindOf(b.breed)).sort((a, c) => this.bisScore(c, now) - this.bisScore(a, now)); }
+  bisEnter(id, now = Date.now()) {
+    if (!this.bisOpen(now)) return null;
+    const F = this.fd(now), b = this.bird(id); if (F.bis || !b || kindOf(b.breed)) return null;
+    F.bis = { b: id, at: now }; this.save(); return F.bis;
+  }
+  bisTick(now = Date.now()) {
+    const F = this.data.fd; if (!F || !F.bis || F.bis.p || now < this.bisAt(F.d)) return null;
+    const b = this.bird(F.bis.b); if (!b) { delete F.bis; this.save(); return null; }
+    const B = FETE.bis, M = B.mean(this.level), key = 'bis' + F.d;
+    const rivals = Array.from({ length: B.rivals }, (_, i) => { const u1 = Math.max(1e-6, hash01(key + '|r' + i + 'a')), u2 = hash01(key + '|r' + i + 'b'); return M + B.sd * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); });
+    const score = this.bisScore(b, this.bisAt(F.d)) + (hash01(key + '|' + b.id + '|luck') * 2 - 1) * SHOW_LUCK;
+    const p = Math.min(4, 1 + rivals.filter(r => r > score).length), c = Math.max(5, Math.round(B.pay(this.level) * B.share[p - 1] / 5) * 5), xp = B.xp[p - 1];
+    F.bis.p = p; this.data.coins += c; this.data.xp += xp;
+    if (p === 1) b.bis = (b.bis || 0) + 1;
+    this.data.bisr = { d: F.d, b: b.id, p, c, xp, seen: false };
+    this.save(); return this.data.bisr;
+  }
+  bisUnseen() { const r = this.data.bisr; return r && !r.seen && this.bird(r.b) ? r : null; }
+  bisSeen() { if (this.data.bisr && !this.data.bisr.seen) { this.data.bisr.seen = true; this.save(); } }
   raceSpeed(b, now = Date.now()) { return 0.5 + 0.035 * this.stars(b, now) + ({ rebel: 0.04, brave: 0.03, mum: 0.01, glutton: -0.02 }[b.pers] || 0); }
   raceRunners(now = Date.now()) { return this.data.birds.filter(b => b.sex === 'h' && !kindOf(b.breed)).sort((a, b) => this.raceSpeed(b, now) - this.raceSpeed(a, now)); }
   racePay(place) { const P = FETE.race; return { coins: Math.max(5, Math.round(P.pay(this.level) * P.share[place - 1] / 5) * 5), xp: P.xp[place - 1] }; }
