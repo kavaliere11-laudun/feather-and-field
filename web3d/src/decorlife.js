@@ -234,6 +234,7 @@ class BathBirds {
       } else if (b.st === 'rim') {                                       // (on the rim: a look round, a sip or two)
         b.g.position.copy(b.on); b.g.rotation.y = Math.atan2(-b.on.x, -b.on.z) + Math.sin(time * 1.7 + b.a) * 0.6;
         look = Math.sin(time * 3.1) * 0.4; peck = smooth(0.6, 0.9, Math.sin(time * 4.2 + b.a));
+        if (this.ring && this.S.bath) { const sip = peck > 0.8; if (sip && !b.sip) this.ring(Math.cos(b.a) * (this.S.R - 0.12), Math.sin(b.a) * (this.S.R - 0.12), 0.45); b.sip = sip; }      // (a sip: a little ring)
         if (!this.S.bath) {                                              // (at the fountain: sips, head right down, a look round between)
           b.g.rotation.y = Math.atan2(-b.on.x, -b.on.z) + Math.sin(time * 0.8 + b.a) * 0.35;
           const sip = smooth(0.55, 0.95, Math.sin(time * 1.9 + b.a * 3)); peck = sip * 1.35; look = (1 - sip) * Math.sin(time * 2.3 + b.a) * 0.5;
@@ -241,11 +242,11 @@ class BathBirds {
         } else if (b.t <= 0) { b.st = 'hop'; b.t = b.dur = 0.35; b.at = new THREE.Vector3(Math.cos(b.a) * 0.24, this.S.water - 0.028, Math.sin(b.a) * 0.24); }
       } else if (b.st === 'hop') {                                       // (a hop down into the water)
         const u = 1 - Math.max(0, b.t) / b.dur; b.g.position.lerpVectors(b.on, b.at, u); b.g.position.y += Math.sin(u * Math.PI) * 0.06; flap = 0.6;
-        if (b.t <= 0) { b.st = 'bath'; b.t = 2.6 + this.r() * 1.6; this.splash(b.g.position, 6); }
+        if (b.t <= 0) { b.st = 'bath'; b.t = 2.6 + this.r() * 1.6; this.splash(b.g.position, 6); if (this.ring) this.ring(b.at.x, b.at.z, 1.2); }
       } else if (b.st === 'bath') {                                      // (in the water: a splashy bath, wings beating, a turn or two)
         b.g.position.copy(b.at); b.g.rotation.y = Math.sin(time * 0.9 + b.a * 3) * 1.3;          // (turning about, mostly towards the player)
         flap = Math.abs(Math.sin(time * 17)); bob = Math.sin(time * 14) * 0.006; peck = 0.5 + 0.5 * Math.sin(time * 9);
-        if ((b.drip = (b.drip || 0) - dt) <= 0) { b.drip = 0.12 + this.r() * 0.12; this.splash(b.g.position, 2 + Math.floor(this.r() * 3)); }
+        if ((b.drip = (b.drip || 0) - dt) <= 0) { b.drip = 0.12 + this.r() * 0.12; this.splash(b.g.position, 2 + Math.floor(this.r() * 3)); if (this.ring && this.r() < 0.6) this.ring(b.at.x + (this.r() - 0.5) * 0.05, b.at.z + (this.r() - 0.5) * 0.05, 0.6 + this.r() * 0.4); }
         if (b.t <= 0) { b.st = 'up'; b.t = b.dur = 0.35; }
       } else if (b.st === 'up') {                                        // (a hop back up on the rim)
         const u = 1 - Math.max(0, b.t) / b.dur; b.g.position.lerpVectors(b.at, b.on, u); b.g.position.y += Math.sin(u * Math.PI) * 0.06; flap = 0.6;
@@ -604,6 +605,97 @@ class HedgeBirds {
   }
 }
 
+// ------------------------------------------------------------------ the bird bath's water (29 Nov 2026, Audrey: "Improve
+// the aesthetic of this. The water should have a bit of movement everything is quite still"): a moving surface just over
+// the model's still water (village3d.py birdbath_dec: its top 0.675 up; the bowl's stone hides it past ~0.39 out): the
+// breeze's little ripples running across it, rings spreading where a bird sips, hops in or splashes, the light on them,
+// the sun's sparkles twinkling by day, deeper blue in the middle and paler where it's shallow by the stone; a leaf and a
+// petal drifting slowly round on it, nudged aside by a bather
+const BATH_W = { y: 0.6772, R: 0.455, drift: 0.33, rings: 8 };
+class BathWater {
+  constructor(parent, grade, r) {
+    this.r = r; this.T = { value: 0 }; this.D = { value: 1 }; this.n = 0;
+    this.R = { value: Array.from({ length: BATH_W.rings }, () => new THREE.Vector4(0, 0, -99, 0)) };
+    const m = new THREE.MeshStandardMaterial({ color: 0x4f9fcb, roughness: 0.16, metalness: 0 });
+    m.name = 'bathwater'; m.userData.noSnow = true;
+    m.onBeforeCompile = sh => {
+      sh.uniforms.bTime = this.T; sh.uniforms.bDay = this.D; sh.uniforms.bRing = this.R;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLoc; varying vec3 vAx; varying vec3 vAy; varying vec3 vAz;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vAx = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); vAy = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vAz = normalize((modelViewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz);');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+uniform float bTime; uniform float bDay; uniform vec4 bRing[${BATH_W.rings}];
+varying vec3 vLoc; varying vec3 vAx; varying vec3 vAy; varying vec3 vAz;
+vec2 bg; float bRingL;`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec2 p = vLoc.xz;
+  // the breeze: small ripples running across, two ways at once, a slow swell under them
+  bg = 0.016 * vec2(cos(p.x * 26.0 + p.y * 9.0 - bTime * 2.3), cos(p.y * 22.0 - p.x * 8.0 - bTime * 1.9));
+  bg += 0.011 * vec2(cos(dot(p, vec2(34.0, -15.0)) + bTime * 3.1), cos(dot(p, vec2(-12.0, 31.0)) - bTime * 2.7));
+  bg += 0.008 * vec2(sin(p.y * 7.0 + bTime * 0.7), sin(p.x * 6.0 - bTime * 0.6));
+  // the rings: each spreading out from where it began, fading as it goes
+  bRingL = 0.0;
+  for (int i = 0; i < ${BATH_W.rings}; i++) {
+    vec4 R = bRing[i]; float age = bTime - R.z;
+    if (age < 0.0 || age > 2.4 || R.w <= 0.0) continue;
+    vec2 dv = p - R.xy; float d = length(dv), front = 0.035 + age * 0.19;
+    float env = exp(-abs(d - front) * 26.0) * R.w * (1.0 - age / 2.4) * (1.0 - age / 2.4);
+    bg += (d > 1e-4 ? dv / d : vec2(0.0)) * env * 0.11 * cos((d - front) * 80.0);
+    bRingL += env * smoothstep(-0.2, 1.0, cos((d - front) * 80.0));
+  }
+  vec3 nL = normalize(vec3(-bg.x, 1.0, -bg.y));
+  normal = normalize(vAx * nL.x + vAy * nL.y + vAz * nL.z);
+}`)
+        .replace('#include <emissivemap_fragment>', `
+{
+  vec2 p = vLoc.xz; float r = length(p);
+  diffuseColor.rgb = mix(vec3(0.012, 0.085, 0.2), vec3(0.075, 0.25, 0.33), smoothstep(0.05, 0.42, r));      // (deeper in the middle, the stone showing through by the edge)
+  vec3 vd = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition), toCam = normalize(vec3(dot(vd, vAx), 0.0, dot(vd, vAz)) + vec3(1e-4, 0.0, 0.0));
+  diffuseColor.rgb *= 1.0 + 5.0 * dot(bg, toCam.xz);                     // (the light on the ripples: their sides facing the player lighter)
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.95, 0.98), clamp(bRingL * 0.26, 0.0, 0.38));
+  // sparkles of sun here and there, twinkling, by day
+  vec2 sp = p * 18.0 + vec2(sin(bTime * 0.3), cos(bTime * 0.27)) * 0.6, cell = floor(sp), fr = fract(sp) - 0.5;
+  float rnd = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.55);
+  float tw = smoothstep(0.75, 1.0, sin(bTime * (2.0 + rnd * 3.0) + rnd * 60.0));
+  float spark = (1.0 - smoothstep(0.07, 0.16, length(fr - (vec2(fract(rnd * 17.3), fract(rnd * 31.7)) - 0.5) * 0.5))) * tw * step(0.7, rnd);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), spark * 0.9 * bDay);
+}
+#include <emissivemap_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'bathwater';
+    if (grade) grade(m);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(BATH_W.R, 48).rotateX(-Math.PI / 2), m);
+    w.position.y = BATH_W.y; w.receiveShadow = true; w.name = 'bathwater'; parent.add(w); this.mesh = w;
+    // a leaf and a petal, drifting round with the water (flat on it)
+    const shape = (len, wid) => { const s = new THREE.Shape(); s.moveTo(0, -len / 2); s.bezierCurveTo(wid, -len / 4, wid * 0.8, len / 3, 0, len / 2); s.bezierCurveTo(-wid * 0.8, len / 3, -wid, -len / 4, 0, -len / 2);
+      return new THREE.ShapeGeometry(s, 6).rotateX(-Math.PI / 2); };
+    const lam = c => { const q = new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }); if (grade) grade(q); return q; };
+    this.floats = [[shape(0.085, 0.034), '#86a336', 0.24, 0.4], [shape(0.05, 0.032), '#f4a9bd', 0.17, 3.4]].map(([geo, c, rad, a]) => {
+      const g = new THREE.Mesh(geo, lam(c)); g.castShadow = false; g.receiveShadow = true; parent.add(g);
+      if (c === '#86a336') { const vein = new THREE.Mesh(new THREE.PlaneGeometry(0.004, 0.07).rotateX(-Math.PI / 2), lam('#5f7a26')); vein.position.y = 0.0006; g.add(vein); }
+      return { g, p: new THREE.Vector2(Math.cos(a) * rad, Math.sin(a) * rad), spin: this.r() * 6.28, rad, ph: this.r() * 6.28 };
+    });
+  }
+  ring(x, z, s = 1) {
+    const v = this.R.value[this.n++ % BATH_W.rings]; v.set(x, z, this.T.value, s);
+  }
+  update(dt, day, t, bathers) {
+    this.T.value = t; this.D.value = day;
+    for (const f of this.floats) {                                          // (round with a slow current, back towards its own way round,
+      const q = f.p, r = q.length() || 1e-4;                               // a bather pushing it aside)
+      const v = new THREE.Vector2(-q.y / r, q.x / r).multiplyScalar(0.018 + 0.006 * Math.sin(t * 0.21 + f.ph));
+      v.addScaledVector(q, (f.rad + 0.04 * Math.sin(t * 0.13 + f.ph) - r) / r * 0.25);
+      for (const b of bathers) { const dx = q.x - b.x, dz = q.y - b.z, d = Math.hypot(dx, dz); if (d < 0.13 && d > 1e-4) v.add(new THREE.Vector2(dx / d, dz / d).multiplyScalar((0.13 - d) * 2.2)); }
+      q.addScaledVector(v, dt); if (q.length() > BATH_W.drift) q.setLength(BATH_W.drift);
+      f.spin += dt * (0.12 + 0.1 * Math.sin(t * 0.17 + f.ph));
+      f.g.position.set(q.x, BATH_W.y + 0.0012 + Math.sin(t * 2.2 + f.ph) * 0.0008, q.y);
+      f.g.rotation.set(Math.sin(t * 1.7 + f.ph) * 0.06, f.spin, Math.cos(t * 1.4 + f.ph) * 0.06);
+    }
+  }
+}
+
 // ------------------------------------------------------------------ sprites: a glint of sun, music notes, water drops
 class Floaters {
   constructor(scene, maps, max, grade) { this.scene = scene; this.maps = [].concat(maps); this.pool = []; this.max = max; this.grade = grade; }
@@ -666,7 +758,7 @@ export class DecorLife {
     for (const d of decor) {
       if (d.model === 'beehives') this.bees = new Bees(frame(d), o.grade, r);
       if (d.model === 'flowers') this.flies = new Butterflies(frame(d), o.grade, r);
-      if (d.model === 'birdbath') { const f = frame(d); this.bath = new BathBirds(f, o.grade, r, (p, n) => this.splash(f.localToWorld(p.clone()), n)); }
+      if (d.model === 'birdbath') { const f = frame(d); this.bath = new BathBirds(f, o.grade, r, (p, n) => this.splash(f.localToWorld(p.clone()), n)); this.bathWater = new BathWater(f, o.grade, r); this.bath.ring = (x, z, k) => this.bathWater.ring(x, z, k); }
       if (d.model === 'fountain') { const f = frame(d); this.fount = { f, birds: new BathBirds(f, o.grade, r, (p, n) => this.splash(f.localToWorld(p.clone()), n), FOUNT), dropIn: 0 }; }
       if (d.model === 'rose_arbour') { const f = frame(d); this.arbour = { f, flies: new Butterflies(f, o.grade, r, 3, ARBOUR.rose), petalIn: 0.5 }; }
       if (d.model === 'dovecote') this.doves = new Doves(frame(d), o.grade, r);
@@ -692,7 +784,7 @@ export class DecorLife {
     const h = this.o.hour(), day = this.dayAt(h), t = this.time;
     if (this.bees) this.bees.update(dt, day, t);
     if (this.flies) this.flies.update(dt, day, t);
-    if (this.bath) this.bath.update(dt, day, t);
+    if (this.bath) { this.bath.update(dt, day, t); this.bathWater.update(dt, day, t, this.bath.list.filter(b => b.st === 'bath').map(b => b.at)); }
     if (this.doves) this.doves.update(dt, day, t);
     if (this.orchard) this.orchard.update(dt, day, t);
     if (this.treeHouse) this.treeHouse.update(dt, day, t);
@@ -756,7 +848,7 @@ export class DecorLife {
   state() {
     return {
       bees: this.bees ? this.bees.out : null, butterflies: this.flies ? this.flies.f.filter(f => f.g.visible).length : null,
-      bath: this.bath ? this.bath.list.map(b => b.st) : null, fountain: this.fount ? this.fount.birds.list.map(b => b.st) : null, arbour: this.arbour ? this.arbour.flies.f.filter(f => f.g.visible).length : null, doves: this.doves ? this.doves.list.map(d => d.st) : null, tractor: this.tractor ? { on: this.tractor.jig.on, next: +this.tractor.next.toFixed(1) } : null, orchard: this.orchard ? { apples: this.orchard.apples.filter(a => a.st !== 'off').length, bird: this.orchard.bird.st } : null, squirrel: this.treeHouse ? this.treeHouse.st : null, balloon: this.balloon ? { flame: this.balloon.flame.visible, y: +this.balloon.s.y.toFixed(4) } : null, topiary: this.topiary ? { flies: this.topiary.flies.f.filter(f => f.g.visible).length, birds: this.topiary.birds.list.map(b => b.st) } : null, squirrelAt: this.treeHouse ? this.treeHouse.g.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(3)) : null, smoke: this.smoke.live, petals: this.petals.live, glints: this.glints.live, notes: this.notes.live, drops: this.drops.live,
+      bath: this.bath ? this.bath.list.map(b => b.st) : null, bathWater: this.bathWater ? { t: this.bathWater.T.value, rings: this.bathWater.R.value.filter(v => this.bathWater.T.value - v.z < 2.4).length, floats: this.bathWater.floats.map(f => [+f.p.x.toFixed(3), +f.p.y.toFixed(3)]) } : null, fountain: this.fount ? this.fount.birds.list.map(b => b.st) : null, arbour: this.arbour ? this.arbour.flies.f.filter(f => f.g.visible).length : null, doves: this.doves ? this.doves.list.map(d => d.st) : null, tractor: this.tractor ? { on: this.tractor.jig.on, next: +this.tractor.next.toFixed(1) } : null, orchard: this.orchard ? { apples: this.orchard.apples.filter(a => a.st !== 'off').length, bird: this.orchard.bird.st } : null, squirrel: this.treeHouse ? this.treeHouse.st : null, balloon: this.balloon ? { flame: this.balloon.flame.visible, y: +this.balloon.s.y.toFixed(4) } : null, topiary: this.topiary ? { flies: this.topiary.flies.f.filter(f => f.g.visible).length, birds: this.topiary.birds.list.map(b => b.st) } : null, squirrelAt: this.treeHouse ? this.treeHouse.g.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(3)) : null, smoke: this.smoke.live, petals: this.petals.live, glints: this.glints.live, notes: this.notes.live, drops: this.drops.live,
     };
   }
 }

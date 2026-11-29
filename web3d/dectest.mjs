@@ -112,6 +112,13 @@ m = await money(); it = await items();
 const duck = await p.evaluate(() => window.__farm.deco.duckHouse());
 ok('the bird bath, the beehives; the duck house straight onto the pond, the ducks\' house', m.decor.length === 4 && it.length === 4 && it.every(x => x.shown && x.tap) && duck && m.coins === 20000 - 400 - 800 - 1800 - 3000, { m, it, duck });
 await run(2); await shot('5_duckhouse');
+// the bird bath's water (29 Nov 2026, Audrey: "The water should have a bit of movement"): its clock running, rings where a
+// bird hops in and bathes, the leaf and the petal drifting round on it (never out over the stone)
+const bw0 = await p.evaluate(() => window.__farm.deco.life().bathWater);
+let bwl = null; for (let k = 0; k < 90; k++) { bwl = await p.evaluate(() => window.__farm.deco.life()); if (bwl.bath.includes('bath')) break; await run(1); }
+const bw1 = bwl.bathWater;
+ok('the bird bath\'s water: moving; a bird in the bath and its rings; the leaf and petal drifting on it', bw0 && bw1.t > bw0.t + 1 && bwl.bath.includes('bath') && bw1.rings > 0 && bw1.floats.every((q, i) => Math.hypot(...q) <= 0.331 && Math.hypot(q[0] - bw0.floats[i][0], q[1] - bw0.floats[i][1]) > 0.005), { bw0, bw1, birds: bwl.bath });
+
 // a reload: all where they were
 const before = JSON.stringify(m.decor);
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
