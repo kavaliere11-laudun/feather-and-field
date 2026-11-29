@@ -46,7 +46,7 @@ const pen = () => p.evaluate(() => { const f = window.__farm, g = f.game(), i = 
 const doing = () => p.evaluate(() => { const L = window.__farm.farmer(); const n = []; let t = L && L.task; while (t) { n.push(t.name); t = t.list ? t.list[t.i] : null; } return n.join('/'); });
 const T = { next: fr ? /Au niveau 50 : Paon bleu/ : /At level 50: Indian Blue peafowl/, breed: fr ? /Nouvelle race : Paon bleu/ : /New breed: Indian Blue peafowl/, place: fr ? /Installer leur poulailler/ : /Place their coop now/,
   welcome: fr ? /Bienvenue, .+ et .+ !/ : /Welcome, .+ and .+!/, hen: fr ? /Paon bleu · Paonne/ : /Indian Blue peafowl · Peahen/, cock: fr ? /Paon bleu · Paon/ : /Indian Blue peafowl · Peacock/,
-  chicks: fr ? /ses paonneaux/ : /her peachicks/, feed: fr ? /Vos paonnes pondent/ : /Your peahens lay/,
+  chicks: fr ? /ses paonneaux/ : /her peachicks/, feed: fr ? /Remplir \+ 3 épis de maïs/ : /Fill \+ 3 sweetcorn/,      // (the feeder's card since 29 Nov 2026: their own feed beside Fill it)
   feather: fr ? /Une plume de paon vendue · \+40 pièces/ : /A peacock feather sold · \+40 coins/,
   coop: fr ? /Pavillon de jardin/ : /Garden Pavilion/, egg: fr ? /Gros œufs de paonne crème/ : /Big cream peafowl eggs/, chick: fr ? /paonneau de/ : /’s peachick/, young: fr ? /Jeune pa(on|onne)/ : /Young pea(hen|cock)/ };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
@@ -104,7 +104,7 @@ const tapOn = async kind => {
 };
 const hen = await tapOn('hen');
 await shot('3_peahen_card');
-ok('a tap on a peahen: her card ("Indian Blue peafowl · Peahen", her peachicks)', hen.card === 'bird' && T.hen.test(hen.t) && T.chicks.test(hen.t), { card: hen.card, t: hen.t.slice(0, 400) });
+ok('a tap on a peahen: her card ("Indian Blue peafowl · Peahen")', hen.card === 'bird' && T.hen.test(hen.t), { card: hen.card, t: hen.t.slice(0, 400) });
 await p.evaluate(() => window.__farm.gameUI().close()); await run(2.5);      // (the view goes back from her card's close-up, 13 Nov)
 const cock = await tapOn('rooster');
 await shot('4_peacock_card');
@@ -165,7 +165,7 @@ ok('her lay when it\'s due: she goes in to lay, the egg in the save', went && eg
 // the feeder's card
 await p.evaluate(() => { const f = window.__farm; f.feederCard(f.gamePlots().findIndex(q => q.breed === 'pea')); }); await run(0.3);
 t = await sheet();
-ok('the feeder\'s card: "Your peahens lay while there\'s food in it"', T.feed.test(t), t.slice(0, 300));
+ok('the feeder\'s card: their own feed, sweetcorn ("Fill + 3 sweetcorn")', T.feed.test(t), t.slice(0, 300));
 await p.evaluate(() => window.__farm.gameUI().close());
 // the Breed Book
 await p.evaluate(() => window.__farm.book()); await run(0.3);

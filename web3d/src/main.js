@@ -42,7 +42,7 @@ import { register, tr, urlLang, registered } from './lang.js';
 import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { FeteRace } from './fete.js';
-import { TrainRun, TRAIN } from './train.js';
+import { TrainRun, TRAIN, FARM_TRAIN, trainCourse } from './train.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
 import { buildIntro } from './intro.js';
@@ -5226,6 +5226,7 @@ function tapAt(x, y) {
       if (gdc.model === 'bandstand' && decorLife) decorLife.play();
       if (gdc.model === 'beehives' && game.honeyAt() > 0) { honeyTap(); return; }
       if (gdc.model === 'greenhouse' && game.tomatoAt() > 0) { tomatoTap(); return; }      // (ripe tomatoes: picked at once)
+      if (gdc.model === 'training_ground') { trainPick(); return; }      // (the hen to train)
       decorCard(gdc.model); return;
     }
     if (hd < Infinity) { bookSheet(); return; }
@@ -7527,7 +7528,8 @@ function blockers() {
   const out = [];
   for (const p of V.props) {
     if (p.model === 'bridge' || p.model === 'dock') continue;                // (on the lanes and the water anyway)
-    const box = p.model === 'wheat_field' ? new THREE.Box3(new THREE.Vector3(-2.2, 0, -1.2), new THREE.Vector3(2.2, 1, 1.2)) : parts[p.model] ? new THREE.Box3().setFromObject(parts[p.model]) : null;
+    const tf = p.model === 'training_ground' && DECOR_INFO.foot && DECOR_INFO.foot.training_ground;      // (the training ground: its whole circuit kept clear)
+    const box = p.model === 'wheat_field' ? new THREE.Box3(new THREE.Vector3(-2.2, 0, -1.2), new THREE.Vector3(2.2, 1, 1.2)) : tf ? new THREE.Box3(new THREE.Vector3(tf[0], 0, tf[1]), new THREE.Vector3(tf[2], 1, tf[3])) : parts[p.model] ? new THREE.Box3().setFromObject(parts[p.model]) : null;
     if (!box) continue;
     const pad = 0.15 / (p.s || 1);
     out.push({ p, inv: place(p.pos[0], 0, p.pos[2], p.deg, p.s || 1).invert(), x0: box.min.x - pad, x1: box.max.x + pad, z0: box.min.z - pad, z1: box.max.z + pad });
@@ -8398,6 +8400,7 @@ const SHOP_STAGES = {
       const w = new THREE.Group(), s = part('sails'); w.add(s); w.position.fromArray(DECOR_INFO.hub); s.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); G.add(w);
       return { tick: dt => { w.rotation.z += dt * 0.45; } };
     }
+    if (id === 'training_ground') { trainCourse(G, nightGrade, FARM_TRAIN); return {}; }      // (its circuit, as on the farm)
     if (id === 'greenhouse') {      // (its glass clear, as on the farm (it was milky here till 29 Nov 2026), its tomatoes, most of them ripe)
       G.traverse(o => { if (o.isMesh && o.material && o.material.name === 'glass') { o.material.transparent = true; o.material.opacity = 0.2; o.material.depthWrite = false; } });
       const T = new GreenTomatoes(G, nightGrade, () => ({ n: 9, k: 0.5 })); return { tick: dt => T.update(dt) };
@@ -8712,24 +8715,35 @@ async function startFeteRace(id) {
 // hurdle ahead; the ring that closes round it drawn here (trainRing), green when a tap now is a clean jump
 async function startTraining(id, laps = 3) {
   if (SHOWDAY) return false;
-  const at = showSpot(), gb = game.bird(id), real = allBirds.find(x => x.gid === id);
+  // (29 Nov 2026, Audrey's "Right there on the farm": with the training ground on her land, her laps there, the view on it;
+  // else on the show field as before)
+  const tg = DEC.items.training_ground && DEC.items.training_ground.group.userData.course && DMOVE.id !== 'training_ground' ? DEC.items.training_ground : null;
+  const at = tg ? true : showSpot(), gb = game.bird(id), real = allBirds.find(x => x.gid === id);
   if (!at || !gb) return false;
   holdBird(null); henOff();
-  try { await loadShow(loadGLB, loadJSON); } catch (e) { return false; }
+  if (!tg) { try { await loadShow(loadGLB, loadJSON); } catch (e) { return false; } }
   if (SHOWDAY) return false;
-  SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps,
+  if (tg) tg.group.updateMatrixWorld(true);
+  SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, ground: tg ? { group: tg.group, course: tg.group.userData.course } : null,
     runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) },
     title: game.t('tr_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => k && hint(game.t('tr_' + k, { name: gb.name })),
     onEnd: r => { const R = game.trainDone(id, laps, r.clean); gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}) }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
-  woodsAside(at, 14, 9); document.body.classList.add('showday');
+  if (!tg) woodsAside(at, 14, 9); document.body.classList.add('showday');
   if (farmLife) farmLife.group.visible = false;
   showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; setViewAz(VIEW_AZ0, VIEW_EL0); viewTurn = null;
   const c = SHOWDAY.centre(), asp = innerWidth / Math.max(1, innerHeight); focusOn(c.x, c.z, Math.min(view.max, Math.max(1.85, 6.2 / (2 * asp))));
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
   wake(1000);
   return true;
+}
+// the training ground tapped (29 Nov 2026, Audrey: "the farmer can click on it and choose which chicken to train"): her
+// hens to pick from (gameui trainPickSheet), then as from her card; Move it from there too
+function trainPick() {
+  if (SHOWDAY) return;
+  holdBird(null); henOff();
+  gameUI.trainPickSheet({ train: id => trainStart(id), move: () => { gameUI.close(); startDecor('training_ground'); } });
 }
 // (from her card: her first session after How it works; her laps left today; the result card, closed: back to the farm)
 function trainStart(id) {
@@ -9177,6 +9191,7 @@ function decorModel(id) {
   if (id === 'fountain') fountainWater(g);                  // (its water, moving: fountainMat)
   if (id === 'tree_house') g.userData.swing = treeSwing(g, nightGrade);      // (its swing, swaying: tickDecor)
   if (id === 'fete_bunting') g.userData.flags = feteFlags(g, nightGrade);      // (its strings of bunting, in the breeze)
+  if (id === 'training_ground') g.userData.course = trainCourse(g, nightGrade, FARM_TRAIN);      // (its circuit: chalk, cones, the start line and flag, four hurdles)
   if (id === 'hot_air_balloon') g.userData.balloon = balloonParts(g, nightGrade);      // (its balloon bobbing, its pennant: tickDecor)
   if (id === 'clock_tower') g.userData.clock = clockParts(g, nightGrade);      // (its hands at the farm's time, its bell on the hour: tickDecor)
   return g;
@@ -9241,7 +9256,7 @@ function swingSway(w, t) { if (w) w.rotation.x = Math.sin(t * 1.7) * (0.07 + 0.0
 function addDecor(id, x, z, deg = 45) {
   let it = DEC.items[id];
   if (!it) {
-    const box = id === 'wheat' || id === 'wheat2' ? new THREE.Box3(new THREE.Vector3(-2.2, 0, -1.2), new THREE.Vector3(2.2, 0.6, 1.2)) : id === 'garden' ? new THREE.Box3(new THREE.Vector3(GARDEN_FOOT[0], 0, GARDEN_FOOT[1]), new THREE.Vector3(GARDEN_FOOT[2], 0.45, GARDEN_FOOT[3])) : new THREE.Box3().setFromObject(parts[id]);
+    const box = id === 'wheat' || id === 'wheat2' ? new THREE.Box3(new THREE.Vector3(-2.2, 0, -1.2), new THREE.Vector3(2.2, 0.6, 1.2)) : id === 'garden' ? new THREE.Box3(new THREE.Vector3(GARDEN_FOOT[0], 0, GARDEN_FOOT[1]), new THREE.Vector3(GARDEN_FOOT[2], 0.45, GARDEN_FOOT[3])) : id === 'training_ground' && DECOR_INFO.foot[id] ? new THREE.Box3(new THREE.Vector3(DECOR_INFO.foot[id][0], 0, DECOR_INFO.foot[id][1]), new THREE.Vector3(DECOR_INFO.foot[id][2], 1.0, DECOR_INFO.foot[id][3])) : new THREE.Box3().setFromObject(parts[id]);      // (the training ground: its circuit's ground too, not only its sign and bench)
     it = DEC.items[id] = { group: decorModel(id), prop: { model: id === 'wheat' || id === 'wheat2' ? 'wheat_field' : id, pos: [x, 0, z], deg, s: 1, decor: true, own: true }, d: { model: id, box } };
     scene.add(it.group); V.props.push(it.prop);
   }
@@ -12097,7 +12112,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, laps) => startTraining(id, laps), trainStart: id => trainStart(id), dogCard: () => dogCard(), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, laps) => startTraining(id, laps), trainStart: id => trainStart(id), trainPick: () => trainPick(), dogCard: () => dogCard(), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

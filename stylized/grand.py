@@ -1314,4 +1314,64 @@ def fete_bunting_dec(seed=171, name='fete_bunting', part=None):
     return finish(objs, name)
 
 
-GRAND = {'fountain': fountain_dec, 'rose_arbour': rose_arbour_dec, 'dovecote': dovecote_dec, 'tractor': tractor_dec, 'orchard': orchard_dec, 'tree_house': tree_house_dec, 'hot_air_balloon': hot_air_balloon_dec, 'clock_tower': clock_tower_dec, 'topiary_garden': topiary_garden_dec, 'fete_bunting': fete_bunting_dec}
+
+def training_ground_dec(seed=181, name='training_ground'):
+    """The hens' training ground on the farm (29 Nov 2026, Audrey: "the training ground should also be in the farm somewhere,
+    and the farmer can click on it and choose which chicken to train"; her choices "Put it where you like, free", "Right there
+    on the farm"): what stands round the circuit (the circuit itself, its chalk, cones, start line, flag and four hurdles, is
+    drawn by the browser: train.js trainCourse with FARM_TRAIN, about 4.4 by 3 m, its middle here): behind it a little wooden
+    sign on two posts painted with a running hen and a chequered flag (no words), a wooden bench with a stopwatch, a tin
+    water bowl and a sack of corn for the runners, a stack of spare cones; a worn patch of grass at the start line."""
+    random.seed(seed); objs = []
+    wood = [C('tgwood%d' % i, h, rough=0.75, var=0.1, grain=0.35, grain_scale=(1.5, 26, 26)) for i, h in enumerate(('#a8743f', '#9c6a38', '#b07b45'))]
+    post = C('tgpost', '#7a5a3a', rough=0.85, var=0.08)
+    paint = C('tgpaint', '#f3eedf', rough=0.7); green = C('tggreen', '#3f7a4e', rough=0.6)
+    hen = C('tghen', '#b8452e', rough=0.6); comb = C('tgcomb', '#d9302a', rough=0.5); beak = C('tgbeak', '#e8a83a', rough=0.5)
+    blk = C('tgblack', '#26231f', rough=0.6); wht = C('tgwhite', '#f6f3ea', rough=0.6)
+    # the sign, behind the circuit to the left, facing the front: two posts, a board with a green edge, a hen running at a flag
+    sx, sy = -1.35, 1.75
+    for dx in (-0.36, 0.36): objs.append(box('tgsignpost', (0.06, 0.06, 0.95), (sx + dx, sy, 0.475), m=post, bevel=0.008, segs=1))
+    objs.append(box('tgboard', (0.9, 0.05, 0.46), (sx, sy - 0.035, 0.7), m=random.choice(wood), bevel=0.012, segs=2))
+    objs.append(box('tgface', (0.8, 0.01, 0.36), (sx, sy - 0.062, 0.7), m=paint, bevel=0.0, segs=1))
+    for z in (0.505, 0.895): objs.append(box('tgtrim', (0.86, 0.012, 0.03), (sx, sy - 0.066, z), m=green, bevel=0.0, segs=1))
+    # (a hen running: body, tail, head, comb, beak, legs mid-stride; a chequered flag on its pole ahead of her)
+    hx, hz, f = sx - 0.12, 0.7, sy - 0.07
+    objs.append(sphere('tghenb', 0.085, (hx, f, hz), (1.25, 0.12, 0.85), m=hen, seg=16, rings=8))
+    objs.append(sphere('tghent', 0.05, (hx - 0.1, f, hz + 0.06), (1.0, 0.12, 1.3), (0, math.radians(30), 0), m=hen, seg=12, rings=6))
+    objs.append(sphere('tghenh', 0.045, (hx + 0.1, f, hz + 0.08), (1, 0.12, 1), m=hen, seg=12, rings=6))
+    objs.append(sphere('tghenc', 0.022, (hx + 0.1, f - 0.004, hz + 0.128), (1.3, 0.1, 0.8), m=comb, seg=10, rings=5))
+    objs.append(sphere('tghenk', 0.015, (hx + 0.148, f - 0.004, hz + 0.075), (1.4, 0.1, 0.6), m=beak, seg=8, rings=5))
+    objs.append(sphere('tgheny', 0.008, (hx + 0.112, f - 0.008, hz + 0.09), (1, 0.4, 1), m=blk, seg=8, rings=5))
+    for k, a in enumerate((-0.5, 0.45)):
+        objs.append(box('tgleg', (0.012, 0.006, 0.08), (hx + 0.02 * k - 0.005 + math.sin(a) * 0.03, f, hz - 0.09), (0, a, 0), m=beak, bevel=0.0, segs=1))
+    fx = sx + 0.22
+    objs.append(box('tgfpole', (0.012, 0.008, 0.26), (fx, f, hz), m=blk, bevel=0.0, segs=1))
+    for i in range(4):
+        for j in range(3): objs.append(box('tgchk', (0.035, 0.006, 0.035), (fx + 0.024 + i * 0.035, f - 0.002, hz + 0.1 - j * 0.035), m=blk if (i + j) % 2 else wht, bevel=0.0, segs=1))
+    # the bench, behind the circuit to the right: three slats on two legs; the stopwatch, the water bowl, the sack of corn
+    bx, by = 1.25, 1.8
+    for dx in (-0.42, 0.42): objs.append(box('tgbleg', (0.07, 0.3, 0.36), (bx + dx, by, 0.18), m=post, bevel=0.01, segs=1))
+    for k in range(3): objs.append(box('tgslat', (1.04, 0.1, 0.035), (bx, by - 0.11 + k * 0.11, 0.38), m=wood[k], bevel=0.008, segs=1))
+    watch = C('tgwatch', '#c9ccd0', rough=0.3, metal=0.7)
+    objs.append(cyl('tgwatch', 0.05, 0.022, (bx - 0.2, by - 0.05, 0.408), m=watch, verts=20, bevel=0.004))
+    objs.append(cyl('tgwface', 0.04, 0.004, (bx - 0.2, by - 0.05, 0.42), m=wht, verts=20, bevel=0.0))
+    objs.append(cyl('tgwknob', 0.01, 0.025, (bx - 0.2, by - 0.1, 0.408), (math.radians(90), 0, 0), m=watch, verts=8, bevel=0.0))
+    objs.append(box('tgwhand', (0.004, 0.032, 0.003), (bx - 0.2, by - 0.064, 0.423), (0, 0, 0.5), m=blk, bevel=0.0, segs=1))
+    tin = C('tgtin', '#9aa6ad', rough=0.4, metal=0.7)
+    objs.append(cyl('tgbowl', 0.13, 0.06, (bx + 0.35, by - 0.42, 0.03), m=tin, verts=20, r2=0.1, bevel=0.004))
+    objs.append(cyl('tgwater', 0.115, 0.008, (bx + 0.35, by - 0.42, 0.052), m=C('tgwaterm', '#7fb6d8', rough=0.08), verts=20, bevel=0.0))
+    sack = C('tgsack', '#d9c49a', rough=0.95, var=0.05)
+    objs.append(sphere('tgsack', 0.17, (bx + 0.78, by + 0.1, 0.17), (0.9, 0.75, 1.1), m=sack, ico=2, disp=0.1, seed=3))
+    objs.append(cyl('tgsacktop', 0.06, 0.06, (bx + 0.78, by + 0.1, 0.36), m=sack, verts=10, r2=0.03, bevel=0.0))
+    for k in range(7):
+        a = random.uniform(0, math.tau); r = random.uniform(0.05, 0.12)
+        objs.append(sphere('tgcorn', 0.012, (bx + 0.62 + math.cos(a) * r, by - 0.08 + math.sin(a) * r * 0.5, 0.008), (1, 1, 0.6), m=C('tgcornm', '#f0c43c', rough=0.5), seg=8, rings=5))
+    # spare cones, stacked by the bench
+    cone = C('tgcone', '#f08a3a', rough=0.55); band = C('tgband', '#f6f3ea', rough=0.55)
+    for k, (dx, dy) in enumerate(((-0.75, -0.05), (-0.92, 0.08))):
+        objs.append(cyl('tgconeb', 0.1, 0.025, (bx + dx, by + dy, 0.0125), m=cone, verts=14, bevel=0.0))
+        objs.append(cyl('tgcone', 0.075, 0.24, (bx + dx, by + dy, 0.145), m=cone, verts=14, r2=0.012, bevel=0.0))
+        objs.append(cyl('tgconeband', 0.05, 0.035, (bx + dx, by + dy, 0.12), m=band, verts=14, r2=0.04, bevel=0.0))
+    return finish(objs, name)
+
+GRAND = {'training_ground': training_ground_dec, 'fountain': fountain_dec, 'rose_arbour': rose_arbour_dec, 'dovecote': dovecote_dec, 'tractor': tractor_dec, 'orchard': orchard_dec, 'tree_house': tree_house_dec, 'hot_air_balloon': hot_air_balloon_dec, 'clock_tower': clock_tower_dec, 'topiary_garden': topiary_garden_dec, 'fete_bunting': fete_bunting_dec}

@@ -68,6 +68,19 @@ ok('level 1, in the app: no Coins shelf, no Adopt, no shelves, no money button o
 await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = f.xpFor(3) + 1; g.data.lvSeen = g.level; g.save(); });
 await reload(); L = await p.evaluate(() => window.__farm.game().level); o = await look();
 ok('level 3: the Coins shelf, Adopt (the four and each), the shelves, "Or have it now" and the nine', L === 3 && o.tabs.some(t => /^\s*(Coins|Pièces)$/.test(t)) && o.adopt.length === 5 && o.shelves.length === 1 && o.coop.includes('pay') && o.coop.includes('all'), { L, o });
+// (29 Nov 2026, Audrey: "Fit the “all nine” CTa next to the one to buy 1 coop. So there is not scroll")
+await close(); await p.evaluate(() => window.__farm.coopCard(0)); await run(0.3);
+const cc = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), sc = s.querySelector('.gsheet-body') || s, all = s.querySelector('button[data-themego="all"]'), pay = s.querySelector('button[data-themego="pay"]');
+  return { row: !!(all && pay && all.parentNode === pay.parentNode), top: all && pay ? Math.abs(all.getBoundingClientRect().top - pay.getBoundingClientRect().top) : null, scroll: [...s.querySelectorAll('*')].concat([s]).some(e => e.scrollHeight > e.clientHeight + 4 && getComputedStyle(e).overflowY !== 'visible' && getComputedStyle(e).overflowY !== 'hidden'), text: all && all.textContent }; });
+ok('the coop\'s card: the nine with the building\'s own buttons (beside them, or under the coins when its tile is half the card), no scrolling', cc.row && !cc.scroll && /·/.test(cc.text), cc);
+await shoot('4_coop'); await close();
+// a Deluxe coop (no next look): its building's tile the card's width, the coins, the one and the nine on one line
+await p.evaluate(() => { const f = window.__farm, g = f.game(); window.__tier0 = g.data.coops[0].tier; g.data.coops[0].tier = 4; f.retier(0); f.coopCard(0); }); await run(0.3);
+const cd = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), all = s.querySelector('button[data-themego="all"]'), pay = s.querySelector('button[data-themego="pay"]'), buy = s.querySelector('button[data-themego="buy"]');
+  return { tops: [buy, pay, all].map(b => b ? Math.round(b.getBoundingClientRect().top) : null), scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }) }; });
+ok('a Deluxe coop\'s card: the coins, the one and the nine side by side, no scrolling', cd.tops.every(t => t !== null && Math.abs(t - cd.tops[0]) < 14) && !cd.scroll, cd);
+await shoot('4b_coop_deluxe'); await close();
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.coops[0].tier = window.__tier0; f.retier(0); }); await run(0.3);
 // every money button blue
 const blue = async sel => p.evaluate(sel => [...document.querySelectorAll('.gsheet:not([hidden]) ' + sel)].map(b => { const c = getComputedStyle(b); return c.color + '|' + c.backgroundColor; }), sel);      // (23 Nov 2026, her choice: real money calm, blue on white with a blue outline)
 await p.evaluate(() => window.__farm.deco.shop()); await run(0.3); await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) .gchip')].find(c => c.dataset.tab === 'coins').click()); await run(0.3);

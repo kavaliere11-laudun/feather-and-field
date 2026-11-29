@@ -36,7 +36,7 @@ const T = { title: fr ? /Concours/ : /Shows/, village: fr ? /Concours d(e |’)[
   chance: fr ? /chances de cocarde : (faibles|moyennes|bonnes|excellentes) \(\d+\u202f%\)/ : /chance of a rosette: (slim|fair|good|great) \(\d+%\)/, enter: fr ? /^Inscrire .+ · 10$/ : /^Enter .+ · 10$/,
   lock4: fr ? /À partir du niveau 5/ : /From level 5/, lock9: fr ? /À partir du niveau 11/ : /From level 11/, entered: fr ? /est inscrite? au Concours d(e |’)/ : /is entered in the .+ Village Show!/,
   isIn: fr ? /est inscrite? : résultats à 7 h/ : /is entered: results at 7:00/, cardIn: fr ? /Au Concours d(e |’).+ : résultats à 7 h/ : /In the .+ Village Show: results at 7:00/,
-  results: fr ? /Résultats des concours/ : /Show results/, placed: fr ? /prend la 1re place au Concours d(e |’)/ : /came 1st in the .+ Village Show!/, ros: fr ? /Cocardes/i : /Rosettes/i,
+  results: fr ? /Résultats des concours/ : /Show results/, placed: fr ? /prend la 1re place au Concours d(e |’)/ : /came 1st in the .+ Village Show!/, ros: fr ? /Cocardes/i : /Rosettes/i, tab: fr ? /Concours/ : /Shows/,      // (her card's Shows tab since 29 Nov 2026)
   county: fr ? /Le concours régional : inscription 30/ : /The County show: entry 30/, broke: fr ? /Pas assez de pièces : l’inscription coûte 30/ : /Not enough coins: the entry is 30/ };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
@@ -62,8 +62,8 @@ ok('entered: the fee paid, a word, the sheet says she\'s in', st.coins === c0 - 
 await shot('2_entered');
 const second = await p.evaluate(s => { const g = window.__farm.game(), o = g.data.birds.find(b => !g.showOf(b.id)); return { why: g.canEnter(o, g.openShows().find(x => x.id === s)), r: !!g.enterShow(s, o.id) }; }, best.s);
 ok('no second bird in the same show', second.why === 'done' && !second.r, second);
-t = await p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); return document.querySelector('.gsheet').innerText; }, best.id);
-ok('her card: the show she\'s in, no rosettes yet', T.cardIn.test(t) && T.ros.test(t), t.slice(-400));
+t = await p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); return f.gameUI().cardText(); }, best.id);
+ok('her card: the show she\'s in, no rosettes yet', T.cardIn.test(t) && T.tab.test(t), t.slice(-400));
 await shot('3_card');
 await p.evaluate(() => window.__farm.gameUI().close());
 // a reload keeps it
@@ -83,10 +83,10 @@ st = await p.evaluate(id => { const g = window.__farm.game(); return { kind: win
 ok('the next morning: the results card (1st, a rosette), the prize and XP in, a rosette for her', st.kind === 'showres' && T.results.test(t) && T.placed.test(t) && st.ros[0] === 1 && st.in === 0 && st.res.length === 1 && st.res[0].place === 1 && st.coins === before.coins + 40 && st.xp === before.xp + 7, { st, t });
 await shot('4_results');
 await p.tap('.gsheet .gbtn'); await run(0.5);
-t = await p.evaluate(id => { const f = window.__farm; f.openBirdCard(f.allBirds.find(x => x.gid === id)); return document.querySelector('.gsheet').innerText; }, best.id);
+t = await p.evaluate(id => { const f = window.__farm; f.openBirdCard(f.allBirds.find(x => x.gid === id)); return f.gameUI().cardText(); }, best.id);
 await run(0.3);
 const rosRow = await p.evaluate(() => document.querySelectorAll('.gsheet .grosrow .gros').length);
-ok('seen: no card again; her card shows her rosette', !(await p.evaluate(() => window.__farm.game().unseenShows().length)) && rosRow === 1 && T.ros.test(t), { rosRow, t: t.slice(-300) });
+ok('seen: no card again; her card shows her rosette', !(await p.evaluate(() => window.__farm.game().unseenShows().length)) && rosRow === 1 && T.tab.test(t), { rosRow, t: t.slice(-300) });
 await shot('5_rosette');
 await p.evaluate(() => window.__farm.gameUI().close()); await run(2);
 ok('the results card doesn\'t come back', (await kind()) !== 'showres', await kind());

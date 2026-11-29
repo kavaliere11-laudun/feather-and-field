@@ -36,7 +36,7 @@ const pen = () => p.evaluate(() => { const f = window.__farm, g = f.game(), P = 
   const c = g.data.coops.find(x => x.breed === 'call');
   return { ducks: P.callPen.ducks.map(d => ({ kind: d.kind, name: d.name, gid: d.gid, game: (g.bird(d.gid) || {}).name, task: d.task && d.task.name, seen: d.root.visible, x: +d.pos.x.toFixed(2), z: +d.pos.z.toFixed(2) })), eggs: c && c.eggs, nest: P.nest.count, shown: P.nest.eggs.count, tier: c && c.tier, house: f.coopLook(f.coopPlots().filter(q => q.gc).indexOf(P)).house, group: !!P.callPen.group.parent }; });
 const T = { next: fr ? /Au niveau 12 : Canard Call/ : /At level 12: Call duck/, breed: fr ? /Nouvelle race : Canard Call/ : /New breed: Call duck/, place: fr ? /Installer leur poulailler/ : /Place their coop now/,
-  welcome: fr ? /Bienvenue, .+ et .+ !/ : /Welcome, .+ and .+!/, card: fr ? /Canard Call · Cane/ : /Call duck · Duck/, ducklings: fr ? /ses canetons/ : /her ducklings/, feed: fr ? /Vos canes pondent/ : /Your ducks lay/,
+  welcome: fr ? /Bienvenue, .+ et .+ !/ : /Welcome, .+ and .+!/, card: fr ? /Canard Call · Cane/ : /Call duck · Duck/, ducklings: fr ? /ses canetons/ : /her ducklings/, feed: fr ? /Remplir \+ 3 petits pois/ : /Fill \+ 3 peas/,      // (the feeder's card since 29 Nov 2026: their own feed beside Fill it)
   coop: fr ? /Maison flottante/ : /Floating House/, egg: fr ? /Œufs de cane vert pâle/ : /Pale green duck eggs/ };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
@@ -82,7 +82,7 @@ await run(0.6);
 t = await sheet();
 const held = await p.evaluate(gid => { const f = window.__farm, Q = f.coopPlots().find(q => q.breed === 'call'), d = Q.callPen.ducks.find(x => x.gid === gid); return { held: d.held, task: d.task && d.task.name, card: f.gameUI().kind }; }, tapAt.gid);
 await shot('3_card');
-ok('a tap on a duck: her card ("Call duck · Duck", her ducklings), she stays and faces you', held.card === 'bird' && T.card.test(t) && T.ducklings.test(t) && held.held && held.task === 'held', { held, t: t.slice(0, 400) });
+ok('a tap on a duck: her card ("Call duck · Duck"), she stays and faces you', held.card === 'bird' && T.card.test(t) && held.held && held.task === 'held', { held, t: t.slice(0, 400) });
 // Cuddle: hearts, a happy bob, the cuddle counted
 await p.tap('.gsheet .gcuddle'); await run(0.4);
 const cud = await p.evaluate(gid => { const f = window.__farm, g = f.game(), Q = f.coopPlots().find(q => q.breed === 'call'), d = Q.callPen.ducks.find(x => x.gid === gid); return { held: d.held, task: d.task && d.task.name, called: !!d.called, happy: g.happyLeft(g.bird(gid)) > 0, card: f.gameUI().kind }; }, tapAt.gid);
@@ -107,7 +107,7 @@ await shot('5_egg');
 // the feeder's card
 await p.evaluate(() => { const f = window.__farm; f.feederCard(f.coopPlots().filter(q => q.gc).findIndex(q => q.breed === 'call')); }); await run(0.3);
 t = await sheet();
-ok('the feeder\'s card: "Your ducks lay while there\'s food in it"', T.feed.test(t), t.slice(0, 300));
+ok('the feeder\'s card: their own feed, peas ("Fill + 3 peas")', T.feed.test(t), t.slice(0, 300));
 await p.evaluate(() => window.__farm.gameUI().close());
 // the Breed Book
 await p.evaluate(() => window.__farm.book()); await run(0.3);

@@ -42,7 +42,7 @@ for (let i = 0; i < 3; i++) {
     return { x: (w.x + 1) / 2 * innerWidth, y: (1 - w.y) / 2 * innerHeight, name: bird.name, kind: bird.kind, pers: bird.pers };
   }, i);
   await p.touchscreen.tap(at.x, at.y);
-  cards.push(Object.assign(at, await p.evaluate(() => ({ ui: window.__farm.gameUI().kind, text: document.querySelector('.gsheet').innerText }))));
+  cards.push(Object.assign(at, await p.evaluate(() => ({ ui: window.__farm.gameUI().kind, text: window.__farm.gameUI().cardText() }))));      // (across her card's tabs, 29 Nov 2026)
 }
 // ---- a reload: the same farm
 await p.reload({ waitUntil: 'domcontentloaded' }); await ready();

@@ -51,7 +51,7 @@ const HEN = await p.evaluate(() => { const f = window.__farm, g = f.game(), h = 
 const st = () => p.evaluate(id => { const f = window.__farm, g = f.game(), c = g.data.coops[0], P = f.gamePlots()[0], A = P.apple, b = P.birds.find(x => x.gid === id);
   return { tier: c.tier, ap: c.ap ? { ...c.ap } : null, n: c.ap ? g.applesAt(c) : 0, tree: !!A, shown: A ? A.apples.filter(m => m.visible).length : 0, egg: !!(A && A.egg.visible),
     coins: g.data.coins, xp: g.data.xp, edited: !!g.edited, play: b && b.play ? b.play.kind + ':' + b.play.phase : null, hint: document.getElementById('hint').textContent }; }, HEN);
-const card = () => p.evaluate(id => { const f = window.__farm, g = f.game(); f.gameUI().birdCard(g.bird(id)); const t = document.querySelector('.gsheet').innerText; f.gameUI().close(); return t; }, HEN);
+const card = () => p.evaluate(id => { const f = window.__farm, g = f.game(); f.gameUI().birdCard(g.bird(id)); const t = f.gameUI().cardText(); f.gameUI().close(); return t; }, HEN);      // (across her card's tabs and its words for a screen reader, 29 Nov 2026)
 const c0 = await card();
 ok('her card: her escapes, and that she\'d love a tree (none yet)', T.line.test(c0) && T.line0.test(c0), c0);
 await run(4);

@@ -54,6 +54,7 @@ BUILD.update({'fountain': (lambda: grand.fountain_dec(part='stone'), 30000), 'fo
               'hot_air_balloon': (lambda: grand.hot_air_balloon_dec(part='ground'), 6000), 'hot_air_balloon_float': (lambda: grand.hot_air_balloon_dec(part='float', name='hot_air_balloon_float'), 30000), 'hot_air_balloon_flag': (lambda: grand.hot_air_balloon_dec(part='flag', name='hot_air_balloon_flag'), 100),
               'clock_tower': (lambda: grand.clock_tower_dec(part='tower'), 40000), 'clock_tower_bell': (lambda: grand.clock_tower_dec(part='bell', name='clock_tower_bell'), 2000),
               'topiary_garden': (grand.topiary_garden_dec, 40000),
+              'training_ground': (grand.training_ground_dec, 9000),      # (29 Nov 2026: the hens' training ground on the farm; its circuit drawn by the browser)
               'fete_bunting': (lambda: grand.fete_bunting_dec(part='base'), 14000), 'fete_bunting_flags': (lambda: grand.fete_bunting_dec(part='flags', name='fete_bunting_flags'), 6000)})      # (the Sunday fête's first keepsake, 28 Nov 2026)
 names = []
 for n in WANT:

@@ -29,8 +29,8 @@ const load = async () => {
 };
 const suffix = (fr ? '_fr' : '') + (side ? '_side' : '');
 const shoot = async n => { await p.addStyleTag({ content: '#hint { opacity: 0.0001 !important; }' }).catch(() => {}); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/worms_${n}${suffix}.png`, timeout: 180000 }); await p.addStyleTag({ content: '#hint { opacity: 1 !important; }' }).catch(() => {}); };
-const card = id => p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); document.getAnimations().forEach(a => a.finish()); return document.querySelector('.gsheet').innerText; }, id);
-const btn = () => p.evaluate(() => { const b = document.querySelector('.gsheet:not([hidden]) button[data-worms=ask]'); return b && b.textContent; });
+const card = id => p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); document.getAnimations().forEach(a => a.finish()); return f.gameUI().cardText(); }, id);
+const btn = () => p.evaluate(() => { const b = document.querySelector('.gsheet:not([hidden]) button[data-worms=ask]'); return b && (b.getAttribute('aria-label') || b.textContent); });
 const hintT = () => p.evaluate(() => document.getElementById('hint').textContent);
 const worms = () => p.evaluate(() => window.__farm.game().worms());
 const setBird = (id, o) => p.evaluate(([id, o]) => { const g = window.__farm.game(); Object.assign(g.bird(id), o); g.save(); }, [id, o]);
@@ -119,11 +119,11 @@ const v3 = await watch(ids.roo, 3, false);
 ok('his visit: three worms, one after another, all in the farmer\'s palm; "Thanks, old chap!"; out with nothing left lying', v3.inPalm === 3 && v3.said && v3.closed && v3.out && v3.lying === 0, v3);
 // the dock's card: the worms, where they come from (once); none: "No worms left" once
 await p.evaluate(() => window.__farm.dockCard()); await run(0.2);
-t = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
+t = await p.evaluate(() => window.__farm.gameUI().cardText());
 ok('the dock\'s card: 4 worms, where they come from, Go fishing', T.n4.test(t) && !T.hens.test(t) && T.go.test(t), t);      // (17 Nov 2026: where they come from only when there are none)
 await shoot('3_dock');
 await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.fish.worms = 0; g.save(); f.gameUI().close(); f.dockCard(); }); await run(0.2);
-t = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
+t = await p.evaluate(() => window.__farm.gameUI().cardText());
 ok('no worms: "No worms left" said once, where they come from, no Go fishing', T.none.test(t) && T.hens.test(t) && !T.go.test(t), t);
 await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.fish.worms = 4; g.save(); f.gameUI().close(); });
 // the next day: again; at night: not

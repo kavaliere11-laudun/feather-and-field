@@ -395,6 +395,9 @@ export class GameUI {
     list[0].before(el('p', 'gnote gbusy', '🧑‍🌾 ' + t));
     return t;
   }
+  // (the tests: an open card's words, its tabs' too, and its pills' whole sentences)
+  cardText() { const e = document.querySelector('.gsheet:not([hidden])') || document.querySelector('.gsheet'); if (!e) return '';
+    return [e.innerText, ...[...e.querySelectorAll('.gbird-pane[hidden]')].map(x => x.textContent), ...[...e.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label'))].join('\n'); }
   birdCard(b) {
     const g = this.g, f = b.sex === 'h', coop = g.coop(b.coop);
     const body = this.open('bird', b.name);
@@ -409,119 +412,111 @@ export class GameUI {
       if (s0 < MAX_STARS) { const bar = el('div', 'gbar-xp gstarbar'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(Math.max(0.03, part0) * 100) + '%'; bar.append(fill); row.append(bar, el('span', 'gnote gstarnum', this.t('star_next', { n: Math.round(part0 * 100) }))); }
       else row.append(el('span', 'gnote gstarnum', this.t('exp_top')));
       body.append(row); }
-    const forever = el('p', 'gforever'); forever.append(el('span', 'gheart', '♥'), document.createTextNode(' ' + this.t(f ? 'forever_h' : 'forever_r'))); body.append(forever);
-    // a cuddle (or how long she's happy after one; at night, in the morning)
-    const left = g.happyLeft(b), state = this.o.cuddleState ? this.o.cuddleState(b) : 'ok';
-    if (left > 0) body.append(el('p', 'gtext ghappy', '♥ ' + this.t('happy_left', { when: g.howLong(left) }, f)));
-    else if (state === 'night') body.append(el('p', 'gnote', this.t('cuddle_night', { farmer: g.farmerName() })));
+    // (29 Nov 2026, Audrey: "Too much to scroll here"; her choice "Tabs, picture first"): her stars on top, then the farmer's
+    // three jobs side by side (a cuddle, her worms, a treat: a button, or a little word on why not, the whole sentence on it
+    // for a screen reader), then tabs: About · Tricks · Training · Shows, one at a time (the one picked kept while the game's open)
+    const left = g.happyLeft(b), state = this.o.cuddleState ? this.o.cuddleState(b) : 'ok', farmer = g.farmerName();
+    const acts = el('div', 'gbird-acts'), pill = (cls, text, full) => { const e = el('p', 'gbird-st ' + cls, text); if (full) { e.title = full; e.setAttribute('aria-label', full); } acts.append(e); return e; };
     let cb = null, wb = null, tb = null;      // (the farmer's jobs here: a cuddle, her worms, a treat)
-    if (left > 0 || state === 'night') { /* */ }
-    else { cb = el('button', 'gbtn gcuddle', this.t('cuddle_btn')); cb.type = 'button'; cb.addEventListener('click', () => { if (this.o.cuddle) this.o.cuddle(b.id); }); body.append(cb); }
+    if (left > 0) pill('ghappy', '♥ ' + g.howLong(left), this.t('happy_left', { when: g.howLong(left) }, f));
+    else if (state === 'night') pill('gcuddlenight', this.t('cuddle_sleep'), this.t('cuddle_night', { farmer }));
+    else { cb = el('button', 'gbtn gsmallbtn gcuddle', this.t('cuddle_s')); cb.setAttribute('aria-label', this.t('cuddle_btn')); cb.type = 'button'; cb.addEventListener('click', () => { if (this.o.cuddle) this.o.cuddle(b.id); }); acts.append(cb); }
     // worms (once fishing's open; Audrey's idea): what she finds for the farmer each day, by how much she loves him; "Ask
     // for worms": all of today's at once (given today: more tomorrow; shy: cuddles help; at night: in the morning)
     if (g.fishOpen('pond')) {
-      const wn = g.wormsOf(b), farmer = g.farmerName();
-      if (g.wormsGiven(b)) body.append(el('p', 'gtext gfound gwormsgot', this.t('worms_given', { name: b.name, farmer })));
-      else if (!wn) body.append(el('p', 'gnote gwormsshy', this.t('worms_shy', { name: b.name, farmer })));
-      else if (state === 'night') { if (left > 0) body.append(el('p', 'gnote', this.t('worms_night', { farmer }))); }
-      else { wb = el('button', 'gbtn galt gworms', this.t('worms_ask', { n: wn })); wb.type = 'button'; wb.dataset.worms = 'ask'; wb.addEventListener('click', () => { if (this.o.askWorms) this.o.askWorms(b.id); }); body.append(wb); }
+      const wn = g.wormsOf(b);
+      if (g.wormsGiven(b)) pill('gfound gwormsgot', '🪱 ✓', this.t('worms_given', { name: b.name, farmer }));
+      else if (!wn) pill('gwormsshy', '🪱 ' + this.t('worms_none_s'), this.t('worms_shy', { name: b.name, farmer }));
+      else if (state === 'night') pill('gwormsnight', '🪱 ' + this.t('bird_morning'), this.t('worms_night', { farmer }));
+      else { wb = el('button', 'gbtn gsmallbtn galt gworms', '🪱 ' + this.t('worms_s', { n: wn })); wb.type = 'button'; wb.dataset.worms = 'ask'; wb.setAttribute('aria-label', this.t('worms_ask', { n: wn })); wb.addEventListener('click', () => { if (this.o.askWorms) this.o.askWorms(b.id); }); acts.append(wb); }
     }
     // a treat from the vegetable garden for her coop (7 Nov 2026): one a day for each coop, by day (its card: h.treat)
     if (g.gardenOpen() && coop) {
-      if (g.treatToday(coop)) body.append(el('p', 'gtext gfound gtreatgot', this.t('treat_had')));
-      else if (state !== 'night') { tb = el('button', 'gbtn galt gtreat', this.t('treat_btn')); tb.type = 'button'; tb.dataset.treat = 'open'; tb.addEventListener('click', () => { if (this.o.treat) this.o.treat(coop.id); }); body.append(tb); }
+      if (g.treatToday(coop)) pill('gfound gtreatgot', '🍓 ✓', this.t('treat_had'));
+      else if (state !== 'night') { tb = el('button', 'gbtn gsmallbtn galt gtreat', '🍓 ' + this.t('treat_s')); tb.type = 'button'; tb.dataset.treat = 'open'; tb.setAttribute('aria-label', this.t('treat_btn')); tb.addEventListener('click', () => { if (this.o.treat) this.o.treat(coop.id); }); acts.append(tb); }
     }
+    body.append(acts);
     // (no busy note here since 10 Nov 2026: a cuddle or worms asked while he works are simply done at once)
-    // personality
-    const pc = el('div', 'gcard');
-    const ph = el('div', 'gcard-h'); ph.append(el('span', 'gemoji', PERS_INFO[b.pers].icon), el('span', 'gcard-t', g.persName(b.pers, b.sex)));
-    pc.append(el('div', 'glabel', this.t('personality')), ph, el('p', 'gtext', g.persLine(b.pers, b.sex, g.kindOf(b.breed))));
-    if (b.pers === 'glutton' && b.sex === 'h' && !g.kindOf(b.breed)) {      // (the Glutton's apples; her tree still to come: no room for it yet)
-      pc.append(el('p', 'gnote gapples', this.t('apple_line')));
-      const hc = g.coop(b.coop); if (!(hc && hc.ap && hc.ap.side)) pc.append(el('p', 'gnote gapples0', this.t('apple_line0')));
+    const TK = g.tricksOf(b), lv = g.trustLevel(b), trainOn = f && !g.kindOf(b.breed) && g.feteOpen();
+    const tabs = el('div', 'gbooktabs gbird-tabs'), panes = el('div', 'gbird-panes'), P = {};
+    const T = [['about', '🐔 ' + this.t('bird_tab_about')], ...(TK.length ? [['tricks', '🎓 ' + this.t('tricks_t')]] : []), ...(trainOn ? [['train', '🏁 ' + this.t('bird_tab_train')]] : []), ['shows', '🏆 ' + this.t('bird_tab_shows')]];
+    const cur = T.some(x => x[0] === this.birdTab) ? this.birdTab : 'about';
+    for (const [k, label] of T) {
+      const sp = label.indexOf(' '), t = el('button', 'gchip' + (k === cur ? ' on' : '')); t.append(el('span', 'gbt-i', label.slice(0, sp)), el('span', 'gbt-t', label.slice(sp))); t.setAttribute('aria-label', label.slice(sp + 1)); t.type = 'button'; t.dataset.btab = k; tabs.append(t);      // (narrow: the picked tab's words, the others their picture)
+      const pn = el('div', 'gbird-pane'); pn.dataset.pane = k; pn.hidden = k !== cur; panes.append(pn); P[k] = pn;
+      t.addEventListener('click', () => { this.birdTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; });
     }
-    body.append(pc);
-    // experience: the stars, the way to the next, how they come and what they do
-    const ec = el('div', 'gcard'), s = g.stars(b), part = g.starPart(b);
-    const st = el('div', 'gstars'); st.setAttribute('aria-label', s + ' / ' + MAX_STARS);
-    for (let i = 0; i < MAX_STARS; i++) st.append(el('span', i < s ? 'on' : '', i < s ? '★' : '☆'));
-    ec.append(el('div', 'glabel', this.t('experience')), st);
-    if (s < MAX_STARS) { const bar = el('div', 'gbar-xp gstarbar'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(part * 100) + '%'; bar.append(fill); ec.append(bar); }
-    ec.append(el('p', 'gtext', !s && part < 0.05 ? this.t('exp_none', {}, f) : s >= MAX_STARS ? this.t('exp_top') : this.t('exp_how')));
-    ec.append(el('p', 'gnote', (f ? this.t('exp_eggs', { p: g.henEggPrice(b), n: STAR_EGG }) + ' ' : '') + this.t(duck === 'duck' ? 'exp_ducklings' : duck === 'pea' ? 'exp_peachicks' : 'exp_chicks', {}, f)));
-    body.append(ec);
-    // trust: the hearts, cuddles to the next level, what it does; a cuddle (or how long she's happy after one)
-    const tc = el('div', 'gcard', ), lv = g.trustLevel(b), farmer = g.farmerName();
-    const th = el('div', 'gcard-h');
-    const hearts = el('span', 'ghearts'); for (let i = 1; i <= 3; i++) hearts.append(el('span', i <= lv ? 'on' : '', i <= lv ? '♥' : '♡'));
-    th.append(hearts, el('span', 'gcard-t', this.t('trust_lv' + lv)));
-    tc.append(el('div', 'glabel', this.t('trust')), th);
-    if (lv < 3) { const need = TRUST_AT[lv + 1] - b.trust; tc.append(el('p', 'gtext', this.t(need === 1 ? 'trust_next1' : 'trust_next', { n: need, level: this.t('trust_lv' + (lv + 1)) }))); }
-    if (lv >= 2) tc.append(el('p', 'gtext', this.t('trust_greets', { farmer })));
-    tc.append(el('p', 'gnote', this.t('trust_body')));
-    if (g.fishOpen('pond')) tc.append(el('p', 'gnote', this.t('worms_how')));
-    body.append(tc);
+    body.append(tabs, panes);
+    requestAnimationFrame(() => { if ([...tabs.children].some(c => c.scrollWidth > c.clientWidth + 1) || tabs.scrollWidth > tabs.clientWidth + 1) tabs.classList.add('gtight'); });      // (too long for one line, in German say: the picked tab's words, the others their picture)
+    // the trust: the hearts, cuddles to the next level (on the Tricks tab, which it opens; About when there are none)
+    const trust = el('div', 'gcard-h gbird-trust'), hearts = el('span', 'ghearts'); for (let i = 1; i <= 3; i++) hearts.append(el('span', i <= lv ? 'on' : '', i <= lv ? '♥' : '♡'));
+    trust.append(hearts, el('span', 'gcard-t', this.t('trust_lv' + lv)));
+    if (lv < 3) { const need = TRUST_AT[lv + 1] - b.trust; trust.append(el('span', 'gnote gbird-need', this.t(need === 1 ? 'trust_next1' : 'trust_next', { n: need, level: this.t('trust_lv' + (lv + 1)) }))); }
+    // About: her personality, her eggs (or her brood), where and since when
+    { const A = P.about, ph = el('div', 'gcard-h');
+      ph.append(el('span', 'gemoji', PERS_INFO[b.pers].icon), el('span', 'gcard-t', g.persName(b.pers, b.sex)));
+      A.append(ph, el('p', 'gtext gbird-pers', g.persLine(b.pers, b.sex, g.kindOf(b.breed))));
+      if (b.pers === 'glutton' && b.sex === 'h' && !g.kindOf(b.breed)) {      // (the Glutton's apples; her tree still to come: no room for it yet)
+        const hc = g.coop(b.coop), tree = hc && hc.ap && hc.ap.side, ap = el('p', 'gnote ' + (tree ? 'gapples' : 'gapples0'), this.t(tree ? 'apple_line' : 'apple_line0'));      // (one line: her apples, or her tree to come)
+        ap.setAttribute('aria-label', this.t('apple_line') + (tree ? '' : ' ' + this.t('apple_line0'))); A.append(ap);
+      }
+      if (!TK.length) A.append(trust);
+      if (f && coop) {
+        const br = coop.brood && coop.brood.hen === b.id ? coop.brood : null, now = Date.now(); let line;
+        if (br && !br.hatched) { const ms = g.hatchAt(coop) - now; line = ms < 1800e3 ? this.t('hatch_soon', { n: br.n }) : this.t('sitting', { n: br.n, when: g.howLong(ms) }); }
+        else if (br && now < g.youngAt(coop)) line = this.t(g.dk('raising', duck), { n: br.n, when: g.howLong(Math.max(60e3, g.youngAt(coop) - now)) });
+        else if (br) { const ms = g.grownAt(coop) - now; line = ms < 1800e3 ? this.t('grow_soon', { n: br.n }) : this.t(g.dk('raising_y', duck), { n: br.n, when: g.howLong(ms) }); }
+        else line = this.t(g.baseOf(b.breed) === 'sil' ? 'lays_sil' : 'lays', { p: g.henEggPrice(b) });
+        A.append(el('p', 'gtext gbird-eggs', '🥚 ' + line));
+      }
+      if (g.fishOpen('pond')) { const w = el('p', 'gnote gbird-wormshow', '🪱 ' + [1, 2, 3].map(l => this.t('trust_lv' + l) + ' ' + l).join(' · ')); w.setAttribute('aria-label', this.t('worms_how')); A.append(w); }      // (how many worms each trust finds, a day)
+      const where = coop ? (coop.tier === 0 && !coop.name ? this.t('coop_rustic', { coop: g.coopName(coop) }) : g.coopName(coop)) : '';
+      const date = new Date(b.since).toLocaleDateString(g.locale(), { day: 'numeric', month: 'long', year: 'numeric' });
+      const forever = el('p', 'gforever gnote'); forever.append(el('span', 'gheart', '♥'), document.createTextNode(' ' + this.t(f ? 'forever_h' : 'forever_r') + ' · ' + this.t('lives_in', { coop: where }))); forever.title = this.t('since', { date });      // (since when: on it, for a screen reader)
+      forever.setAttribute('aria-label', forever.textContent + ' · ' + this.t('since', { date }));
+      A.append(forever); }
     // tricks with trust (28 Nov 2026, "Yes, as drawn"): each with what it is; Try it once her trust allows (by day: h.trick,
     // main.js), else the trust it needs; a tick once learned
-    const TK = g.tricksOf(b);
     if (TK.length) {
-      const kc = el('div', 'gcard gtricks'), kh = el('div', 'gcard-h'); kh.append(el('span', 'gemoji', '🎓'), el('span', 'gcard-t', this.t('tricks_t'))); kc.append(kh);
-      for (const T of TK) {
-        const row = el('div', 'gtrick'), t = el('div', 'gtrick-t'), nm = el('p', 'gtrick-n', T.e + ' ' + this.t('trick_' + T.id) + (T.learned ? ' ✓' : ''));
-        t.append(nm, el('p', 'gnote', this.t('trick_' + T.id + '_d', { farmer }))); row.append(t); row.dataset.trick = T.id;
-        if (!T.open) row.append(el('span', 'gtrick-lock', this.t('trick_lock', { level: this.t('trust_lv' + T.trust) })));
-        else if (state !== 'night') { const go = el('button', 'gbtn gsmallbtn', this.t('trick_try')); go.type = 'button'; go.dataset.try = T.id; go.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T.id); }); row.append(go); }
+      const kc = el('div', 'gtricks'); kc.append(trust);
+      for (const T2 of TK) {
+        const row = el('div', 'gtrick'), t = el('div', 'gtrick-t'), nm = el('p', 'gtrick-n', T2.e + ' ' + this.t('trick_' + T2.id) + (T2.learned ? ' ✓' : ''));
+        t.append(nm, el('p', 'gnote', this.t('trick_' + T2.id + '_d', { farmer }))); row.append(t); row.dataset.trick = T2.id;
+        if (!T2.open) row.append(el('span', 'gtrick-lock', this.t('trick_lock', { level: this.t('trust_lv' + T2.trust) })));
+        else if (state !== 'night') { const go = el('button', 'gbtn gsmallbtn', this.t('trick_try')); go.type = 'button'; go.dataset.try = T2.id; go.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T2.id); }); row.append(go); }
         kc.append(row);
       }
-      body.append(kc);
+      P.tricks.append(kc);
     }
     // race training (29 Nov 2026, the training ground "Yes, as drawn"): her fitness as five bolts, then Train her (h.train,
     // her laps left today), or why not (not Friendly yet, trained today, night)
-    if (f && !g.kindOf(b.breed) && g.feteOpen()) {
-      const rc = el('div', 'gcard gtrain'), rh = el('div', 'gcard-h'); rh.append(el('span', 'gemoji', '🏁'), el('span', 'gcard-t', this.t('tr_part'))); rc.append(rh);
-      const n = Math.round(g.fitness(b) / 20), bolts = el('p', 'gtrain-fit'); bolts.append(el('span', 'gnote', this.t('tr_fit') + ' '));
+    if (trainOn) {
+      const rc = el('div', 'gtrain'), n = Math.round(g.fitness(b) / 20), bolts = el('p', 'gtrain-fit'); bolts.append(el('span', 'gnote', this.t('tr_fit') + ' '));
       for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
       rc.append(bolts);
-      const left = g.trainLeft(b);
-      if (g.trustLevel(b) < FETE.train.trust) rc.append(el('p', 'gnote', this.t('tr_need')));
-      else if (!left) rc.append(el('p', 'gnote', this.t('tr_done_today')));
+      const tl = g.trainLeft(b);
+      if (lv < FETE.train.trust) rc.append(el('p', 'gnote', this.t('tr_need')));
+      else if (!tl) rc.append(el('p', 'gnote', this.t('tr_done_today')));
       else if (state === 'night') rc.append(el('p', 'gnote', this.t('tr_day')));
-      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t(left === 1 ? 'tr_left1' : 'tr_left', { n: left }))); row.append(tt);
+      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t(tl === 1 ? 'tr_left1' : 'tr_left', { n: tl }))); row.append(tt);
         const go = el('button', 'gbtn gsmallbtn', this.t('tr_btn')); go.type = 'button'; go.dataset.train = b.id; go.addEventListener('click', () => { if (this.o.train) this.o.train(b.id); }); row.append(go); rc.append(row); }
-      body.append(rc);
+      P.train.append(rc);
     }
     // shows: her rosettes (by show and place), a champion, the show she's entered in
-    const sc = el('div', 'gcard'), ros = g.rosettesOf(b), ent = g.showOf(b.id);
-    sc.append(el('div', 'glabel', this.t('rosettes')));
-    if (ros.some(n => n > 0)) {
-      SHOW_TIERS.forEach((tier, ti) => {
-        if (!ros.slice(ti * 3, ti * 3 + 3).some(n => n > 0)) return;
-        const row = el('div', 'grosrow'); row.append(el('span', 'grostier', this.t('tier_' + tier)));
-        for (let p = 1; p <= 3; p++) { const n = ros[ti * 3 + p - 1]; if (!n) continue; const r = el('span', 'gros'), ic = el('span', 'gros-i'); ic.innerHTML = rosette(p, p === 1 && tier !== 'v'); r.append(ic, el('span', 'gros-n', '×' + n)); r.setAttribute('aria-label', g.place(p, f) + ' ×' + n); row.append(r); }
-        sc.append(row);
-      });
-      if (champ) sc.append(el('p', 'gtext gchamp', '🏆 ' + this.t('champ_' + champ, {}, f)));
-    }
-    if (b.bis) sc.append(el('p', 'gtext gchamp gbis', '🎗️ ' + this.t('bis_sash') + (b.bis > 1 ? ' ×' + b.bis : '')));      // (Best in show at the fête: her sash)
-    { const F = g.data.fd; if (F && F.bis && F.bis.b === b.id && !F.bis.p && g.feteDayOn()) sc.append(el('p', 'gtext gfound', '🏆 ' + this.t('fd_bis_card_in'))); }
-    if (ent) sc.append(el('p', 'gtext gfound', this.t('show_card_in', { show: g.showName(ent.id), when: g.howLong(Math.max(60e3, g.showJudgedAt(ent.id) - Date.now())) })));
-    else if (!ros.some(n => n > 0) && !b.bis) sc.append(el('p', 'gnote', this.t('ros_none', {}, f)));
-    body.append(sc);
-    // her eggs, or her brood
-    if (f && coop) {
-      const kc = el('div', 'gcard'), br = coop.brood && coop.brood.hen === b.id ? coop.brood : null, now = Date.now();
-      kc.append(el('div', 'glabel', this.t('eggs')));
-      if (br && !br.hatched) { const ms = g.hatchAt(coop) - now; kc.append(el('p', 'gtext', ms < 1800e3 ? this.t('hatch_soon', { n: br.n }) : this.t('sitting', { n: br.n, when: g.howLong(ms) }))); }
-      else if (br && now < g.youngAt(coop)) kc.append(el('p', 'gtext', this.t(g.dk('raising', duck), { n: br.n, when: g.howLong(Math.max(60e3, g.youngAt(coop) - now)) })));
-      else if (br) { const ms = g.grownAt(coop) - now; kc.append(el('p', 'gtext', ms < 1800e3 ? this.t('grow_soon', { n: br.n }) : this.t(g.dk('raising_y', duck), { n: br.n, when: g.howLong(ms) }))); }
-      kc.append(el('p', br ? 'gnote' : 'gtext', br ? this.t(g.dk('no_lay_brood', duck)) : this.t(g.baseOf(b.breed) === 'sil' ? 'lays_sil' : 'lays', { p: g.henEggPrice(b) })));
-      body.append(kc);
-    }
-    // where and since when
-    const where = coop ? (coop.tier === 0 && !coop.name ? this.t('coop_rustic', { coop: g.coopName(coop) }) : g.coopName(coop)) : '';
-    body.append(el('p', 'gnote', this.t('lives_in', { coop: where })));
-    const date = new Date(b.since).toLocaleDateString(g.locale(), { day: 'numeric', month: 'long', year: 'numeric' });
-    body.append(el('p', 'gnote', this.t('since', { date })));
+    { const sc = P.shows, ros = g.rosettesOf(b), ent = g.showOf(b.id);
+      if (ros.some(n => n > 0)) {
+        SHOW_TIERS.forEach((tier, ti) => {
+          if (!ros.slice(ti * 3, ti * 3 + 3).some(n => n > 0)) return;
+          const row = el('div', 'grosrow'); row.append(el('span', 'grostier', this.t('tier_' + tier)));
+          for (let p = 1; p <= 3; p++) { const n = ros[ti * 3 + p - 1]; if (!n) continue; const r = el('span', 'gros'), ic = el('span', 'gros-i'); ic.innerHTML = rosette(p, p === 1 && tier !== 'v'); r.append(ic, el('span', 'gros-n', '×' + n)); r.setAttribute('aria-label', g.place(p, f) + ' ×' + n); row.append(r); }
+          sc.append(row);
+        });
+        if (champ) sc.append(el('p', 'gtext gchamp', '🏆 ' + this.t('champ_' + champ, {}, f)));
+      }
+      if (b.bis) sc.append(el('p', 'gtext gchamp gbis', '🎗️ ' + this.t('bis_sash') + (b.bis > 1 ? ' ×' + b.bis : '')));      // (Best in show at the fête: her sash)
+      { const F = g.data.fd; if (F && F.bis && F.bis.b === b.id && !F.bis.p && g.feteDayOn()) sc.append(el('p', 'gtext gfound', '🏆 ' + this.t('fd_bis_card_in'))); }
+      if (ent) sc.append(el('p', 'gtext gfound', this.t('show_card_in', { show: g.showName(ent.id), when: g.howLong(Math.max(60e3, g.showJudgedAt(ent.id) - Date.now())) })));
+      else if (!ros.some(n => n > 0) && !b.bis) sc.append(el('p', 'gnote', this.t('ros_none', {}, f))); }
   }
   // ---- a chick: whose she is, when she's grown and off to a new farm
   chickCard(name, coop, mum, ms, rare) {
@@ -786,19 +781,18 @@ export class GameUI {
         else if (T.season) { const broke = g.data.coins < T.price, bt = this.coinFill(btn('gbtn gsmallbtn' + (broke ? ' galt' : '')), T.price); bt.disabled = broke; bt.dataset.themego = 'buy'; bt.setAttribute('aria-label', this.t(broke ? 'theme_broke' : 'theme_buy', { name, c: fmt(T.price) })); bt.addEventListener('click', () => { if (!bt.disabled) { up.onTheme(T.id, true); noRoom(); } }); btns.append(bt);
           const pr = up.pay && g.level >= PAY_LEVEL ? up.pay.price(T.key) : null;      // (in the app: for money too, at Apple's price in the player's own money)
           if (pr) { const pb = btn('gbtn gsmallbtn gpay', pr); pb.dataset.themego = 'pay'; pb.setAttribute('aria-label', this.t('pay_buy', { p: pr })); pb.addEventListener('click', () => { up.pay.onPay(T.id); noRoom(); }); btns.append(pb); } }
-        else btns.append(el('p', 'gnote', this.t('theme_when_' + T.id))); }
+        else btns.append(el('p', 'gnote', this.t('theme_when_' + T.id)));
+        // the nine together, beside its own buttons (29 Nov 2026, Audrey: "Fit the “all nine” CTa next to the one to buy 1 coop. So there is not scroll")
+        const all = up.pay && up.pay.on && T.season && g.level >= PAY_LEVEL && g.themeLeft(T.id) > 1 ? up.pay.all(T.id) : null;
+        if (all) { const ab = btn('gbtn gsmallbtn gpay', this.t('pay_all_s', { p: all })); ab.dataset.themego = 'all'; ab.setAttribute('aria-label', this.t('pay_all', { p: all })); ab.addEventListener('click', () => up.pay.onAll(T.id)); btns.append(ab); } }
       notes.append(why);
     }
     if (tiles.childNodes.length) body.append(tiles);
     if (!n && up && UPGRADES.includes(base) && !TH.length) notes.append(el('p', 'gnote', this.t('up_top')));
     body.append(notes);
-    // small extras: the nine together; a seasonal dress owned ("Restore purchases" in Settings only: 28 Nov 2026, Audrey's
-    // choice "Settings only", the coop's card simpler)
+    // small extras: a seasonal dress owned ("Restore purchases" in Settings only: 28 Nov 2026, Audrey's choice "Settings
+    // only", the coop's card simpler; the nine together beside the building's own buttons since 29 Nov 2026)
     const extra = el('div', 'gcoop-extra');
-    if (TH.length && up.pay && up.pay.on && (g.level >= PAY_LEVEL || TH.some(T => T.owned))) {
-      for (const T of TH) { const all = T.season && g.level >= PAY_LEVEL && g.themeLeft(T.id) > 1 ? up.pay.all(T.id) : null; if (!all) continue;
-        const ab = btn('gbtn gsmallbtn gpay', this.t('pay_all', { p: all })); ab.dataset.themego = 'all'; ab.addEventListener('click', () => up.pay.onAll(T.id)); extra.append(ab); }
-    }
     for (const id of (up && up.onDress ? g.data.dresses || [] : [])) {         // (a seasonal dress owned: put on, or taken off)
       const on = coop.dress === id, name = g.dressName(id), d = btn('gbtn gsmallbtn' + (on ? ' galt' : ''), this.t(on ? 'dress_off' : 'dress_on', { name })); d.dataset.dress = id;
       d.addEventListener('click', () => up.onDress(on ? null : id)); extra.append(d);
@@ -1351,6 +1345,27 @@ export class GameUI {
     b.append(tiles);
     void fast;
   }
+  // the training ground on the farm tapped (29 Nov 2026, Audrey: "the farmer can click on it and choose which chicken to
+  // train"): her hens as tiles (those who can train today first, then the fittest), each with her fitness and Train her, or
+  // why not (not Friendly yet, her laps done today); Move it (h: { train(id), move() })
+  trainPickSheet(h = {}) {
+    const g = this.g, b = this.open('trainpick', '🏁 ' + this.t('tg_pick_t'));
+    this.bird = null;
+    const list = g.raceHens().sort((x, y) => (g.canTrain(y) - g.canTrain(x)) || (g.fitness(y) - g.fitness(x))).slice(0, 6);
+    if (!list.some(x => g.canTrain(x))) b.append(el('p', 'gnote gfete-sub', this.t('tg_none', { level: this.t('trust_lv' + FETE.train.trust) })));
+    const tiles = el('div', 'gbk-tiles gtg-tiles');
+    for (const bd of list) {
+      const t = el('div', 'gbk-tile'); t.dataset.trainee = bd.id;
+      const n = Math.round(g.fitness(bd) / 20), bolts = el('p', 'gnote gbk-tb gtrain-fit'); for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
+      t.append(this.breedPic(bd.breed), el('p', 'gbk-tn', bd.name), bolts);
+      const left = g.trainLeft(bd);
+      if (g.canTrain(bd)) { const go = el('button', 'gbtn gsmallbtn', this.t('tr_btn')); go.type = 'button'; go.dataset.train = bd.id; go.setAttribute('aria-label', this.t('tr_btn') + ' · ' + bd.name + ' · ' + this.t(left === 1 ? 'tr_left1' : 'tr_left', { n: left })); go.addEventListener('click', () => h.train && h.train(bd.id)); t.append(go); }
+      else t.append(el('p', 'gnote gbk-tb', g.trustLevel(bd) < FETE.train.trust ? '🔒 ' + this.t('trust_lv' + FETE.train.trust) : '✓ ' + this.t('tr_done_s')));
+      tiles.append(t);
+    }
+    b.append(tiles);
+    if (h.move) { const mv = el('button', 'gbtn galt gsmallbtn gtg-move', this.t('dec_move')); mv.type = 'button'; mv.dataset.tgmove = '1'; mv.addEventListener('click', () => h.move()); b.append(mv); }
+  }
   // before her first race (29 Nov 2026, Audrey: "Before the first one the player plays, add a popup to explain"): what
   // happens and what to do, three lines with their pictures; Let's race! (h.go)
   raceHelpCard(h = {}) {
@@ -1549,9 +1564,9 @@ export class GameUI {
   // win ("Win it at the Sunday fête", no button); its 3D view as any decoration's
   keepCard(b, h, id) {
     const g = this.g; if (!g.feteOpen() && !g.keepWon(id)) return;
-    const own = g.decorOwned(id), won = g.keepWon(id), card = el('div', 'gcard gpage gdec gkeep' + (own ? ' gdec-own' : '')); card.dataset.decor = id;
+    const own = g.decorOwned(id), won = g.keepWon(id), card = el('div', 'gcard gpage gdec gdec-keep' + (own ? ' gdec-own' : '')); card.dataset.decor = id;      // (not 'gkeep': the Milestones' little keepsake squares, 29 Nov 2026: the card had been squashed small and grey)
     const pic = this.picOf('decor/' + id + '.webp' + (this.o.bust || ''), false), info = el('div', 'gpage-i');
-    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? this.t('fete_kept') : this.t('fete_win_it')));
+    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? this.t(DECOR[id].free ? 'tg_free' : 'fete_kept') : this.t('fete_win_it')));
     if (own) { const mv = el('button', 'gbtn galt gsmallbtn gpage-go', this.t('dec_move')); mv.type = 'button'; mv.addEventListener('click', () => h.move(id)); info.append(mv); }
     else if (won) { const go = el('button', 'gbtn gsmallbtn gpage-go', this.t('fete_put')); go.type = 'button'; go.dataset.feteput = id; go.addEventListener('click', () => h.buy(id)); info.append(go); }
     card.append(pic, info); b.append(card);

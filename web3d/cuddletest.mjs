@@ -30,7 +30,7 @@ const T = { cuddle: fr ? /Faire un câlin/ : /♥ Cuddle/, done: fr ? /fait un c
 // (one job at a time, 9 Nov 2026: the farmer finishes the cuddle he's at before the next card's asked; the clock jumped hours,
 // he'd long be done)
 const free = () => p.evaluate(() => { const f = window.__farm; for (let i = 0; i < 30 * 90 && f.farmerJob(); i++) f.step(1 / 30, 1); return !f.farmerJob(); });
-const card = async id => { await free(); return p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); return document.querySelector('.gsheet').innerText; }, id); };
+const card = async id => { await free(); return p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); return f.gameUI().cardText(); }, id); };
 const hen = () => p.evaluate(id => { const g = window.__farm.game(), h = g.bird(id); return { trust: h.trust, exp: h.exp, happy: Math.round((h.happy - window.__T) / 60e3), stars: g.stars(h), level: g.trustLevel(h) }; }, HEN);
 const hintT = () => p.evaluate(() => document.getElementById('hint').textContent);
 const later = h => p.evaluate(h => { window.__T += h * 3600e3; sessionStorage.setItem('__T', window.__T); }, h);
@@ -71,7 +71,7 @@ ok('6 hours on, a cuddle again; the third: Friendly', h.trust === 3 && h.level =
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.trust = 7; b.happy = 0; g.save(); }, HEN);
 await card(HEN); await cuddleTap();
 h = await hen(); ht = await hintT(); t = await card(HEN);
-ok('the eighth cuddle: Trusting, she comes to the fence to say hello (her card says so)', h.trust === 8 && h.level === 2 && T.trusts.test(ht) && T.greets.test(t), { h, ht });
+ok('the eighth cuddle: Trusting, she comes to the fence to say hello (said)', h.trust === 8 && h.level === 2 && T.trusts.test(ht), { h, ht });      // (her card no longer repeats it since its tabs, 29 Nov 2026)
 // Best friend: +20 XP, and trust stops at 15
 const xp0 = await p.evaluate(() => window.__farm.game().data.xp);
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.trust = 14; b.happy = 0; g.save(); }, HEN);
