@@ -6521,7 +6521,7 @@ function showNews() {
   else if (!ARRIVED_SHOWN && game.rareCoops().some(l => game.coopFree(l))) arrivedNext();      // (a bought rare trio still waiting for its Pagoda: offered as the farm opens)
   else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }
   else if (!FETE_SHOWN && game.feteOpen() && !game.fete().seen) { FETE_SHOWN = true; feteSheet(); }      // (a new week's goals: once, as the farm opens)
-  else if (!FETE_DAY_SHOWN && game.feteDayOn() && !game.fd().seen) { FETE_DAY_SHOWN = true; game.fd().seen = true; game.save(); feteDaySheet(); }      // (Sunday: the fête's card, once)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
+  else if (FD_AUTO && game.feteDayOn() && fdHere.get() !== game.fd().d) { fdHere.set(game.fd().d); game.fd().seen = true; game.save(); feteDaySheet(); }      // (Sunday: the fête's card as the game opens, once on this phone or tablet)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
   else if (account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
   else if (notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
 }
@@ -8596,7 +8596,10 @@ async function startShowDay(r, list) {
 // coins, and once as the farm opens); the hen race: a runner picked, on the show field (fete.js, run as show day is:
 // SHOWDAY, so the farm keeps still meanwhile), a tap a spurt for her; her place paid (game.js raceDone), its card; closed:
 // back to the farm, the view where it was
-let FETE_DAY_SHOWN = !!navigator.webdriver && !params.has('feteday');      // (the automated checks: none as the farm opens unless ?feteday)
+// (its card as the game opens: once a Sunday on each phone or tablet, Audrey 29 Nov: "The fete is on when you open the game
+// should be a popup. After that it can become a CTa"; the automated checks: none unless ?feteday)
+const FD_AUTO = !navigator.webdriver || params.has('feteday');
+const fdHere = { mem: '', get() { try { return localStorage.getItem('ff3d.fdday') || fdHere.mem; } catch (e) { return fdHere.mem; } }, set(d) { fdHere.mem = d; try { localStorage.setItem('ff3d.fdday', d); } catch (e) { /* */ } } };
 function feteDaySheet() { holdBird(null); henOff(); gameUI.feteDayCard({ race: () => runnerSheet() }); }
 function runnerSheet() { holdBird(null); gameUI.runnerSheet({ pick: id => { gameUI.close(); startFeteRace(id); } }); }
 async function startFeteRace(id) {

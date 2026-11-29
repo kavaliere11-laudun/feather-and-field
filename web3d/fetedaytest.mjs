@@ -105,6 +105,20 @@ const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = 
   return { good: t({ d: '20261206', seen: true, race: { b: id, place: 2 } }), stranger: t({ d: '20261206', race: { b: 'zz9', place: 1 } }), cock: cock ? t({ d: '20261206', race: { b: cock.id, place: 1 } }) : 'no rooster',
     far: t({ d: '20261206', race: { b: id, place: 7 } }), ahead: t({ d: '20271206', race: { b: id, place: 1 } }), junk: t('x') }; }, id);
 ok('save checks: a good record kept; a stranger, a rooster, a place out of 1 to 4: the race dropped; a Sunday ahead, junk: dropped', chk.good && chk.good.race && chk.good.race.place === 2 && chk.stranger && !chk.stranger.race && (chk.cock === 'no rooster' || (chk.cock && !chk.cock.race)) && chk.far && !chk.far.race && chk.ahead === null && chk.junk === null, chk);
+// the tag beside the coins: soft (still words, a glow that comes and goes; no growing and shrinking)
+await at('2026-12-06T12:00:00+00:00'); await run(1); await p.waitForTimeout(1500);      // (its settling in done, in real time)
+const soft = await p.evaluate(() => { const m = document.querySelector('.gmom'); m.getAnimations().forEach(x => { if (x.animationName === 'gmomin') x.finish(); }); const a = getComputedStyle(m, '::after');      // (its settling in over: the headless page draws few frames)
+   return { tf: getComputedStyle(m).transform, anim: getComputedStyle(m).animationName, glow: a.animationName, dur: a.animationDuration }; });
+ok('the tag beside the coins: still, a soft glow coming and going round it', (soft.tf === 'none' || soft.tf === 'matrix(1, 0, 0, 1, 0, 0)') && soft.anim === 'gmomin' && soft.glow === 'gmomglow' && parseFloat(soft.dur) >= 3, soft);
+// as the game opens on a Sunday (?feteday: as for a player): the card by itself; opened again: not again, the tag instead
+const opened = async () => { await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 }); await p.evaluate(() => window.__farm.pause(true));
+  const seen = []; for (let k = 0; k < 8; k++) { await run(1); const s = await p.evaluate(() => { const u = window.__farm.gameUI(); return u.isOpen ? u.kind : null; }); if (s) { seen.push(s); if (s === 'feteday' && !seen.shot) { seen.shot = true; await shot('8_opened'); } await p.evaluate(() => window.__farm.gameUI().close()); } } return seen; };
+await p.evaluate(() => { history.replaceState(null, '', location.pathname + location.search + '&feteday'); });
+let first = await opened();
+ok('the game opened on a Sunday: "The fête is on!" by itself', first.includes('feteday'), first);
+let second = await opened();
+pl = await pill();
+ok('opened again the same Sunday: not again, the tag beside the coins instead', !second.includes('feteday') && /🎪/.test(pl || ''), { second, pl });
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await b.close();
