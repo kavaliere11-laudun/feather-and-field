@@ -121,7 +121,7 @@ const ent = await p.evaluate(() => { const S = document.querySelector('.gsheet:n
 ok('entered: said, "<name> is entered · judged at 4 pm", no button, saved', ent.fd && ent.fd.b === bisId && !ent.btn && ent.t.includes(bisName) && (fr ? /jugement à 16 h/ : /judged at 4 pm/).test(ent.t) && sd.some(t => t.includes('🏆') && t.includes(bisName)), { ent, sd: sd.slice(-1) });
 await close();
 await p.evaluate(id => window.__farm.gameUI().birdCard(window.__farm.game().bird(id)), bisId); await run(0.2);
-let bc = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
+let bc = await p.evaluate(() => window.__farm.gameUI().cardText());      // (all her card's tabs)
 ok('her card: "Entered for Best in show: judged at 4 pm"', (fr ? /Inscription à la plus belle volaille/ : /Entered for Best in show/).test(bc), bc.slice(0, 200));
 await close();
 await at('2026-12-06T15:59:00+00:00'); await run(1);
@@ -145,7 +145,7 @@ await close(); await run(1);
 const after = await p.evaluate(id => { const g = window.__farm.game(); return { seen: g.data.bisr.seen, sd: !!window.__farm.showDay(), sash: g.bird(id).bis || 0 }; }, bisId);
 ok('closed: back to the farm, the result seen; a winner\'s sash on her', after.seen && !after.sd && (jd.r.p !== 1 || after.sash === 1), after);
 await p.evaluate(id => window.__farm.gameUI().birdCard(window.__farm.game().bird(id)), bisId); await run(0.2);
-bc = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText);
+bc = await p.evaluate(() => window.__farm.gameUI().cardText());
 ok('her card: "🎗️ Best in show at the Sunday fête"', jd.r.p !== 1 || (fr ? /🎗️ Plus belle volaille de la fête du dimanche/ : /🎗️ Best in show at the Sunday fête/).test(bc), bc.slice(0, 260));
 await p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden]) .gbis'); if (e) e.scrollIntoView({ block: 'center' }); }); await shot('13_bis_sash');
 await close();
