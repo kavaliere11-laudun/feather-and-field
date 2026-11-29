@@ -238,11 +238,10 @@
   .glvl { padding: 0 13px 0 4px; }
   .gring { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(var(--yolk) calc(var(--p, 0) * 1%), rgba(30, 52, 38, 0.08) 0); display: grid; place-items: center; flex: none; }
   .gring::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--meringue); }
-  .gcoin { width: 24px; height: 24px; border-radius: 50%; flex: none; position: relative;
-           background: radial-gradient(circle at 35% 30%, #ffeeb0, var(--yolk) 55%, var(--yolk-deep));
-           box-shadow: inset 0 -2px 0 rgba(120, 80, 0, 0.3), inset 0 0 0 2.5px rgba(150, 100, 0, 0.45), inset 0 0 0 4px rgba(255, 240, 180, 0.55); }
-  .gcoin::after { content: ""; position: absolute; inset: 7px; background: rgba(150, 100, 0, 0.5);
-                  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  /* the game's coin: the shop's own (29 Nov 2026, Audrey: "match the icon of the coin to the style of the shop coins"): gold,
+     a brown rim, an inner ring and a star, as drawn on the Coins shelf's purse, basket, sack and cart (bagart.js) */
+  .gcoin { width: 24px; height: 24px; border-radius: 50%; flex: none; position: relative; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop offset='0' stop-color='%23fff0b0'/%3E%3Cstop offset='.6' stop-color='%23f5bd2e'/%3E%3Cstop offset='1' stop-color='%23e09d10'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9' fill='url(%23g)' stroke='%238a5a00' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='10' r='5.6' fill='none' stroke='%23d99a12' stroke-width='1.3'/%3E%3Cpath d='M10 6.58 l1.08 2.34 l2.52 0.27 l-1.89 1.71 l0.54 2.52 l-2.25 -1.35 l-2.25 1.35 l0.54 -2.52 l-1.89 -1.71 l2.52 -0.27z' fill='%23d99a12'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  .gcoin::after { content: none; }
   .gicon { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--glass-line); background: var(--glass-top); box-shadow: var(--shadow); color: var(--ink);
            display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
   .gicon[hidden] { display: none; }      /* (the village orders' basket, till they open at level 3) */
@@ -348,6 +347,14 @@
     background: #fff1c2; color: var(--ink); font: 700 15px var(--display); text-align: center; box-shadow: var(--shadow); pointer-events: none; }
   .grace-tip[hidden] { display: none; }
   body.showday .gmom { display: none; }
+  .gward { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .gward-i { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 4px; border-radius: 14px; }
+  .gward-t.on { box-shadow: inset 0 0 0 2px #7cbf6b; }
+  .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
+  .gdog-play { display: flex; gap: 8px; flex-wrap: wrap; } .gdog-play .gbtn { flex: 1 1 0; margin: 0; } .gdog-more { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; } .gdog-more .gbtn { flex: 1 1 0; margin: 0; }
+  /* the feeder's card on one screen (29 Nov 2026) */
+  .gfeed-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .gfeed-top .gfeedpct { margin: 0; } .gfeed-grain { font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  .gfeed-row { display: flex; gap: 10px; margin-top: 12px; } .gfeed-row .gbtn { flex: 1 1 0; min-width: 0; margin: 0; }
+  .gfav-l { margin: 8px 0 0; text-align: center; }
   .gtrain-fit { margin: 4px 0 6px; } .gbolt { font-size: 17px; opacity: 0.22; filter: grayscale(1); } .gbolt.on { opacity: 1; filter: none; }
   .gtrain-fx { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 6px 0; } .gtrain-fx .gbolt { font-size: 22px; } .gtrain-arrow { font-size: 20px; color: var(--muted, #888); }
   /* the training ground's ring round the hurdle ahead: closing in, green when a tap is a clean jump */
@@ -439,6 +446,8 @@
   .gcoopinfo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .gsmallbtn { margin: 0; padding: 9px 16px; font-size: 15px; flex: none; }
   .gbtn.gpay, .gtheme .gpay { background: #fff; color: #2f6fb5; box-shadow: inset 0 0 0 2px #2f6fb5; }      /* (23 Nov 2026, Audrey's choice "Both changes": real money calm, white with a blue outline, so the coins' way stays the main one) */ .gbtn.gshort, .gbtn.gshort:disabled, .gcoop-ts .gbtn.gshort:disabled, .gbtn.gdec-broke.gshort:disabled { color: var(--ink-2); opacity: 1; background: #eef1e6; box-shadow: inset 0 0 0 1.5px #dde3d0; }      /* (short of coins: a quiet button, its price alone; 23 Nov 2026, Audrey: "maybe we need to get rid of the progression bar CTA") */
+  .gbtn.gcoinbtn.gshort { flex-direction: column; gap: 1px; line-height: 1.15; padding-block: 5px; } .gcoin-r { display: inline-flex; align-items: center; gap: 6px; }
+  .gshort-lock { font-size: 0.8em; opacity: 0.75; } .gshort-n { font-size: 12px; font-weight: 600; opacity: 0.85; white-space: nowrap; }
   .gbtn.gcoinbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; } .gbtn.gcoinbtn .gcoin { flex: none; }      /* (the game's own gold coin on a price, not the phone's coin: a silver one on an iPhone) */
   .gtheme-why { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: #fff3d6; } .gtheme-why .gnote { margin: 0 0 8px; color: var(--ink); }      /* (bought with real money, in the app: store.js) */
   .gtheme > .gbtn { margin-top: 8px; }
@@ -1114,6 +1123,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1795963462"></script>
+<script src="app.js?v=1795965977"></script>
 </body>
 </html>
