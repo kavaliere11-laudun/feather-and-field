@@ -141,12 +141,16 @@ await A.evaluate(() => window.__farm.gameUI().close());
 await use(B); await setCoins(B, 700); await flush(B);
 ok('B: its change goes up meanwhile', cloud[UID].coins === 700);
 offline.delete('A'); await A.evaluate(() => { window.__farm.accountSync('back'); });
-const asked = await until(A, () => !!document.querySelector('.gsheet:not([hidden]) .gtwo-here'));
-const two = await A.evaluate(() => ({ title: document.querySelector('.gsheet h2').textContent, x: !document.querySelector('.gsheet .gx').hidden, here: document.querySelector('.gtwo-here').innerText, online: document.querySelector('.gtwo-online').innerText }));
-ok('A: both changed: asked which farm to keep, no ✕, each with its level and coins', asked && !two.x && /600/.test(two.here) && /700/.test(two.online), two);
-await shot(A, '4_two_farms');
-await A.evaluate(() => document.querySelector('.gtwo-here .gtwo-keep').click());
-ok('A: "On this phone" kept: it goes up', await until(A, () => window.__farm.account().status === 'saved') && cloud[UID].coins === 600 && (await acct(A)).st.n === cloud[UID].n, cloud[UID] && { n: cloud[UID].n, coins: cloud[UID].coins });
+// (29 Nov 2026, Audrey, asked twice in a morning playing on her Mac and her iPhone at once: "It keeps doing that": the same
+// farm changed on both is no question: the one further along is kept: the most XP, then the most coins, then online's)
+ok('A: both changed, the same farm: not asked; B\'s kept (as far along, more coins), A takes it', await until(A, () => window.__farm.game().data.coins === 700) && (await acct(A)).info.asks === 0 && !(await A.evaluate(() => !!document.querySelector('.gsheet:not([hidden]) .gtwo-here'))), { coins: await coins(A), info: (await acct(A)).info });
+await use(A);      // (A's page opened again with B's farm: in step first)
+offline.add('A'); await A.evaluate(() => { const g = window.__farm.game(); g.data.xp += 1; g.data.coins = 650; g.save(); }); await flush(A);
+await use(B); await setCoins(B, 720); await flush(B);
+offline.delete('A'); await A.evaluate(() => { window.__farm.accountSync('back'); });
+ok('A: both changed again, A further along (more XP, fewer coins): not asked, A\'s goes up', await until(A, () => window.__farm.account().status === 'saved') && cloud[UID].coins === 650 && (await acct(A)).st.n === cloud[UID].n && (await acct(A)).info.asks === 0, cloud[UID] && { n: cloud[UID].n, coins: cloud[UID].coins });
+await use(B); await B.evaluate(() => { window.__farm.accountSync('back'); });
+ok('B comes back: takes A\'s farm, not asked', await until(B, () => window.__farm.game().data.coins === 650) && (await acct(B)).info.asks === 0, { coins: await coins(B) });
 
 // (A and B put away for good: one phone at a time from here, as people play)
 for (const p of [A, B]) { ok(`${p.tag}: no page errors`, p.errs.length === 0, p.errs.slice(0, 3)); await p.context().close(); }
@@ -158,7 +162,7 @@ await C.evaluate(() => document.querySelector('.gacct-in').click());
 ok('C (its own farm): signing in asks which to keep', await until(C, () => !!document.querySelector('.gsheet:not([hidden]) .gtwo-online')));
 await C.evaluate(() => document.querySelector('.gtwo-online .gtwo-keep').click());
 await C.waitForTimeout(600); await until(C, () => window.__farm && window.__farm.game && window.__farm.game().data && document.getElementById('loading') === null && window.__farm.account().status === 'saved', null, 180000);
-ok('C: "Saved online" chosen: the online farm comes', (await coins(C)) === 600, { coins: await coins(C) });
+ok('C: "Saved online" chosen: the online farm comes', (await coins(C)) === 650, { coins: await coins(C) });
 await C.evaluate(() => { const f = window.__farm; f.pause(true); f.gameUI().close(); });
 
 // 6. the online farm spoilt: never taken

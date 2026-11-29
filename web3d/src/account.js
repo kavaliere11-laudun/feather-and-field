@@ -14,7 +14,10 @@
 //   - online unchanged since this phone last had it: this phone's farm goes up if it's changed;
 //   - online newer (another phone played) and nothing new here since: the online farm is taken (the page opens it);
 //   - no farm on this phone (the welcome; a new phone): the online farm is taken;
-//   - both changed, or a first sign-in here with a different farm on each: the player chooses which farm to keep.
+//   - both changed, the same farm (begun at the same moment): no question, the one further along is kept: the most XP
+//     (what was done on it), then the most coins, then the one online (29 Nov 2026, Audrey, asked "Which farm to keep?"
+//     twice in a morning playing on her Mac and her iPhone at once: "It keeps doing that");
+//   - a first sign-in here with a different farm on each (begun apart): the player chooses which farm to keep.
 // While playing, a change goes up within SOON (not put off while the changes go on), and straight away when the game is
 // put away.
 // "Nothing new here since" is judged on the farm as this phone found it when the game opened or came back on screen
@@ -78,14 +81,14 @@ function readLocal() {
   let text = null; try { text = localStorage.getItem(SAVE_KEY); } catch (e) { return null; }
   return text ? farmOf(text) : null;
 }
-// a farm's text (here or online) checked: { text, s, sum: { name, look, lv, coins, made, seen } } or null
+// a farm's text (here or online) checked: { text, s, sum: { name, look, lv, xp, coins, made, seen } } or null
 function farmOf(text, now = Date.now()) {
   if (typeof text !== 'string' || text.length < 20 || text.length > MAX) return null;
   try {
     const raw = JSON.parse(text);
     if (!raw || typeof raw !== 'object' || !raw.d || typeof raw.d !== 'object' || typeof raw.s !== 'string') return null;
     const d = checkFarm(JSON.parse(JSON.stringify(raw.d)), now); if (!d) return null;
-    return { text, s: raw.s, sum: { name: d.farmer.name, look: d.farmer.look, lv: levelOf(d.xp), coins: d.coins, made: d.made, seen: d.lastSeen } };
+    return { text, s: raw.s, sum: { name: d.farmer.name, look: d.farmer.look, lv: levelOf(d.xp), xp: d.xp, coins: d.coins, made: d.made, seen: d.lastSeen } };
   } catch (e) { return null; }
 }
 
@@ -255,7 +258,12 @@ export class Account {
     if (!here) return this.take(doc, online, n);                         // a new phone: the farm online comes here
     if (here.s === online.s) { this.st = { uid, n, s: here.s }; writeSync(this.st); this.savedAt = doc.at || 0; return this.set('saved'); }
     if (st.n !== undefined && st.s && (here.s === st.s || found)) return this.take(doc, online, n);      // (nothing new here since: the other phone's is newer)
-    // a farm on each, both changed: the player chooses
+    // the same farm, changed on both: the one further along kept, not asked
+    if (here.sum.made && here.sum.made === online.sum.made) {
+      const a = here.sum, b = online.sum; this.info.auto = (this.info.auto || 0) + 1;
+      return a.xp > b.xp || (a.xp === b.xp && a.coins > b.coins) ? this.up(here, n) : this.take(doc, online, n);
+    }
+    // two different farms, both changed: the player chooses
     this.asking = true; this.info.asks++; this.set('ask');
     let pick = null;
     const hereSum = { ...here.sum, seen: (m && m.sum && m.sum.seen) || here.sum.seen };      // (last played: before this opening, not the moment it opened)
