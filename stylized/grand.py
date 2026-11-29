@@ -1319,7 +1319,7 @@ def training_ground_dec(seed=181, name='training_ground'):
     """The hens' training ground on the farm (29 Nov 2026, Audrey: "the training ground should also be in the farm somewhere,
     and the farmer can click on it and choose which chicken to train"; her choices "Put it where you like, free", "Right there
     on the farm"): what stands round the circuit (the circuit itself, its chalk, cones, start line, flag and four hurdles, is
-    drawn by the browser: train.js trainCourse with FARM_TRAIN, about 4.4 by 3 m, its middle here): behind it a little wooden
+    drawn by the browser: train.js trainCourse with FARM_TRAIN, about 4.2 by 2.8 m, its middle here): behind it a little wooden
     sign on two posts painted with a running hen and a chequered flag (no words), a wooden bench with a stopwatch, a tin
     water bowl and a sack of corn for the runners, a stack of spare cones; a worn patch of grass at the start line."""
     random.seed(seed); objs = []
@@ -1329,7 +1329,7 @@ def training_ground_dec(seed=181, name='training_ground'):
     hen = C('tghen', '#b8452e', rough=0.6); comb = C('tgcomb', '#d9302a', rough=0.5); beak = C('tgbeak', '#e8a83a', rough=0.5)
     blk = C('tgblack', '#26231f', rough=0.6); wht = C('tgwhite', '#f6f3ea', rough=0.6)
     # the sign, behind the circuit to the left, facing the front: two posts, a board with a green edge, a hen running at a flag
-    sx, sy = -1.35, 1.75
+    sx, sy = -1.2, 1.4
     for dx in (-0.36, 0.36): objs.append(box('tgsignpost', (0.06, 0.06, 0.95), (sx + dx, sy, 0.475), m=post, bevel=0.008, segs=1))
     objs.append(box('tgboard', (0.9, 0.05, 0.46), (sx, sy - 0.035, 0.7), m=random.choice(wood), bevel=0.012, segs=2))
     objs.append(box('tgface', (0.8, 0.01, 0.36), (sx, sy - 0.062, 0.7), m=paint, bevel=0.0, segs=1))
@@ -1349,7 +1349,7 @@ def training_ground_dec(seed=181, name='training_ground'):
     for i in range(4):
         for j in range(3): objs.append(box('tgchk', (0.035, 0.006, 0.035), (fx + 0.024 + i * 0.035, f - 0.002, hz + 0.1 - j * 0.035), m=blk if (i + j) % 2 else wht, bevel=0.0, segs=1))
     # the bench, behind the circuit to the right: three slats on two legs; the stopwatch, the water bowl, the sack of corn
-    bx, by = 1.25, 1.8
+    bx, by = 1.1, 1.45
     for dx in (-0.42, 0.42): objs.append(box('tgbleg', (0.07, 0.3, 0.36), (bx + dx, by, 0.18), m=post, bevel=0.01, segs=1))
     for k in range(3): objs.append(box('tgslat', (1.04, 0.1, 0.035), (bx, by - 0.11 + k * 0.11, 0.38), m=wood[k], bevel=0.008, segs=1))
     watch = C('tgwatch', '#c9ccd0', rough=0.3, metal=0.7)

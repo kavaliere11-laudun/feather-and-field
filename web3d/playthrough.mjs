@@ -43,8 +43,9 @@ const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tr
 // it comes into sight; each new problem written to the log with a picture, and all of them to OUT/qa.json at the end)
 const QA = process.env.QA === '1';
 if (QA) await ctx.addInitScript({ path: '/home/claude/ff-source/web3d/qa-page.js'.replace('/home/claude/ff-source/web3d', process.cwd()) });
-const T0 = new Date('2026-11-09T10:00:00+00:00').getTime();
-await ctx.addInitScript(t0 => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); Date.now = () => window.__T; }, T0);
+// (29 Nov 2026: START, the first day (2026-11-09; from 2026-11-23 the fête's weeks, the winter buildings in season, snow in December))
+const START = process.env.START || '2026-11-09', T0 = new Date(START + 'T10:00:00+00:00').getTime();
+await ctx.addInitScript(([t0, start]) => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); window.__START = start; Date.now = () => window.__T; }, [T0, START]);
 if (STORE) await ctx.addInitScript(() => {
   const get = (k, d) => { try { const v = sessionStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set = (k, v) => sessionStorage.setItem(k, JSON.stringify(v));
   const price = id => /coins\.purse$/.test(id) ? '£0.99' : /coins\.basket$/.test(id) ? '£2.99' : /coins\.sack$/.test(id) ? '£4.99' : /coins\.cart$|winter\.all$/.test(id) ? '£9.99' : /silkie\.all$/.test(id) ? '£19.99' : /silkie\./.test(id) ? '£6.99' : '£1.99';
@@ -78,7 +79,7 @@ const qaPoll = async () => {
 };
 const run0 = s => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); }, s);      // (no drawing: the test browser draws slowly; a frame is drawn just for each picture)
 const run = async s => { await run0(s); await p.waitForTimeout(QA ? 200 : 0); await qaPoll(); };
-const state = () => p.evaluate(() => { const f = window.__farm, g = f && f.game(), d = new Date(window.__T); if (!g || !g.data) return { day: 0, hm: '--:--', level: 0, coins: 0, xp: 0 }; return { day: Math.floor((window.__T - new Date('2026-11-09T00:00:00Z').getTime()) / 86400e3), hm: String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'), level: g.level, coins: g.data.coins, xp: g.data.xp }; });
+const state = () => p.evaluate(() => { const f = window.__farm, g = f && f.game(), d = new Date(window.__T); if (!g || !g.data) return { day: 0, hm: '--:--', level: 0, coins: 0, xp: 0 }; return { day: Math.floor((window.__T - new Date(window.__START + 'T00:00:00Z').getTime()) / 86400e3), hm: String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'), level: g.level, coins: g.data.coins, xp: g.data.xp }; });
 const note = async (kind, text) => { const s = await state(); const line = `d${s.day} ${s.hm} L${s.level} ${s.coins}c ${s.xp}xp · ${kind}: ${String(text).replace(/\s*\n\s*/g, ' | ').slice(0, 900)}`; log.push(line); console.log(line); fs.writeFileSync(`${OUT}/log.txt`, log.join('\n') + '\n'); };
 const shoot0 = async name => { await p.evaluate(() => { document.getAnimations().forEach(a => a.finish()); window.__farm.draw(); }).catch(() => {}); await p.waitForTimeout(250); const n = String(++pic).padStart(3, '0'); await p.screenshot({ path: `${OUT}/${n}_${name}.png`, timeout: 120000 }).catch(e => console.log('(picture skipped: ' + e.message.split('\n')[0] + ')')); };
 const shoot = async name => { await shoot0(name); await qaPoll(); };
@@ -134,6 +135,7 @@ const SHOP = process.env.SHOP !== '0', KEEP = 150;
 const coins = () => p.evaluate(() => window.__farm.game().data.coins);
 const placeIt = async (what) => {      // (a decoration or the kennel being placed: put down where the farm offers, or a step aside)
   await act(1);
+  if (!(await p.evaluate(() => { const S = window.__farm.deco.state(); return !!(S && S.at); }))) { await note('could not start placing', what + ' · said: ' + await p.evaluate(() => document.getElementById('hint').textContent)); return false; }      // (no room on the land: said)
   for (let k = 0; k < 8 && !(await p.evaluate(() => window.__farm.deco.state().ok)); k++) await p.evaluate(k => { const f = window.__farm, M = f.deco.state(); f.deco.to(M.at.x + [3, -3, 0, 0, 4, -4, 4, -4][k], M.at.z + [0, 0, 3, -3, 4, 4, -4, -4][k]); }, k);
   const ok = await p.evaluate(() => window.__farm.deco.state().ok);
   await once('decplace:' + what, 'placing_' + what);
@@ -297,9 +299,85 @@ async function moments() {
   }
 }
 
+// ---- the latest (29 Nov 2026, Audrey: "Start an end to end QA on mobile and tablet that includes the latest update"): the
+// training ground put down free from level 3 and a hen trained there by day (her laps tapped as HIT says); the fête day on
+// Sundays (a bird entered for Best in show, the hen race cheered on); the greenhouse's tomatoes picked; each bird card's tabs
+// looked at; once a day the dog's, the farmer's and a coop's cards (the dog's fetch played once)
+const tapWorld = async (x, y, z) => { const s = await p.evaluate(([x, y, z]) => window.__farm.toScreen(x, y, z), [x, y, z]); await p.touchscreen.tap(s[0], s[1]); };
+const showNow = () => p.evaluate(() => { const S = window.__farm.showDay(); return S ? { ph: S.phase, cue: S.cue ? { k: S.cue.k, tapped: S.cue.tapped } : null, cheer: !!S.cheer } : null; });
+async function trainingGround() {
+  const g = await p.evaluate(() => { const f = window.__farm, G = f.game(); return { open: G.feteOpen(), own: G.decorOwned('training_ground'), can: G.raceHens().some(b => G.canTrain(b)), it: (f.deco.items().find(q => q.id === 'training_ground') || {}).at || null }; });
+  if (!g.open) return;
+  if (!g.own) {
+    await waitFarmer(20); await shopTab('decor');
+    await p.evaluate(() => { const e = document.querySelector('.gsheet [data-decor="training_ground"]'); if (e) e.scrollIntoView({ block: 'center' }); }); await act(0.3); await once('shop:tg', 'shop_training_ground');
+    if (!(await click('.gsheet [data-feteput="training_ground"]'))) { await note('training ground', 'no Put it down on the shelf'); await closeCard(); return; }
+    if (await placeIt('training_ground')) { tally('training ground'); await note('training ground', 'put down'); }
+    return;
+  }
+  const hr = +(await state()).hm.slice(0, 2);
+  if (!g.can || !g.it || hr >= 20 || hr < 7) return;
+  await waitFarmer(25); await look(g.it[0], g.it[1] + 0.3, 3.0); await act(0.5); await once('tg:farm', 'training_ground');
+  await tapWorld(g.it[0], 0.3, g.it[1]); await act(0.4);
+  let c = await cardNow();
+  if (!c || c.kind !== 'trainpick') { await note('training ground: a tap opened', c ? c.kind : 'nothing'); await closeCard(); return; }
+  await once('card:trainpick', 'card_trainpick'); if (!seen.has('tptext')) { seen.add('tptext'); await note('card trainpick', c.text); }
+  if (!(await click('.gsheet [data-train]'))) { await closeCard(); return; }
+  await act(0.4); c = await cardNow();
+  if (c && c.kind === 'trainhelp') { await note('card trainhelp', c.text); await once('card:trainhelp', 'card_trainhelp'); await click('[data-traingo]'); }
+  for (let i = 0; i < 60 && !(await showNow()); i++) await run(0.5);
+  await once('tg:run', 'training_run');
+  for (let i = 0, plan = null; i < 3000; i++) {
+    const st = await showNow(); if (!st || st.ph === 'end') break;
+    if (st.cue && !st.cue.tapped) { if (plan === null) plan = rnd() < HIT ? 0.85 : 0.35; if (st.cue.k >= plan) { await p.touchscreen.tap(W / 2, H / 2); plan = null; } } else plan = null;
+    await run0(st.cue ? 1 / 15 : 0.25); if (i % 20 === 0) await qaPoll();
+  }
+  for (let i = 0; i < 20 && (((await cardNow()) || {}).kind !== 'trainres'); i++) await run(0.5);
+  c = await cardNow(); if (c) { await note('card ' + c.kind, c.text); await once('card:trainres', 'card_trainres'); }
+  tally('training'); await closeCard(); await act(1);
+}
+async function feteDay() {
+  const st = await p.evaluate(() => { const G = window.__farm.game(); if (!G.feteDayOn()) return null; const F = G.fd(); return { raced: !!F.race, entered: !!F.bis, bis: G.bisOpen(), runners: G.raceRunners().length }; });
+  if (!st || (st.raced && (st.entered || !st.bis))) return;
+  await waitFarmer(20); await closeCard(); await p.evaluate(() => window.__farm.feteDay()); await act(0.4);
+  let c = await cardNow(); if (c) { await note('card ' + c.kind, c.text); await once('card:feteday', 'card_feteday'); }
+  if (!st.entered && st.bis && await click('[data-fdbis]')) { tally('best in show'); await act(0.6); await hintNow(); await once('fd:bis', 'feteday_bis_entered'); }
+  if (st.raced || !st.runners) { await closeCard(); return; }
+  if (!(await cardNow())) { await p.evaluate(() => window.__farm.feteDay()); await act(0.3); }
+  if (!(await click('[data-fdrace]'))) { await closeCard(); return; }
+  await act(0.4); c = await cardNow(); if (c) { await note('card ' + c.kind, c.text); await once('card:runner', 'card_runner'); }
+  if (!(await click('.gsheet [data-pick]'))) { await closeCard(); return; }
+  await act(0.4); c = await cardNow();
+  if (c && c.kind === 'racehelp') { await note('card racehelp', c.text); await once('card:racehelp', 'card_racehelp'); await click('[data-racego]'); }
+  for (let i = 0; i < 60 && !(await showNow()); i++) await run(0.5);
+  await once('fd:race', 'race');
+  for (let i = 0; i < 400; i++) { const k = (await cardNow() || {}).kind; if (k === 'feterace' || !(await showNow())) break; if (rnd() < HIT) await p.touchscreen.tap(W / 2 + (i % 5) * 4, H / 2); await run0(0.2); if (i % 10 === 0) await qaPoll(); }
+  for (let i = 0; i < 20 && (((await cardNow()) || {}).kind !== 'feterace'); i++) await run(0.5);
+  c = await cardNow(); if (c) { await note('card ' + c.kind, c.text); await once('card:feterace', 'card_feterace'); }
+  tally('race'); await closeCard(); await act(1);
+}
+async function tomatoes() {
+  const n = await p.evaluate(() => window.__farm.deco.tomato.n()); if (!n) return;
+  const at = await p.evaluate(() => (window.__farm.deco.items().find(q => q.id === 'greenhouse') || {}).at || null); if (!at) return;
+  await waitFarmer(20); await look(at[0], at[1] + 0.3, 2.6); await act(0.4); await once('gh:ripe', 'greenhouse_ripe');
+  await tapWorld(at[0], 0.4, at[1]); await act(0.6);
+  const left = await p.evaluate(() => window.__farm.deco.tomato.n());
+  if (left) { const c = await cardNow(); await note('greenhouse: a tap opened', c ? c.kind + ' ' + c.text : 'nothing'); if (c) { await once('card:greenhouse', 'card_greenhouse'); if (await click('.gsheet .gdec-pick .gbtn:not(.galt)')) await act(0.6); await closeCard(); } }
+  tally('tomatoes', n); await hintNow();
+}
+let dailyDay = -1;
+async function daily() {
+  const s = await state(); if (s.day === dailyDay) return; dailyDay = s.day;
+  await waitFarmer(20);
+  if (await p.evaluate(() => { const d = window.__farm.dog(); return !!(d && d.dog); })) { await closeCard(); await p.evaluate(() => window.__farm.dogCard()); await act(0.4); const c = await cardNow(); if (c) { await once('card:dog', 'card_dog'); if (!seen.has('dogtext')) { seen.add('dogtext'); await note('card ' + c.kind, c.text); } if (!seen.has('fetch') && await click('.gsheet [data-dog="fetch"]')) { seen.add('fetch'); tally('fetch'); await act(10); await once('fetch', 'dog_fetch'); } } await closeCard(); }
+  await closeCard(); await p.evaluate(() => window.__farm.farmerCard()); await act(0.4); { const c = await cardNow(); if (c) { await once('card:farmer', 'card_farmer'); if (!seen.has('farmertext')) { seen.add('farmertext'); await note('card ' + c.kind, c.text); } } } await closeCard();
+  await p.evaluate(() => window.__farm.coopCard(0)); await act(0.4); { const c = await cardNow(); if (c) { await once('card:coop:' + s.day % 3, 'card_coop'); if (!seen.has('cooptext:' + s.level)) { seen.add('cooptext:' + s.level); await note('card ' + c.kind, c.text); } } } await closeCard();
+}
+
+let tabsSeen = false;
 // ---- a visit
 async function visit(first = false) {
-  const s = await state(); await note('VISIT', `day ${s.day} ${s.hm}`); taps = {}; const t0 = await p.evaluate(() => window.__T);
+  const s = await state(); await note('VISIT', `day ${s.day} ${s.hm}`); taps = {}; tabsSeen = false; const t0 = await p.evaluate(() => window.__T);
   await cards('opening');
   await safe('moments', moments);
   const g = () => p.evaluate(() => { const f = window.__farm, G = f.game(); return { level: G.level, coins: G.data.coins, coops: G.data.coops.map(c => ({ id: c.id, eggs: c.eggs, feed: G.feedLeft(c) })), birds: G.data.birds.map(b => b.id), fish: G.fishOpen('pond'), worms: G.worms(), hunt: f.hunt.at(), ordersReady: G.ordersReady(), garden: G.data.garden ? [0, 1, 2].map(i => G.bedStage(i)) : null, veg: G.data.garden ? { ...G.data.garden.veg } : null, wheat: G.wheatStage(), sale: G.landForSale(), jobs: G.jobsReady() }; });
@@ -329,6 +407,7 @@ async function visit(first = false) {
     const r = await p.evaluate(id => { const f = window.__farm, B = f.allBirds.find(x => x.gid === id); if (!B || !B.root.visible) return null; f.gameUI().close(); f.openBirdCard(B); return { cuddle: !!document.querySelector('.gsheet .gcuddle'), worms: !!document.querySelector('.gsheet button[data-worms=ask]'), treat: !!document.querySelector('.gsheet [data-treat]') }; }, id);
     if (!r) return;
     await once('card:bird', 'card_bird');
+    if (!tabsSeen) { tabsSeen = true; for (const k of await p.evaluate(() => [...document.querySelectorAll('.gsheet [data-btab]')].map(t => t.dataset.btab))) { await click(`.gsheet [data-btab="${k}"]`); await run(0.3); await once('card:bird:' + k, 'card_bird_' + k); } await click('.gsheet [data-btab="about"]'); }      // (29 Nov 2026: her card's tabs, each looked at)
     if (r.cuddle) { await click('.gsheet .gcuddle'); tally('cuddle'); await act(1); }
     else if (r.worms) { await click('.gsheet button[data-worms=ask]'); tally('worms'); await act(1); }
     else await p.evaluate(() => window.__farm.gameUI().close());
@@ -394,6 +473,8 @@ async function visit(first = false) {
   if (SHOP) await safe('shows', enterShows);
   // the honey
   if (SHOP && await p.evaluate(() => { const h = window.__farm.deco.honey.state(); return !!h.bub; })) await safe('honey', async () => { await waitFarmer(25); const at = await p.evaluate(() => { const it = window.__farm.deco.items().find(x => x.id === 'beehives'); return it && it.at; }); if (at) { await look(at[0], at[1], 2.6); await once('honeypot', 'honey_pot'); } await p.evaluate(() => { const b = document.querySelector('.gbub.ghoney'); if (b) b.click(); else window.__farm.deco.honey.tap(); }); await act(1); for (let i = 0; i < 20 && await p.evaluate(() => !!window.__farm.deco.honey.state().work); i++) await act(1); });
+  // the latest (29 Nov 2026)
+  await safe('fete day', feteDay); await safe('training ground', trainingGround); await safe('tomatoes', tomatoes); await safe('daily cards', daily);
   // the doors shut at night, once the fox has called (as his card says)
   if (SHOP && (await state()).hm >= '17:00' && await p.evaluate(() => !!window.__farm.game().foxLast())) await safe('doors', async () => {
     await waitFarmer(20); await act(20);      // (everyone in for the night)
@@ -460,7 +541,7 @@ await shoot('guide_1');
 await visit(true);
 await note('guide after the first visit', await p.evaluate(() => { const e = document.querySelector('.gguide'); return e ? e.innerText : '(no guide card)'; }));
 // then 19:00 the first day, and 8:00 and 19:00 after: the app opened afresh each time
-const day0 = new Date('2026-11-09T00:00:00Z').getTime();
+const day0 = new Date(START + 'T00:00:00Z').getTime();
 const times = VISITS.filter(h => h > 12).map(h => day0 + h * 3600e3); for (let d = 1; d <= DAYS; d++) for (const h of VISITS) times.push(day0 + d * 86400e3 + h * 3600e3);
 for (const t of times) {
   if ((await state()).level >= UNTIL) break;

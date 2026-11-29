@@ -17,7 +17,7 @@ export const TRAIN = { cx: -0.3, cz: 4.05, a: 2.45, b: 1.0, tilt: 0.42, speed: 0
 // which chicken to train"; her choices "Put it where you like, free", "Right there on the farm"): the same circuit, a little
 // smaller, as a decoration on her land (main.js: 'training_ground', its course drawn with trainCourse in its own frame, its
 // front towards +z); the hurdles further apart on its straights, so each ring has its own moment
-export const FARM_TRAIN = { cx: 0, cz: 0, a: 1.9, b: 0.85, tilt: 0.35,
+export const FARM_TRAIN = { cx: 0, cz: 0, a: 1.65, b: 0.75, tilt: 0.35,      // (a=1.9, b=0.85 till the QA of 29 Nov 2026: at level 4 it had no room on the land)
   hurdles: [{ k: 'bale', u: 0.16 }, { k: 'fence', u: 0.34 }, { k: 'tyre', u: 0.66 }, { k: 'puddle', u: 0.84 }] };
 const sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 // a circuit (spec: its middle, its half-lengths, its turn): at(u), a point of it (u: 0 to 1 round it, the start line at 0):
