@@ -29,8 +29,8 @@ import { CallPen } from './callpen.js';
 import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded, drawFarmerShadows, SHADOW as FARMER_SHADOW, addLook } from './farmer.js';
 import { FarmLife } from './farmlife.js';
 import { Corn } from './penvisit.js';
-import { DecorLife, Butterflies, balloonSway } from './decorlife.js';
-import { checkFarm, GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
+import { DecorLife, Butterflies, balloonSway, GreenTomatoes } from './decorlife.js';
+import { checkFarm, GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
 import { GameUI } from './gameui.js';
 import { Account } from './account.js';
 import { Notes } from './notify.js';
@@ -5225,6 +5225,7 @@ function tapAt(x, y) {
       }
       if (gdc.model === 'bandstand' && decorLife) decorLife.play();
       if (gdc.model === 'beehives' && game.honeyAt() > 0) { honeyTap(); return; }
+      if (gdc.model === 'greenhouse' && game.tomatoAt() > 0) { tomatoTap(); return; }      // (ripe tomatoes: picked at once)
       decorCard(gdc.model); return;
     }
     if (hd < Infinity) { bookSheet(); return; }
@@ -8397,6 +8398,10 @@ const SHOP_STAGES = {
       const w = new THREE.Group(), s = part('sails'); w.add(s); w.position.fromArray(DECOR_INFO.hub); s.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); G.add(w);
       return { tick: dt => { w.rotation.z += dt * 0.45; } };
     }
+    if (id === 'greenhouse') {      // (its glass clear, as on the farm (it was milky here till 29 Nov 2026), its tomatoes, most of them ripe)
+      G.traverse(o => { if (o.isMesh && o.material && o.material.name === 'glass') { o.material.transparent = true; o.material.opacity = 0.2; o.material.depthWrite = false; } });
+      const T = new GreenTomatoes(G, nightGrade, () => ({ n: 9, k: 0.5 })); return { tick: dt => T.update(dt) };
+    }
     if (id === 'fountain') { fountainWater(G, FOUNTAIN_PV_T); return { tick: dt => { FOUNTAIN_PV_T.value = (FOUNTAIN_PV_T.value + dt) % 3600; } }; }      // (its water moving, as on the farm)
     if (id === 'tree_house') { const w = treeSwing(G), T = { t: 0 }; return { tick: dt => { T.t += dt; swingSway(w, T.t); } }; }      // (its swing swaying, as on the farm)
     if (id === 'fete_bunting') { const w = feteFlags(G), T = { t: 0 }; return { tick: dt => { T.t += dt; flagSway(w, T.t); } }; }      // (its bunting in the breeze, as on the farm)
@@ -9160,7 +9165,7 @@ function decorModel(id) {
     if (document.fonts && document.fonts.load) document.fonts.load('600 40px Fredoka').then(() => kennelBoard.draw(dogName)).catch(() => {});
   }
   for (const m of meshesOf(parts[id])) {
-    if (m.material && m.material.name === 'glass') { m.material.transparent = true; m.material.opacity = 0.34; m.material.depthWrite = false; }
+    if (m.material && m.material.name === 'glass') { m.material.transparent = true; m.material.opacity = 0.2; m.material.depthWrite = false; }      // (0.34 till 29 Nov 2026: clearer, so the tomatoes inside are seen)
     nightGrade(m.material);
     const k = new THREE.Mesh(m.geometry, m.material); k.matrixAutoUpdate = false; k.matrix.copy(m.matrixWorld); k.castShadow = true; k.receiveShadow = true; g.add(k);
   }
@@ -9289,7 +9294,7 @@ function decorLifeAgain(skip = null) {
   const list = decorList.filter(d => d.model !== skip);
   if (!list.length || params.has('nolife')) return;
   DEC.lifeRoot = new THREE.Group(); scene.add(DEC.lifeRoot);
-  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR }, rng(91));
+  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState() }, rng(91));
 }
 // the duck house bought: the ducks' house from tonight, its raft for whoever swims to keep clear of
 function duckHouseOn() {
@@ -9393,7 +9398,7 @@ function dogCard() {
 function decorCard(id) {
   if (id === 'kennel') { dogCard(); return; }         // (the dog's kennel: his own card, 29 Nov 2026)
   holdBird(null); henOff();
-  gameUI.decorCard(id, () => startDecor(id));
+  gameUI.decorCard(id, () => startDecor(id), id === 'greenhouse' ? () => tomatoTap() : null);
 }
 function buyDecor(id) {
   if (!game.decorNext(id) || game.data.coins < DECOR[id].price) return false;
@@ -9608,7 +9613,7 @@ function tickWheat() {
   tickOrders();
   tickGarden();
   for (const k of [0, 1]) if (game.wheat(k)) showWheat(FIELD.f[k].hold || game.wheatStage(undefined, k), k);
-  wheatMarks();
+  wheatMarks(); tomatoMarks();
   if (FIELD.work && performance.now() > FIELD.work.until) FIELD.work.seq.finish();      // (he never got there: it's done anyway)
 }
 // where the farmer stands to work at the field (the middle of its edge most towards the player, or near it, facing in)
@@ -9697,6 +9702,25 @@ function buyWheat() {
   hint(game.t('wheat2_bought', { c: r.price.toLocaleString(game.locale()) })); wake(1500);
   return true;
 }
+// ---- the greenhouse's tomatoes (29 Nov 2026, Audrey: "It gives the impression that you can grow tomatoes", her choice "Grow
+// tomatoes in it"; game.js GREENHOUSE): its plants ripen them (decorlife.js GreenTomatoes); while some are ripe a little wicker
+// basket stands by its door with gold stars over it, as a ripe bed's (no bubble); a tap on it then picks them all at once, a
+// burst of tomatoes from its door, into the pantry; else its card (how many, the next one's time)
+const GH_DOOR = [0, 0.55, 1.0];      // (in its own frame: the door, the front towards +z)
+function tomatoMarks() {
+  const it = DEC.items.greenhouse; if (!it || !parts.garden_ready) return;
+  if (!it.group.userData.ripe) { const m = markerOf('garden_ready'); m.scale.setScalar(1.3); m.position.set(0.6, 0, 1.2 - 0.91 * 1.3); const st = glowStars(5, 0.5, 0.3, 0.42); st.position.set(0.6, 0, 1.2); const g = new THREE.Group(); g.add(m, st); g.visible = false; it.group.add(g); it.group.userData.ripe = g; }
+  const g = it.group.userData.ripe, on = game.tomatoAt() > 0 && DMOVE.id !== 'greenhouse';
+  if (g.visible !== on) { g.visible = on; wake(300); }
+}
+function tomatoTap() {
+  const r = game.pickTomatoes(); if (!r) { decorCard('greenhouse'); return false; }
+  const it = DEC.items.greenhouse;
+  if (it) { const v = new THREE.Vector3(...GH_DOOR).applyMatrix4(it.d.m); bitsAt(v, Math.min(16, 4 + r.n), '#d8352a', { speed: 0.7, up: 1.8, life: 0.9, size: 0.05, g: 5 }); bitsAt(v, 5, '#5b9440', { speed: 0.6, up: 1.5, life: 0.8, size: 0.035, g: 5 }); }
+  tomatoMarks(); gameUI.close(); gameUI.refresh(); gameUI.bumpCoins(); wake(1200);
+  hint((r.kept ? game.t(r.kept === 1 ? 'gh_picked1' : 'gh_picked', { n: r.kept }) : '') + (r.sold ? (r.kept ? ' · ' : '') + game.t('pantry_over', { n: r.sold, c: r.coins }) : ''));
+  return true;
+}
 // the honey pot (or the hives) tapped: the jars sold, flying to the coins once the farmer has them
 function honeyTap() {
   if (FIELD.honey) return false;
@@ -9772,11 +9796,11 @@ function gardenBeds(g) {
       B.frame = new THREE.Group(); B.frame.position.set(GARDEN_BEDX[i], 0, GARDEN_BEDZ[i]); B.frame.visible = true; g.add(B.frame);
       for (const o of gardenBedAlone()) { nightGrade(o.material); const k = new THREE.Mesh(o.geometry, o.material); k.matrixAutoUpdate = false; k.matrix.copy(o.matrix); k.castShadow = true; k.receiveShadow = true; B.frame.add(k); }
     }
-    for (const k of CROP_IDS) { B.sign[k] = gardenPiece('garden_sign_' + k, i, g); B.crop[k] = [1, 2, 3].map(st => gardenPiece('garden_' + k + '_' + st, i, g)); }
+    for (const k of BED_CROPS) { B.sign[k] = gardenPiece('garden_sign_' + k, i, g); B.crop[k] = [1, 2, 3].map(st => gardenPiece('garden_' + k + '_' + st, i, g)); }
     B.wild = gardenPiece('garden_wild', i, g); B.ready = gardenPiece('garden_ready', i, g); B.free = gardenPiece('garden_free', i, g); B.ready.add(glowStars(5, 0.6, 1.2, 0.42));
     // (16 Nov 2026, Audrey: the little signs "a bit bigger so you immediately know what's in there. Same way, make it obvious when the bed is available and empty")
     const big = (g, s, px, pz) => { g.scale.setScalar(s); g.position.set(GARDEN_BEDX[i] + px * (1 - s), 0.16 * (1 - s), GARDEN_BEDZ[i] + pz * (1 - s)); };
-    for (const k of CROP_IDS) big(B.sign[k], 2.0, 0.22, 0.65); big(B.free, 2.6, 0, 0.63);      // (not yours yet; ready to pick; free to sow)
+    for (const k of BED_CROPS) big(B.sign[k], 2.0, 0.22, 0.65); big(B.free, 2.6, 0, 0.63);      // (not yours yet; ready to pick; free to sow)
     if (i === 0) for (const nm of ['garden_yard', 'potting_shed']) { const y = gardenPiece(nm, 0, g); y.position.set(0, 0, 0); y.visible = true; }
     return B;
   });
@@ -9818,7 +9842,7 @@ function tickGarden() {
     if (GARDEN_UI.shown[i] === key) return;
     GARDEN_UI.shown[i] = key; changed = true;
     const B = beds[i], n = { shoots: 1, growing: 2, ripe: 3 }[st] || 0;
-    for (const k of CROP_IDS) { B.sign[k].visible = st !== 'empty' && k === crop; B.crop[k].forEach((g, j) => { g.visible = k === crop && j + 1 === n; }); }
+    for (const k of BED_CROPS) { B.sign[k].visible = st !== 'empty' && k === crop; B.crop[k].forEach((g, j) => { g.visible = k === crop && j + 1 === n; }); }
   });
   if (changed) { renderer.shadowMap.needsUpdate = true; wake(300); }
   if (GARDEN_UI.work && performance.now() > GARDEN_UI.work.until) GARDEN_UI.work.seq.finish();      // (he never got there: it's done anyway)
@@ -12093,7 +12117,7 @@ window.__farm = {
   xpFor: L => xpFor(L),                            // (tests: the XP a level needs)
   garden: { bedCard: i => gardenCard(i), bedTap: i => bedTap(i), tap: b => gardenTap(b), sow: (i, k) => sowBed(i, k), pick: i => pickBed(i), work: () => GARDEN_UI.work && GARDEN_UI.work.kind, open: () => openGarden(), move: () => startDecor('garden'),
     state: () => { const it = DEC.items.garden; return { at: it ? it.d.pos : null, deg: it ? it.d.deg : null, shown: GARDEN_UI.shown.slice(), loaded: !!parts.garden, bub: GARDEN_UI.bub && !GARDEN_UI.bub.hidden ? GARDEN_UI.bub.textContent : null, bubs: (GARDEN_UI.bubs || []).map(B => B.hidden ? null : B.textContent), owned: it ? owned(fieldAt(it.d.pos[0], it.d.pos[1])) : null,
-      visible: it ? it.group.userData.beds.map(B => CROP_IDS.flatMap(k => [B.sign[k].visible ? 'sign_' + k : null, ...B.crop[k].map((g, j) => g.visible ? k + '_' + (j + 1) : null)]).filter(Boolean)) : null }; },
+      visible: it ? it.group.userData.beds.map(B => BED_CROPS.flatMap(k => [B.sign[k].visible ? 'sign_' + k : null, ...B.crop[k].map((g, j) => g.visible ? k + '_' + (j + 1) : null)]).filter(Boolean)) : null }; },
     spot: i => { const S = bedSpot(i); return S && S.at; }, mid: i => { const it = DEC.items.garden; if (!it) return null; const v = new THREE.Vector3(GARDEN_BEDX[i], 0.2, GARDEN_BEDZ[i]).applyMatrix4(it.d.m); return [v.x, v.y, v.z]; }, buyBed: () => buyBed(), foot: () => GARDEN_FOOT.slice(), frames: () => { const it = DEC.items.garden; return it ? it.group.userData.beds.map(B => B.frame ? B.frame.visible : true) : null; } },
   treat: { card: id => treatCard(id), give: (id, k) => giveTreat(id, k), corn: i => { const C = gamePlots()[i].corn; return C ? C.g.filter(q => !q.eaten).map(q => q.kind) : []; } },
   visitor: { start: () => visitStart(), state: () => { const f = VISIT.f, m = game.moment(), p = f ? f.pos : null; let sc = null; if (p) { bubV.set(p.x, p.y + 0.7, p.z).project(camera); sc = { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; }
@@ -12182,6 +12206,7 @@ window.__farm = {
     away: { at: t => { AWAY = { from: t }; newsFrom = 0; }, pending: () => !!AWAY, collectAll: () => collectAll() },
     turnTip: () => TURN, barTint: () => barTint,
     guide: { state: () => ({ step: game.guideStep(), on: GUIDE_UI.on, intro: GUIDE_UI.intro, card: GUIDE_UI.card && !GUIDE_UI.card.hidden ? GUIDE_UI.text.textContent : null, n: GUIDE_UI.card ? GUIDE_UI.n.textContent : null, arrow: GUIDE_UI.arrow && !GUIDE_UI.arrow.hidden ? [parseFloat(GUIDE_UI.arrow.style.left), parseFloat(GUIDE_UI.arrow.style.top)] : null, show: GUIDE_UI.show && !GUIDE_UI.show.hidden }), target: () => { const T = guideTarget(game.guideStep()); return T && { el: T.el ? T.el.className : null, world: T.world ? [T.world.x, T.world.y, T.world.z] : null }; } },
+    tomato: { tap: () => tomatoTap(), n: () => game.tomatoAt(), marker: () => !!(DEC.items.greenhouse && DEC.items.greenhouse.group.userData.ripe && DEC.items.greenhouse.group.userData.ripe.visible), plants: () => decorLife && decorLife.state().tomatoes },
     honey: { tap: () => honeyTap(), n: () => game.honeyAt(), state: () => ({ n: game.honeyAt(), going: FIELD.honey, work: FIELD.work && FIELD.work.kind, frame: FIELD.frameOn, bub: FIELD.hbub && !FIELD.hbub.hidden ? FIELD.hbub.textContent : null }) } },
   place: b => startPlace(b), coopsSheet: () => coopsSheet(), showsSheet: () => showsSheet(), jobsSheet: () => jobsSheet(), showSpot: () => showSpot(), showWhy: () => SHOW_WHY, showDay: () => SHOWDAY, showDayAt: (r) => startShowDay(r, game.unseenShows()), coopModels: () => [...new Set(COOP_BATCH.map(m => m.userData.model))].sort(),
   // tests (the Breed Book): open it; a point inside the farmhouse's box, up under its roof (x, y, z), to tap

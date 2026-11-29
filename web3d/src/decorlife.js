@@ -696,6 +696,53 @@ vec2 bg; float bRingL;`)
   }
 }
 
+// ------------------------------------------------------------------ the greenhouse's tomatoes (29 Nov 2026, Audrey: "Is the
+// greenhouse doing anything ? It gives the impression that you can grow tomatoes", her choice "Grow tomatoes in it"): its
+// four plants up their canes (village3d.py greenhouse_dec, fruit=False: the leaves and canes are the model's) bear tomatoes
+// the game grows: those ripe and waiting red, the next one turning, the rest green and smaller the further from ripe; lower
+// trusses first, as on a real plant. state(): { n: ripe now, k: the next one's way (0-1) } (none: a picture's, well on)
+const GH_SPOTS = (() => {
+  const X = 1.46, out = [];
+  for (const sx of [-1, 1]) [-0.58, -0.12].forEach((y, j) => {
+    const x = sx * (X - 0.24);
+    for (const [i, nq] of [[2, 2], [3, 2], [4, 2], [5, 1], [6, 1]]) {
+      const z = 0.32 + i * 0.13, a = i * 2.3 + j;
+      for (let q = 0; q < nq; q++) out.push({ p: [x + Math.cos(a + 2.5 + q) * 0.1, z - 0.05 - q * 0.02, -(y + Math.sin(a + 2.5 + q) * 0.1)], z, plant: (sx > 0 ? 2 : 0) + j });
+    }
+  });
+  return out.map((o, i) => ({ ...o, o: o.z * 10 + ((o.plant * 3 + i) % 4) * 0.25 })).sort((a, b) => a.o - b.o);      // (the order they ripen in: low trusses first, round the plants)
+})();
+export const GH_MAX = GH_SPOTS.length;
+export class GreenTomatoes {
+  constructor(parent, grade, state) {
+    this.state = state; this.wait = 0; this.key = '';
+    const fm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0 }), cm = new THREE.MeshLambertMaterial({ color: 0x4f8a2c });
+    if (grade) { grade(fm); grade(cm); }
+    this.fruit = new THREE.InstancedMesh(new THREE.SphereGeometry(0.046, 12, 8), fm, GH_SPOTS.length);
+    this.calyx = new THREE.InstancedMesh(new THREE.ConeGeometry(0.026, 0.016, 5), cm, GH_SPOTS.length);
+    for (const m of [this.fruit, this.calyx]) { m.castShadow = true; m.receiveShadow = true; parent.add(m); }
+    this.fruit.name = 'tomatoes'; this._m = new THREE.Matrix4(); this._c = new THREE.Color(); this.r = [];
+    this.update(1);
+  }
+  ripeness() {                                                            // (each spot: 1 ripe, ~0.6-1 turning, under that green)
+    const st = this.state() || { n: Math.round(GH_MAX * 0.4), k: 0.5 }, n = Math.min(GH_MAX, st.n);
+    return GH_SPOTS.map((_, i) => i < n ? 1 : i === n ? 0.6 + 0.4 * (st.k || 0) : Math.max(0.12, 0.56 - (i - n) * 0.035));
+  }
+  update(dt) {
+    if ((this.wait -= dt) > 0) return; this.wait = 0.5;
+    const R = this.ripeness(), key = R.map(r => r.toFixed(2)).join(); if (key === this.key) return; this.key = key; this.r = R;
+    const G = new THREE.Color('#5f9e36'), O = new THREE.Color('#e7922b'), D = new THREE.Color('#d8352a'), q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
+    GH_SPOTS.forEach((sp, i) => {
+      const r = R[i], s = 0.42 + 0.58 * Math.min(1, r / 0.62);
+      if (r <= 0.6) this._c.copy(G); else if (r < 0.82) this._c.copy(G).lerp(O, (r - 0.6) / 0.22); else this._c.copy(O).lerp(D, Math.min(1, (r - 0.82) / 0.18));      // (green, orange, red)
+      P.set(sp.p[0], sp.p[1], sp.p[2]);
+      this.fruit.setMatrixAt(i, this._m.compose(P, q, S.set(s, s * 0.86, s))); this.fruit.setColorAt(i, this._c);
+      P.y += 0.046 * s * 0.86; this.calyx.setMatrixAt(i, this._m.compose(P, q, S.set(s, s, s)));
+    });
+    this.fruit.instanceMatrix.needsUpdate = true; this.calyx.instanceMatrix.needsUpdate = true; if (this.fruit.instanceColor) this.fruit.instanceColor.needsUpdate = true;
+  }
+}
+
 // ------------------------------------------------------------------ sprites: a glint of sun, music notes, water drops
 class Floaters {
   constructor(scene, maps, max, grade) { this.scene = scene; this.maps = [].concat(maps); this.pool = []; this.max = max; this.grade = grade; }
@@ -758,6 +805,7 @@ export class DecorLife {
     for (const d of decor) {
       if (d.model === 'beehives') this.bees = new Bees(frame(d), o.grade, r);
       if (d.model === 'flowers') this.flies = new Butterflies(frame(d), o.grade, r);
+      if (d.model === 'greenhouse') this.tomatoes = new GreenTomatoes(frame(d), o.grade, () => (o.tomatoes ? o.tomatoes() : null));
       if (d.model === 'birdbath') { const f = frame(d); this.bath = new BathBirds(f, o.grade, r, (p, n) => this.splash(f.localToWorld(p.clone()), n)); this.bathWater = new BathWater(f, o.grade, r); this.bath.ring = (x, z, k) => this.bathWater.ring(x, z, k); }
       if (d.model === 'fountain') { const f = frame(d); this.fount = { f, birds: new BathBirds(f, o.grade, r, (p, n) => this.splash(f.localToWorld(p.clone()), n), FOUNT), dropIn: 0 }; }
       if (d.model === 'rose_arbour') { const f = frame(d); this.arbour = { f, flies: new Butterflies(f, o.grade, r, 3, ARBOUR.rose), petalIn: 0.5 }; }
@@ -784,6 +832,7 @@ export class DecorLife {
     const h = this.o.hour(), day = this.dayAt(h), t = this.time;
     if (this.bees) this.bees.update(dt, day, t);
     if (this.flies) this.flies.update(dt, day, t);
+    if (this.tomatoes) this.tomatoes.update(dt);
     if (this.bath) { this.bath.update(dt, day, t); this.bathWater.update(dt, day, t, this.bath.list.filter(b => b.st === 'bath').map(b => b.at)); }
     if (this.doves) this.doves.update(dt, day, t);
     if (this.orchard) this.orchard.update(dt, day, t);
@@ -848,7 +897,7 @@ export class DecorLife {
   state() {
     return {
       bees: this.bees ? this.bees.out : null, butterflies: this.flies ? this.flies.f.filter(f => f.g.visible).length : null,
-      bath: this.bath ? this.bath.list.map(b => b.st) : null, bathWater: this.bathWater ? { t: this.bathWater.T.value, rings: this.bathWater.R.value.filter(v => this.bathWater.T.value - v.z < 2.4).length, floats: this.bathWater.floats.map(f => [+f.p.x.toFixed(3), +f.p.y.toFixed(3)]) } : null, fountain: this.fount ? this.fount.birds.list.map(b => b.st) : null, arbour: this.arbour ? this.arbour.flies.f.filter(f => f.g.visible).length : null, doves: this.doves ? this.doves.list.map(d => d.st) : null, tractor: this.tractor ? { on: this.tractor.jig.on, next: +this.tractor.next.toFixed(1) } : null, orchard: this.orchard ? { apples: this.orchard.apples.filter(a => a.st !== 'off').length, bird: this.orchard.bird.st } : null, squirrel: this.treeHouse ? this.treeHouse.st : null, balloon: this.balloon ? { flame: this.balloon.flame.visible, y: +this.balloon.s.y.toFixed(4) } : null, topiary: this.topiary ? { flies: this.topiary.flies.f.filter(f => f.g.visible).length, birds: this.topiary.birds.list.map(b => b.st) } : null, squirrelAt: this.treeHouse ? this.treeHouse.g.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(3)) : null, smoke: this.smoke.live, petals: this.petals.live, glints: this.glints.live, notes: this.notes.live, drops: this.drops.live,
+      bath: this.bath ? this.bath.list.map(b => b.st) : null, tomatoes: this.tomatoes ? this.tomatoes.r.filter(r => r >= 1).length : null, bathWater: this.bathWater ? { t: this.bathWater.T.value, rings: this.bathWater.R.value.filter(v => this.bathWater.T.value - v.z < 2.4).length, floats: this.bathWater.floats.map(f => [+f.p.x.toFixed(3), +f.p.y.toFixed(3)]) } : null, fountain: this.fount ? this.fount.birds.list.map(b => b.st) : null, arbour: this.arbour ? this.arbour.flies.f.filter(f => f.g.visible).length : null, doves: this.doves ? this.doves.list.map(d => d.st) : null, tractor: this.tractor ? { on: this.tractor.jig.on, next: +this.tractor.next.toFixed(1) } : null, orchard: this.orchard ? { apples: this.orchard.apples.filter(a => a.st !== 'off').length, bird: this.orchard.bird.st } : null, squirrel: this.treeHouse ? this.treeHouse.st : null, balloon: this.balloon ? { flame: this.balloon.flame.visible, y: +this.balloon.s.y.toFixed(4) } : null, topiary: this.topiary ? { flies: this.topiary.flies.f.filter(f => f.g.visible).length, birds: this.topiary.birds.list.map(b => b.st) } : null, squirrelAt: this.treeHouse ? this.treeHouse.g.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(3)) : null, smoke: this.smoke.live, petals: this.petals.live, glints: this.glints.live, notes: this.notes.live, drops: this.drops.live,
     };
   }
 }

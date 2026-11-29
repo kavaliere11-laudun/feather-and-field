@@ -145,7 +145,7 @@ export const TEXT = {
     rosettes: 'Rosettes', ros_none: 'No rosettes yet: enter a show (the rosette at the top).', tier_v: 'Village', tier_c: 'County', tier_n: 'National',
     shop_title: 'The farm shop', shop_coins: 'Coins come from your eggs, your grown chicks, shows and jobs. Spend them on your farm:',
     dec_flowers: 'Cottage flower bed', dec_birdbath: 'Bird bath', dec_beehives: 'Beehives', dec_duckhouse: 'Duck house', dec_greenhouse: 'Greenhouse', dec_windmill: 'Windmill', dec_bandstand: 'Bandstand', dec_statue: 'Golden cockerel', dec_fountain: 'Golden Egg Fountain', dec_rose_arbour: 'Rose Arbour', dec_dovecote: 'Dovecote', dec_tractor: 'Red Tractor', dec_orchard: 'Little Orchard', dec_tree_house: 'Tree House', dec_hot_air_balloon: 'Hot-Air Balloon', dec_clock_tower: 'Clock Tower', dec_topiary_garden: 'Topiary Garden',
-    decl_flowers: 'Butterflies come to it.', decl_birdbath: 'Little birds drop in for a bath.', decl_beehives: 'Bees busy over the lavender, and honey to sell: a jar every 8 hours.', decl_duckhouse: 'The ducks sleep in it, on the pond.', decl_greenhouse: 'Tomatoes under glass.', decl_windmill: 'Its sails turn in the wind.', decl_bandstand: 'Music of an evening, and when you tap it.', decl_statue: 'He catches the sun.', decl_fountain: 'Water falls and sparkles, and little birds come to drink.', decl_rose_arbour: 'Petals drift down, butterflies visit, and its lantern glows at night.', decl_dovecote: 'White doves fly round it now and then and land on its ledges.', decl_tractor: 'Now and then its engine putters: a little shake and puffs of smoke.', decl_orchard: 'Apples drop into the grass and a blackbird comes to peck. Watch out for your Glutton hens!', decl_tree_house: 'A rope swing that sways in the breeze, a red squirrel scampering up and down, and its window glows at night.', decl_hot_air_balloon: 'It bobs gently on its ropes, its pennant flutters, and now and then its burner puffs a flame that glows at night.', decl_clock_tower: 'Its four clocks keep your farm’s time, its bell swings on the hour, and its lamp glows at night.', decl_topiary_garden: 'A big green hen clipped from box, her comb of red roses, with butterflies and little birds on the hedge.',
+    decl_flowers: 'Butterflies come to it.', decl_birdbath: 'Little birds drop in for a bath.', decl_beehives: 'Bees busy over the lavender, and honey to sell: a jar every 8 hours.', decl_duckhouse: 'The ducks sleep in it, on the pond.', decl_greenhouse: 'Tomatoes under glass: one ripens every 90 minutes, for your pantry.', decl_windmill: 'Its sails turn in the wind.', decl_bandstand: 'Music of an evening, and when you tap it.', decl_statue: 'He catches the sun.', decl_fountain: 'Water falls and sparkles, and little birds come to drink.', decl_rose_arbour: 'Petals drift down, butterflies visit, and its lantern glows at night.', decl_dovecote: 'White doves fly round it now and then and land on its ledges.', decl_tractor: 'Now and then its engine putters: a little shake and puffs of smoke.', decl_orchard: 'Apples drop into the grass and a blackbird comes to peck. Watch out for your Glutton hens!', decl_tree_house: 'A rope swing that sways in the breeze, a red squirrel scampering up and down, and its window glows at night.', decl_hot_air_balloon: 'It bobs gently on its ropes, its pennant flutters, and now and then its burner puffs a flame that glows at night.', decl_clock_tower: 'Its four clocks keep your farm’s time, its bell swings on the hour, and its lamp glows at night.', decl_topiary_garden: 'A big green hen clipped from box, her comb of red roses, with butterflies and little birds on the hedge.',
     dec_buy: 'Buy and place · {c}', dec_buy_pond: 'Buy · {c}', dec_level: 'Comes at level {n}', dec_broke: 'Not enough coins yet', dec_owned: 'On your farm', dec_move: 'Move', dec_xp: '+{xp} XP',
     dec_place_hint: 'Drag it, or tap where it should go.', dec_ok: 'A good spot!', dec_ok_clear: 'A good spot! What’s in the way will be cleared.', dec_bad_land: 'Only on your own land.', dec_bad_lane: 'Not on a lane or in the water.', dec_bad_room: 'Not enough room here.', dec_bad_grow: 'This ground is kept for a coop to grow into.', dec_bad_way: 'It would block the way to a coop.',
     dec_placed: 'New on the farm: {name}! +{xp} XP', dec_moved: '{name}: moved!', dec_hop: '{name}: hopped aside to make room', dec_new: 'New to buy: {names}', dec_card_body: 'Move it anywhere on your land.', dec_new_where: 'In the shop: tap your coins at the top.', dec_no_room: 'No room for it on your land just now: restore the next field, or move things about.', dec_pond_hint: 'Your duck house is on the pond! The ducks will sleep in it tonight.',
@@ -318,6 +318,7 @@ export const TEXT = {
     feed_h: '{h} h left', fill_free: 'Fill it (free)', fill_fav: 'Fill + 3 {crop}', fav_short: 'Their favourite: one more egg a day each, for 3 days',
     dog_line: 'Your Border Collie. He loves his ball, and the farmer.', dog_asleep: 'Asleep in his kennel. Come back in the morning to play.', dog_fetch: 'Play fetch', dog_pat: 'Pat him',
     wardrobe_t: '{farmer}’s outfits', outfit_tip_t: 'Change outfits any time', outfit_tip: 'Tap {farmer} on the farm to choose what to wear.',
+    crop_tomato: 'Tomatoes', crop_l_tomato: 'tomatoes', ord_tomato: 'Tomatoes', treat_tomato: 'An extra egg from each hen, and a little experience for every bird.', gh_ripe: '{n} ripe tomatoes', gh_ripe1: 'A ripe tomato', gh_none: 'No ripe tomatoes yet: the next in {t}.', gh_full: 'the plants are full', gh_pick: 'Pick them', gh_picked: '🍅 {n} tomatoes to your pantry', gh_picked1: '🍅 A tomato to your pantry',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
     hunt_streak: '{n} days in a row', hunt_total: 'golden eggs found: {n}', hunt_lv_t: 'New: a golden egg to find every day', hunt_lv_b: 'Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row.',
     // the vegetable garden (7 Nov 2026)
@@ -549,7 +550,7 @@ export const TEXT = {
     rosettes: 'Cocardes', ros_none: 'Pas encore de cocarde : inscrivez-le à un concours (la cocarde en haut).', tier_v: 'Village', tier_c: 'Régional', tier_n: 'National',
     shop_title: 'La boutique de la ferme', shop_coins: 'Les pièces viennent de vos œufs, de vos poussins devenus grands, des concours et des tâches. Dépensez-les pour votre ferme :',
     dec_flowers: 'Massif de fleurs', dec_birdbath: 'Bain d’oiseaux', dec_beehives: 'Ruches', dec_duckhouse: 'Maison des canards', dec_greenhouse: 'Serre', dec_windmill: 'Moulin à vent', dec_bandstand: 'Kiosque à musique', dec_statue: 'Coq d’or', dec_fountain: 'Fontaine à l’œuf d’or', dec_rose_arbour: 'Tonnelle de roses', dec_dovecote: 'Pigeonnier', dec_tractor: 'Tracteur rouge', dec_orchard: 'Petit verger', dec_tree_house: 'Cabane dans l’arbre', dec_hot_air_balloon: 'Montgolfière', dec_clock_tower: 'Tour de l’horloge', dec_topiary_garden: 'Jardin de topiaires',
-    decl_flowers: 'Les papillons y viennent.', decl_birdbath: 'Les petits oiseaux viennent s’y baigner.', decl_beehives: 'Des abeilles affairées sur la lavande, et du miel à vendre : un pot toutes les 8 heures.', decl_duckhouse: 'Les canards y dorment, sur l’étang.', decl_greenhouse: 'Des tomates sous verre.', decl_windmill: 'Ses ailes tournent au vent.', decl_bandstand: 'De la musique le soir, et quand vous le touchez.', decl_statue: 'Il attrape le soleil.', decl_fountain: 'L’eau coule et scintille, et les petits oiseaux viennent y boire.', decl_rose_arbour: 'Des pétales tombent doucement, les papillons viennent, et sa lanterne brille la nuit.', decl_dovecote: 'De temps en temps, des colombes blanches volent autour et se posent sur ses rebords.', decl_tractor: 'De temps en temps son moteur pétarade : il tremble un peu et crache des petits nuages de fumée.', decl_orchard: 'Des pommes tombent dans l’herbe et un merle vient les picorer. Gare à vos poules gourmandes !', decl_tree_house: 'Une balançoire qui se balance au vent, un écureuil roux qui monte et descend, et sa fenêtre s’allume la nuit.', decl_hot_air_balloon: 'Elle se balance doucement au bout de ses cordes, son fanion flotte, et de temps en temps son brûleur lance une flamme qui brille la nuit.', decl_clock_tower: 'Ses quatre horloges donnent l’heure de votre ferme, sa cloche se balance à chaque heure et sa lanterne brille la nuit.', decl_topiary_garden: 'Une grande poule verte taillée dans le buis, sa crête en roses rouges, avec des papillons et des petits oiseaux sur la haie.',
+    decl_flowers: 'Les papillons y viennent.', decl_birdbath: 'Les petits oiseaux viennent s’y baigner.', decl_beehives: 'Des abeilles affairées sur la lavande, et du miel à vendre : un pot toutes les 8 heures.', decl_duckhouse: 'Les canards y dorment, sur l’étang.', decl_greenhouse: 'Des tomates sous verre : une mûrit toutes les 90 minutes, pour votre garde-manger.', decl_windmill: 'Ses ailes tournent au vent.', decl_bandstand: 'De la musique le soir, et quand vous le touchez.', decl_statue: 'Il attrape le soleil.', decl_fountain: 'L’eau coule et scintille, et les petits oiseaux viennent y boire.', decl_rose_arbour: 'Des pétales tombent doucement, les papillons viennent, et sa lanterne brille la nuit.', decl_dovecote: 'De temps en temps, des colombes blanches volent autour et se posent sur ses rebords.', decl_tractor: 'De temps en temps son moteur pétarade : il tremble un peu et crache des petits nuages de fumée.', decl_orchard: 'Des pommes tombent dans l’herbe et un merle vient les picorer. Gare à vos poules gourmandes !', decl_tree_house: 'Une balançoire qui se balance au vent, un écureuil roux qui monte et descend, et sa fenêtre s’allume la nuit.', decl_hot_air_balloon: 'Elle se balance doucement au bout de ses cordes, son fanion flotte, et de temps en temps son brûleur lance une flamme qui brille la nuit.', decl_clock_tower: 'Ses quatre horloges donnent l’heure de votre ferme, sa cloche se balance à chaque heure et sa lanterne brille la nuit.', decl_topiary_garden: 'Une grande poule verte taillée dans le buis, sa crête en roses rouges, avec des papillons et des petits oiseaux sur la haie.',
     dec_buy: 'Acheter et placer · {c}', dec_buy_pond: 'Acheter · {c}', dec_level: 'Arrive au niveau {n}', dec_broke: 'Pas encore assez de pièces', dec_owned: 'Dans votre ferme', dec_move: 'Déplacer', dec_xp: '+{xp} XP',
     dec_place_hint: 'Faites-le glisser, ou touchez l’endroit voulu.', dec_ok: 'Bel emplacement !', dec_ok_clear: 'Bel emplacement ! Ce qui gêne sera dégagé.', dec_bad_land: 'Seulement sur votre terrain.', dec_bad_lane: 'Pas sur un chemin ni dans l’eau.', dec_bad_room: 'Pas assez de place ici.', dec_bad_grow: 'Cet endroit est gardé pour qu’un poulailler puisse s’agrandir.', dec_bad_way: 'Cela bloquerait le chemin d’un poulailler.',
     dec_placed: 'Nouveau dans la ferme : {name} ! +{xp} XP', dec_moved: '{name} : c’est déplacé !', dec_hop: '{name} : un peu plus loin, pour faire de la place', dec_new: 'Nouveau à acheter : {names}', dec_card_body: 'Déplacez-le où vous voulez sur votre terrain.', dec_new_where: 'Dans la boutique : touchez vos pièces en haut.', dec_no_room: 'Pas de place sur votre terrain pour l’instant : remettez en état le prochain terrain, ou déplacez des choses.', dec_pond_hint: 'Votre maison des canards est sur l’étang ! Les canards y dormiront ce soir.',
@@ -721,6 +722,7 @@ export const TEXT = {
     feed_h: 'encore {h} h', fill_free: 'La remplir (gratuit)', fill_fav: 'Remplir + 3 {crop}', fav_short: 'Leur préféré : un œuf de plus par jour chacune, pendant 3 jours',
     dog_line: 'Votre border collie. Il adore sa balle, et le fermier.', dog_asleep: 'Il dort dans sa niche. Revenez demain matin pour jouer.', dog_fetch: 'Jouer à la balle', dog_pat: 'Le caresser',
     wardrobe_t: 'Les tenues de {farmer}', outfit_tip_t: 'Changer de tenue quand vous voulez', outfit_tip: 'Touchez {farmer} dans la ferme pour choisir sa tenue.',
+    crop_tomato: 'Tomates', crop_l_tomato: 'tomates', ord_tomato: 'Tomates', treat_tomato: 'Un œuf de plus de chaque poule, et un peu d’expérience pour chaque oiseau.', gh_ripe: '{n} tomates mûres', gh_ripe1: 'Une tomate mûre', gh_none: 'Pas encore de tomate mûre : la prochaine dans {t}.', gh_full: 'les plants sont pleins', gh_pick: 'Les cueillir', gh_picked: '🍅 {n} tomates dans votre garde-manger', gh_picked1: '🍅 Une tomate dans votre garde-manger',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
     hunt_streak: '{n} jours de suite', hunt_total: 'œufs d’or trouvés : {n}', hunt_lv_t: 'Nouveau : un œuf d’or à trouver chaque jour', hunt_lv_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite.',
     // le potager (7 nov. 2026)
@@ -1257,7 +1259,7 @@ export const HONEY = { every: 8 * 3600e3, max: 6, price: 15, xp: 3 };
 // basket goes; delivered: paid more than selling it all (pay x its worth), and its XP, and one basket in four a surprise
 // (a tin of worms, a sack of grain or extra coins). A villager's order: one thing (or two) of what they like, as much as
 // the farm's level makes sense of. Never in a hurry: an order waits for you (or "Not this one": another comes in a while)
-export const ORDERS = { level: 3, max: 3, every: 3 * 3600e3, first: 2, gap: 30 * 60e3, worth: { eggs: 6, fish: 22, honey: 15, grain: 1.5, carrot: 3, straw: 4, pump: 18, lettuce: 2, peas: 3, corn: 8, beet: 10, sunf: 14 }, pay: 1.4, most: { eggs: 30, fish: 5, honey: 5, grain: 60, carrot: 18, straw: 18, pump: 4, lettuce: 18, peas: 18, corn: 8, beet: 8, sunf: 6 },
+export const ORDERS = { level: 3, max: 3, every: 3 * 3600e3, first: 2, gap: 30 * 60e3, worth: { eggs: 6, fish: 22, honey: 15, grain: 1.5, carrot: 3, straw: 4, pump: 18, lettuce: 2, peas: 3, corn: 8, beet: 10, sunf: 14, tomato: 5 }, pay: 1.4, most: { eggs: 30, fish: 5, honey: 5, grain: 60, carrot: 18, straw: 18, pump: 4, lettuce: 18, peas: 18, corn: 8, beet: 8, sunf: 6, tomato: 12 },
   more: { level: 15, max: 4 }, mix: { level: 9, chance: 0.22, pay: 1.5, part: 0.7 } };      // (a fourth order at 15, mixed baskets at 9 on the road of 50: 12 and 8 before)
 // (15 Nov 2026, Audrey: "a bigger diversity in the village orders": the five new vegetables asked for too; a fourth order at
 // a time from level 12; from level 8 a mixed basket now and then: three different things, a little less of each, paying
@@ -1270,15 +1272,15 @@ export const ordersMax = L => L >= ORDERS.more.level ? ORDERS.more.max : ORDERS.
 // new: they were sold as collected; the grain store, the vegetable basket and the fish box are its other shelves). A
 // shelf's size: its base, 5% more for each level past 5, half as much again with the bigger shelves bought. Sold from
 // there, a shelf at a time (what the open orders still want is kept unless asked); the orders take from it when they go
-export const PANTRY = { coins: 5000, coinsLv: 3, base: { eggs: 24, honey: 6, grain: 120, carrot: 30, straw: 30, pump: 10, lettuce: 30, peas: 30, corn: 16, beet: 16, sunf: 12, fish: 12 }, grow: 0.05, from: 5, bought: 1.5, price: { honey: 15, grain: 1, carrot: 3, straw: 4, pump: 18, lettuce: 2, peas: 3, corn: 8, beet: 10, sunf: 14 }, eggMax: 40 };
-export const PANTRY_IDS = ['eggs', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf', 'fish'];
+export const PANTRY = { coins: 5000, coinsLv: 3, base: { eggs: 24, honey: 6, grain: 120, carrot: 30, straw: 30, pump: 10, lettuce: 30, peas: 30, corn: 16, beet: 16, sunf: 12, fish: 12, tomato: 24 }, grow: 0.05, from: 5, bought: 1.5, price: { honey: 15, grain: 1, carrot: 3, straw: 4, pump: 18, lettuce: 2, peas: 3, corn: 8, beet: 10, sunf: 14, tomato: 5 }, eggMax: 40 };
+export const PANTRY_IDS = ['eggs', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf', 'tomato', 'fish'];
 const shelfSize = (k, level, big) => Math.round(PANTRY.base[k] * (1 + PANTRY.grow * Math.max(0, pace(level) - PANTRY.from)) * (big ? PANTRY.bought : 1));      // (grows at the old road's pace: `pace`)      // (a shelf's size at a level; the save's check: no shelf holds more than its size at the save's own level)
-export const ORDER_ITEMS = ['eggs', 'fish', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf'];
-const STORE_ITEMS = ['eggs', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf'];      // (an order's that come from a store when it goes: the grain store, the garden's basket)
+export const ORDER_ITEMS = ['eggs', 'fish', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf', 'tomato'];
+const STORE_ITEMS = ['eggs', 'honey', 'grain', 'carrot', 'straw', 'pump', 'lettuce', 'peas', 'corn', 'beet', 'sunf', 'tomato'];      // (an order's that come from a store when it goes: the grain store, the garden's basket)
 export const VILLAGERS = {
-  potts: { e: '🧁', wants: ['eggs', 'eggs', 'honey', 'carrot', 'pump', 'beet', 'sunf'] }, finch: { e: '🐠', wants: ['fish'] }, lily: { e: '🫖', wants: ['eggs', 'honey', 'straw', 'lettuce'] },
-  tom: { e: '🌾', wants: ['grain', 'grain', 'eggs', 'corn', 'sunf'] }, amara: { e: '🩺', wants: ['eggs', 'fish', 'carrot', 'lettuce', 'peas', 'beet'] }, clara: { e: '🏫', wants: ['eggs', 'straw', 'carrot', 'peas', 'corn'] },
-  marco: { e: '☕', wants: ['eggs', 'fish', 'straw', 'lettuce', 'corn'] }, fete: { e: '🎪', wants: ['eggs', 'fish', 'honey', 'grain', 'pump', 'corn', 'sunf'] },
+  potts: { e: '🧁', wants: ['eggs', 'eggs', 'honey', 'carrot', 'pump', 'beet', 'sunf'] }, finch: { e: '🐠', wants: ['fish'] }, lily: { e: '🫖', wants: ['eggs', 'honey', 'straw', 'lettuce', 'tomato'] },
+  tom: { e: '🌾', wants: ['grain', 'grain', 'eggs', 'corn', 'sunf'] }, amara: { e: '🩺', wants: ['eggs', 'fish', 'carrot', 'lettuce', 'peas', 'beet', 'tomato'] }, clara: { e: '🏫', wants: ['eggs', 'straw', 'carrot', 'peas', 'corn'] },
+  marco: { e: '☕', wants: ['eggs', 'fish', 'straw', 'lettuce', 'corn', 'tomato'] }, fete: { e: '🎪', wants: ['eggs', 'fish', 'honey', 'grain', 'pump', 'corn', 'sunf'] },
 };
 // how much of a thing an order asks for at a level (r: 0..1, a little more or less)
 export function orderAmount(k, L, r = 0.5) {
@@ -1290,6 +1292,7 @@ export function orderAmount(k, L, r = 0.5) {
   if (k === 'sunf') return Math.min(ORDERS.most.sunf, 1 + Math.floor(L / 10) + (r > 0.7 ? 1 : 0));
   if (k === 'carrot' || k === 'straw' || k === 'lettuce' || k === 'peas') return Math.max(3, Math.min(ORDERS.most[k], Math.round((3 + L / 4) * (0.8 + 0.4 * r))));
   if (k === 'pump') return Math.min(ORDERS.most.pump, 1 + Math.floor(L / 12) + (r > 0.75 ? 1 : 0));
+  if (k === 'tomato') return Math.min(ORDERS.most.tomato, 3 + Math.floor(L / 10) + (r > 0.6 ? 1 : 0));
   return Math.min(ORDERS.most.grain, 5 * Math.round((10 + 2 * L) * (0.8 + 0.4 * r) / 5));
 }
 // what an order pays: its coins and XP (from what it asks for); its surprise, if it has one (worked out from its own number,
@@ -1362,7 +1365,13 @@ export const CROPS = {
   corn: { grow: 4 * 3600e3, seed: 12, n: 4, xp: 3, treat: 2, eggs: 1, exp: 8, e: '🌽', level: 14 },
   beet: { grow: 5 * 3600e3, seed: 15, n: 4, xp: 3, treat: 2, eggs: 1, exp: 8, e: '🍠', level: 19 },
   sunf: { grow: 6 * 3600e3, seed: 18, n: 3, xp: 4, treat: 2, eggs: 2, exp: 8, e: '🌻', level: 24 },
+  // (29 Nov 2026, Audrey: "Is the greenhouse doing anything ? It gives the impression that you can grow tomatoes"; her choice
+  // "Grow tomatoes in it"): grown in the greenhouse, not the beds (gh), with it (level 12); a vegetable like the rest after
+  tomato: { grow: 90 * 60e3, seed: 0, n: 1, xp: 1, treat: 3, eggs: 1, exp: 8, e: '🍅', level: 12, gh: true },
 };
+// ---- the greenhouse (29 Nov 2026): its four plants ripen a tomato every 90 minutes, up to 12 waiting on them; a tap picks
+// them all into the pantry (what doesn't fit is sold), an XP for every two. Saved: tomato { n: ripe at at, at } (as the honey)
+export const GREENHOUSE = { every: 90 * 60e3, max: 12 };
 // ---- each breed's own feed (15 Nov 2026, Audrey: "The farmer will be able to create food adapted for each breed"; her
 // choice: "One more egg a day"): three of a breed's favourite vegetable mixed into its coop's grain: for three days each hen
 // there lays one more egg a day (in the afternoon; the feeder must have feed in it, as for any egg). Plain feed works as
@@ -1376,6 +1385,7 @@ export const favEggAt = (henId, day) => Math.round(day + (14 + 3 * hash01('fav|'
 export const FIXED = { garden: { x: -33, z: -23, deg: 90 }, wheat: { x: -25.25, z: -30.75, deg: 0 }, wheat2: { x: -19.9, z: -32, deg: 0 } };
 export const cropLevel = k => (CROPS[k] && CROPS[k].level) || GARDEN.level;
 export const CROP_IDS = Object.keys(CROPS);
+export const BED_CROPS = CROP_IDS.filter(k => !CROPS[k].gh);      // (what a bed can grow: not the greenhouse's tomatoes)
 // a treat's extra egg k from a hen: 20 or 50 minutes after it (and a few minutes of her own)
 export const treatEggAt = (t, henId, k) => Math.round(t + (GARDEN.eggAt[k] + GARDEN.eggSpread * hash01('treat|' + henId + '|' + t + '|' + k)) * 60e3);
 export const huntPay = streak => { const k = Math.min(HUNT.week, Math.max(1, streak)); return { coins: HUNT.coins + HUNT.coinsDay * k, xp: HUNT.xp + HUNT.xpDay * k }; };          // (the tin's worms, the sack's grain, half again in coins)
@@ -1865,6 +1875,11 @@ export function checkFarm(d, now = Date.now()) {
     const hn = d.honey && typeof d.honey === 'object' ? d.honey : {};
     out.honey = { n: int(hn.n, 0, HONEY.max, 0), at: Number.isFinite(hn.at) ? Math.min(hn.at, now) : now };
   }
+  // the greenhouse's tomatoes (only with the greenhouse), as the honey: those ripe, and when the last one came (never ahead of now)
+  if (out.decor.some(o => o.id === 'greenhouse')) {
+    const tn = d.tomato && typeof d.tomato === 'object' ? d.tomato : {};
+    out.tomato = { n: int(tn.n, 0, GREENHOUSE.max, 0), at: Number.isFinite(tn.at) ? Math.min(tn.at, now) : now };
+  }
   // Rusty's visits (release 3): the last night looked at (never ahead of now), and the last visit: a night he could have
   // come, a coop of the farm's, the door open or shut, chased off only by animals the farm had then, eggs only from an open
   // door nobody guarded, at most a nest's
@@ -1972,9 +1987,9 @@ export function checkFarm(d, now = Date.now()) {
   if (vgd && L >= GARDEN.level) {
     const gd = vgd, nb = int(Array.isArray(gd.beds) ? gd.beds.length : GARDEN.beds, GARDEN.beds, bedsMost(L), GARDEN.beds), beds = Array.from({ length: nb }, (_, i) =>      // (as many beds as the save has, never more than its level allows)
       { const b = Array.isArray(gd.beds) && gd.beds[i] && typeof gd.beds[i] === 'object' ? gd.beds[i] : null;
-      return b && Object.hasOwn(CROPS, b.crop) && L >= cropLevel(b.crop) && Number.isFinite(b.ripe) && b.ripe > 0 ? { crop: b.crop, ripe: int(b.ripe, 1, now + CROPS[b.crop].grow + TZ_SLACK, 1) } : { crop: null, ripe: 0 }; });
+      return b && Object.hasOwn(CROPS, b.crop) && !CROPS[b.crop].gh && L >= cropLevel(b.crop) && Number.isFinite(b.ripe) && b.ripe > 0 ? { crop: b.crop, ripe: int(b.ripe, 1, now + CROPS[b.crop].grow + TZ_SLACK, 1) } : { crop: null, ripe: 0 }; });
     const vg = gd.veg && typeof gd.veg === 'object' ? gd.veg : {}, veg = {};
-    for (const k of CROP_IDS) veg[k] = L >= cropLevel(k) ? int(vg[k], 0, shelfSize(k, levelOf(out.xp), d.shelves === true), 0) : 0;      // (a vegetable's: none before its own level)
+    for (const k of CROP_IDS) veg[k] = L >= cropLevel(k) && (!CROPS[k].gh || out.tomato) ? int(vg[k], 0, shelfSize(k, levelOf(out.xp), d.shelves === true), 0) : 0;      // (a vegetable's: none before its own level; tomatoes only with the greenhouse)
     out.garden = { ...FIXED.garden, beds, veg };
     // a coop's last treat (when, which): never ahead of now; none before the garden
     for (const c of out.coops) { const r = (Array.isArray(d.coops) ? d.coops : []).find(o => o && o.id === c.id), tr = r && r.treat;
@@ -2299,6 +2314,7 @@ export class Game {
     this.data.coins -= D.price; const xp = decorXp(id); this.data.xp += xp;
     (this.data.decor || (this.data.decor = [])).push(D.pond ? { id } : { id, x: X, z: Z });
     if (id === 'beehives') this.data.honey = { n: 0, at: Date.now() };          // (the first jar 8 hours on)
+    if (id === 'greenhouse') this.data.tomato = { n: 0, at: Date.now() };        // (the first tomato ripe 90 minutes on)
     this.cleared(clear); this.save();
     return { price: D.price, xp };
   }
@@ -2486,6 +2502,19 @@ export class Game {
     const P = this.pantryBag(), kept = Math.max(0, Math.min(n, this.shelf('honey') - P.honey)), sold = n - kept, coins = sold * HONEY.price, xp = n * HONEY.xp;      // (to the pantry; what doesn't fit is sold)
     P.honey += kept; this.data.coins += coins; this.data.xp += xp; this.save();
     return { n, coins, xp, kept, sold, toOrder: 0, to: [] };
+  }
+  // ---- the greenhouse's tomatoes: ripe now, when the next is, how far it is (for the plants), picking them (to the pantry)
+  tomatoAt(now = Date.now()) { const T = this.data.tomato; if (!T) return 0; return Math.min(GREENHOUSE.max, T.n + Math.floor(Math.max(0, now - T.at) / GREENHOUSE.every)); }
+  tomatoNext(now = Date.now()) { const T = this.data.tomato; if (!T || this.tomatoAt(now) >= GREENHOUSE.max) return 0; return GREENHOUSE.every - (Math.max(0, now - T.at) % GREENHOUSE.every); }
+  tomatoState(now = Date.now()) { if (!this.data.tomato) return null; const n = this.tomatoAt(now); return { n, k: n >= GREENHOUSE.max ? 0 : 1 - this.tomatoNext(now) / GREENHOUSE.every }; }      // (full: the next one waits green)
+  pickTomatoes(now = Date.now()) {
+    const T = this.data.tomato; if (!T) return null;
+    const k = Math.floor(Math.max(0, now - T.at) / GREENHOUSE.every), n = Math.min(GREENHOUSE.max, T.n + k);
+    if (!n) return null;
+    T.at = T.n + k >= GREENHOUSE.max ? now : T.at + k * GREENHOUSE.every; T.n = 0;
+    const B = this.vegBasket(), kept = Math.max(0, Math.min(n, this.shelf('tomato') - (B.tomato || 0))), sold = n - kept, coins = sold * PANTRY.price.tomato, xp = Math.ceil(n / 2);
+    B.tomato = (B.tomato || 0) + kept; this.data.coins += coins; this.data.xp += xp; this.save();
+    return { n, coins, xp, kept, sold };
   }
   // ---- village orders: open from level 3; the orders now (new ones as they're due: two when they start, then one every
   // 3 hours while there's room); a new one; things set aside for them as they come; ready (all of it set aside, and the
@@ -2811,8 +2840,8 @@ export class Game {
   // basket, as much as there's room for, and XP); the beds ripe now; a treat for a coop (by day, one a day: its vegetables
   // from the basket, every bird there a little experience (strawberries, a pumpkin), its hens' extra eggs to come: dueLays)
   gardenOpen() { return this.level >= GARDEN.level; }
-  cropOpen(k) { return this.gardenOpen() && Object.hasOwn(CROPS, k) && this.level >= cropLevel(k); }      // (a vegetable: from its own level)
-  cropNext() { const k = CROP_IDS.filter(c => !this.cropOpen(c)).sort((a, b) => cropLevel(a) - cropLevel(b))[0]; return k ? { crop: k, level: cropLevel(k) } : null; }
+  cropOpen(k) { return this.gardenOpen() && Object.hasOwn(CROPS, k) && this.level >= cropLevel(k) && (!CROPS[k].gh || !!this.data.tomato); }      // (a vegetable: from its own level; the tomatoes with the greenhouse)
+  cropNext() { const k = BED_CROPS.filter(c => !this.cropOpen(c)).sort((a, b) => cropLevel(a) - cropLevel(b))[0]; return k ? { crop: k, level: cropLevel(k) } : null; }
   garden() { return this.data.garden || (this.data.garden = { ...FIXED.garden, beds: Array.from({ length: GARDEN.beds }, () => ({ crop: null, ripe: 0 })), veg: Object.fromEntries(CROP_IDS.map(k => [k, 0])) }); }
   vegBasket() { return this.garden().veg; }      // (the vegetables picked; basket(): the rare colours' birds)
   bedStage(i, now = Date.now()) {
@@ -2822,7 +2851,7 @@ export class Game {
   }
   bedLeft(i, now = Date.now()) { const b = this.garden().beds[i]; return b && b.crop ? Math.max(0, b.ripe - now) : 0; }
   sowBed(i, crop, now = Date.now()) {
-    if (!this.cropOpen(crop)) return null;
+    if (!this.cropOpen(crop) || CROPS[crop].gh) return null;
     const b = this.garden().beds[i]; if (!b || b.crop) return null;
     const C = CROPS[crop]; if (this.data.coins < C.seed) return { broke: true };
     this.data.coins -= C.seed; b.crop = crop; b.ripe = Math.round(now + C.grow); this.save();

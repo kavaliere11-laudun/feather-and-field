@@ -467,7 +467,7 @@ def bandstand_dec(seed=41, name='bandstand'):
 
 
 # ------------------------------------------------------------------ the greenhouse
-def greenhouse_dec(seed=51, name='greenhouse'):
+def greenhouse_dec(seed=51, name='greenhouse', fruit=True):
     """A Victorian greenhouse: a dwarf wall of red bricks in courses under a stone coping, white glazing bars on walls and
     roof, a glass door in the middle of the front (wood below, panes above, a brass knob, a stone step), glass gables with
     white barge boards, an iron cresting along the ridge with a finial at each end, one roof light propped open, a gutter
@@ -601,16 +601,16 @@ def greenhouse_dec(seed=51, name='greenhouse'):
     for k in range(5):                                  # spare pots stacked on the shelf beneath
         x = -X + 0.3 + k * 0.55
         for j in range(3): objs.append(cyl('ghspare', 0.065, 0.1, (x, SY, 0.3 + j * 0.035), m=terra, verts=12, r2=0.05, bevel=0.0))
-    # tomatoes up canes at each end, in big pots
+    # tomatoes up canes at each end, in big pots (29 Nov 2026: a little further forward, so they're seen through the front glass)
     for sx in (-1, 1):
-        for j, y in enumerate((-0.42, 0.02)):
+        for j, y in enumerate((-0.58, -0.12) if not fruit else (-0.42, 0.02)):
             x = sx * (X - 0.24)
             objs.append(cyl('ghbigpot', 0.12, 0.2, (x, y, 0.1), m=terra, verts=14, r2=0.1, bevel=0.005))
             objs.append(cyl('ghcane', 0.008, 1.2, (x, y, 0.75), m=C('ghcanec', '#c9b07a', rough=0.8), verts=5, bevel=0.0))
             for i in range(7):
                 z = 0.32 + i * 0.13; a = i * 2.3 + j
                 objs.append(sphere('ghtleaf', 0.09 - i * 0.004, (x + math.cos(a) * 0.05, y + math.sin(a) * 0.05, z), (1, 1, 0.8), m=random.choice(leaf), ico=1, disp=0.3, seed=i + j * 7 + (sx > 0) * 20))
-                if i in (1, 2, 4):
+                if fruit and i in (1, 2, 4):          # (the game's own: fruit=False, decorlife.js GreenTomatoes grows them)
                     for q in range(2 if i != 4 else 1):
                         objs.append(sphere('ghtom', 0.035, (x + math.cos(a + 2.5 + q) * 0.09, y + math.sin(a + 2.5 + q) * 0.09, z - 0.05), m=C('ghtomato', '#d9382c', rough=0.35), seg=10, rings=7))
     # ferns either side of the path at the front, a watering can on the gravel

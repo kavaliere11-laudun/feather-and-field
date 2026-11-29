@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { FETE, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BED_CROPS, GREENHOUSE, FETE, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -2006,7 +2006,7 @@ export class GameUI {
       if (st === 'empty') {
         c.append(el('p', 'gnote', this.t('bed_empty')));
         const row = el('div', 'gbed-sow');
-        for (const k of CROP_IDS.filter(k => g.cropOpen(k))) {      // (those its level has opened; the next one said under them)
+        for (const k of BED_CROPS.filter(k => g.cropOpen(k))) {      // (those its level has opened; the next one said under them; not the greenhouse's)
           const C = CROPS[k], broke = g.data.coins < C.seed, go = el('button', 'gbtn gsmallbtn' + (broke ? ' galt' : ''), C.e + ' ' + this.t('crop_' + k));
           go.append(el('small', '', this.t('bed_sow', { c: C.seed, t: this.dur(C.grow) })));      // (its seeds and its time on a line of their own: eight to a card)
           { const have = (g.data.garden && g.data.garden.veg && g.data.garden.veg[k]) || 0, bd = el('span', 'gbed-have' + (have ? '' : ' none'), '🧺 ' + have); bd.dataset.have = have; bd.setAttribute('aria-label', this.t('crop_' + k) + ': ' + have); go.append(bd); }      // (18 Nov 2026, Audrey: "It would be helpful to know how much I have in stock already here to help to know what to plant": what the pantry holds of it, in the button's corner)
@@ -2073,15 +2073,21 @@ export class GameUI {
     }
     if (onWatch) { const b = el('button', 'gbtn', this.t('up_watch')); b.type = 'button'; b.addEventListener('click', () => onWatch()); body.append(b); }
   }
-  decorCard(id, onMove) {
+  decorCard(id, onMove, onPick) {
     const g = this.g, body = this.open('decor', g.decorName(id));
     this.bird = null;
     const card = el('div', 'gcard gpage gdec gdec-own'), pic = el('div', 'gpic'), img = el('img'); img.alt = ''; img.src = 'decor/' + id + '.webp' + (this.o.bust || ''); pic.append(img);
     const info = el('div', 'gpage-i'); info.append(el('p', 'gtext', this.t('decl_' + id)));
+    if (id === 'greenhouse' && g.data.tomato) {      // (29 Nov 2026: its tomatoes, ripe or the next one's time; Pick them)
+      const n = g.tomatoAt(); info.append(el('p', 'gpage-s gfound', '🍅 ' + (n ? (n === 1 ? this.t('gh_ripe1') : this.t('gh_ripe', { n })) + (n >= GREENHOUSE.max ? ' · ' + this.t('gh_full') : '') : this.t('gh_none', { t: this.dur(g.tomatoNext()) }))));
+    }
     if (id === 'beehives' && g.data.honey) { const n = g.honeyAt(); info.append(el('p', 'gpage-s gfound', '🍯 ' + (n ? (n === 1 ? this.t('honey_jar') : this.t('honey_jars', { n })) : this.t('honey_none', { t: this.dur(g.honeyNext()) })))); }
     if (!DECOR[id].pond) info.append(el('p', 'gnote', this.t('dec_card_body')));
     card.append(pic, info); body.append(card);
-    if (onMove && !DECOR[id].pond) { const go = el('button', 'gbtn galt', this.t('dec_move')); go.type = 'button'; go.addEventListener('click', () => onMove()); body.append(go); }
+    const pick = onPick && g.tomatoAt() > 0, row = pick ? el('div', 'gfox-row gdec-pick') : body;      // (the greenhouse's Pick them beside Move: no scrolling)
+    if (pick) { const pk = el('button', 'gbtn', '🍅 ' + this.t('gh_pick')); pk.type = 'button'; pk.addEventListener('click', () => onPick()); row.append(pk); }
+    if (onMove && !DECOR[id].pond) { const go = el('button', 'gbtn galt', this.t('dec_move')); go.type = 'button'; go.addEventListener('click', () => onMove()); row.append(go); }
+    if (pick) body.append(row);
   }
   // ---- fishing (release 5): the dock's card (tapped): the pond's fish (those caught in colour, the others dark), the worms
   // in the bag (and where they come from: the chickens who love the farmer), Go fishing; a tin of worms. o: { open, worms, state: 'ok'|'night'|'on' }; h: { go, buy }
