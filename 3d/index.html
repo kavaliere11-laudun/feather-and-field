@@ -338,7 +338,9 @@
   .gxegg-heart { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 12px; color: #e46a86; line-height: 1; }
   .gxegg-n { overflow-wrap: anywhere; }
   /* the fête day (29 Nov 2026, as drawn) */
-  .gfd-tiles { grid-template-columns: minmax(170px, 260px); justify-content: center; }
+  .gsheet .gfd-tiles { display: flex; justify-content: center; }      /* (one tile alone: in the middle; two: side by side, Audrey 29 Nov) */
+  .gsheet .gfd-tiles > .gfd-tile { flex: 1 1 0; min-width: 0; max-width: 280px; }
+  .gfd-sash { font-weight: 700; }
   .gfd-e { font-size: 44px; line-height: 1.1; }
   .gfd-pace { letter-spacing: 1px; }
   .gfd-medal { font-size: 64px; text-align: center; line-height: 1.1; margin: 4px 0; }
@@ -1095,6 +1097,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1795945711"></script>
+<script src="app.js?v=1795949505"></script>
 </body>
 </html>
