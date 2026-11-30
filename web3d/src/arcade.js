@@ -7,10 +7,16 @@
 // high. Faster as it goes, the obstacles closer; 45 seconds, then the finish ribbon and the farmer clapping. A bump never hurts
 // her: she stumbles, a few feathers fly, she slows a moment, the thing she bumped is knocked aside. Nothing here is saved:
 // main.js has what she cleared (onEnd) and game.js keeps her fitness and medal.
+// (30 Nov 2026, evening, Audrey: "create score for the arcade to mesure improvements … about 10 different ones … from easy to difficult
+// (but achievable) and you need to unlock them"; her choices "10 levels, a target each", "Any time; ⚡ once a day"; and "I played twice
+// and failed in the tree and the clothe rack"): ten levels (LEVELS), each its own fixed course (the same each time: a score to
+// beat), longer and quicker as they go, the obstacles coming in one kind at a time; never two too close to be cleared (FAIR: the
+// room she needs after each, at her speed); the duck made fair: a tap waits a moment (80 ms) before it hops, so a swipe down is a
+// duck from the start, and she stays low while the finger stays down.
 import * as THREE from 'three';
 import { Farmer } from './farmer.js';
 
-export const ARCADE = { secs: 45, v0: 1.45, v1: 2.75, g: 7.5, hop: 2.39, boost: 5, boostT: 0.26, duckT: 0.7, h: 0.3, hd: 0.15, w: 0.08, bumpT: 1.1, x0: -1.6,
+export const ARCADE = { pud: 'a', secs: 45, v0: 1.45, v1: 2.75, g: 7.5, hop: 2.39, boost: 5, boostT: 0.26, duckT: 0.85, wait: 0.08, h: 0.3, hd: 0.15, w: 0.08, bumpT: 1.1, x0: -1.6,
   ready: 2.2, after: 2.6, el: 6, size: 1.3, lift: 0.72 };      // (lift: the view's height, the track low on the screen, the country above it)
 // what's on the way: its half-width, height (or, over the track, how high its underside is), what it asks (hop, big, duck)
 const KINDS = {
@@ -18,13 +24,35 @@ const KINDS = {
   bucket: { w: 0.1, h: 0.29, ask: 'big' }, bales2: { w: 0.14, h: 0.39, ask: 'big' }, branch: { w: 0.24, y0: 0.2, ask: 'duck' }, line: { w: 0.3, y0: 0.21, ask: 'duck' },
 };
 // which come when (seconds in): hops first, then the puddle and the ball, the big jumps, the ducks, then everything
-const POOL = [[0, ['log', 'bale']], [7, ['log', 'bale', 'puddle', 'ball']], [14, ['log', 'bale', 'puddle', 'bucket', 'branch']], [22, ['log', 'bale', 'puddle', 'ball', 'bucket', 'bales2', 'branch', 'line']]];
+const ALL = ['log', 'bale', 'puddle', 'ball', 'bucket', 'bales2', 'branch', 'line'];
+// the ten levels: how long, how fast (from, to), how far apart (from, to: centre to centre, before FAIR), what comes (the newest
+// a little more often), and each its own fixed course (seed)
+export const LEVELS = [
+  { secs: 30, v0: 1.2, v1: 1.55, gap: [3.0, 2.5], kinds: ['log', 'bale'] },
+  { secs: 35, v0: 1.25, v1: 1.7, gap: [2.9, 2.3], kinds: ['log', 'bale', 'puddle'] },
+  { secs: 35, v0: 1.3, v1: 1.85, gap: [2.8, 2.2], kinds: ['log', 'bale', 'puddle', 'ball'] },
+  { secs: 40, v0: 1.35, v1: 2.0, gap: [2.8, 2.1], kinds: ['log', 'bale', 'puddle', 'ball', 'bucket'] },
+  { secs: 40, v0: 1.4, v1: 2.1, gap: [2.7, 2.0], kinds: ['log', 'bale', 'puddle', 'bucket', 'branch'] },
+  { secs: 45, v0: 1.45, v1: 2.25, gap: [2.6, 1.9], kinds: ['log', 'bale', 'puddle', 'ball', 'bucket', 'branch', 'line'] },
+  { secs: 45, v0: 1.5, v1: 2.4, gap: [2.5, 1.8], kinds: ALL },
+  { secs: 50, v0: 1.55, v1: 2.55, gap: [2.4, 1.7], kinds: ALL },
+  { secs: 55, v0: 1.6, v1: 2.7, gap: [2.3, 1.6], kinds: ALL },
+  { secs: 60, v0: 1.7, v1: 2.85, gap: [2.2, 1.5], kinds: ALL },
+].map((L, i) => ({ ...L, n: i + 1, seed: 7919 * (i + 1) + 13, slack: +(0.65 - 0.035 * i * 10 / 9 * 0.9).toFixed(3) }));      // (slack: a moment to see the next and go, 0.65 s on level 1 to 0.33 s on 10)
+// the room she needs after a thing A before the next B, at her speed v (centre to centre on the course): the time A takes her (a
+// hop 0.64 s in the air, a big jump 0.94 s, both after the tap's 80 ms; under a duck about 0.3 s) and then time to see B and go
+// again (the level's slack, more on the easy ones), their widths, and for a rolling ball the way it closes in as it comes
+const TAKES = { hop: 0.72, big: 1.02, duck: 0.3 }, LEAD = { hop: 0.08, big: 0.22, duck: 0 };      // (LEAD: how early she goes for the next: a high one sooner)
+const FAIR = (A, B, v, slack) => { const KA = KINDS[A], KB = KINDS[B]; return v * (TAKES[KA.ask] + slack + LEAD[KB.ask]) + KA.w + KB.w + 0.15 + (KB.roll ? 5 * KB.roll / (v + KB.roll) : 0); };
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 export class ArcadeRun {
+  static get A() { return ARCADE; }      // (its settings, for the pictures' scripts)
   // ctx: { scene, grade, newBird, plots, allBirds, r, at: { x, z }, look, runner: { breed, kind, colour }, say(key), hearts(world),
   //   onEnd({ clean, met, corn, eggs, score } or { skipped }) }
   constructor(ctx) {
     this.ctx = ctx; this.arcade = true; const r = this.r = ctx.r || Math.random;
+    this.L = LEVELS[Math.max(1, Math.min(10, ctx.level | 0 || 1)) - 1]; this.rr = mulberry(this.L.seed); this.last = null;      // (her level; its course from its own seed)
     const G = this.group = new THREE.Group(); G.position.set(ctx.at.x, 0, ctx.at.z); ctx.scene.add(G); G.updateMatrixWorld(true);
     this.mats = {};
     this.scenery(); this.slide(0);
@@ -36,7 +64,7 @@ export class ArcadeRun {
     ctx.plots.push(this.plot); ctx.allBirds.push(...this.plot.birds);
     this.farmer = new Farmer(G, ctx.look, ctx.grade, r); this.farmer.ownShadow(); this.farmer.pos.set(X - 0.55, 0, -0.55); this.farmer.root.rotation.y = 0.6;
     this.t = 0; this.run = 0; this.d = 0; this.v = ARCADE.v0; this.phase = 'ready'; this.y = 0; this.vy = 0; this.air = false; this.boost = 0; this.held = false;
-    this.duck = 0; this.bump = 0; this.things = []; this.corns = []; this.puffs = []; this.nextAt = 3.2; this.cornAt = 1.6; this.eggAt = 12;
+    this.duck = 0; this.bump = 0; this.things = []; this.corns = []; this.puffs = []; this.nextAt = 3.2; this.cornAt = 1.6; this.eggAt = 4; this.span = this.at(this.L.secs) - 5.8; this.pend = null; this.swiped = false;
     this.met = 0; this.clean = 0; this.corn = 0; this.eggs = 0; this.said = {}; this.done = false; this.tap = () => this.press();
     this.update(0);
   }
@@ -78,11 +106,23 @@ export class ArcadeRun {
   // a thing on the way, made at its place (x: along the track, ahead of her)
   make(k, x) {
     const g = new THREE.Group(), K = KINDS[k]; g.position.set(x, 0, 0); this.group.add(g);
-    const m = (geo, c, x, y, z) => this.mesh(geo, c, x, y, z, g);
+    const m = (geo, c, x, y, z, par) => this.mesh(geo, c, x, y, z, par || g);
     if (k === 'log') { const l = m(new THREE.CylinderGeometry(0.065, 0.07, 0.5, 10), '#7a5638', 0, 0.07, 0); l.rotation.x = Math.PI / 2; for (const z of [-0.251, 0.251]) { const e = m(new THREE.CircleGeometry(0.058, 10), '#d7b98a', 0, 0.065, z); if (z < 0) e.rotation.y = Math.PI; } }
     else if (k === 'bale' || k === 'bales2') { for (let i = 0; i < (k === 'bales2' ? 2 : 1); i++) { m(new THREE.BoxGeometry(0.28, 0.19, 0.42), '#d8b55f', i * 0.02, 0.095 + i * 0.19, 0); for (const x of [-0.07, 0.07]) m(new THREE.BoxGeometry(0.015, 0.195, 0.425), '#b0843e', x + i * 0.02, 0.095 + i * 0.19, 0); } }
-    else if (k === 'puddle') { const p = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshStandardMaterial({ color: '#7fb7d6', roughness: 0.15, metalness: 0.05 })); if (this.ctx.grade) this.ctx.grade(p.material); p.rotation.x = -Math.PI / 2; p.scale.set(1, 0.55, 1); p.position.y = 0.008; p.receiveShadow = true; g.add(p);
+    else if (k === 'puddle' && !ARCADE.pud) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshStandardMaterial({ color: '#7fb7d6', roughness: 0.15, metalness: 0.05 })); if (this.ctx.grade) this.ctx.grade(p.material); p.rotation.x = -Math.PI / 2; p.scale.set(1, 0.55, 1); p.position.y = 0.008; p.receiveShadow = true; g.add(p);
       const mud = m(new THREE.RingGeometry(0.21, 0.25, 24), '#8a6a48', 0, 0.006, 0); mud.rotation.x = -Math.PI / 2; mud.scale.set(1, 0.58, 1); }
+    else if (k === 'puddle') {      // (30 Nov 2026, Audrey: "the little water pond as an obstacle is not super visible": seen side-on a flat puddle was a line. Now tipped a little towards us (as drawn games do) so it reads as a pool: a mud bank, bright water, ripples and a glint (her pick of the picture: 30 Nov, 21:15); look 'b', not used: reeds and pebbles too)
+      const pg = new THREE.Group(); pg.rotation.x = 0.42; pg.position.y = 0.004; g.add(pg);
+      const bank = m(new THREE.CylinderGeometry(0.27, 0.3, 0.035, 28), '#7a5536', 0, 0.0175, 0, pg); bank.scale.z = 0.62;
+      const wm = new THREE.MeshStandardMaterial({ color: '#4aa8e8', roughness: 0.08, metalness: 0.05, emissive: '#1b6aa6', emissiveIntensity: 0.3 }); if (this.ctx.grade) this.ctx.grade(wm);
+      const w = new THREE.Mesh(new THREE.CircleGeometry(0.235, 28), wm); w.rotation.x = -Math.PI / 2; w.scale.set(1, 0.6, 1); w.position.y = 0.037; pg.add(w);
+      const rm = this.rippleMat || (this.rippleMat = new THREE.MeshBasicMaterial({ color: '#eaf7ff', transparent: true, opacity: 0.75 }));
+      for (const [r0, r1, x] of [[0.06, 0.075, -0.05], [0.12, 0.133, -0.05], [0.04, 0.052, 0.12]]) { const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 24), rm); r.rotation.x = -Math.PI / 2; r.scale.set(1, 0.6, 1); r.position.set(x, 0.039, 0.01); pg.add(r); }
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), rm); gl.rotation.x = -Math.PI / 2; gl.scale.set(1.8, 0.5, 1); gl.position.set(0.1, 0.04, -0.06); pg.add(gl);
+      if (ARCADE.pud === 'b') {
+        for (const [x, z, r] of [[-0.24, 0.1, 0.025], [-0.19, 0.15, 0.018], [0.23, 0.12, 0.022], [0.27, 0.04, 0.016]]) { const st = m(new THREE.SphereGeometry(r, 8, 6), '#b9b2a6', x, 0.035, z, pg); st.scale.y = 0.7; }
+        for (let i = 0; i < 6; i++) { const rd = m(new THREE.ConeGeometry(0.008, 0.13 + (i % 3) * 0.03, 5), i % 2 ? '#5e9b3a' : '#7bb24a', 0.1 + i * 0.022, 0.07 + (i % 3) * 0.015, -0.13 - (i % 2) * 0.02, pg); rd.rotation.z = (i - 2.5) * 0.08; }
+        const cat = m(new THREE.CylinderGeometry(0.011, 0.011, 0.05, 6), '#7a4a26', 0.144, 0.17, -0.13, pg); cat.rotation.z = -0.08; } }
     else if (k === 'ball') { m(new THREE.SphereGeometry(0.09, 16, 12), '#e0483a', 0, 0.09, 0); const b = m(new THREE.TorusGeometry(0.09, 0.018, 6, 20), '#f6f3ea', 0, 0.09, 0); b.rotation.y = Math.PI / 2; g.userData.spin = g.children.slice(-2); }
     else if (k === 'bucket') { m(new THREE.CylinderGeometry(0.1, 0.085, 0.28, 16, 1, true), '#a8aeb4', 0, 0.14, 0).material.side = THREE.DoubleSide; m(new THREE.CircleGeometry(0.085, 14), '#8f959b', 0, 0.002, 0).rotation.x = -Math.PI / 2;
       const h = m(new THREE.TorusGeometry(0.1, 0.006, 5, 16, Math.PI), '#6b7076', 0, 0.28, 0); h.rotation.y = Math.PI / 2; m(new THREE.CircleGeometry(0.095, 14), '#7fb0cf', 0, 0.25, 0).rotation.x = -Math.PI / 2; }
@@ -103,7 +143,7 @@ export class ArcadeRun {
     for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0.5, y = y0 + (arc ? Math.sin(Math.PI * u) * arc : 0), m = new THREE.Mesh(this.cornGeo || (this.cornGeo = new THREE.SphereGeometry(0.03, 8, 6)), this.M('#f2c230'));
       m.scale.set(0.8, 1.15, 0.8); m.position.set(x + i * 0.17, y, 0); m.castShadow = true; this.group.add(m); this.corns.push({ m, x: x + i * 0.17, y, egg: false }); }
   }
-  goldEgg(x) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: '#f2c230', metalness: 0.6, roughness: 0.25, emissive: '#b98a10', emissiveIntensity: 0.7 })); m.scale.set(0.82, 1.1, 0.82); m.position.set(x, 0.5, 0); m.castShadow = true; this.group.add(m); this.corns.push({ m, x, y: 0.5, egg: true }); }
+  goldEgg(x, y = 0.52) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: '#f2c230', metalness: 0.6, roughness: 0.25, emissive: '#b98a10', emissiveIntensity: 0.7 })); m.scale.set(0.82, 1.1, 0.82); m.position.set(x, y, 0); m.castShadow = true; this.group.add(m); this.corns.push({ m, x, y, egg: true }); }
   // the finish: two posts, the red ribbon and bunting, ahead of her
   finish(x) { const g = new THREE.Group(); g.position.set(x, 0, 0); this.group.add(g); this.fin = { g, x };
     for (const z of [-0.45, 0.45]) this.mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 8), '#f6f3ea', 0, 0.35, z, g);
@@ -121,11 +161,14 @@ export class ArcadeRun {
     return o;
   }
   // a tap: a hop (and, held, higher); the finger up: no higher. A swipe down: duck, or down at once from the air
-  press() { this.held = true; if (this.phase !== 'run' || this.air) return false; this.air = true; this.vy = ARCADE.hop; this.boost = ARCADE.boostT; this.duck = 0; this.pressT = this.t; return true; }
-  release() { this.held = false; this.boost = 0; }
+  press() { this.held = true; this.swiped = false; if (!(this.phase === 'run' || (this.phase === 'end' && this.endAt === null)) || this.air || this.pend !== null) return false; this.pend = this.t; return true; }      // (the hop a moment later: hop())
+  hop() { this.pend = null; this.air = true; this.vy = ARCADE.hop; this.boost = ARCADE.boostT; this.duck = 0; this.pressT = this.t; }
+  release() { this.held = false; this.boost = 0; this.swiped = false; }
   // (a swipe starts with the finger coming down, which hops: a swipe begun just now is a duck, not a hop)
-  down() { if (this.phase !== 'run') return false; this.held = false; this.boost = 0;
-    if (this.air && this.t - (this.pressT ?? -9) < 0.2) { this.air = false; this.y = 0; this.vy = 0; this.duck = ARCADE.duckT; }
+  down() { if (!(this.phase === 'run' || (this.phase === 'end' && this.endAt === null))) return false; this.boost = 0;      // (the finger still down: she stays low till it's up)
+    this.swiped = true;
+    if (this.pend !== null) { this.pend = null; this.duck = ARCADE.duckT; }      // (the tap that began it: no hop)
+    else if (this.air && this.t - (this.pressT ?? -9) < 0.25) { this.air = false; this.y = 0; this.vy = 0; this.duck = ARCADE.duckT; }
     else if (this.air) { this.vy = Math.min(this.vy, -3.2); this.duckNext = true; } else this.duck = ARCADE.duckT; return true; }
   get speed() { return this.v; }
   update(dt) {
@@ -135,7 +178,10 @@ export class ArcadeRun {
     if (this.phase === 'ready') { if (this.t > 0.2) say('ready'); if (this.t >= A.ready) { this.phase = 'run'; this.t0 = this.t; say('go'); } this.v = 0; }
     else if (this.phase === 'run' || this.phase === 'end') {
       const T = this.t - this.t0;
-      if (this.phase === 'run') { this.v = (A.v0 + (A.v1 - A.v0) * Math.min(1, T / A.secs)) * (this.bump > 0 ? 0.45 + 0.55 * (1 - this.bump / A.bumpT) : 1); }
+      const Lv = this.L;
+      if (this.pend !== null && this.t - this.pend >= A.wait) this.hop();
+      if (this.swiped && this.held && !this.air) this.duck = Math.max(this.duck, 0.12);      // (low while the finger stays down)
+      if (this.phase === 'run') { this.v = (Lv.v0 + (Lv.v1 - Lv.v0) * Math.min(1, T / Lv.secs)) * (this.bump > 0 ? 0.45 + 0.55 * (1 - this.bump / A.bumpT) : 1); }
       else { const left = this.fin ? this.fin.x - (ARCADE.x0 - 0.9) : 0; this.v = Math.max(0, Math.min(this.v, left * 2.2)); fw = { pose: 'clap', face: 'happy', props: {} }; }
       const dx = this.v * dt; this.d += dx;
       // her jump: up, a boost while held (higher, up to a point), down; landing (a duck asked for in the air: then)
@@ -152,12 +198,15 @@ export class ArcadeRun {
       if (this.fin) { this.fin.x -= dx; this.fin.g.position.x = this.fin.x; if (this.fin.x < A.x0 && !this.fin.broke) { this.fin.broke = true; this.fin.ribbon.scale.z = 0.01; if (ctx.hearts) ctx.hearts(this.group.localToWorld(new THREE.Vector3(A.x0, 0.6, 0))); } }
       const fx = this.farmer.pos; fx.x -= dx; if (this.phase === 'end' && this.fin && !this.farmerBack) { this.farmerBack = true; fx.set(this.fin.x + 0.55, 0, -0.55); this.farmer.root.rotation.y = -0.4; } if (this.phase === 'end') fx.x = this.fin.x + 0.55;
       // what comes next: the things at their spacing (closer as it goes), corn between, a golden egg now and then
-      if (this.phase === 'run' && T < A.secs - 2.5) {
-        if (this.d >= this.nextAt) { const pool = POOL.filter(p => T >= p[0]).pop()[1], k = pool[(this.r() * pool.length) | 0], x = 3.4; this.make(k, x);
-          const K = KINDS[k]; if (K.ask === 'hop' && this.r() < 0.55) this.cornRow(x - 0.3, 4, 0.1, 0.38);      // (over a hop, above her head: only a jump gets it) else if (K.ask === 'duck' && this.r() < 0.45) this.cornRow(x - 0.3, 4, 0, 0.07);
-          const gap = 2.6 - 1.2 * Math.min(1, T / A.secs) + this.r() * 0.7; this.nextAt = this.d + gap; this.cornAt = this.d + gap / 2; }
-        if (this.d >= this.cornAt) { if (this.r() < 0.3) this.cornRow(3.4, 3, 0, 0.1); this.cornAt = Infinity; }
-        if (T >= this.eggAt) { this.goldEgg(3.6); this.eggAt = T + 12 + this.r() * 6; }
+      if (this.phase === 'run' && this.d < this.span) {      // (things up to a fixed point on the course: the same course each time)
+        if (this.d >= this.nextAt) { const rr = this.rr, pool = Lv.kinds, newest = pool[pool.length - 1], k = this.queued || (rr() < 0.25 ? newest : pool[(rr() * pool.length) | 0]), x = 3.4 - (this.d - this.nextAt); this.make(k, x);
+          const K = KINDS[k], c = rr(); this.n = (this.n || 0) + 1;
+          if (K.ask === 'hop' && !K.roll && this.n >= this.eggAt) { this.goldEgg(x); this.eggAt = this.n + 5 + ((rr() * 3) | 0); }      // (a golden egg now and then, up over a hop: a hop gets it)
+          else if (K.ask === 'hop' && !K.roll && c < 0.55) this.cornRow(x - 0.3, 4, 0.1, 0.38);      // (not over a rolling ball: it comes on faster than the corn) else if (K.ask === 'duck' && c < 0.5) this.cornRow(x - 0.3, 4, 0, 0.07);      // (over a hop, above her head: only a jump gets it; under a duck, low)
+          // (the next one: the level's spacing, never closer than she needs at the speed she'll be going: FAIR, the next kind picked now)
+          const Tn = this.when(this.d), u = Math.min(1, Tn / Lv.secs), vNext = Lv.v0 + (Lv.v1 - Lv.v0) * Math.min(1, (Tn + 2) / Lv.secs), nk = rr() < 0.25 ? newest : pool[(rr() * pool.length) | 0];
+          const gap = Math.max(Lv.gap[0] + (Lv.gap[1] - Lv.gap[0]) * u + rr() * 0.5, FAIR(k, nk, vNext, Lv.slack)); this.queued = nk; this.nextAt = this.d + gap; this.cornAt = this.d + gap / 2; }
+        if (this.d >= this.cornAt) { if (this.rr() < 0.3) this.cornRow(3.4 - (this.d - this.cornAt), 3, 0, 0.1); this.cornAt = Infinity; }
       }
       // her box against theirs: a bump, or cleared once it's behind her
       const hx0 = A.x0 - A.w, hx1 = A.x0 + A.w, hy0 = this.y, hy1 = this.y + (this.duck > 0 && !this.air ? A.hd : A.h);
@@ -173,9 +222,9 @@ export class ArcadeRun {
       this.things = this.things.filter(T => { if (T.x < -4) { T.g.removeFromParent(); return false; } return true; });
       this.corns = this.corns.filter(C => { if (C.x < -4 || C.got) { C.m.removeFromParent(); return false; } return true; });
       this.puffs = this.puffs.filter(P => { P.t += dt; P.m.position.addScaledVector(P.v, dt); P.v.y -= 1.4 * dt; P.m.rotation.z += dt * 4; if (P.t > 1) { P.m.removeFromParent(); return false; } return true; });
-      if (this.phase === 'run' && T >= A.secs) { this.phase = 'end'; this.finish(1.6); this.endAt = null; }
+      if (this.phase === 'run' && T >= Lv.secs) { this.phase = 'end'; this.finish(Math.max(1.6, ...this.things.filter(T => !T.done && !T.hit).map(T => T.x + T.w + 0.6))); this.endAt = null; }      // (the ribbon past anything still to come: she can still hop it)
       if (this.phase === 'end' && this.v <= 0.02 && this.endAt === null) { this.endAt = this.t; say(this.met && this.clean / this.met >= 0.75 ? 'great' : 'good'); }
-      if (this.phase === 'end' && this.endAt !== null && this.t - this.endAt > A.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(this.skipped ? { skipped: true } : { clean: this.clean, met: this.met, corn: this.corn, eggs: this.eggs, score: this.score(), run: 'arcade' }); }
+      if (this.phase === 'end' && this.endAt !== null && this.t - this.endAt > A.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(this.skipped ? { skipped: true } : { clean: this.clean, met: this.met, corn: this.corn, eggs: this.eggs, score: this.score(), run: 'arcade', level: this.L.n }); }
     }
     this.farmer.want = fw; this.farmer.update(dt > 0 ? dt : 1);
   }
@@ -186,9 +235,12 @@ export class ArcadeRun {
     const M = this.featherMat || (this.featherMat = new THREE.MeshBasicMaterial({ color: T.k === 'puddle' ? '#dff1fb' : '#fff8ec', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
     for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.018), M); m.position.set(ARCADE.x0, 0.2 + this.y, 0.02); this.group.add(m); const a = this.r() * Math.PI; this.puffs.push({ m, t: 0, v: new THREE.Vector3(Math.cos(a) * 0.5, 0.5 + this.r() * 0.6, (this.r() - 0.5) * 0.3) }); }
   }
+  // the course without bumps: how far by time T, and when she'd be at d
+  at(T) { const L = this.L; T = Math.min(T, L.secs); return L.v0 * T + (L.v1 - L.v0) * T * T / (2 * L.secs); }
+  when(d) { const L = this.L, a = (L.v1 - L.v0) / (2 * L.secs), b = L.v0; return a > 0 ? (-b + Math.sqrt(b * b + 4 * a * d)) / (2 * a) : d / b; }
   score() { return this.clean * 10 + this.corn + this.eggs * 25; }
   // the line at the top: the time left, her corn, the score
-  hud() { if (this.phase !== 'run') return ''; const left = Math.max(0, Math.ceil(ARCADE.secs - (this.t - this.t0))); return `⏱ ${left} · 🌽 ${this.corn}${this.eggs ? ' · 🥚 ' + this.eggs : ''} · ⭐ ${this.score()}`; }
+  hud(lvWord) { if (this.phase !== 'run') return ''; const left = Math.max(0, Math.ceil(this.L.secs - (this.t - this.t0))), tg = this.ctx.target; return `${lvWord ? lvWord + ' · ' : ''}⏱ ${left} · 🌽 ${this.corn}${this.eggs ? ' · 🥚 ' + this.eggs : ''} · ⭐ ${this.score()}${tg ? ' / ' + tg : ''}`; }
   // Skip: over at once, nothing counted
   skip() { if (this.done || this.ended) return; this.skipped = true; this.ended = true; if (this.ctx.onEnd) this.ctx.onEnd({ skipped: true }); }
   centre() { return this.group.localToWorld(new THREE.Vector3(ARCADE.x0 + 1.55, 0, 0)); }

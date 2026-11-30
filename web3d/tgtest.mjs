@@ -5,7 +5,7 @@
 // hurdles); a tap on it: "Who's training?", her hens with Train her; picked: How training works the first time, then her
 // laps right there on the farm (the course's own frame, the view on it, her real self and the farmer at home hidden while she
 // runs); every ring tapped green: 12 clean jumps, the result, her fitness up; back to the farm as it was. The picker after:
-// that hen trained today (no button), the other still can. Save checks: the training ground before level 3 dropped, kept
+// that hen trained today (no Train; her tile opens the arcade run for practice), the other still can. Save checks: the training ground before level 3 dropped, kept
 // from 3. A reload keeps it, its circuit too. No page errors.
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
@@ -82,7 +82,7 @@ const back = await p.evaluate(() => ({ show: !!window.__farm.showDay(), cls: doc
 ok('closed: back to the farm, the training ground still there', !back.show && !back.cls && back.ground, back);
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
 const again = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) [data-trainee]')].map(t => [t.dataset.trainee, t.matches('[data-train]') || !!t.querySelector('[data-train]'), t.innerText.replace(/\s+/g, ' '), (t.querySelector('img') || {}).src || '']));      // (30 Nov 2026: the tile itself the button, her own picture)
-ok('the picker after: she\'s trained today (no button), the other can', again.length === 2 && again.some(x => x[0] === picks[0] && !x[1] && (fr ? /Entraînée/ : /Trained today/).test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
+ok('the picker after: she\'s trained today (no Train: the arcade run only, for practice 🕹️), the other can', again.length === 2 && again.some(x => x[0] === picks[0] && !x[1] && (fr ? /Entraînée · 🕹️/ : /Trained today · 🕹️/).test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
 await close();
 // (30 Nov 2026, Audrey: "a photo of the single chicken", "for how long is the training going on?", "When I train the chicken
 // jumps even when I don't tap this is not ok" (her choice "Runs round it, no ⚡"), "if the player decides to skip it the

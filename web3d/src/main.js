@@ -4944,7 +4944,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-  if (SHOWDAY && SHOWDAY.down && !p.swiped && e.clientY - p.y0 > 26 && Math.abs(e.clientX - p.x0) < e.clientY - p.y0 && performance.now() - p.t0 < 450) { p.swiped = true; SHOWDAY.down(); wake(300); }      // (the arcade run: a swipe down, duck: 30 Nov 2026)
+  if (SHOWDAY && SHOWDAY.down && !p.swiped && e.clientY - p.y0 > 14 && Math.abs(e.clientX - p.x0) < e.clientY - p.y0 && performance.now() - p.t0 < 450) { p.swiped = true; SHOWDAY.down(); wake(300); }      // (the arcade run: a swipe down, duck: 30 Nov 2026)
   if (inside.open) {                                    // inside: a sideways drag looks along the room
     if (drag && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) drag.moved = true;
     if (drag && drag.moved && pointers.size === 1 && inside.panMax > 0) { inside.pan -= dx * inside.mPerPx; insideFrameCamera(); }
@@ -8718,10 +8718,10 @@ async function startFeteRace(id) {
 // ---- the hen race's training ground (29 Nov 2026, Audrey's choices: on the show field, tap as she reaches a hurdle, 3 laps
 // a day each, Friendly to race): her laps round the circuit (train.js, run as the race is: SHOWDAY); a tap: her jump at the
 // hurdle ahead; the ring that closes round it drawn here (trainRing), green when a tap now is a clean jump
-async function startTraining(id, kind = 'hurdles') {
+async function startTraining(id, kind = 'hurdles', level = 1) {
   if (typeof kind === 'number') kind = 'hurdles';      // (the old hook: a number of laps)
   if (SHOWDAY || !FETE.runs[kind]) return false;
-  if (kind === 'arcade') return startArcade(id);
+  if (kind === 'arcade') return startArcade(id, level);
   const laps = FETE.runs[kind].laps;
   // (29 Nov 2026, Audrey's "Right there on the farm": with the training ground on her land, her laps there, the view on it;
   // else on the show field as before)
@@ -8757,14 +8757,16 @@ async function showLoad() { SHOW_LOADING++; try { await loadShow(loadGLB, loadJS
 // couple of commands"; her choice "Side-on hop and duck"): its own country track far off the farm (arcade.js), the view from the
 // side, low, on her; back to the farm as it was after
 const ARCADE_AT = { x: 520, z: 520 };
-function startArcade(id) {
+function startArcade(id, level = 1) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
+  level = Math.max(1, Math.min(game.arcOpen(), level | 0 || 1));
+  const paid = game.canTrain(gb);      // (her ⚡ and medal only from her first run of the day; after it, practice)
   holdBird(null); henOff();
-  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK,
+  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.levels[level - 1][0],
     runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) },
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
-      const R = game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met, score: r.score }); gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met }); } });
+      const A = game.arcDone(level, r.score), R = paid ? game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met }) : null; gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met, arc: A, practice: !R }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;
@@ -8792,15 +8794,15 @@ function trainPick() {
 }
 // (from her card: her first session after How it works; her laps left today; the result card, closed: back to the farm)
 function trainStart(id) {
-  const gb = game.bird(id); if (!gb || !game.canTrain(gb) || SHOWDAY) return;
+  const gb = game.bird(id); if (!gb || SHOWDAY || game.trustLevel(gb) < FETE.train.trust) return;      // (trained today: the arcade run still, for practice: 30 Nov 2026)
   gameUI.close();
   gameUI.runPickSheet(gb, { go: kind => runGo(id, kind) });      // (30 Nov 2026, her new runs: which one, those her ⚡ opens)
 }
 // a run picked: How it works the first time (each run its own), then off
 function runGo(id, kind) {
-  const gb = game.bird(id); if (!gb || !game.canTrain(gb) || !game.runOpen(gb, kind) || SHOWDAY) return;
+  const gb = game.bird(id); if (!gb || (!game.canTrain(gb) && kind !== 'arcade') || !game.runOpen(gb, kind) || SHOWDAY) return;
   gameUI.close();
-  const go = () => startTraining(id, kind);
+  const go = () => kind === 'arcade' ? gameUI.arcLevelSheet(gb, { go: n => { gameUI.close(); startArcade(id, n); } }) : startTraining(id, kind);      // (the arcade run: which level first)
   const seen = kind === 'hurdles' ? game.data.trainHelp : (game.data.runSeen || []).includes(kind);
   if (seen) return go();
   gameUI.trainHelpCard({ run: kind, go: () => { if (kind === 'hurdles') game.data.trainHelp = true; else game.data.runSeen = [...new Set([...(game.data.runSeen || []), kind])]; game.save(); gameUI.close(); go(); } });
@@ -8832,7 +8834,7 @@ function raceTag() {
   const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
   // (and what to do, steady at the top while it runs: get ready, then tap anywhere for her)
   const T = RACE_TIP || (RACE_TIP = (() => { const e = document.createElement('div'); e.className = 'grace-tip'; e.hidden = true; document.body.append(e); return e; })());
-  if (S && S.arcade) { const tx = !gameUI.isOpen ? (S.phase === 'ready' ? game.t('ar_tip_ready') : S.phase === 'run' ? (S.t - S.t0 < 5 ? game.t('ar_tip_ctrl') : S.hud()) : '') : ''; if (T.textContent !== tx) T.textContent = tx; T.hidden = !tx; B.hidden = true; return; }      // (the arcade run: what to do, then the time, her corn, the score)
+  if (S && S.arcade) { const tx = !gameUI.isOpen ? (S.phase === 'ready' ? game.t('ar_tip_ready') : S.phase === 'run' ? (S.t - S.t0 < 5 ? game.t('ar_tip_ctrl') : S.hud(game.t('ar_lv_s', { n: S.L.n }))) : '') : ''; if (T.textContent !== tx) T.textContent = tx; T.hidden = !tx; B.hidden = true; return; }      // (the arcade run: what to do, then the time, her corn, the score)
   const md = S && S.st && S.phase === 'run' ? (S.cue ? S.cue.mode : S.st[S.next % S.st.length].mode) : null, TIPS = { side: 'rn_tip_side', hop: 'rn_tip_hop', hold: 'rn_tip_hold', tip: 'rn_tip_tip', weave: 'rn_tip_weave' };      // (what to do at the next one: 30 Nov 2026)
   const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t(TIPS[md] || 'tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
     : !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
@@ -8843,6 +8845,7 @@ function raceTag() {
   bubAt(B, (bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight);
 }
 function endShowDay() {
+  if (HINT_NEXT.length && !(hintLeft > 0)) hintLeft = 0.01;      // (the news that waited through the arcade run: now)
   if (!SHOWDAY) return;
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   if (farmLife) farmLife.group.visible = true;
@@ -11562,7 +11565,7 @@ function fitOver() {
 function payEnd() { if (hintEl.textContent === game.t('pay_busy')) { hintLeft = 0; hintEl.classList.remove('on'); } }      // (15 Nov 2026: "One moment…" goes as soon as Apple has answered, not seconds after)
 // (ok: a word that's only still true while ok() says so: 22 Nov 2026, the play-through, "A new coop is waiting in your Book"
 // said just after its coop had been placed from the level's card, the word queued as the level came)
-function hintNext(t, ok) { if (hintLeft > 0) HINT_NEXT.push(ok ? { t, ok } : t); else if (!ok || ok()) hint(t); }
+function hintNext(t, ok) { if (hintLeft > 0 || (SHOWDAY && SHOWDAY.arcade)) HINT_NEXT.push(ok ? { t, ok } : t); else if (!ok || ok()) hint(t); }      // (during the arcade run the farm's news waits: 30 Nov 2026)
 function tickHint(dt) {
   if (!(hintLeft > 0 && (hintLeft -= dt) <= 0)) return;
   while (HINT_NEXT.length) { const n = HINT_NEXT.shift(); if (typeof n === 'string') { hint(n); return; } if (n.ok()) { hint(n.t); return; } }
@@ -12179,7 +12182,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, k) => startTraining(id, k), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

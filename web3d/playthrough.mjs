@@ -336,6 +336,9 @@ async function trainingGround() {
     const open = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) button[data-run]')].map(b => b.dataset.run));
     kind = open[(await state()).day % open.length] || 'hurdles'; await click(`.gsheet [data-run="${kind}"]`); await act(0.4); c = await cardNow(); }
   if (c && c.kind === 'trainhelp') { await note('card trainhelp', c.text); await once('card:trainhelp:' + kind, 'card_trainhelp_' + kind); await click('[data-traingo]'); }
+  if (kind === 'arcade') { await act(0.3); c = await cardNow();      // (30 Nov 2026: the arcade run's ten levels: the highest open one)
+    if (c && c.kind === 'arclv') { await once('card:arclv', 'card_arclv'); if (!seen.has('arclvtext')) { seen.add('arclvtext'); await note('card arclv', c.text); }
+      const lvs = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) button[data-level]')].map(b => +b.dataset.level)); await click(`.gsheet [data-level="${Math.max(1, ...lvs)}"]`); } }
   for (let i = 0; i < 60 && !(await showNow()); i++) await run(0.5);
   await once('tg:run:' + kind, 'training_' + kind);
   if (kind === 'arcade') {      // (the arcade run: a tap to hop, held for a big jump, a swipe down to duck, as each thing comes; HIT: how often she's helped)
@@ -347,8 +350,8 @@ async function trainingGround() {
       if (holdN > 0 && --holdN === 0) await p.mouse.up();
       if (s.T && planned !== s.T.id) { planned = s.T.id; s.T.help = rnd() < HIT; }
       if (s.T && !s.air && holdN === 0 && rnd() < HIT) { const vv = Math.max(0.5, s.v) + s.T.roll;
-        if (s.T.ask === 'hop' && s.T.gap < vv * 0.11 + 0.02) await p.touchscreen.tap(W / 2, H / 2);
-        else if (s.T.ask === 'big' && s.T.gap < vv * 0.16 + 0.02) { await p.mouse.move(W / 2, H / 2); await p.mouse.down(); holdN = 9; }
+        if (s.T.ask === 'hop' && s.T.gap < vv * 0.19 + 0.02) await p.touchscreen.tap(W / 2, H / 2);      // (the hop 80 ms after the tap)
+        else if (s.T.ask === 'big' && s.T.gap < vv * 0.24 + 0.02) { await p.mouse.move(W / 2, H / 2); await p.mouse.down(); holdN = 9; }
         else if (s.T.ask === 'duck' && s.T.gap < vv * 0.2 && s.duck <= 0) { await p.mouse.move(W / 2, H / 2 - 40); await p.mouse.down(); await p.mouse.move(W / 2, H / 2 + 10, { steps: 4 }); await p.mouse.up(); } }
       await run0(1 / 30); if (i % 30 === 0) await qaPoll();
     }
