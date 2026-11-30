@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { BED_CROPS, GREENHOUSE, FETE, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BED_CROPS, GREENHOUSE, FETE, FORM, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -17,7 +17,6 @@ const FIRST_SAVE = 'feather-field-save-v1';
 // English and French, until it's chosen.
 // a turning-round sign (the 360° view of a seasonal building in the shop): an orbit with its arrow round a little house
 const PREV_360_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5V9.6L12 7l3.5 2.6v2.9"/><path d="M20 13.2c-.9 1.9-4.2 3.3-8 3.3-4.4 0-8-1.6-8-3.5 0-1.2 1.4-2.3 3.6-2.9"/><path d="M17.2 9.9c1.7.6 2.8 1.5 2.8 2.6"/><path d="M6 17.8l-2-.9 1-1.9"/></svg>';
-const STARS = n => '★'.repeat(n) + '☆'.repeat(3 - n);      // (a level's stars: 30 Nov 2026)
 const PAY_LEVEL = 3;      // (15 Nov 2026, the test players: the things for real money are offered from this level, once the first day's guide is behind; what's owned, and "Restore purchases" in Settings, always)
 const IAP_DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('shopdemo');
 const COIN_BAGS = [{ id: 'purse', coins: BAGS.purse, price: 0.99, pile: 2 }, { id: 'basket', coins: BAGS.basket, price: 2.99, pile: 5, tag: 'popular' }, { id: 'sack', coins: BAGS.sack, price: 4.99, pile: 8 }, { id: 'cart', coins: BAGS.cart, price: 9.99, pile: 12, tag: 'value' }];      // (the bags' sizes: game.js BAGS, 14 Nov 2026)
@@ -496,6 +495,7 @@ export class GameUI {
       const rc = el('div', 'gtrain'), n = Math.round(g.fitness(b) / 20), bolts = el('p', 'gtrain-fit'); bolts.append(el('span', 'gnote', this.t('tr_fit') + ' '));
       for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
       rc.append(bolts);
+      rc.append(this.formEl(b, true));      // (her form for the Sunday games: 30 Nov 2026)
       { const M = b.trm || {}, got = Object.keys(FETE.runs).filter(k => M[k]); if (got.length) rc.append(el('p', 'gnote gtrain-med', got.map(k => ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_' + k)).join(' · '))); }      // (her best medal on each run: 30 Nov 2026)
       const tl = g.trainLeft(b);
       if (lv < FETE.train.trust) rc.append(el('p', 'gnote', this.t('tr_need')));
@@ -1400,17 +1400,28 @@ export class GameUI {
     }
     b.append(tiles);
   }
+  // her form (game.js FORM): "Form 78" and its five parts as little bars (♥ ⚡ 🌾 🥕 🛡️; a part not open yet left out, a low one
+  // orange); tip: the line to raise her lowest one
+  formEl(b, tip = false) {
+    const g = this.g, P = g.formParts(b), w = el('div', 'gform'), row = el('div', 'gform-row'), bars = el('span', 'gform-bars');
+    const IC = { love: '♥', train: '⚡', food: '🌾', treat: '🥕', safe: '🛡️' };
+    for (const k of FORM.parts) { if (P[k] === null) continue; const f = el('span', 'gform-b'), i = el('i', P[k] < 50 ? 'low' : ''); i.style.setProperty('--w', Math.max(4, P[k]) + '%'); f.append(IC[k], i); bars.append(f); }
+    row.append(el('span', 'gform-n', this.t('fm_title', { n: g.form(b) })), bars); w.append(row);
+    if (tip) { const low = FORM.parts.filter(k => P[k] !== null && P[k] < 100).sort((x, y) => P[x] - P[y])[0]; if (low) w.append(el('p', 'gnote gform-tip', this.t('fm_' + low))); }
+    return w;
+  }
   // the arcade run's ten levels (30 Nov 2026, Audrey's "10 levels, a target each"): each a tile, its number, its stars and her best (or
-  // its target); those not open yet: a padlock and the target on the one before (h: { go(n) })
+  // its target); those not open yet: a padlock and the target on the one before (h: { go(n) }). Since 30 Nov, 21:52: out of 100, her ⚡ needed
   arcLevelSheet(bd, h = {}) {
-    const g = this.g, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen();
+    const g = this.g, A = FETE.arcade, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen(), fit = g.fitness(bd);
     this.bird = null;
-    if (!g.canTrain(bd)) b.append(el('p', 'gnote gfete-sub', this.t('ar_practice')));
-    const tiles = el('div', 'garc-tiles');
-    for (let n = 1; n <= 10; n++) {
-      const T = FETE.arcade.levels[n - 1], ok = n <= open, best = g.arcBest(n), t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
-      t.append(el('span', 'garc-n', String(n)), el('span', 'garc-st', ok ? STARS(g.arcStars(n)) : '🔒'), el('span', 'garc-b', ok ? (best ? '⭐ ' + best : '🎯 ' + T[0]) : '🎯 ' + FETE.arcade.levels[n - 2][0] + ' · ' + this.t('ar_lv_s', { n: n - 1 })));
-      if (ok) { t.type = 'button'; t.setAttribute('aria-label', this.t('ar_lv', { n }) + ' · ' + (best ? '⭐ ' + best : '🎯 ' + T[0])); t.addEventListener('click', () => h.go && h.go(n)); }
+    b.append(el('p', 'gnote gfete-sub', this.t('ar_note') + (!g.canTrain(bd) ? ' ' + this.t('ar_practice') : '')));      // (out of 100, her ⚡ opens the higher ones; practice)
+    const tiles = el('div', 'garc-tiles'), bolts = f => '⚡'.repeat(Math.round(f / 20));
+    for (let n = 1; n <= 10; n++) {      // (each: her best out of 100, or the pass mark; locked: the ⚡ she needs, or the level to pass first)
+      const short = fit < A.need[n - 1], ok = n <= open && !short, rate = g.arcRated(n), t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
+      const sub = ok ? (rate >= A.pass ? this.t('ar_bestw') : '🎯 ' + this.t('ar_topass', { n: A.pass })) : short ? this.t('ar_needs', { b: bolts(A.need[n - 1]) }) : this.t('ar_first', { n: n - 1 });
+      t.append(el('span', 'garc-n', String(n)), el('span', 'garc-st', ok ? (rate ? String(rate) : '—') : '🔒'), el('span', 'garc-b', sub));
+      if (ok) { t.type = 'button'; t.setAttribute('aria-label', this.t('ar_lv', { n }) + ' · ' + (rate ? rate + ' / 100' : sub)); t.addEventListener('click', () => h.go && h.go(n)); }
       tiles.append(t);
     }
     b.append(tiles);
@@ -1436,11 +1447,11 @@ export class GameUI {
     const b = this.open('trainres', '🏁 ' + (r.run === 'arcade' ? this.t('rn_arcade') : this.t('tr_sign')), true), bolts = f => { const p = el('span', 'gtrain-b'); const n = Math.round(f / 20); for (let i = 0; i < 5; i++) p.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡')); return p; };
     this.bird = null;
     b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run === 'arcade' ? 'ar_res' : r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
-    if (r.run === 'arcade') {      // (the arcade run: its level, the score and stars, the target (or the next level opened), her best; practice: no ⚡)
+    if (r.run === 'arcade') {      // (the arcade run: its level, corn and eggs, her score out of 100, the next level opened (or how many more to pass), her best; practice: no ⚡)
       const A = r.arc || {};
-      b.append(el('p', 'gcenter gtrain-score', this.t('ar_lv', { n: A.level || r.level || 1 }) + ' · 🌽 ' + (r.corn || 0) + (r.eggs ? ' · 🥚 ' + r.eggs : '') + ' · ⭐ ' + (r.score || 0)));
-      if (A.level) { const row = el('p', 'gcenter garc-row'), L = el('span', 'gnote garc-line'); row.append(el('span', 'garc-stars', STARS(A.stars || 0)), L);      // (the stars and what they open, one line)
-        L.textContent = A.opened ? '🔓 ' + this.t('ar_unlocked', { n: A.opened }) : (r.score || 0) < A.target ? '🎯 ' + this.t(A.level === 10 ? 'ar_togo10' : 'ar_togo', { n: A.target - (r.score || 0), m: A.level + 1 }) : A.newBest ? '🏆 ' + this.t('ar_newbest') : this.t('ar_best', { n: A.best });
+      b.append(el('p', 'gcenter gtrain-score', this.t('ar_lv', { n: A.level || r.level || 1 }) + ' · 🌽 ' + (r.corn || 0) + (r.eggs ? ' · 🥚 ' + r.eggs : '')));
+      if (A.level) { const row = el('p', 'gcenter garc-row'), L = el('span', 'gnote garc-line'), R = el('span', 'garc-rate'); R.append(String(A.rate), el('small', '', ' / 100')); row.append(R, L);      // (out of 100 and what it opens, one line)
+        L.textContent = A.opened ? '🔓 ' + this.t('ar_unlocked', { n: A.opened }) : A.rate < A.pass ? '🎯 ' + this.t(A.level === 10 ? 'ar_togo10' : 'ar_togo', { n: A.pass - A.rate, m: A.level + 1 }) : A.newBest ? '🏆 ' + this.t('ar_newbest') : this.t('ar_best', { n: A.best });
         b.append(row); }
       if (r.practice) { b.append(el('p', 'gnote gcenter', this.t('ar_practice'))); const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok); return; }
     }

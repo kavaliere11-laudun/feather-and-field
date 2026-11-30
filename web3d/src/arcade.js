@@ -240,7 +240,7 @@ export class ArcadeRun {
   when(d) { const L = this.L, a = (L.v1 - L.v0) / (2 * L.secs), b = L.v0; return a > 0 ? (-b + Math.sqrt(b * b + 4 * a * d)) / (2 * a) : d / b; }
   score() { return this.clean * 10 + this.corn + this.eggs * 25; }
   // the line at the top: the time left, her corn, the score
-  hud(lvWord) { if (this.phase !== 'run') return ''; const left = Math.max(0, Math.ceil(this.L.secs - (this.t - this.t0))), tg = this.ctx.target; return `${lvWord ? lvWord + ' · ' : ''}⏱ ${left} · 🌽 ${this.corn}${this.eggs ? ' · 🥚 ' + this.eggs : ''} · ⭐ ${this.score()}${tg ? ' / ' + tg : ''}`; }
+  hud(lvWord) { if (this.phase !== 'run') return ''; const left = Math.max(0, Math.ceil(this.L.secs - (this.t - this.t0))), tg = this.ctx.target, P = this.ctx.perfect, sc = P ? Math.min(100, Math.round(100 * this.score() / P)) : this.score(); return `${lvWord ? lvWord + ' · ' : ''}⏱ ${left} · 🌽 ${this.corn}${this.eggs ? ' · 🥚 ' + this.eggs : ''} · ${sc}${P ? '/100' : ''}${tg ? ' · 🎯 ' + tg : ''}`; }      // (her score so far out of 100, the pass mark: 30 Nov, 21:52)
   // Skip: over at once, nothing counted
   skip() { if (this.done || this.ended) return; this.skipped = true; this.ended = true; if (this.ctx.onEnd) this.ctx.onEnd({ skipped: true }); }
   centre() { return this.group.localToWorld(new THREE.Vector3(ARCADE.x0 + 1.55, 0, 0)); }

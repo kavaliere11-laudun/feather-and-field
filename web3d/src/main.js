@@ -8759,10 +8759,10 @@ async function showLoad() { SHOW_LOADING++; try { await loadShow(loadGLB, loadJS
 const ARCADE_AT = { x: 520, z: 520 };
 function startArcade(id, level = 1) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
-  level = Math.max(1, Math.min(game.arcOpen(), level | 0 || 1));
+  level = Math.max(1, Math.min(game.arcOpen(), level | 0 || 1)); while (level > 1 && !game.arcFor(gb, level)) level--;      // (a level open to her: her ⚡ enough)
   const paid = game.canTrain(gb);      // (her ⚡ and medal only from her first run of the day; after it, practice)
   holdBird(null); henOff();
-  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.levels[level - 1][0],
+  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
     runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) },
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }

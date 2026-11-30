@@ -59,7 +59,7 @@ ok('which run: the arcade run first, open to her with no ⚡ yet ("Arcade", 10 l
 await shot('1_runs');
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
 let c = await sheet();
-ok('its How it works the first time (tap, hold, swipe down; 10 levels, a target each; bumps never hurt)', c && c.kind === 'trainhelp' && (fr ? /Toucher.*Garder.*Glisser vers le bas.*10 niveaux.*ne lui fait jamais mal/ : /Tap: hop.*Hold: a big jump.*Swipe down.*duck.*10 levels, a target each.*never hurt/).test(c.t), c);
+ok('its How it works the first time (tap, hold, swipe down; 10 levels out of 100; bumps never hurt)', c && c.kind === 'trainhelp' && (fr ? /Toucher.*Garder.*Glisser vers le bas.*10 niveaux.*ne lui fait jamais mal/ : /Tap: hop.*Hold: a big jump.*Swipe down.*duck.*10 levels, each scored out of 100.*never hurt/).test(c.t), c);
 await shot('2_help');
 await p.evaluate(() => document.querySelector('[data-traingo]').click()); await run(0.3);
 const lv = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: s.innerText.replace(/\s+/g, ' '), tiles: [...s.querySelectorAll('[data-level]')].map(t => [+t.dataset.level, t.matches('button'), t.innerText.replace(/\s+/g, ' ')]), scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }) }; });
@@ -109,7 +109,7 @@ for (let i = 0; i < 2400; i++) {
 for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 const res = await sheet(), bd = await p.evaluate(id => { const f = window.__farm, g = f.game(), b = g.bird(id); return { fit: b.fit, trm: b.trm || {}, left: g.trainLeft(b), best: g.arcBest(1), open: g.arcOpen(), target: f.FETE ? 0 : 0 }; }, hen);
 const m = res && /(\d+) (?:of|sur) (\d+)/.exec(res.t), cl = m ? +m[1] : 0, met = m ? +m[2] : 0;
-ok('level 1 played through: most cleared, corn and a score, stars, level 2 unlocked, a medal, her fitness up by her share of 36, her best kept, no more today', res && res.kind === 'trainres' && met >= 8 && cl >= met * 0.75 && (fr ? /Niveau 1 · 🌽 \d+.*⭐ \d+.*★.*Niveau 2 débloqué/ : /Level 1 · 🌽 \d+.*⭐ \d+.*★.*Level 2 unlocked!/).test(res.t) && bd.trm.arcade >= 2 && Math.abs(bd.fit - 36 * cl / met) < 0.2 && bd.best > 0 && bd.open === 2 && bd.left === 0, { res, bd, cl, met });
+ok('level 1 played through: most cleared, corn, a score out of 100, level 2 unlocked, a medal, her fitness up by her share of 36, her best kept, no more today', res && res.kind === 'trainres' && met >= 8 && cl >= met * 0.75 && (fr ? /Niveau 1 · 🌽 \d+.*\d+ \/ 100.*Niveau 2 débloqué/ : /Level 1 · 🌽 \d+.*\d+ \/ 100.*Level 2 unlocked!/).test(res.t) && bd.trm.arcade >= 2 && Math.abs(bd.fit - 36 * cl / met) < 0.2 && bd.best > 0 && bd.open === 2 && bd.left === 0, { res, bd, cl, met });
 await shot('5_result');
 await close(); await run(1);
 const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), y: window.__farm.viewAt() }));
@@ -123,13 +123,13 @@ rp = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hid
 ok('trained today: still tapped, the arcade run open (practice), the other runs ✓ today', pr.btn && pr.practice && rp.kind === 'runpick' && rp.tiles[0][0] === 'arcade' && rp.tiles[0][1] && rp.tiles.slice(1).every(t => !t[1]) && (fr ? /✓/ : /✓/).test(rp.t), { pr, rp });
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
 L1 = await lv();
-ok('which level: 1 and 2 open now (1 with its stars and best), the practice note, the rest locked', L1.kind === 'arclv' && L1.tiles[0][1] && L1.tiles[1][1] && /★/.test(L1.tiles[0][2]) && /⭐ \d+/.test(L1.tiles[0][2]) && L1.tiles.slice(2).every(t => !t[1]) && (fr ? /pas de ⚡/ : /no ⚡ this time/).test(L1.t) && !L1.scroll, L1);
+ok('which level: 1 and 2 open now (1 with her best out of 100), the practice note, the rest locked', L1.kind === 'arclv' && L1.tiles[0][1] && L1.tiles[1][1] && /^1 \d+ (best|record)$/.test(L1.tiles[0][2]) && L1.tiles.slice(2).every(t => !t[1]) && (fr ? /pas de ⚡/ : /no ⚡ this time/).test(L1.t) && !L1.scroll, L1);
 await shot('6_levels2');
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-level="2"]').click());
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade; }, null, { timeout: 60000 });
 const lv2 = await p.evaluate(() => window.__farm.showDay().L.n);
 await run(8); const tip2 = await S();
-ok('level 2 under way: "Lv 2 · ⏱ … / target" at the top', lv2 === 2 && (fr ? /Niv\. 2 · ⏱ \d+.*⭐ \d+ \/ \d+/ : /Lv 2 · ⏱ \d+.*⭐ \d+ \/ \d+/).test(tip2.tip), { lv2, tip2 });
+ok('level 2 under way: "Lv 2 · ⏱ … · 0/100 · 🎯 55" at the top', lv2 === 2 && (fr ? /Niv\. 2 · ⏱ \d+.*\d+\/100 · 🎯 55/ : /Lv 2 · ⏱ \d+.*\d+\/100 · 🎯 55/).test(tip2.tip), { lv2, tip2 });
 let bumps = 0, sawBump = false;
 for (let i = 0; i < 400; i++) { const s = await S(); if (!s || s.ph === 'end') break; if (s.bump > 0 && !sawBump) { sawBump = true; bumps++; if (bumps === 2) await shot('6_bump'); } else if (s.bump <= 0) sawBump = false; await run(0.15); }
 for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
@@ -137,6 +137,18 @@ const res2 = await sheet(), fit2 = await p.evaluate(id => window.__farm.game().b
 ok('no finger at all: she bumps (stumbles, slows, never hurt), few cleared; practice: her fitness the same, "… more to unlock level 3", level 3 still shut', res2 && res2.kind === 'trainres' && bumps >= 4 && m2 && +m2[1] < +m2[2] * 0.5 && fit2 === fit0 && (fr ? /Encore \d+ pour débloquer le niveau 3.*pas de ⚡/ : /\d+ more to unlock level 3.*no ⚡ this time/).test(res2.t) && o2 === 2, { res2, bumps, fit0, fit2, o2 });
 await shot('7_practice');
 await close(); await run(1);
+// her ⚡ opens the higher levels: the farm past level 6, she at ⚡⚡ (45): 1 to 6 hers, 7 and 8 "needs ⚡⚡⚡", 9 and 10 "needs ⚡⚡⚡⚡"; asked for 7, she runs 6
+await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); g.data.arcLv = { 1: 180, 2: 230, 3: 200, 4: 250, 5: 300, 6: 340 }; b.fit = 45; g.save(); }, hen);
+await close(); await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-practice="${id}"], .gsheet:not([hidden]) [data-train="${id}"]`).click(), hen); await run(0.3);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
+L1 = await lv();
+const lt = L1.tiles;
+ok('her ⚡ opens the levels: ⚡⚡ hen, 1 to 6 open (her best out of 100), 7 and 8 need ⚡⚡⚡, 9 and 10 ⚡⚡⚡⚡, no scrolling', L1.kind === 'arclv' && lt.slice(0, 6).every(t => t[1]) && lt.slice(6).every(t => !t[1]) && (fr ? /il faut ⚡⚡⚡$/ : /needs ⚡⚡⚡$/).test(lt[6][2]) && (fr ? /il faut ⚡⚡⚡⚡$/ : /needs ⚡⚡⚡⚡$/).test(lt[9][2]) && /^6 \d+ /.test(lt[5][2]) && !L1.scroll, lt);
+await shot('8_levels_fit');
+const fb = await p.evaluate(id => { window.__farm.gameUI().close(); return window.__farm.game().arcFor(window.__farm.game().bird(id), 7); }, hen);
+ok('a level her ⚡ doesn\'t open is not hers', fb === false, fb);
+await close();
 // Skip: nothing
 await fresh(); const fit3 = await p.evaluate(id => window.__farm.game().bird(id).fit, hen);
 rp = await openRuns(); await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
