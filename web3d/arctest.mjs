@@ -1,0 +1,126 @@
+// The arcade run (30 Nov 2026, Audrey: "a proper one almost like arcade game that would last like 30sec to 1 min with variété of
+// obstacles and maybe couple of commands"; her choices "Side-on hop and duck", "Any Friendly hen, score → ⚡ and medal", the look
+// "Yes, as drawn"): node arctest.mjs [OUT] (LANG=fr; W, H). On a farm with the training ground: the run picker with the arcade run
+// first (open to a Friendly hen with no ⚡ yet, "Arcade", 45 seconds), no scrolling; its How it works the first time; the view
+// side-on, low; the controls through real fingers (a tap: a hop; held: higher; a swipe down: a duck, not a hop); a whole run played
+// by an autopilot through real fingers: most cleared, corn, a medal, her fitness up by its share of 36, the farm's best score kept;
+// a run with no finger at all: bumps, stumbles, never hurt, little for her; Skip: nothing; back to the farm as it was; save checks;
+// no page errors. (Slowish: about 12 minutes.)
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const OUT = process.argv[2] || '/tmp/claude-0/arctest'; fs.mkdirSync(OUT, { recursive: true });
+const fr = process.env.LANG === 'fr', W = +(process.env.W || 874), H = +(process.env.H || 402);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 1000, deviceScaleFactor: 2, locale: fr ? 'fr-FR' : 'en-GB', timezoneId: 'Europe/London' });
+ctx.setDefaultTimeout(120000); ctx.setDefaultNavigationTimeout(120000);
+const T0 = new Date('2026-12-01T10:00:00+00:00').getTime();
+await ctx.addInitScript(t0 => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); Date.now = () => window.__T; window.__noRare = true; try { localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } }, T0);
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
+let fails = 0;
+const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' · ' + JSON.stringify(info).slice(0, 360) : '')); if (!cond) fails++; };
+const run = s => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); f.draw(); }, s);
+const load = async () => { await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 }); await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 20); f.gameTick(window.__T); f.draw(); }); await p.waitForTimeout(800); await run(0.3); };
+const shot = async n => { await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/tg_${n}${fr ? '_fr' : ''}.png`, timeout: 120000 }).catch(e => console.log('(picture skipped: ' + e.message.split('\n')[0] + ')')); };
+const close = () => p.evaluate(() => { const u = window.__farm.gameUI(); for (let i = 0; i < 6 && u.isOpen; i++) u.close(); });
+const sheet = () => p.evaluate(() => { const u = window.__farm.gameUI(), e = document.querySelector('.gsheet:not([hidden])'); return e ? { kind: u.kind, t: e.innerText.replace(/\s+/g, ' ') } : null; });
+const shelf = () => p.evaluate(() => { const c = document.querySelector('.gdec[data-decor="training_ground"]'); return c ? c.innerText.replace(/\s+/g, ' ') : null; });
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=10:00&nbsp`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
+await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await load();
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(2) + 3; g.data.lvSeen = 2; g.save(); f.gameUI().close(); });
+await close(); await p.evaluate(() => window.__farm.deco.shop('decor')); await run(0.3);
+ok('level 2: no training ground on the Decorations shelf', (await shelf()) === null);
+await close();
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = f.xpFor(4) + 3; g.data.lvSeen = g.level; for (const x of g.data.birds) x.trust = 3; g.save(); });
+await close(); await p.evaluate(() => window.__farm.deco.shop('decor')); await run(0.3);
+const sh = await shelf();
+ok('from level 3: on the shelf, free, "Put it down"', sh && (fr ? /Terrain d’entraînement.*Gratuit.*L’installer/ : /Training ground.*Free.*Put it down/).test(sh), sh);
+await shot('1_shelf'); await close();
+// put down on her land
+await p.evaluate(() => { const f = window.__farm; f.lookAt(-22, -14, 8); f.step(1 / 30, 4); f.deco.start('training_ground'); });
+await run(0.3); await p.evaluate(() => window.__farm.deco.place()); await run(0.5); await close();
+const placed = await p.evaluate(() => { const f = window.__farm, it = f.deco.items().find(q => q.id === 'training_ground'), g = f.game(); return { it, saved: (g.data.decor || []).some(d => d.id === 'training_ground'), coins: g.data.coins }; });
+ok('put down on her land, free', placed.it && placed.it.shown && placed.saved, placed);
+const at = placed.it.at;
+
+const hen = await p.evaluate(() => { const g = window.__farm.game(), b = g.raceHens()[0]; b.trust = 3; delete b.fit; g.save(); return b.id; });
+const tp = await p.evaluate(at => window.__farm.toScreen(at[0], 0.3, at[1]), at);
+const fresh = () => p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); delete b.trd; delete b.trl; g.save(); }, hen);
+const openRuns = async () => { await close(); await p.touchscreen.tap(tp[0], tp[1]); await run(0.3); await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), hen); await run(0.3);
+  return p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: s.innerText.replace(/\s+/g, ' '), tiles: [...s.querySelectorAll('[data-run]')].map(t => [t.dataset.run, t.matches('button')]), scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }) }; }); };
+let rp = await openRuns();
+ok('which run: the arcade run first, open to her with no ⚡ yet ("Arcade", 45 seconds), five tiles, no scrolling', rp.kind === 'runpick' && rp.tiles[0][0] === 'arcade' && rp.tiles[0][1] && rp.tiles.length === 5 && (fr ? /Arcade.*Sprint du chemin.*45 secondes/ : /Arcade.*Farm track dash.*45 seconds/).test(rp.t) && !rp.scroll, rp);
+await shot('1_runs');
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
+let c = await sheet();
+ok('its How it works the first time (45 seconds; tap, hold, swipe down; bumps never hurt)', c && c.kind === 'trainhelp' && (fr ? /45 secondes.*Toucher.*Garder.*Glisser vers le bas.*ne lui fait jamais mal/ : /45 seconds.*Tap: hop.*Hold: a big jump.*Swipe down: duck.*never hurts/).test(c.t), c);
+await shot('2_help');
+await p.evaluate(() => document.querySelector('[data-traingo]').click());
+await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade; }, null, { timeout: 60000 });
+await run(0.5);
+const v0 = await p.evaluate(() => ({ az: window.__farm.viewAt(), body: document.body.classList.contains('showday') }));
+const S = () => p.evaluate(() => { const S = window.__farm.showDay(); if (!S) return null; return { ph: S.phase, t: S.t0 !== undefined ? S.t - S.t0 : -1, air: S.air, y: S.y, duck: S.duck, met: S.met, clean: S.clean, corn: S.corn, eggs: S.eggs, bump: S.bump, v: S.v, tip: (document.querySelector('.grace-tip') || {}).textContent || '' }; });
+await run(2.2);
+let st = await S();
+ok('under way: the controls at the top, then the time, corn and score', st.ph === 'run' && (fr ? /Toucher.*Garder.*Glisser/ : /Tap: hop.*Hold: big jump.*Swipe down: duck/).test(st.tip), st);
+// (the controls, through real fingers: keep the things away meanwhile)
+const clear = () => p.evaluate(() => { const S = window.__farm.showDay(); for (const T of S.things) T.g.removeFromParent(); S.things = []; S.nextAt = S.d + 6; });
+await clear();
+await p.touchscreen.tap(W / 2, H / 2); let apex = 0; for (let i = 0; i < 30; i++) { await run(1 / 30); const s = await S(); apex = Math.max(apex, s.y); }
+await clear();
+await p.mouse.move(W / 2, H / 2); await p.mouse.down(); let apex2 = 0; for (let i = 0; i < 40; i++) { await run(1 / 30); if (i === 12) await p.mouse.up(); const s = await S(); apex2 = Math.max(apex2, s.y); }
+ok('a tap: a hop; held: a bigger jump', apex > 0.25 && apex < 0.5 && apex2 > apex + 0.15, { apex, apex2 });
+await clear(); await run(0.5);
+await p.mouse.move(W / 2, H / 2 - 40); await p.mouse.down(); await p.mouse.move(W / 2, H / 2 + 10, { steps: 4 }); await p.mouse.up(); await run(1 / 30);
+st = await S();
+ok('a swipe down: she ducks (not a hop)', st.duck > 0.3 && !st.air && st.y === 0, st);
+await shot('3_duck');
+await run(1);
+// the rest played by an autopilot through real fingers: a tap for a hop, held for a big jump, a swipe for a duck
+let holdN = 0, shots = 0;
+for (let i = 0; i < 2400; i++) {
+  const s = await p.evaluate(() => { const S = window.__farm.showDay(); if (!S) return null; const x0 = -1.6, T = S.things.filter(T => !T.done && !T.hit && T.x - T.w > x0 - 0.1).sort((a, b) => a.x - b.x)[0];
+    return { ph: S.phase, air: S.air, duck: S.duck, v: S.v, T: T ? { ask: T.ask, gap: T.x - T.w - (x0 + 0.1), roll: T.roll || 0 } : null }; });
+  if (!s || s.ph === 'end') break;
+  if (holdN > 0 && --holdN === 0) await p.mouse.up();
+  if (s.T && !s.air && holdN === 0) { const vv = Math.max(0.5, s.v) + s.T.roll;
+    if (s.T.ask === 'hop' && s.T.gap < vv * 0.11 + 0.02) await p.touchscreen.tap(W / 2, H / 2);
+    else if (s.T.ask === 'big' && s.T.gap < vv * 0.16 + 0.02) { await p.mouse.move(W / 2, H / 2); await p.mouse.down(); holdN = 9; }
+    else if (s.T.ask === 'duck' && s.T.gap < vv * 0.2 && s.duck <= 0) { await p.mouse.move(W / 2, H / 2 - 40); await p.mouse.down(); await p.mouse.move(W / 2, H / 2 + 10, { steps: 4 }); await p.mouse.up(); } }
+  if (shots < 3 && i > 0 && i % 300 === 0) { await shot('4_run' + shots); shots++; }
+  await run(1 / 30);
+}
+for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
+const res = await sheet(), bd = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: b.fit, trm: b.trm || {}, left: g.trainLeft(b), best: g.data.arcBest }; }, hen);
+const m = res && /(\d+) (?:of|sur) (\d+)/.exec(res.t), cl = m ? +m[1] : 0, met = m ? +m[2] : 0;
+ok('played through: most cleared, corn and a score, a medal, her fitness up by her share of 36, the farm\'s best kept, no more today', res && res.kind === 'trainres' && met >= 20 && cl >= met * 0.75 && /🌽 \d+/.test(res.t) && /⭐ \d+/.test(res.t) && bd.trm.arcade >= 2 && Math.abs(bd.fit - 36 * cl / met) < 0.2 && bd.best > 0 && bd.left === 0, { res, bd, cl, met });
+await shot('5_result');
+await close(); await run(1);
+const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), y: window.__farm.viewAt() }));
+ok('closed: back on the farm', !back.sd && !back.body, back);
+// no finger at all: bumps, stumbles, never hurt; little for her
+await fresh(); const fit0 = await p.evaluate(id => window.__farm.game().bird(id).fit, hen);
+rp = await openRuns(); await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
+await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade; }, null, { timeout: 60000 });
+let bumps = 0, sawBump = false;
+for (let i = 0; i < 400; i++) { const s = await S(); if (!s || s.ph === 'end') break; if (s.bump > 0 && !sawBump) { sawBump = true; bumps++; await shot('6_bump'); } else if (s.bump <= 0) sawBump = false; await run(0.15); }
+for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
+const res2 = await sheet(), fit2 = await p.evaluate(id => window.__farm.game().bird(id).fit, hen), m2 = res2 && /(\d+) (?:of|sur) (\d+)/.exec(res2.t);
+ok('no finger at all: she bumps into things (stumbles, slows, never hurt), few cleared, little fitness', res2 && res2.kind === 'trainres' && bumps >= 5 && m2 && +m2[1] < +m2[2] * 0.5 && fit2 - fit0 < 18, { res2, bumps, fit0, fit2 });
+await close(); await run(1);
+// Skip: nothing
+await fresh(); const fit3 = await p.evaluate(id => window.__farm.game().bird(id).fit, hen);
+rp = await openRuns(); await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
+await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade; }, null, { timeout: 60000 }); await run(5);
+await p.evaluate(() => document.querySelector('.gskip').click()); await run(2);
+const sk = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: b.fit, left: g.trainLeft(b), sd: !!window.__farm.showDay() }; }, hen);
+ok('Skip: back on the farm, nothing counted, her day kept', !sk.sd && sk.fit === fit3 && sk.left > 0, { sk, fit3 });
+// save checks
+const chk = await p.evaluate(() => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)); const a = { ...d, arcBest: 340 }, b2 = { ...d, arcBest: 99999 }, c2 = { ...d, arcBest: 'x' }; return [f.check(a).arcBest, f.check(b2).arcBest, f.check(c2).arcBest]; });
+ok('save checks: the best score kept (a whole number, 1 to 2,000), else dropped', chk[0] === 340 && chk[1] === undefined && chk[2] === undefined, chk);
+ok('no page errors', errs.length === 0, errs);
+console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
+await b.close();
+process.exit(fails ? 1 : 0);

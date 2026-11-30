@@ -338,8 +338,24 @@ async function trainingGround() {
   if (c && c.kind === 'trainhelp') { await note('card trainhelp', c.text); await once('card:trainhelp:' + kind, 'card_trainhelp_' + kind); await click('[data-traingo]'); }
   for (let i = 0; i < 60 && !(await showNow()); i++) await run(0.5);
   await once('tg:run:' + kind, 'training_' + kind);
+  if (kind === 'arcade') {      // (the arcade run: a tap to hop, held for a big jump, a swipe down to duck, as each thing comes; HIT: how often she's helped)
+    let holdN = 0, planned = null;
+    for (let i = 0; i < 3000; i++) {
+      const s = await p.evaluate(() => { const S = window.__farm.showDay(); if (!S || !S.arcade) return null; const x0 = -1.6, T = S.things.filter(T => !T.done && !T.hit && T.x - T.w > x0 - 0.1).sort((a, b) => a.x - b.x)[0];
+        return { ph: S.phase, air: S.air, duck: S.duck, v: S.v, T: T ? { id: T.x.toFixed(1) + T.k, ask: T.ask, gap: T.x - T.w - (x0 + 0.1), roll: T.roll || 0 } : null }; });
+      if (!s || s.ph === 'end') break;
+      if (holdN > 0 && --holdN === 0) await p.mouse.up();
+      if (s.T && planned !== s.T.id) { planned = s.T.id; s.T.help = rnd() < HIT; }
+      if (s.T && !s.air && holdN === 0 && rnd() < HIT) { const vv = Math.max(0.5, s.v) + s.T.roll;
+        if (s.T.ask === 'hop' && s.T.gap < vv * 0.11 + 0.02) await p.touchscreen.tap(W / 2, H / 2);
+        else if (s.T.ask === 'big' && s.T.gap < vv * 0.16 + 0.02) { await p.mouse.move(W / 2, H / 2); await p.mouse.down(); holdN = 9; }
+        else if (s.T.ask === 'duck' && s.T.gap < vv * 0.2 && s.duck <= 0) { await p.mouse.move(W / 2, H / 2 - 40); await p.mouse.down(); await p.mouse.move(W / 2, H / 2 + 10, { steps: 4 }); await p.mouse.up(); } }
+      await run0(1 / 30); if (i % 30 === 0) await qaPoll();
+    }
+    if (holdN > 0) await p.mouse.up();
+  }
   let holding = false;
-  for (let i = 0, plan = null; i < 6000; i++) {
+  for (let i = 0, plan = null; i < 6000 && kind !== 'arcade'; i++) {
     const st = await showNow(); if (!st || st.ph === 'end') break;
     const cu = st.cue;
     if (cu && cu.mode === 'weave') { if (cu.k >= 0.66 && cu.n < 4 && rnd() < HIT) await p.touchscreen.tap(W / 2, H / 2); }      // (the poles: tap-tap-tap-tap)

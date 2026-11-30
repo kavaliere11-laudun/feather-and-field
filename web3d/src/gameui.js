@@ -1387,9 +1387,9 @@ export class GameUI {
     for (const [k, R] of Object.entries(FETE.runs)) {
       const open = f >= R.need, t = el(open ? 'button' : 'div', 'grun' + (open ? '' : ' grun-off')); t.dataset.run = k;
       const pic = el('img', 'grun-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = 'runs/' + k + '.webp' + (this.o.bust || '');
-      const hard = R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy', tag = el('span', 'grun-lv grun-' + hard, this.t('rn_' + hard));
+      const hard = R.arcade ? 'arcadetag' : R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy', tag = el('span', 'grun-lv grun-' + hard, this.t('rn_' + hard));
       const info = el('span', 'grun-i'); info.append(el('span', 'grun-n', this.t('rn_' + k)));
-      const sub = el('span', 'grun-s', this.t('rn_laps', { n: R.laps }));
+      const sub = el('span', 'grun-s', R.arcade ? this.t('ar_secs') + (g.data.arcBest ? ' · ⭐ ' + g.data.arcBest : '') : this.t('rn_laps', { n: R.laps }));
       info.append(sub, el('span', 'grun-m', open ? (M[k] ? ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) : '') : '🔒 ' + '⚡'.repeat(Math.round(R.need / 20))));
       const pw = el('span', 'grun-pw'); pw.append(pic, tag);
       t.append(pw, info);
@@ -1411,14 +1411,15 @@ export class GameUI {
   trainHelpCard(h = {}) {
     const run = h.run && h.run !== 'hurdles' ? h.run : null, b = this.open('trainhelp', '🏁 ' + (run ? this.t('rn_' + run) : this.t('tr_help_t')), true);
     this.bird = null;
-    const L = run ? [['🐔', 'rn_' + run + '_1'], [{ slalom: '👆', stones: '💦', agility: '✋' }[run], 'rn_' + run + '_2'], ['🥇', 'rn_help_3']] : [['🐔', 'tr_help_1'], ['🟢', 'tr_help_2'], ['⚡', 'tr_help_3']];      // (each new run its own: 30 Nov 2026)
+    const L = run === 'arcade' ? [['🏃', 'ar_help_1'], ['👆', 'ar_help_2'], ['🥇', 'ar_help_3']] : run ? [['🐔', 'rn_' + run + '_1'], [{ slalom: '👆', stones: '💦', agility: '✋' }[run], 'rn_' + run + '_2'], ['🥇', 'rn_help_3']] : [['🐔', 'tr_help_1'], ['🟢', 'tr_help_2'], ['⚡', 'tr_help_3']];      // (each new run its own: 30 Nov 2026)
     for (const [e, k] of L) { const r = el('div', 'gfd-help'); r.append(el('span', 'gfd-help-e', e), el('p', 'gtext', this.t(k))); b.append(r); }
     const go = el('button', 'gbtn', this.t('tr_help_go')); go.type = 'button'; go.dataset.traingo = '1'; go.addEventListener('click', () => h.go && h.go()); b.append(go);
   }
   trainResult(r = {}) {
-    const b = this.open('trainres', '🏁 ' + this.t('tr_sign'), true), bolts = f => { const p = el('span', 'gtrain-b'); const n = Math.round(f / 20); for (let i = 0; i < 5; i++) p.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡')); return p; };
+    const b = this.open('trainres', '🏁 ' + (r.run === 'arcade' ? this.t('rn_arcade') : this.t('tr_sign')), true), bolts = f => { const p = el('span', 'gtrain-b'); const n = Math.round(f / 20); for (let i = 0; i < 5; i++) p.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡')); return p; };
     this.bird = null;
-    b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
+    b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run === 'arcade' ? 'ar_res' : r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
+    if (r.run === 'arcade') b.append(el('p', 'gcenter gtrain-score', '🌽 ' + (r.corn || 0) + (r.eggs ? ' · 🥚 ' + r.eggs : '') + ' · ⭐ ' + (r.score || 0) + (r.newTop ? ' · 🏆 ' + this.t('ar_newbest') : r.arcBest ? ' · ' + this.t('ar_best', { n: r.arcBest }) : '')));      // (the arcade run: corn, the score, the farm's best)
     if (r.medal) b.append(el('p', 'gcenter gtrain-medal', ['', '🥉', '🥈', '🥇'][r.medal] + ' ' + this.t('rn_m' + r.medal) + (r.fresh ? ' · ' + this.t('rn_new') : '')));      // (a medal for a run done well: 30 Nov 2026)
     const fx = el('p', 'gcenter gtrain-fx'); fx.append(bolts(r.was || 0), el('span', 'gtrain-arrow', '→'), bolts(r.fit || 0)); b.append(fx);
     if (r.xp) b.append(el('p', 'gnote gcenter', '+' + r.xp + ' XP'));

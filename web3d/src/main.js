@@ -43,6 +43,7 @@ import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FET
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { FeteRace } from './fete.js';
 import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS } from './train.js';
+import { ArcadeRun, ARCADE } from './arcade.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
 import { buildIntro } from './intro.js';
@@ -4943,6 +4944,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (SHOWDAY && SHOWDAY.down && !p.swiped && e.clientY - p.y0 > 26 && Math.abs(e.clientX - p.x0) < e.clientY - p.y0 && performance.now() - p.t0 < 450) { p.swiped = true; SHOWDAY.down(); wake(300); }      // (the arcade run: a swipe down, duck: 30 Nov 2026)
   if (inside.open) {                                    // inside: a sideways drag looks along the room
     if (drag && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) drag.moved = true;
     if (drag && drag.moved && pointers.size === 1 && inside.panMax > 0) { inside.pan -= dx * inside.mPerPx; insideFrameCamera(); }
@@ -8719,6 +8721,7 @@ async function startFeteRace(id) {
 async function startTraining(id, kind = 'hurdles') {
   if (typeof kind === 'number') kind = 'hurdles';      // (the old hook: a number of laps)
   if (SHOWDAY || !FETE.runs[kind]) return false;
+  if (kind === 'arcade') return startArcade(id);
   const laps = FETE.runs[kind].laps;
   // (29 Nov 2026, Audrey's "Right there on the farm": with the training ground on her land, her laps there, the view on it;
   // else on the show field as before)
@@ -8750,6 +8753,27 @@ async function startTraining(id, kind = 'hurdles') {
 // for it as for the show itself (the QA of 29 Nov 2026: it had popped up over the race, opening as the race loaded)
 var SHOW_LOADING = 0;      // (var: read by the frame loop, which may run before this line is reached)
 async function showLoad() { SHOW_LOADING++; try { await loadShow(loadGLB, loadJSON); } finally { SHOW_LOADING--; } }
+// the arcade run (30 Nov 2026, Audrey: "a proper one almost like arcade game … 30sec to 1 min with variété of obstacles and maybe
+// couple of commands"; her choice "Side-on hop and duck"): its own country track far off the farm (arcade.js), the view from the
+// side, low, on her; back to the farm as it was after
+const ARCADE_AT = { x: 520, z: 520 };
+function startArcade(id) {
+  const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
+  holdBird(null); henOff();
+  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK,
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) },
+    say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
+    onEnd: r => { if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
+      const R = game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met, score: r.score }); gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met }); } });
+  { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
+  SHOWDAY.real = real; if (real) real.root.visible = false;
+  document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;
+  showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; viewTurn = null; focus = null;
+  const c = SHOWDAY.centre(); view.target.set(c.x, ARCADE.lift, c.z); view.size = ARCADE.size; setViewAz(0, ARCADE.el * DEG);
+  gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
+  wake(1000);
+  return true;
+}
 // the training ground dressed for a run (30 Nov 2026, Audrey's new runs): that run's things over its oval, the hurdles hidden
 // meanwhile; none or 'hurdles': back as it was
 let TG_RUN = null;
@@ -8808,6 +8832,7 @@ function raceTag() {
   const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
   // (and what to do, steady at the top while it runs: get ready, then tap anywhere for her)
   const T = RACE_TIP || (RACE_TIP = (() => { const e = document.createElement('div'); e.className = 'grace-tip'; e.hidden = true; document.body.append(e); return e; })());
+  if (S && S.arcade) { const tx = !gameUI.isOpen ? (S.phase === 'ready' ? game.t('ar_tip_ready') : S.phase === 'run' ? (S.t - S.t0 < 5 ? game.t('ar_tip_ctrl') : S.hud()) : '') : ''; if (T.textContent !== tx) T.textContent = tx; T.hidden = !tx; B.hidden = true; return; }      // (the arcade run: what to do, then the time, her corn, the score)
   const md = S && S.st && S.phase === 'run' ? (S.cue ? S.cue.mode : S.st[S.next % S.st.length].mode) : null, TIPS = { side: 'rn_tip_side', hop: 'rn_tip_hop', hold: 'rn_tip_hold', tip: 'rn_tip_tip', weave: 'rn_tip_weave' };      // (what to do at the next one: 30 Nov 2026)
   const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t(TIPS[md] || 'tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
     : !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
@@ -8822,6 +8847,7 @@ function endShowDay() {
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   if (farmLife) farmLife.group.visible = true;
   SHOWDAY.dispose(); SHOWDAY = null; gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
+  view.target.y = 0;      // (the arcade run's view was raised a little)
   woodsAside(null); document.body.classList.remove('showday');
   if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; }      // (back to the farm, where the view was, turned as it was)
   wake(300);
