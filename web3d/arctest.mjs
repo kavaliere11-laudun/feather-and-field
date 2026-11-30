@@ -59,7 +59,7 @@ ok('which run: the arcade run first, open to her with no ⚡ yet ("Arcade", 10 l
 await shot('1_runs');
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="arcade"]').click()); await run(0.3);
 let c = await sheet();
-ok('its How it works the first time (tap, hold, swipe down; 10 levels, a target each; bumps never hurt)', c && c.kind === 'trainhelp' && (fr ? /Toucher.*Garder.*Glisser vers le bas.*10 niveaux.*ne lui fait jamais mal/ : /Tap: hop.*Hold: a big jump.*Swipe down.*duck.*10 levels, a target each.*never hurts/).test(c.t), c);
+ok('its How it works the first time (tap, hold, swipe down; 10 levels, a target each; bumps never hurt)', c && c.kind === 'trainhelp' && (fr ? /Toucher.*Garder.*Glisser vers le bas.*10 niveaux.*ne lui fait jamais mal/ : /Tap: hop.*Hold: a big jump.*Swipe down.*duck.*10 levels, a target each.*never hurt/).test(c.t), c);
 await shot('2_help');
 await p.evaluate(() => document.querySelector('[data-traingo]').click()); await run(0.3);
 const lv = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: s.innerText.replace(/\s+/g, ' '), tiles: [...s.querySelectorAll('[data-level]')].map(t => [+t.dataset.level, t.matches('button'), t.innerText.replace(/\s+/g, ' ')]), scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }) }; });
