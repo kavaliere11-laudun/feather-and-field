@@ -90,7 +90,12 @@ const click = sel => p.evaluate(sel => { const e = document.querySelector(sel); 
 const NEWS = /^(levelup|congrats|showres|showday|rare|fox|away|chick|notesask|acctask|basket)$/;
 let inCards = false;
 const act = async (secs = 1.5) => { await run(secs); await hintNow(); if (!inCards) { const c = await cardNow(); if (c && NEWS.test(c.kind)) await cards('popped up'); } };      // (a card that opens by itself mid-visit, a new level's: noted and dealt with, not closed unseen)
-const safe = async (what, f) => { try { await f(); } catch (e) { await note('ERROR in ' + what, e.message.split('\n')[0]); } };
+const safe = async (what, f) => {
+  try { await f(); } catch (e) { await note('ERROR in ' + what, e.message.split('\n')[0]); }
+  // (a step that left something being moved: said, and put back; the QA of 29 Nov 2026, the training ground found mid-move)
+  const left = await p.evaluate(() => { const f = window.__farm, D = f && f.deco && f.deco.state(), M = f && f.move && f.move.state(); return D && D.on ? 'decoration ' + D.on : M && M.on ? 'a coop' : null; }).catch(() => null);
+  if (left) { await note('QA left moving', left + ' after: ' + what); await p.evaluate(() => { const f = window.__farm; if (f.deco.state().on) f.deco.cancel(); else if (f.move.cancel) f.move.cancel(); }).catch(() => {}); await act(0.5); }
+};
 const load = async () => {
   await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 300000 });
   await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 20); f.gameTick(window.__T); f.draw(); });
@@ -462,7 +467,11 @@ async function visit(first = false) {
   });
   // the jobs
   S = await g();
-  if (S.jobs) await safe('jobs', async () => { await p.evaluate(() => window.__farm.jobsSheet()); await act(0.4); await once('card:jobs', 'card_jobs'); const c = await cardNow(); if (c) await note('card jobs', c.text); for (let k = 0; k < 3; k++) { if (!(await p.evaluate(() => { const e = [...document.querySelectorAll('.gsheet .gsmallbtn')].find(x => !x.disabled); if (!e) return false; e.click(); return true; }))) break; tally('jobs'); await act(0.6); } await p.evaluate(() => window.__farm.gameUI().close()); });
+  if (S.jobs) await safe('jobs', async () => { await p.evaluate(() => window.__farm.jobsSheet()); await act(0.4); await once('card:jobs', 'card_jobs'); const c = await cardNow(); if (c) await note('card jobs', c.text); for (let k = 0; k < 3; k++) { if (!(await p.evaluate(() => { const e = [...document.querySelectorAll('.gsheet .gsmallbtn:not([data-fetesee]):not([data-feteput])')].find(x => !x.disabled); if (!e) return false; e.click(); return true; }))) break; tally('jobs'); await act(0.6); }
+    // (the fête's keepsake won: seen from the jobs, put down as a player would, since the QA of 29 Nov 2026: it had been left mid-move)
+    if (await click('.gsheet [data-fetesee]')) { await act(0.4); await once('card:fete', 'card_fete'); const ks = await p.evaluate(() => { const e = document.querySelector('.gsheet [data-feteput]'); return e ? e.dataset.feteput : null; });
+      if (ks && await click('.gsheet [data-feteput]')) { if (await placeIt(ks)) { tally('keepsake'); await note('keepsake put down', ks); } } }
+    await p.evaluate(() => window.__farm.gameUI().close()); });
   // the next field
   S = await g();
   if (S.sale && S.coins >= S.sale.price + 60) await safe('land', async () => { await p.evaluate(() => window.__farm.landCard()); await act(0.4); await once('card:land', 'card_land'); const c = await cardNow(); if (c) await note('card land', c.text); if (await click('.gsheet .gbtn:not(.galt)')) tally('land'); await act(2); });

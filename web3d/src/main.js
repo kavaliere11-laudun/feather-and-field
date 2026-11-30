@@ -7854,7 +7854,7 @@ function tickUpgrade(dt) {
   }
   if (UPG.cardIn >= 0 && (UPG.cardIn -= dt) < 0 && UPG.card) {      // (another card open: a new level's, say: it waits for it, a little while)
     const c = UPG.card;
-    if (SHOWDAY) UPG.cardIn = 0.5;                          // (a show, the hen race, a training run: after it, not over it; the QA of 29 Nov 2026)
+    if (SHOWDAY || SHOW_LOADING) UPG.cardIn = 0.5;          // (a show, the hen race, a training run, or one loading: after it, not over it; the QA of 29 Nov 2026)
     else if ((gameUI.isOpen || MOVE.plot || DMOVE.id) && (c.wait = (c.wait || 0) + 0.5) < 45) UPG.cardIn = 0.5;
     else { UPG.card = null; upgradedCard(c.p, c.fresh); }
   }
@@ -7895,7 +7895,7 @@ function upgradeDone(now = false) {
 }
 // its card: the new look and what it brings; each new play thing, how the birds play with it; "Watch them play"
 function upgradedCard(p, fresh) {
-  if (!p.gc || gameUI.isOpen || MOVE.plot || DMOVE.id || SHOWDAY) return;
+  if (!p.gc || gameUI.isOpen || MOVE.plot || DMOVE.id || SHOWDAY || SHOW_LOADING) return;
   const kind = fresh.includes('swing') ? 'swing' : fresh.includes('xylo') ? 'xylo' : fresh.find(k => k !== 'ball') || null;
   const who = kind && !nightAt(p) ? playWho(p) : null;
   gameUI.upgradedCard(game.coop(p.gc.id), fresh, who ? () => watchPlay(p, fresh, kind) : null);
@@ -8631,7 +8631,7 @@ async function startShowDay(r, list) {
   const at = showSpot(), gb = game.bird(r.bird), real = allBirds.find(x => x.gid === r.bird);
   if (!at || !gb) { gameUI.showResults(list); return; }
   holdBird(null); henOff();
-  try { await loadShow(loadGLB, loadJSON); } catch (e) { gameUI.showResults(list); return; }
+  try { await showLoad(); } catch (e) { gameUI.showResults(list); return; }
   const f = gb.sex === 'h';
   SHOWDAY = new ShowDay({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: rng([...(r.id + r.bird)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7)), at, look: FARMER_LOOK,
     bird: { breed: baseBreed(gb.breed), kind: f ? 'hen' : 'rooster', colour: real ? real.colour : lineColour(gb.breed) }, place: r.place, champTier: r.id[0] !== 'v',
@@ -8672,7 +8672,7 @@ async function startBisDay(r) {
   const at = showSpot(), gb = game.bird(r.b), real = allBirds.find(x => x.gid === r.b);
   if (SHOWDAY || !at || !gb) { gameUI.bisResult(r); return; }
   holdBird(null); henOff();
-  try { await loadShow(loadGLB, loadJSON); } catch (e) { gameUI.bisResult(r); return; }
+  try { await showLoad(); } catch (e) { gameUI.bisResult(r); return; }
   if (SHOWDAY) return;
   const f = gb.sex === 'h';
   SHOWDAY = new ShowDay({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: rng([...(r.d + r.b)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 11)), at, look: FARMER_LOOK,
@@ -8695,7 +8695,7 @@ async function startFeteRace(id) {
   const at = showSpot(), gb = game.bird(id), real = allBirds.find(x => x.gid === id);
   if (!at || !gb) return false;
   holdBird(null); henOff();
-  try { await loadShow(loadGLB, loadJSON); } catch (e) { return false; }
+  try { await showLoad(); } catch (e) { return false; }
   if (SHOWDAY) return false;
   SHOWDAY = new FeteRace({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK,
     runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed), speed: game.raceSpeed(gb), ...game.raceCheer(gb) },
@@ -8722,7 +8722,7 @@ async function startTraining(id, laps = 3) {
   const at = tg ? true : showSpot(), gb = game.bird(id), real = allBirds.find(x => x.gid === id);
   if (!at || !gb) return false;
   holdBird(null); henOff();
-  if (!tg) { try { await loadShow(loadGLB, loadJSON); } catch (e) { return false; } }
+  if (!tg) { try { await showLoad(); } catch (e) { return false; } }
   if (SHOWDAY) return false;
   if (tg) tg.group.updateMatrixWorld(true);
   SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, ground: tg ? { group: tg.group, course: tg.group.userData.course } : null,
@@ -8741,6 +8741,10 @@ async function startTraining(id, laps = 3) {
 }
 // the training ground tapped (29 Nov 2026, Audrey: "the farmer can click on it and choose which chicken to train"): her
 // hens to pick from (gameui trainPickSheet), then as from her card; Move it from there too
+// the show field's models loading for a show, the hen race or a training run: counted, so the coop's new-look card waits
+// for it as for the show itself (the QA of 29 Nov 2026: it had popped up over the race, opening as the race loaded)
+var SHOW_LOADING = 0;      // (var: read by the frame loop, which may run before this line is reached)
+async function showLoad() { SHOW_LOADING++; try { await loadShow(loadGLB, loadJSON); } finally { SHOW_LOADING--; } }
 function trainPick() {
   if (SHOWDAY) return;
   holdBird(null); henOff();

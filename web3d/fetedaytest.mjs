@@ -51,6 +51,11 @@ ok('the card: "🎪 The fête is on!", "On the show field, till 6 pm.", the hen 
 await shot('2_card');
 const one = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), t2 = S.querySelector('[data-fd="bis"]'); t2.style.display = 'none'; const t1 = S.querySelector('[data-fd="race"]').getBoundingClientRect(), box = S.querySelector('.gfd-tiles').getBoundingClientRect(); t2.style.display = ''; return { gapL: Math.round(t1.left - box.left), gapR: Math.round(box.right - t1.right) }; });
 ok('a tile alone on the card: in the middle', Math.abs(one.gapL - one.gapR) <= 2 && one.gapL > 20, one);
+// (the QA of 29 Nov 2026) a coop's new look just before the race: its card waits till the race is over (it had popped up
+// over the race, opening while the race loaded)
+await close(); await p.evaluate(() => { window.__farm.game().data.coins += 5000; }); await p.evaluate(() => window.__farm.coopCard(0)); await run(0.3);
+const upOk = await p.evaluate(() => { const b = document.querySelector('.gsheet .gup .gbtn'); if (!b || b.disabled) return false; b.click(); return true; });
+await run(2.1); await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
 // the runner picker
 await p.evaluate(() => document.querySelector('[data-fdrace]').click()); await run(0.2);
 const pick = await p.evaluate(() => { const g = window.__farm.game(), S = document.querySelector('.gsheet:not([hidden])'), u = window.__farm.gameUI();
@@ -60,13 +65,14 @@ const pick = await p.evaluate(() => { const g = window.__farm.game(), S = docume
 ok('the runner picker: her hens only, the quickest first, each with her picture, her name and her pace', pick.kind === 'runner' && pick.ids.length >= 1 && pick.hens && pick.speeds.every((s, i) => i === 0 || s <= pick.speeds[i - 1]) && pick.names.length === pick.ids.length && pick.pace.every(x => /⚡/.test(x)), pick);
 await shot('3_pick');
 // the race
-const view0 = await p.evaluate(() => window.__farm.viewAt());
+let view0 = await p.evaluate(() => window.__farm.viewAt());
 const pays = await p.evaluate(() => [1, 2, 3, 4].map(n => window.__farm.game().racePay(n)));      // (at her level before the race)
 const coins0 = await p.evaluate(() => window.__farm.game().data.coins), id = pick.ids[0], name = await p.evaluate(id => window.__farm.game().bird(id).name, id);
 await p.evaluate(id => document.querySelector(`[data-pick="${id}"]`).click(), id); await run(0.2);
 const help = await p.evaluate(() => { const u = window.__farm.gameUI(), S = document.querySelector('.gsheet:not([hidden])'); return { kind: u.kind, rows: S ? S.querySelectorAll('.gfd-help').length : 0, t: S ? S.innerText.replace(/\s+/g, ' ') : '' }; });
 ok('her first race: "How the hen race works" first, three lines (the race, tap anywhere, the faster the better), Let\'s race!', help.kind === 'racehelp' && help.rows === 3 && (fr ? /Touchez l’écran n’importe où/ : /Tap anywhere on the screen/).test(help.t), help);
 await shot('4a_help');
+view0 = await p.evaluate(() => window.__farm.viewAt());      // (where it is as the race starts: the coop's new look had flown the view to it)
 await p.evaluate(() => document.querySelector('[data-racego]').click());
 await p.waitForFunction(() => { const s = window.__farm.showDay(); return s && s.cheer; }, null, { timeout: 60000 });
 await run(1.2);
@@ -88,6 +94,7 @@ for (let i = 0; i < 4; i++) { await p.touchscreen.tap(tapXY[0] + i * 3, tapXY[1]
 const spurt1 = await p.evaluate(() => { const s = window.__farm.showDay(); return { boost: s.hers.boost, x: s.runners.map(r => +r.b.root.position.x.toFixed(2)), hearts: document.querySelectorAll('.heart, .gheart').length }; });
 ok('a tap a spurt for hers', spurt1.boost > spurt0, { spurt0, spurt1 });
 await run(0.6); await shot('5_race');
+const upMid = await p.evaluate(() => window.__farm.gameUI().kind === 'upgraded');
 for (let k = 0; k < 60; k++) { const done = await p.evaluate(() => { const s = window.__farm.showDay(); return !s || window.__farm.gameUI().kind === 'feterace'; }); if (done) break; await p.touchscreen.tap(tapXY[0], tapXY[1]); await run(0.4); }
 const res = await p.evaluate(() => { const g = window.__farm.game(), u = window.__farm.gameUI(), S = document.querySelector('.gsheet:not([hidden])'), s = window.__farm.showDay();
   return { kind: u.kind, t: S ? S.innerText.replace(/\s+/g, ' ') : '', fd: g.data.fd, coins: g.data.coins, xp: g.data.xp, places: s && s.runners ? s.runners.map(r => r.place) : null, mine: s && s.hers ? s.hers.place : 0 }; });
@@ -95,8 +102,10 @@ const pay = res.fd && res.fd.race ? pays[res.fd.race.place - 1] : null;
 ok('over the line: her place, its medal and what it paid; saved', res.kind === 'feterace' && res.mine >= 1 && res.mine <= 4 && res.fd.race && res.fd.race.place === res.mine && res.fd.race && res.fd.race.b === id && /[🥇🥈🥉🎀]/u.test(res.t) && res.t.includes(name) && res.coins === coins0 + pay.coins && res.t.includes('+' + pay.coins.toLocaleString(fr ? 'fr-FR' : 'en-GB')), { res, pay, coins0 });
 await shot('6_result');
 await close(); await run(1);
-const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), v: window.__farm.viewAt() }));
-ok('closed: back to the farm, the view where it was', !back.sd && !back.body && JSON.stringify(back.v) === JSON.stringify(view0), { back, view0 });
+const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), v: window.__farm.viewAt(), kind: window.__farm.gameUI().kind }));
+ok('closed: back to the farm, the view where it was (or the coop\'s new-look card come, framing its coop)', !back.sd && !back.body && (JSON.stringify(back.v) === JSON.stringify(view0) || back.kind === 'upgraded'), { back, view0 });
+if (upOk) { await run(1); const k = await p.evaluate(() => window.__farm.gameUI().kind); ok('a coop\'s new look just before the race: its card not over the race, after it', !upMid && k === 'upgraded', { upMid, k }); await close(); await run(0.3); }
+else ok('a coop\'s new look just before the race (its button)', false, 'no upgrade button');
 await shot('7_back');
 // the card again: raced today; no second race
 await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
