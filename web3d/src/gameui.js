@@ -224,6 +224,7 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -831,6 +832,13 @@ export class GameUI {
   moveTop() { return this.mbar && !this.mbar.hidden ? this.mbar.offsetTop : innerHeight; }      // (where the bar starts: the farm above it)
 
   // a breed's picture (the Breed Book's: the trio, see-through), for a card's heading; its emoji if the picture won't load
+  // one hen alone (30 Nov 2026, Audrey: "a photo of the single chicken as it's 1 name"): book/hen/, drawn by bookpics.mjs HEN=1;
+  // the breed's pair if there's none
+  henPic(breed) {
+    const im = el('img', 'gbreed-i ghen-i'); im.alt = ''; im.decoding = 'async'; im.src = 'book/hen/' + breed + '.webp' + (this.o.bust || '');
+    im.addEventListener('error', () => im.replaceWith(this.breedPic(breed)), { once: true });
+    return im;
+  }
   breedPic(breed) {
     const g = this.g, im = el('img', 'gbreed-i'); im.alt = ''; im.decoding = 'async'; im.src = 'book/' + breed + '.webp' + (this.o.bust || '');
     im.addEventListener('error', () => im.replaceWith(el('span', 'gemoji', g.isDuck(breed) ? '🦆' : g.kindOf(breed) === 'pea' ? '🦚' : '🐔')), { once: true });
@@ -1338,7 +1346,7 @@ export class GameUI {
     for (const bd of list) {
       const t = el('div', 'gbk-tile'); t.dataset.runner = bd.id;
       const n = Math.max(1, Math.min(5, Math.round(1 + 4 * (g.raceSpeed(bd) - 0.42) / 0.36)));
-      t.append(this.breedPic(bd.breed), el('p', 'gbk-tn', bd.name), el('p', 'gnote gbk-tb gfd-pace', '⚡'.repeat(n)));
+      t.append(this.henPic(bd.breed), el('p', 'gbk-tn', bd.name), el('p', 'gnote gbk-tb gfd-pace', '⚡'.repeat(n)));      // (her own picture: one name, one hen)
       const go = el('button', 'gbtn gsmallbtn', this.t('fd_go_her')); go.type = 'button'; go.dataset.pick = bd.id; go.addEventListener('click', () => h.pick && h.pick(bd.id)); t.append(go);
       tiles.append(t);
     }
@@ -1351,20 +1359,23 @@ export class GameUI {
   trainPickSheet(h = {}) {
     const g = this.g, b = this.open('trainpick', '🏁 ' + this.t('tg_pick_t'));
     this.bird = null;
-    const list = g.raceHens().sort((x, y) => (g.canTrain(y) - g.canTrain(x)) || (g.fitness(y) - g.fitness(x))).slice(0, 6);
-    if (!list.some(x => g.canTrain(x))) b.append(el('p', 'gnote gfete-sub', this.t('tg_none', { level: this.t('trust_lv' + FETE.train.trust) })));
-    const tiles = el('div', 'gbk-tiles gtg-tiles');
+    // (30 Nov 2026, Audrey: "Why can I train only selected chickens?" (six were shown), her choice "All hens, small tiles", and
+    // "a photo of the single chicken as it's 1 name": every hen, those who can train today first, the fittest first; each a
+    // small tile with her own picture, her name and her fitness, the whole tile tapped to train her; one who can't today: why)
+    const list = g.raceHens().sort((x, y) => (g.canTrain(y) - g.canTrain(x)) || (g.fitness(y) - g.fitness(x)));
+    const top = el('div', 'gtg-top'); top.append(el('p', 'gnote gfete-sub', list.some(x => g.canTrain(x)) ? this.t('tg_tap') : this.t('tg_none', { level: this.t('trust_lv' + FETE.train.trust) }))); b.append(top);      // (Move beside it: room for a row more of hens)
+    const tiles = el('div', 'gtg-hens');
     for (const bd of list) {
-      const t = el('div', 'gbk-tile'); t.dataset.trainee = bd.id;
-      const n = Math.round(g.fitness(bd) / 20), bolts = el('p', 'gnote gbk-tb gtrain-fit'); for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
-      t.append(this.breedPic(bd.breed), el('p', 'gbk-tn', bd.name), bolts);
-      const left = g.trainLeft(bd);
-      if (g.canTrain(bd)) { const go = el('button', 'gbtn gsmallbtn', this.t('tr_btn')); go.type = 'button'; go.dataset.train = bd.id; go.setAttribute('aria-label', this.t('tr_btn') + ' · ' + bd.name + ' · ' + this.t(left === 1 ? 'tr_left1' : 'tr_left', { n: left })); go.addEventListener('click', () => h.train && h.train(bd.id)); t.append(go); }
-      else t.append(el('p', 'gnote gbk-tb', g.trustLevel(bd) < FETE.train.trust ? '🔒 ' + this.t('trust_lv' + FETE.train.trust) : '✓ ' + this.t('tr_done_s')));
+      const can = g.canTrain(bd), t = el(can ? 'button' : 'div', 'gtg-hen' + (can ? '' : ' gtg-off')); t.dataset.trainee = bd.id;
+      const info = el('span', 'gtg-i'), n = Math.round(g.fitness(bd) / 20), bolts = el('span', 'gtg-fit');
+      for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
+      info.append(el('span', 'gtg-n', bd.name), can ? bolts : el('span', 'gtg-why', g.trustLevel(bd) < FETE.train.trust ? '🔒 ' + this.t('trust_lv' + FETE.train.trust) : '✓ ' + this.t('tr_done_s')));
+      t.append(this.henPic(bd.breed), info);
+      if (can) { const left = g.trainLeft(bd); t.type = 'button'; t.dataset.train = bd.id; t.setAttribute('aria-label', this.t('tr_btn') + ' · ' + bd.name + ' · ' + this.t(left === 1 ? 'tr_left1' : 'tr_left', { n: left })); t.addEventListener('click', () => h.train && h.train(bd.id)); }
       tiles.append(t);
     }
     b.append(tiles);
-    if (h.move) { const mv = el('button', 'gbtn galt gsmallbtn gtg-move', this.t('dec_move')); mv.type = 'button'; mv.dataset.tgmove = '1'; mv.addEventListener('click', () => h.move()); b.append(mv); }
+    if (h.move) { const mv = el('button', 'gbtn galt gsmallbtn gtg-move', this.t('dec_move')); mv.type = 'button'; mv.dataset.tgmove = '1'; mv.addEventListener('click', () => h.move()); top.append(mv); }
   }
   // before her first race (29 Nov 2026, Audrey: "Before the first one the player plays, add a popup to explain"): what
   // happens and what to do, three lines with their pictures; Let's race! (h.go)

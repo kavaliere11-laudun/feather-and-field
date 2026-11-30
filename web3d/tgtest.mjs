@@ -81,9 +81,40 @@ await close(); await run(1);
 const back = await p.evaluate(() => ({ show: !!window.__farm.showDay(), cls: document.body.classList.contains('showday'), ground: !!window.__farm.deco.items().find(q => q.id === 'training_ground') }));
 ok('closed: back to the farm, the training ground still there', !back.show && !back.cls && back.ground, back);
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
-const again = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) [data-trainee]')].map(t => [t.dataset.trainee, !!t.querySelector('[data-train]'), t.innerText.replace(/\s+/g, ' ')]));
+const again = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) [data-trainee]')].map(t => [t.dataset.trainee, t.matches('[data-train]') || !!t.querySelector('[data-train]'), t.innerText.replace(/\s+/g, ' '), (t.querySelector('img') || {}).src || '']));      // (30 Nov 2026: the tile itself the button, her own picture)
 ok('the picker after: she\'s trained today (no button), the other can', again.length === 2 && again.some(x => x[0] === picks[0] && !x[1] && (fr ? /Entraînée/ : /Trained today/).test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
 await close();
+// (30 Nov 2026, Audrey: "a photo of the single chicken", "for how long is the training going on?", "When I train the chicken
+// jumps even when I don't tap this is not ok" (her choice "Runs round it, no ⚡"), "if the player decides to skip it the
+// chicken doesn't get the experience"): each tile her own hen's picture; the lap at the top; Skip: nothing counted, her laps
+// kept; her laps with no tap: round every hurdle, no jump, no ⚡
+ok('each tile: her own hen\'s picture (one hen)', again.every(x => /\/book\/hen\//.test(x[3])), again.map(x => x[3]));
+const other = again.find(x => x[0] !== picks[0])[0];
+const state2 = () => p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: g.fitness(b), left: g.trainLeft(b), xp: g.data.xp }; }, other);
+const before2 = await state2();
+await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2);
+await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 }); await run(3.5);
+const lapTip = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : ''; });
+ok('under way: which lap of three, at the top', (fr ? /Tour 1 sur 3/ : /Lap 1 of 3/).test(lapTip), lapTip);
+await p.evaluate(() => document.querySelector('.gskip').click()); await run(4);
+const sk = await state2(), skHint = await p.evaluate(() => (window.__hints || []).slice(-3).join(' | ')), skOpen = await p.evaluate(() => ({ show: !!window.__farm.showDay(), kind: window.__farm.gameUI().kind }));
+ok('Skip: back on the farm, nothing counted (no ⚡, no XP), her laps kept, said', !skOpen.show && skOpen.kind !== 'trainres' && sk.fit === before2.fit && sk.left === 3 && sk.xp === before2.xp && (fr ? /pas de ⚡/ : /no ⚡/).test(skHint), { before2, sk, skHint, skOpen });
+await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2);
+await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 });
+const rnd = { off: 0, air: 0, laps: 0 };
+for (let i = 0; i < 4000; i++) {
+  const st = await p.evaluate(() => { const S = window.__farm.showDay(); return S && S.tap ? { ph: S.phase, off: S.off, air: !!S.air, lap: S.lapNow() } : null; });
+  if (!st || st.ph === 'end') break;
+  rnd.off = Math.max(rnd.off, st.off); if (st.air) rnd.air++; rnd.laps = Math.max(rnd.laps, st.lap);
+  if (rnd.off > 0.3 && !rnd.shot) { rnd.shot = true; await shot('6_round'); }
+  await run(0.1);
+}
+for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
+const nt = await sheet(), ntS = await state2();
+ok('no tap at all: round every hurdle (out to its end, never in the air), 0 clean jumps of 12, no ⚡ for her, her laps done', rnd.off > 0.35 && rnd.air === 0 && rnd.laps === 3 && nt && nt.kind === 'trainres' && (fr ? /0 saut net sur 12|0 sauts nets sur 12/ : /0 clean jumps of 12/).test(nt.t) && ntS.fit === before2.fit && ntS.left === 0, { rnd, nt, ntS });
+await close(); await run(1);
 // save checks
 const chk = await p.evaluate(() => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), tg = o => (o.decor || []).some(x => x.id === 'training_ground');
   const lo = JSON.parse(JSON.stringify(d)); lo.xp = f.xpFor(2) + 1; return { good: tg(f.check(d)), level2: tg(f.check(lo)) }; });

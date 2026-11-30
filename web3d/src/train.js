@@ -7,6 +7,9 @@
 // hurdle a ring closes round it (main.js draws it from cue): a tap while it's green and she jumps clean, high, a flap of
 // joy; too early or too late and she scrambles over (never hurt: a kind game). Her laps for today, then main.js has her
 // clean jumps (onEnd); game.js trainDone keeps them as her race fitness. Nothing here is saved.
+// (30 Nov 2026, Audrey: "When I train the chicken jumps even when I don't tap this is not ok"; her choice "Runs round it, no ⚡":
+// no tap, no jump: she slows, steps out round the end of the hurdle and back onto the line, and it counts for nothing; and "if the
+// player decides to skip it the chicken doesn't get the experience": Skip ends it with nothing counted, her laps kept for later)
 import * as THREE from 'three';
 import { ShowGround } from './showground.js';
 import { Farmer } from './farmer.js';
@@ -84,17 +87,24 @@ export class TrainRun {
     if (G.farm) { this.farmer.pos.set(S.cx, 0, S.cz); this.farmer.root.rotation.y = 1.2; }      // (on the farm: in the middle of the oval, turning to watch her go round)
     else { const p = K.at(0.02); this.farmer.pos.set(p.x + p.n[0] * 0.8, 0, p.z + p.n[1] * 0.8); this.farmer.root.rotation.y = -1.2; }      // (by the start line, outside the oval: clear of every hurdle)
     this.laps = Math.max(1, Math.min(3, ctx.laps || 1));
-    this.s = K.sOf(0.02); this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.said = {}; this.done = false;
+    this.s = K.sOf(0.02); this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0; this.said = {}; this.done = false;
     this.update(0);
   }
   // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each hurdle in a jump (clean: high and
   // long, a flap; scrambled: lower, a flurry)
   step(dt) {
     const b = this.hen, o = { walking: false, peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0 };
-    if (this.phase === 'run') this.s += TRAIN.speed * dt;
-    const u = this.K.uAt(this.s), p = this.K.at(u); let y = 0.015;
+    const R = this.round, slow = R && this.s < R.sC + 0.3 ? 0.5 : 1;      // (going round a hurdle: slower, out to its end and back)
+    if (this.phase === 'run') this.s += TRAIN.speed * slow * dt;
+    const u = this.K.uAt(this.s), p = this.K.at(u); let y = 0.015, turn = 0;
     if (this.air) { const k = (this.s - this.air.s0) / this.air.len; if (k >= 1) this.air = null; else { y += Math.sin(Math.PI * k) * this.air.h; o.flap = 1; } }
-    b.root.position.set(p.x, y, p.z); b.root.rotation.y = p.yaw;
+    if (R) {
+      const want = this.s < R.sC + 0.3 ? 0.42 : 0, was = this.off, step = 0.75 * dt;
+      this.off = want > was ? Math.min(want, was + step) : Math.max(want, was - step);
+      turn = Math.atan2(this.off - was, Math.max(1e-4, TRAIN.speed * slow * dt)) * 0.8;
+      if (!want && this.off <= 0) this.round = null;
+    }
+    b.root.position.set(p.x + p.n[0] * this.off, y, p.z + p.n[1] * this.off); b.root.rotation.y = p.yaw - turn;
     o.walking = this.phase === 'run' && !this.air;
     return o;
   }
@@ -116,20 +126,21 @@ export class TrainRun {
       if (to <= T.cue * T.speed && !this.cue) this.cue = { i: this.next % 4, at: H.at, k: 0, tapped: false, clean: false };
       if (this.cue) {
         this.cue.k = 1 - to / (T.cue * T.speed);
-        if (to <= 0 || (this.cue.tapped && this.cue.k >= T.green[0] - 0.02)) {      // (she's there: over it)
-          const clean = this.cue.tapped && this.cue.clean; this.jumps.push(clean);
-          this.air = { s0: this.s, len: clean ? 0.66 : 0.46, h: clean ? H.h + 0.26 : H.h + 0.05 };
+        if (to <= 0 || (this.cue.tapped && this.cue.k >= T.green[0] - 0.02)) {      // (she's there: over it if you tapped, else round it)
+          const clean = this.cue.tapped && this.cue.clean; this.jumps.push(clean ? 'c' : this.cue.tapped ? 's' : 'm');
+          if (this.cue.tapped) this.air = { s0: this.s, len: clean ? 0.66 : 0.46, h: clean ? H.h + 0.26 : H.h + 0.05 };
+          else this.round = { sC: hs };
           if (clean && ctx.hearts) ctx.hearts(this.G.world(H.at[0], 0.55, H.at[1]));
           say(clean ? null : null); this.cue = null; this.next++;
           if (this.next % 4 === 0) this.lap++;
         }
       }
       // (her last hurdle cleared: on to the start line, then done)
-      if (this.lap >= this.laps && !this.air && this.s >= this.laps * this.K.LEN + this.K.sOf(0.02)) { this.phase = 'end'; this.endAt = this.t; say(this.jumps.filter(Boolean).length >= this.jumps.length * 0.75 ? 'great' : 'good'); }
+      if (this.lap >= this.laps && !this.air && !this.round && this.s >= this.laps * this.K.LEN + this.K.sOf(0.02)) { this.phase = 'end'; this.endAt = this.t; say(this.count().clean >= this.jumps.length * 0.75 ? 'great' : 'good'); }
       fw = { pose: 'wave', face: 'happy', props: {}, anim: (Q, F, tt) => { Q.shR[0] += 6 * Math.sin(tt * 4); } };
     } else if (this.phase === 'end') {
       fw = { pose: 'clap', face: 'happy', props: {} };
-      if (this.t - this.endAt > T.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd({ clean: this.jumps.filter(Boolean).length, jumps: this.jumps.length }); }
+      if (this.t - this.endAt > T.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(this.skipped ? { skipped: true } : { ...this.count(), jumps: this.jumps.length }); }
     }
     // the farmer turns to follow her round
     const hp = this.hen.root.position, fp = this.farmer.pos, want = Math.atan2(hp.x - fp.x, hp.z - fp.z);
@@ -137,7 +148,12 @@ export class TrainRun {
     if (this.flag) this.flag.rotation.y = 0.3 + Math.sin(this.t * 3) * 0.15;
     this.farmer.want = fw; this.farmer.update(dt > 0 ? dt : 1);
   }
-  skip() { if (this.done || this.ended) return; while (this.lap < this.laps) { this.jumps.push(false); this.next++; if (this.next % 4 === 0) this.lap++; } this.cue = null; this.air = null; this.phase = 'end'; this.endAt = this.t - TRAIN.after; this.update(0.01); }
+  // which lap she's on (1 to laps), from where she is: for the line at the top (30 Nov 2026, Audrey: "for how long is the training going on?")
+  lapNow() { return Math.max(1, Math.min(this.laps, 1 + Math.floor((this.s - this.K.sOf(0.02)) / this.K.LEN))); }
+  // her jumps so far: clean, scrambled (tapped off the green), missed (no tap: round it)
+  count() { const J = this.jumps; return { clean: J.filter(j => j === 'c').length, scrambled: J.filter(j => j === 's').length, missed: J.filter(j => j === 'm').length }; }
+  // Skip: over at once, nothing counted (main.js: no fitness, no XP, her laps kept)
+  skip() { if (this.done || this.ended) return; this.skipped = true; this.cue = null; this.air = null; this.round = null; this.off = 0; this.phase = 'end'; this.endAt = this.t - TRAIN.after; this.update(0.01); }
   // (the mock-up: her at a hurdle in the air, the ring on the next one)
   pose(i, k, air) { const H = this.hurdles[i]; this.phase = 'run'; this.s = air ? H.s + 0.06 : H.s - 0.2 - (1 - k) * TRAIN.cue * TRAIN.speed; this.next = i; this.cue = { i, at: H.at, k, tapped: false, clean: false }; if (air) { this.air = { s0: H.s - 0.27, len: 0.66, h: H.h + 0.26 }; this.cue = null; } }
   centre() { return this.G.world(this.S.cx, 0, this.S.cz); }

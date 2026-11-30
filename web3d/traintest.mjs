@@ -46,7 +46,7 @@ ok('Friendly: her fitness (no bolts yet), "3 laps left today", Train her', c && 
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtrain').scrollIntoView({ block: 'center' })); await shot('1_card');
 await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2);
 s = await sheet();
-ok('her first session: "How training works" first (three lines), then Let\'s train!', s && s.kind === 'trainhelp' && (fr ? /cercle se resserre/ : /a ring closes round it/).test(s.t), s);
+ok('her first session: "How training works" first (three lines), then Let\'s train!', s && s.kind === 'trainhelp' && (fr ? /cercle se resserre/ : /ring closes round/).test(s.t), s);
 await shot('2_help');
 await p.evaluate(() => document.querySelector('[data-traingo]').click());
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 });

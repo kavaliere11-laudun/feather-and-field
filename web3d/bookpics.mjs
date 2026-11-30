@@ -12,7 +12,10 @@
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import { mkdirSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-const OUT = process.argv[2] || fileURLToPath(new URL('./book/', import.meta.url));
+// (30 Nov 2026, Audrey of the training picker: "This needs to be a photo of the single chicken as it's 1 name"): HEN=1, the hen
+// alone, a three-quarter view, into book/hen/ (where one bird is named: the training ground's picker, the runner card)
+const HEN = process.env.HEN === '1';
+const OUT = process.argv[2] || fileURLToPath(new URL(HEN ? './book/hen/' : './book/', import.meta.url));
 const SIZE = +(process.env.SIZE || 320), PREVIEW = process.env.PREVIEW || '';
 const BREEDS = (process.env.ONLY || 'rir,orp,sil,leg,bra,sil_black,sil_buff,sil_blue,sil_partridge,sil_grey,pol,aya').split(',');
 // the pair's places on the line-up's ground (metres; +z towards the camera), which way each faces (0: at the camera; less:
@@ -45,15 +48,15 @@ for (const breed of BREEDS) {
       x.posterPose = A => Object.assign(A, { walk: 0, peck: 0, sit: 0, kick: 0, flap: 0, crow: 0, ruffle: 0, hopT: -1, wag: 0, turn: 0, sing: 0, cluck: 0, kawk: 0,
         brood: 0, duck: 0, stretch: 0, sleep: 0, proud: s.proud || 0, lookYaw: s.look, lookTilt: s.tilt, ...(s.fan !== undefined ? { fan: s.fan, hang: 0, bend: 0 } : {}) });
     };
-    for (const x of line) x.root.visible = x === hen || x === roo;
+    for (const x of line) x.root.visible = x === hen || (!S.henOnly && x === roo);
     stand(hen, S.hen); stand(roo, S.roo);
     const frame = duck ? DL.group : hen.plot.frame; frame.updateMatrixWorld(true);
     const at = frame.localToWorld(new T.Vector3(...S.cam.at));
     f.view.min = 0.2; f.lookAt(at.x, at.z, 0.5);              // (the finest fur, the full models)
     f.step(1 / 30, 45); f.draw();
-    if (!duck) for (const x of [hen, roo]) { x.root.position.set(x === hen ? S.hen.x : S.roo.x, 0.015, x === hen ? S.hen.z : S.roo.z); x.root.rotation.y = x === hen ? S.hen.yaw : S.roo.yaw; }
+    if (!duck) for (const x of S.henOnly ? [hen] : [hen, roo]) { x.root.position.set(x === hen ? S.hen.x : S.roo.x, 0.015, x === hen ? S.hen.z : S.roo.z); x.root.rotation.y = x === hen ? S.hen.yaw : S.roo.yaw; }
     f.step(1 / 30, 2); f.draw();
-    const keep = new Set(); for (const x of [hen, roo]) x.root.traverse(o => keep.add(o));
+    const keep = new Set(); for (const x of S.henOnly ? [hen] : [hen, roo]) x.root.traverse(o => keep.add(o));
     const blobs = o => o.isInstancedMesh && o.geometry && o.geometry.type === 'CircleGeometry' && o.material && o.material.map;     // (the birds' soft shadows)
     const hidden = [];
     f.scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible && !keep.has(o) && !blobs(o)) { o.visible = false; hidden.push(o); } });
@@ -95,7 +98,8 @@ for (const breed of BREEDS) {
       if (dark) { gr.addColorStop(0, '#f8f9f3'); gr.addColorStop(1, '#e4e9db'); } else { gr.addColorStop(0, '#fffbea'); gr.addColorStop(0.4, '#f6f1dc'); gr.addColorStop(1, '#dbe7c6'); }
       q.fillStyle = gr; q.fillRect(0, 0, SIZE, SIZE); if (dark) q.filter = 'brightness(0) opacity(0.4)'; q.drawImage(o, 0, 0); return c.toDataURL('image/png'); };
     return { names: [hen.name, roo.name], crop: [sx, sy, side, W, H], webp: o.toDataURL('image/webp', 0.9), found: prev(false), not: prev(true) };
-  }, [breed, { ...STAGE, hen: { ...STAGE.hen, ...(APART[breed.slice(0, 3)] || {}).hen }, roo: { ...STAGE.roo, ...(APART[breed.slice(0, 3)] || {}).roo }, cam: (APART[breed.slice(0, 3)] || {}).cam || STAGE.cam }, SIZE]);
+  }, [breed, HEN ? { ...STAGE, henOnly: true, hen: { x: 0, z: 0, yaw: -1.25, look: 0.45, tilt: 0.04 }, roo: { ...STAGE.roo, x: 3, z: -3 }, cam: { ...STAGE.cam, at: [0, 0.2, 0] }, margin: 0.06 }
+    : { ...STAGE, hen: { ...STAGE.hen, ...(APART[breed.slice(0, 3)] || {}).hen }, roo: { ...STAGE.roo, ...(APART[breed.slice(0, 3)] || {}).roo }, cam: (APART[breed.slice(0, 3)] || {}).cam || STAGE.cam }, SIZE]);
   const buf = Buffer.from(res.webp.split(',')[1], 'base64');
   writeFileSync(OUT + '/' + breed + '.webp', buf);
   if (PREVIEW) { writeFileSync(PREVIEW + '/' + breed + '.png', Buffer.from(res.found.split(',')[1], 'base64')); writeFileSync(PREVIEW + '/' + breed + '_no.png', Buffer.from(res.not.split(',')[1], 'base64')); }

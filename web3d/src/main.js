@@ -8728,7 +8728,8 @@ async function startTraining(id, laps = 3) {
   SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, ground: tg ? { group: tg.group, course: tg.group.userData.course } : null,
     runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) },
     title: game.t('tr_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => k && hint(game.t('tr_' + k, { name: gb.name })),
-    onEnd: r => { const R = game.trainDone(id, laps, r.clean); gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}) }); } });
+    onEnd: r => { if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }      // (skipped: nothing counted, her laps kept; 30 Nov 2026)
+      const R = game.trainDone(id, laps, r.clean, r.scrambled); gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}) }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   if (!tg) woodsAside(at, 14, 9); document.body.classList.add('showday');
@@ -8775,7 +8776,7 @@ function raceTag() {
   const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
   // (and what to do, steady at the top while it runs: get ready, then tap anywhere for her)
   const T = RACE_TIP || (RACE_TIP = (() => { const e = document.createElement('div'); e.className = 'grace-tip'; e.hidden = true; document.body.append(e); return e; })());
-  const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? game.t('tr_tip_go') : '')      // (the training ground: what to do)
+  const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t('tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
     : !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
   if (T.textContent !== tip) T.textContent = tip; T.hidden = !tip;
   if (!u || gameUI.isOpen) { B.hidden = true; return; }
