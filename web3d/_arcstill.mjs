@@ -67,5 +67,9 @@ await hold(1); await p.screenshot({ path: `${OUT}/s2_duck.png` });
 // a big jump over two bales, a golden egg up high
 await stage({ things: [['bales2', -1.42], ['branch', 1.2], ['ball', 2.7]], egg: -1.5, air: true, y: 0.5, vy: 0.4, corn0: 31 });
 await hold(1); await p.screenshot({ path: `${OUT}/s3_big.png` });
+// the run picker's tile: a hop over a bale, nothing said, the farmer out of the picture
+await stage({ things: [['bale', -1.45], ['log', 0.6], ['bucket', 1.9]], corn: [[-1.75, 4, 0.1, 0.38]], air: true, y: 0.3, vy: 0.6 });
+await p.evaluate(() => { const S = window.__farm.showDay(); S.farmer.pos.x = -9; const h = document.getElementById('hint'); if (h) h.style.visibility = 'hidden'; });
+await hold(1); await p.screenshot({ path: `${OUT}/tile.png`, clip: { x: 90, y: 48, width: 560, height: 350 } });
 console.log('errors', JSON.stringify(errs));
 await b.close();
