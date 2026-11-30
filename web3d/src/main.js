@@ -11568,7 +11568,7 @@ function payEnd() { if (hintEl.textContent === game.t('pay_busy')) { hintLeft = 
 function hintNext(t, ok) { if (hintLeft > 0 || (SHOWDAY && SHOWDAY.arcade)) HINT_NEXT.push(ok ? { t, ok } : t); else if (!ok || ok()) hint(t); }      // (during the arcade run the farm's news waits: 30 Nov 2026)
 function tickHint(dt) {
   if (!(hintLeft > 0 && (hintLeft -= dt) <= 0)) return;
-  while (HINT_NEXT.length) { const n = HINT_NEXT.shift(); if (typeof n === 'string') { hint(n); return; } if (n.ok()) { hint(n.t); return; } }
+  if (!(SHOWDAY && SHOWDAY.arcade)) while (HINT_NEXT.length) { const n = HINT_NEXT.shift(); if (typeof n === 'string') { hint(n); return; } if (n.ok()) { hint(n.t); return; } }      // (the arcade run on: what's waiting waits till it's over: endShowDay)
   hintEl.classList.remove('on');
 }
 // jobs just done (game.js job): said after what was done, the clipboard's number up
