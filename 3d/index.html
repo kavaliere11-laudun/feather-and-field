@@ -418,7 +418,16 @@
   button.grun:active { transform: scale(0.97); border-color: #d9473a; } button.grun:focus-visible { outline: 3px solid #2f7d4f; outline-offset: 1px; }
   .grun-pw { position: relative; display: block; } .grun-pic { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #dfe9c9; }
   .grun-lv { position: absolute; left: 6px; top: 6px; padding: 2px 8px; border-radius: 999px; font: 700 12px/1.3 var(--body, Nunito), sans-serif; color: #fff; }
-  .grun-arcadetag { background: #7a4fc4; } .gtrain-score { font: 700 15px/1.3 var(--display, Fredoka), sans-serif; color: #2f3b25; margin: 0 0 4px; }
+  .grun-arcadetag { background: #7a4fc4; }
+  /* the arcade run's ten levels (30 Nov 2026): five a row, the number, the stars, her best or the target; locked ones quiet */
+  .garc-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 4px; }
+  .garc { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px 7px; border-radius: 14px; background: #fffaf0; border: 2px solid #efe4c8; font: inherit; color: inherit; cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  button.garc:active { transform: scale(0.97); border-color: #7a4fc4; } button.garc:focus-visible { outline: 3px solid #2f7d4f; outline-offset: 1px; }
+  .garc-n { font: 700 24px/1.05 var(--display, Fredoka), sans-serif; color: #5a3698; } .garc-st { font-size: 15px; letter-spacing: 1px; color: #e0a91c; line-height: 1.2; }
+  .garc-b { font-size: 12px; color: #6c745f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .garc-off { cursor: default; background: #f3efe5; border-color: transparent; } .garc-off .garc-n { color: #a9a39a; }
+  .garc-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 4px; }
+  .garc-stars { font-size: 26px; letter-spacing: 3px; color: #e0a91c; line-height: 1.1; } .garc-line { margin: 0; } .gtrain-score { font: 700 15px/1.3 var(--display, Fredoka), sans-serif; color: #2f3b25; margin: 0 0 4px; }
   .grun-easy { background: #3f8f4e; } .grun-medium { background: #d08a1e; } .grun-hard { background: #c4473a; }
   .grun-i { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px 7px; min-width: 0; }
   .grun-n { font: 700 14.5px/1.2 var(--display, Fredoka), sans-serif; color: #2f3b25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }      /* (two lines for the longer names: Corrida de obstáculos) */
@@ -1178,6 +1187,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796051121"></script>
+<script src="app.js?v=1796073449"></script>
 </body>
 </html>
