@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { BED_CROPS, GREENHOUSE, FETE, FORM, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BED_CROPS, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -150,7 +150,10 @@ export class GameUI {
     const head = el('div', 'gsheet-head');
     this.title = el('h2'); this.x = el('button', 'gicon gx'); this.x.type = 'button';
     this.x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    head.append(this.title, this.x);
+    this.bk = el('button', 'gicon gx gbackbtn'); this.bk.type = 'button'; this.bk.hidden = true;      // (back to the card before: 30 Nov 2026, Audrey: "We need a return button here")
+    this.bk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+    this.bk.addEventListener('click', () => { const f = this.bkFn; if (f) f(); });
+    head.append(this.bk, this.title, this.x);
     this.body = el('div', 'gsheet-body');
     this.sheet.append(head, this.body);
     // (more below to scroll to: a soft fade over the last words, gone once at the bottom)
@@ -218,18 +221,20 @@ export class GameUI {
   open(kind, title, modal = false) {
     this.dropPreview();
     if (this.twoResolve && kind !== 'twofarms') { const r = this.twoResolve; this.twoResolve = null; r(null); }      // (the two farms' choice not made: asked again later)
-    this.kind = kind; this.title.textContent = title; this.body.replaceChildren(); this.openedAt = performance.now();      // (a click begun before this card was drawn isn't for it)
+    this.kind = kind; this.title.textContent = title; this.body.replaceChildren(); this.openedAt = performance.now(); this.bk.hidden = true; this.bkFn = null;      // (a click begun before this card was drawn isn't for it)
     this.x.hidden = modal; this.dim.hidden = !modal; this.sheet.hidden = false; document.body.classList.add('gopen');
     this.sheet.classList.toggle('gbird', kind === 'bird'); document.body.classList.toggle('gbirdopen', kind === 'bird');      // (a bird's card: beside her, not over her: index.html, 13 Nov 2026)
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'sunenter' || kind === 'feteday');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
     return this.body;
   }
+  // a back button at the card's top left, to the card before (fn)
+  backTo(fn) { if (!fn) return; this.bkFn = fn; this.bk.hidden = false; this.bk.setAttribute('aria-label', this.t('go_back')); }
   close() {
     if (this.sheet.hidden) return;
     this.dropPreview();
@@ -506,6 +511,7 @@ export class GameUI {
       P.train.append(rc);
     }
     // shows: her rosettes (by show and place), a champion, the show she's entered in
+    if (b.crowns && P.shows) P.shows.append(el('p', 'gtext gfd-sash', this.t('sg_crowns', { n: b.crowns })));      // (her champion's sash from the Sunday games: 30 Nov 2026)
     { const sc = P.shows, ros = g.rosettesOf(b), ent = g.showOf(b.id);
       if (ros.some(n => n > 0)) {
         SHOW_TIERS.forEach((tier, ti) => {
@@ -1306,19 +1312,25 @@ export class GameUI {
   feteDayCard(h = {}) {
     const g = this.g, b = this.open('feteday', '🎪 ' + this.t('fd_title')), F = g.fd(), MEDAL = ['🥇', '🥈', '🥉', '🎀'];
     this.bird = null;
-    b.append(el('p', 'gtext gfete-sub', this.t('fd_sub')));
-    const tiles = el('div', 'gbk-tiles gfd-tiles'), t1 = el('div', 'gbk-tile gfd-tile'); t1.dataset.fd = 'race';
-    const e1 = el('div', 'gfd-e', F.race ? MEDAL[F.race.place - 1] : '🏁');
-    t1.append(e1, el('p', 'gbk-tn', this.t('fd_race')));
-    if (F.race) { const bd = g.bird(F.race.b); t1.append(el('p', 'gnote gbk-tb', this.t('fd_raced', { medal: MEDAL[F.race.place - 1], name: bd ? bd.name : '' }))); }
-    else {
-      t1.append(el('p', 'gnote gbk-tb', this.t('fd_race_l')));
-      if (h.race) { const go = el('button', 'gbtn gsmallbtn', this.t('fd_race_go')); go.type = 'button'; go.dataset.fdrace = '1'; go.addEventListener('click', () => h.race()); t1.append(go); }
+    b.append(el('p', 'gtext gfete-sub', this.t('sg_sub_day')));
+    // the Sunday games (30 Nov 2026, as drawn): the race, the obstacle course, the track dash, each its picture, her hens in it today
+    // (name, class, medal and score) and + Enter a hen (h.enter(game)); then Best in show; the two bonuses under them
+    const tiles = el('div', 'gsg-tiles'), S = g.sun(), PIC = { race: 'race', course: 'agility', dash: 'arcade' }, IC = { race: '🏃', course: '🚧', dash: '🕹️' };
+    for (const k of SUNDAY.games) {
+      const t = el('div', 'gsg-tile'); t.dataset.sg = k;
+      const im = el('img', 'gsg-pic'); im.decoding = 'async'; im.src = 'runs/' + PIC[k] + '.webp' + (this.o.bust || ''); im.alt = ''; t.append(im, el('p', 'gsg-n', IC[k] + ' ' + this.t('sg_' + k)));
+      const ents = S[k].filter(e => g.bird(e.b)); if (ents.length > 2) t.querySelector('.gsg-n').append(el('span', 'gsg-more', ' +' + (ents.length - 2)));      // (the last two; how many more before them, by the game's name)
+      for (const e of ents.slice(-2)) { const bd = g.bird(e.b); if (!bd) continue; const r = el('div', 'gsg-ent'); r.append(el('span', 'gsg-en', bd.name), el('span', 'gsg-cls gsg-k' + e.c, this.t('tier_' + e.c)), el('span', 'gsg-sc', (MEDAL[e.pl - 1] || '') + ' ' + e.s)); t.append(r); }
+      if (h.enter) { const go = el('button', 'gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); t.append(go); }
+      tiles.append(t);
     }
-    tiles.append(t1);
+    const bon = el('div', 'gsg-bonus');
+    for (const [k, won] of [['crown', !!S.tc], ['sweep', !!S.cs]]) { const c = el('div', 'gsg-bo' + (won ? ' won' : '')); c.append(el('span', 'gsg-boi', k === 'crown' ? '🏆' : '🎪'), el('span', '', ''));
+      c.lastChild.append(el('b', '', this.t('sg_' + k + '_t')), ' · ' + this.t(won ? 'sg_' + k + '_got' : 'sg_' + k + '_l')); bon.append(c); }
+    const tiles2 = tiles;      // (Best in show: the fourth tile, beside the games)
     // Best in show (as drawn): "Judged at 4 pm", "Enter <her best bird>" (h.bis); entered: who, and when; judged: her medal
     // and place; past 4 and not entered: next Sunday
-    const t2 = el('div', 'gbk-tile gfd-tile'), bz = F.bis, bd2 = bz && g.bird(bz.b), best = !bz && g.bisOpen() ? g.bisBirds()[0] : null, BM = ['🏆', '🥈', '🥉', '🎗️'];
+    const t2 = el('div', 'gsg-tile gsg-bistile'), bz = F.bis, bd2 = bz && g.bird(bz.b), best = !bz && g.bisOpen() ? g.bisBirds()[0] : null, BM = ['🏆', '🥈', '🥉', '🎗️'];
     t2.dataset.fd = 'bis';
     t2.append(el('div', 'gfd-e', bz && bz.p ? BM[bz.p - 1] : '🏆'), el('p', 'gbk-tn', this.t('fd_bis')));
     if (bz && bz.p && bd2) t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_' + bz.p, { name: bd2.name })));
@@ -1327,8 +1339,65 @@ export class GameUI {
       t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_l')));
       if (h.bis) { const go = el('button', 'gbtn gsmallbtn', this.t('fd_bis_go', { name: best.name })); go.type = 'button'; go.dataset.fdbis = best.id; go.addEventListener('click', () => h.bis(best.id)); t2.append(go); }
     } else t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_late')));
-    tiles.append(t2);
-    b.append(tiles);
+    tiles2.append(t2);
+    b.append(tiles, bon);
+  }
+  // who's going in a Sunday game (30 Nov 2026, as drawn): her hens (Friendly or more; the best form first; one already in it: ✓),
+  // each with her form; the three classes (Village free; County and National their fee, their ⚡ and love, the first's prize, the
+  // rivals' usual score; one she can't go in: why); Enter her (h.go(id, cls))
+  sunEnterSheet(game, h = {}) {
+    const g = this.g, IC = { race: '🏃', course: '🚧', dash: '🕹️' }, b = this.open('sunenter', IC[game] + ' ' + this.t('sg_' + game) + ' · ' + this.t('sg_who'));
+    this.bird = null;
+    this.backTo(h.back);
+    const hens = g.sunHens().sort((x, y) => g.sunEntered(x.id, game) - g.sunEntered(y.id, game)).slice(0, 6);
+    if (!hens.length) { b.append(el('p', 'gtext gcenter', this.t('sg_none'))); return; }
+    b.append(el('p', 'gnote gfete-sub', this.t('sg_mix')));
+    const wrap = el('div', 'gsg-in'), left = el('div', 'gsg-hens'), right = el('div', 'gsg-cls-l');
+    let pick = hens.find(x => !g.sunEntered(x.id, game)) || null, cls = 'v';
+    const bolts = f => '⚡'.repeat(Math.round(f / 20)), LOVE = ['', 'trust_lv1', 'trust_lv2', 'trust_lv3'];
+    const draw = () => {
+      for (const t of left.children) t.classList.toggle('on', !!pick && t.dataset.sghen === pick.id);
+      right.textContent = '';
+      for (const c of SUNDAY.classes) {
+        const C = SUNDAY.cls[c], why = pick ? g.sunWhy(pick, game, c) : 'no', row = el(why ? 'div' : 'button', 'gsg-c' + (cls === c && !why ? ' on' : '') + (why ? ' off' : '')); row.dataset.sgcls = c;
+        const P = g.sunPay(c, 1);
+        row.append(el('span', 'gsg-cls gsg-k' + c, this.t('tier_' + c)), el('span', 'gsg-ct', C.fee ? this.t('sg_fee', { c: C.fee.toLocaleString(g.locale()) }) : this.t('sg_free')), el('span', 'gsg-cp', this.t('sg_first', { c: P.coins.toLocaleString(g.locale()) })));
+        const need = c === 'v' ? this.t('sg_riv', { n: C.mean }) : this.t('sg_riv', { n: C.mean }) + ' · ' + this.t('sg_need', { b: bolts(C.fit), love: this.t(LOVE[C.trust]) });
+        row.append(el('span', 'gsg-cd', (why === 'fit' || why === 'love' ? '🔒 ' : '') + need + (why && !['no', 'done', 'fit', 'love'].includes(why) ? ' · ' + this.t('sg_why_' + why) : '')));      // (shut for her: a padlock; no coins, or not the day: said)
+        if (!why) { row.type = 'button'; row.addEventListener('click', () => { cls = c; draw(); }); }
+        right.append(row);
+      }
+      if (pick && g.sunWhy(pick, game, cls)) cls = SUNDAY.classes.find(c => !g.sunWhy(pick, game, c)) || cls;
+      for (const r of right.querySelectorAll('[data-sgcls]')) r.classList.toggle('on', r.dataset.sgcls === cls && !g.sunWhy(pick, game, cls));
+      const can = pick && !g.sunWhy(pick, game, cls), go = el('button', 'gbtn gsg-go', can ? this.t('sg_go', { name: pick.name, cls: this.t('tier_' + cls) }) : this.t(pick && g.sunEntered(pick.id, game) ? 'sg_in' : 'sg_pick'));
+      go.type = 'button'; go.dataset.sggo = '1'; if (can) go.addEventListener('click', () => h.go && h.go(pick.id, cls)); else go.disabled = true;
+      right.append(go);
+    };
+    for (const bd of hens) {
+      const inIt = g.sunEntered(bd.id, game), t = el(inIt ? 'div' : 'button', 'gsg-hen' + (inIt ? ' off' : '')); t.dataset.sghen = bd.id;
+      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), this.formEl(bd));
+      t.append(this.henPic(bd.breed), info);
+      if (!inIt) { t.type = 'button'; t.addEventListener('click', () => { pick = bd; cls = 'v'; draw(); }); }
+      left.append(t);
+    }
+    wrap.append(left, right); b.append(wrap);
+    draw();
+  }
+  // a Sunday game's result (as drawn): the game and class, her score out of 100 (her play, her form), her medal and pay; the four
+  // in order (the village's three with their owners, hers); the Triple crown or the Clean sweep if they've just been won
+  sunResult(r = {}, name = '') {
+    const g = this.g, IC = { race: '🏃', course: '🚧', dash: '🕹️' }, MEDAL = ['🥇', '🥈', '🥉', '🎀'], b = this.open('sunres', IC[r.game] + ' ' + this.t('sg_' + r.game), true);
+    this.bird = null;
+    const top = el('div', 'gsg-rtop'), sc = el('div', 'gsg-big'); sc.append(String(r.score), el('small', '', ' / 100'));
+    const mid = el('div', 'gsg-rmid'); mid.append(sc, el('p', 'gnote gsg-mix', this.t('sg_res', { p: r.play, f: r.form })));
+    const md = el('div', 'gsg-rmed'); md.append(el('div', 'gsg-medal', MEDAL[r.place - 1]), el('p', 'gnote', '+' + (r.coins || 0).toLocaleString(g.locale()) + ' 🪙 · +' + (r.xp || 0) + ' XP'));
+    top.append(el('span', 'gsg-cls gsg-k' + r.cls, this.t('tier_' + r.cls)), mid, md); b.append(top);
+    const tb = el('div', 'gsg-table'), rows = [...(r.rivals || []).map(x => ({ n: x.name + ' · ' + this.t('vil_' + x.who), s: x.s })), { n: name + ' · ' + this.t('sg_you'), s: r.score, me: true }].sort((a, c) => c.s - a.s || (c.me ? 1 : 0) - (a.me ? 1 : 0));
+    rows.forEach((x, i) => { const row = el('div', 'gsg-tr' + (x.me ? ' me' : '')); row.append(el('span', 'gsg-tp', String(i + 1)), el('span', 'gsg-tn', x.n), el('span', 'gsg-ts', String(x.s))); tb.append(row); });
+    b.append(tb);
+    if (r.crown) b.append(el('p', 'gtext gcenter gsg-won', '🏆 ' + this.t('sg_crown_won', { name: (g.bird(r.crown.b) || {}).name || '', c: r.crown.coins.toLocaleString(g.locale()) })));
+    if (r.sweep) b.append(el('p', 'gtext gcenter gsg-won', '🎪 ' + this.t('sg_sweep_won', { c: r.sweep.coins.toLocaleString(g.locale()) })));
+    const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.sunok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
   }
   // Best in show's result (as the show's: her medal, her place, what it paid; the sash for a winner; closed: back to the farm)
   bisResult(r = {}) {
@@ -1382,21 +1451,31 @@ export class GameUI {
   }
   // which run (30 Nov 2026, Audrey's new runs, "Opened by her ⚡, pay more"): the four as picture tiles, how hard and how long; one
   // her fitness doesn't open yet: the ⚡ it needs; her best medal on each (h: { go(kind) })
-  runPickSheet(bd, h = {}) {
-    const g = this.g, b = this.open('runpick', '🏁 ' + this.t('rn_pick_t', { name: bd.name })), M = bd.trm || {}, f = g.fitness(bd);
+  runPickSheet(bd, h = {}, group = null) {
+    // (30 Nov 2026, 22:41, Audrey: "the race and the obstacle thing needs to be 2 different entries and after that we need sub entries"):
+    // first two: the arcade run and the obstacle course; the obstacle course opens its four runs; each step a back button (h.back: the
+    // hen picker)
+    const g = this.g, b = this.open('runpick', group ? '🚧 ' + this.t('sg_course') + ' · ' + bd.name : '🏁 ' + this.t('rn_pick_t', { name: bd.name })), M = bd.trm || {}, f = g.fitness(bd), today = !g.canTrain(bd);
     this.bird = null;
-    const tiles = el('div', 'grun-tiles');
-    for (const [k, R] of Object.entries(FETE.runs)) {
-      const today = !g.canTrain(bd) && !R.arcade, open = f >= R.need && !today, t = el(open ? 'button' : 'div', 'grun' + (open ? '' : ' grun-off')); t.dataset.run = k;      // (trained today: the arcade run only, for practice)
-      const pic = el('img', 'grun-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = 'runs/' + k + '.webp' + (this.o.bust || '');
-      const hard = R.arcade ? 'arcadetag' : R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy', tag = el('span', 'grun-lv grun-' + hard, this.t('rn_' + hard));
-      const info = el('span', 'grun-i'); info.append(el('span', 'grun-n', this.t('rn_' + k)));
-      const sub = el('span', 'grun-s', R.arcade ? this.t('ar_lvs', { n: g.arcOpen() }) : this.t('rn_laps', { n: R.laps }));
-      info.append(sub, el('span', 'grun-m', today ? '✓ ' + this.t('tr_done_s') : open ? (M[k] ? ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) : '') : '🔒 ' + '⚡'.repeat(Math.round(R.need / 20))));
-      const pw = el('span', 'grun-pw'); pw.append(pic, tag);
+    this.backTo(group ? () => this.runPickSheet(bd, h) : h.back);
+    const tile = (k, pk, name, tagK, tagT, sub, meta, open, click) => {
+      const t = el(open ? 'button' : 'div', 'grun' + (open ? '' : ' grun-off')); t.dataset.run = k;
+      const pic = el('img', 'grun-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = 'runs/' + pk + '.webp' + (this.o.bust || '');
+      const info = el('span', 'grun-i'); info.append(el('span', 'grun-n', name), el('span', 'grun-s', sub), el('span', 'grun-m', meta));
+      const pw = el('span', 'grun-pw'); pw.append(pic); if (tagT) pw.append(el('span', 'grun-lv grun-' + tagK, tagT));
       t.append(pw, info);
-      if (open) { t.type = 'button'; t.setAttribute('aria-label', this.t('rn_' + k) + ' · ' + this.t('rn_' + hard)); t.addEventListener('click', () => h.go && h.go(k)); }
-      tiles.append(t);
+      if (open) { t.type = 'button'; t.setAttribute('aria-label', name); t.addEventListener('click', click); }
+      return t;
+    };
+    const tiles = el('div', 'grun-tiles' + (group ? ' grun-four' : ' grun-two'));
+    if (!group) {
+      tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'arcadetag', this.t('rn_arcadetag'), this.t('ar_lvs', { n: g.arcOpen() }), M.arcade ? ['', '🥉', '🥈', '🥇'][M.arcade] + ' ' + this.t('rn_m' + M.arcade) : '', true, () => h.go && h.go('arcade')));
+      const runs = Object.entries(FETE.runs).filter(([, R]) => !R.arcade), open = runs.filter(([, R]) => f >= R.need).length, meds = runs.filter(([k]) => M[k]).map(([k]) => ['', '🥉', '🥈', '🥇'][M[k]]).join('');
+      tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', this.t('rn_easy') + ' → ' + this.t('rn_hard'), this.t('rn_runs', { n: runs.length, o: open }), today ? '✓ ' + this.t('tr_done_s') : meds, !today, () => this.runPickSheet(bd, h, 'course')));
+    } else for (const [k, R] of Object.entries(FETE.runs)) {
+      if (R.arcade) continue;
+      const open = f >= R.need, hard = R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy';
+      tiles.append(tile(k, k, this.t('rn_' + k), hard, this.t('rn_' + hard), this.t('rn_laps', { n: R.laps }), open ? (M[k] ? ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) : '') : '🔒 ' + '⚡'.repeat(Math.round(R.need / 20)), open, () => h.go && h.go(k)));
     }
     b.append(tiles);
   }
@@ -1415,6 +1494,7 @@ export class GameUI {
   arcLevelSheet(bd, h = {}) {
     const g = this.g, A = FETE.arcade, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen(), fit = g.fitness(bd);
     this.bird = null;
+    this.backTo(h.back);
     b.append(el('p', 'gnote gfete-sub', this.t('ar_note') + (!g.canTrain(bd) ? ' ' + this.t('ar_practice') : '')));      // (out of 100, her ⚡ opens the higher ones; practice)
     const tiles = el('div', 'garc-tiles'), bolts = f => '⚡'.repeat(Math.round(f / 20));
     for (let n = 1; n <= 10; n++) {      // (each: her best out of 100, or the pass mark; locked: the ⚡ she needs, or the level to pass first)

@@ -334,7 +334,10 @@ async function trainingGround() {
   let kind = 'hurdles';
   if (c && c.kind === 'runpick') { await once('card:runpick', 'card_runpick'); if (!seen.has('rptext')) { seen.add('rptext'); await note('card runpick', c.text); }
     const open = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) button[data-run]')].map(b => b.dataset.run));
-    kind = open[(await state()).day % open.length] || 'hurdles'; await click(`.gsheet [data-run="${kind}"]`); await act(0.4); c = await cardNow(); }
+    kind = open[(await state()).day % open.length] || 'hurdles'; await click(`.gsheet [data-run="${kind}"]`); await act(0.4); c = await cardNow();
+    if (kind === 'course' && c && c.kind === 'runpick') {      // (30 Nov 2026: the obstacle course's own runs, a second step)
+      const sub = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) button[data-run]')].map(b => b.dataset.run));
+      kind = sub[(await state()).day % Math.max(1, sub.length)] || 'hurdles'; await click(`.gsheet [data-run="${kind}"]`); await act(0.4); c = await cardNow(); } }
   if (c && c.kind === 'trainhelp') { await note('card trainhelp', c.text); await once('card:trainhelp:' + kind, 'card_trainhelp_' + kind); await click('[data-traingo]'); }
   if (kind === 'arcade') { await act(0.3); c = await cardNow();      // (30 Nov 2026: the arcade run's ten levels: the highest open one)
     if (c && c.kind === 'arclv') { await once('card:arclv', 'card_arclv'); if (!seen.has('arclvtext')) { seen.add('arclvtext'); await note('card arclv', c.text); }

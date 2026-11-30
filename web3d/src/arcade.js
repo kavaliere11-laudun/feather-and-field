@@ -153,7 +153,7 @@ export class ArcadeRun {
   slide(dx) { for (const L of this.layers) { L.x = ((L.x - dx * L.k) % L.wrap - L.wrap) % L.wrap; L.g.position.x = L.x; L.g2.position.x = L.x + L.wrap; } }
   // her steps: the run on the spot (the world goes by), her jump, her duck
   step(dt) {
-    const b = this.hen, o = { walking: this.phase === 'run' || (this.phase === 'end' && this.v > 0.2), peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0 };
+    const b = this.hen, o = { walking: this.phase === 'run' || (this.phase === 'end' && this.v > 0.2), peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0, v: this.v, ground: this.v };      // (her speed, and the ground's under her: her strides to match)
     b.root.position.set(ARCADE.x0, 0.015 + this.y, 0); b.root.rotation.y = Math.PI / 2 + (this.bump > 0 ? Math.sin(this.bump * 30) * 0.15 : 0);
     if (this.air) { o.flap = this.vy > 0 ? 1 : 0.5; o.walking = false; }
     if (this.duck > 0 && !this.air) o.sit = 0.85;

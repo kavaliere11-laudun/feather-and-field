@@ -49,10 +49,11 @@ const hen = await p.evaluate(() => { const g = window.__farm.game(), b = g.raceH
 const setFit = (f) => p.evaluate(([id, f]) => { const g = window.__farm.game(), b = g.bird(id); delete b.trd; delete b.trl; b.fit = f; b.fitAt = Date.now(); g.save(); }, [hen, f]);
 const tp = await p.evaluate(at => window.__farm.toScreen(at[0], 0.3, at[1]), at);
 const openRuns = async () => { await close(); await p.touchscreen.tap(tp[0], tp[1]); await run(0.3); await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), hen); await run(0.3);
+  await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="course"]').click()); await run(0.2);      // (30 Nov 2026: two entries first; the obstacle course's four runs)
   return p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: s.innerText.replace(/\s+/g, ' '), tiles: [...s.querySelectorAll('[data-run]')].map(t => [t.dataset.run, t.matches('button')]), scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }) }; }); };
 await setFit(30);
 let rp = await openRuns();
-ok('her fitness ⚡ (30): which run, four tiles; the hurdle dash open, the other three locked (⚡⚡, ⚡⚡⚡⚡)', rp.kind === 'runpick' && rp.tiles.length === 4 && rp.tiles.every(([k, o]) => o === (k === 'hurdles')) && /🔒 ⚡⚡ /.test(rp.t + ' ') && /🔒 ⚡⚡⚡⚡/.test(rp.t) && !rp.scroll, rp);
+ok('her fitness ⚡ (30): the obstacle course\'s runs, four tiles; the hurdle dash open, the other three locked (⚡⚡, ⚡⚡⚡⚡)', rp.kind === 'runpick' && rp.tiles.length === 4 && rp.tiles.every(([k, o]) => o === (k === 'hurdles')) && /🔒 ⚡⚡ /.test(rp.t + ' ') && /🔒 ⚡⚡⚡⚡/.test(rp.t) && !rp.scroll, rp);
 await shot('1_runs_locked');
 await setFit(100);
 rp = await openRuns();

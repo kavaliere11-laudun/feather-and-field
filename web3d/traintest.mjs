@@ -44,7 +44,7 @@ await p.evaluate(id => { const g = window.__farm.game(); g.bird(id).trust = 3; g
 c = await card();
 ok('Friendly: her fitness (no bolts yet), "3 laps left today", Train her', c && c.btn && c.bolts === 0 && (fr ? /Prête pour un parcours/ : /Ready for a run today/).test(c.t), c);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtrain').scrollIntoView({ block: 'center' })); await shot('1_card');
-await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
+await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 s = await sheet();
 ok('her first session: "How training works" first (three lines), then Let\'s train!', s && s.kind === 'trainhelp' && (fr ? /cercle se resserre/ : /ring closes round/).test(s.t), s);
 await shot('2_help');

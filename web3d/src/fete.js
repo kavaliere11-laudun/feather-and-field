@@ -5,6 +5,9 @@
 // "Go!": they run for the finish, each at its own pace (hers from her stars and her nature), a little faster now and then;
 // each tap the player gives makes hers put on a spurt, wings going. First past the ribbon wins. The farmer cheers her
 // home, hearts over her; then main.js has her place (onEnd). Nothing here is saved: the place goes to game.js raceDone.
+// (30 Nov 2026, the Sunday games: ctx.sun { form, rivals, vMin, vMax, spurt, fade }: the village's three run at a steady pace from
+// their scores, hers from her form (40%) and the cheering (60%: each tap a burst, fading; tapped steadily she's at full stretch);
+// so the order past the ribbon is the order of the scores; her play: how full her cheering was, on average, over her race)
 import * as THREE from 'three';
 import { SHOW, ShowGround } from './showground.js';
 import { Farmer } from './farmer.js';
@@ -36,7 +39,8 @@ export class FeteRace {
       const me = lane === mine, B = me ? ctx.runner : { breed: rivals[k][0], kind: 'hen', colour: rivals[k++][2] || null };
       const z = R.z0 + R.lane * (lane + 0.5), b = ctx.newBird(plot, B.breed, B.kind || 'hen', B.colour || null, [R.x0 + 0.22, 0, z], Math.PI / 2, r);
       b.stay = true; plot.birds.push(b);
-      const run = { b, lane, z, x: R.x0 + 0.22, base: me ? ctx.runner.speed : 0.64 + r() * 0.12,      // (the village's hens: quick ones since 29 Nov 2026, Audrey's "make it harder")
+      const SU = ctx.sun, vOf = sc => SU.vMin + (SU.vMax - SU.vMin) * sc / 100;
+      const run = { b, lane, z, x: R.x0 + 0.22, base: SU ? (me ? vOf((1 - 0.6) * SU.form) : vOf(SU.rivals[k - 1] || 50)) : me ? ctx.runner.speed : 0.64 + r() * 0.12,      // (the village's hens: quick ones since 29 Nov 2026, Audrey's "make it harder")
          boost: 0, mine: me, place: 0, wob: r() * 6.28, past: 0 };
       b.drive = (bird, dt) => this.step(run, dt);
       this.runners.push(run);
@@ -99,7 +103,11 @@ export class FeteRace {
     b.root.rotation.y += (Math.PI / 2 - b.root.rotation.y) * Math.min(1, dt * 8);
     if (this.phase === 'ready') { p.set(u.x, 0.015, u.z); return o; }
     let v;
-    if (!u.place) {
+    const SU = this.ctx.sun;
+    if (!u.place && SU) {      // (the Sunday race: steady paces from the scores; hers: her form, and her cheering out of 100 at 60%)
+      if (u.mine) { u.boost *= Math.exp(-dt / SU.fade); const ch = 100 * Math.min(1, u.boost); this.chT = (this.chT || 0) + dt; this.chS = (this.chS || 0) + ch * dt; v = u.base + (SU.vMax - SU.vMin) * 0.6 * ch / 100; }
+      else v = u.base;
+    } else if (!u.place) {
       if (!u.mine && this.r() < dt * 0.5) u.boost = Math.min(0.5, u.boost + 0.25);      // (the village's hens: a spurt of their own now and then)
       u.boost *= Math.exp(-dt / R.fade);
       v = Math.max(0.15, u.base + u.boost + 0.06 * Math.sin(this.t * 3 + u.wob));
@@ -107,13 +115,13 @@ export class FeteRace {
     u.x = Math.min(R.x1 + 0.5, u.x + v * dt);
     if (!u.place && u.x >= R.x1) { u.place = ++this.places; if (u.mine) this.mineAt = this.t; }
     p.set(u.x, 0.015, u.z);
-    o.walking = v > 0.05; o.flap = !u.place && u.boost > 0.15 ? 1 : 0;
+    o.walking = v > 0.05; o.v = v; o.flap = !u.place && u.boost > (SU && u.mine ? 0.5 : 0.15) ? 1 : 0;      // (o.v: her steps quicken with her speed)
     return o;
   }
   // a tap: her spurt (during the race only)
   cheer() {
     const u = this.hers; if (this.phase !== 'go' || !u || u.place) return false;
-    const R = this.ctx.runner; u.boost = Math.min(R.cap || RACE.spurtMax, u.boost + (R.spurt || RACE.spurt)); this.cheers++;      // (her burst, and the most it adds up to: her love for the farmer, game.js raceCheer)
+    const R = this.ctx.runner, SU = this.ctx.sun; u.boost = SU ? Math.min(1, u.boost + SU.spurt) : Math.min(R.cap || RACE.spurtMax, u.boost + (R.spurt || RACE.spurt)); this.cheers++;      // (her burst, and the most it adds up to: her love for the farmer, game.js raceCheer)
     if (this.cheers % 3 === 1 && this.ctx.hearts) this.ctx.hearts(this.G.world(u.x, 0.45, u.z));
     return true;
   }
@@ -134,7 +142,7 @@ export class FeteRace {
       const k = (this.t - this.endAt) % 3;
       fw = u.place === 1 ? { pose: k < 1.2 ? 'stretch' : 'wave', face: 'happy', props: {} } : { pose: 'clap', face: 'happy', props: {}, anim: Q => { const s = Math.sin(this.t * 12); Q.shL[0] -= 7 * s; Q.shR[0] += 7 * s; } };
       if (u.place <= 3 && (this.heartT = (this.heartT || 0) - dt) <= 0) { this.heartT = 0.35; if (ctx.hearts) ctx.hearts(this.G.world(u.x, 0.45, u.z)); }
-      if (this.t - this.endAt > R.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(u.place); }
+      if (this.t - this.endAt > R.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(u.place, this.play()); }
     }
     // the bunting in the breeze, the ribbon broken by the winner (swung aside)
     if (this.flags) this.flags.rotation.x = Math.sin(this.t * 1.3) * 0.04;
@@ -142,9 +150,12 @@ export class FeteRace {
     F.want = fw;
     if (dt > 0) F.update(dt); else F.update(1);
   }
-  // Skip: the race run on to its end as it was going (no more spurts of hers), her place
+  // her cheering out of 100, on average over her race (the Sunday race's play)
+  play() { return this.chT ? Math.round(this.chS / this.chT) : 0; }
+  // Skip: the race run on to its end as it was going (no more spurts of hers), her place; the Sunday race: not run (nothing counted)
   skip() {
     if (this.done || this.ended) return;
+    if (this.ctx.sun) { this.ended = true; if (this.ctx.onEnd) this.ctx.onEnd('skip'); return; }
     if (this.phase === 'ready') { this.phase = 'go'; this.goAt = this.t; }
     for (let i = 0; i < 900 && !this.hers.place; i++) { this.t += 1 / 30; for (const u of this.runners) this.step(u, 1 / 30); }
     this.mineAt = this.t; this.phase = 'end'; this.endAt = this.t - RACE.after; this.update(0.01);

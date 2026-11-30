@@ -181,7 +181,7 @@ export class TrainRun {
     if (dt > 0) turn = Math.atan2(this.off - (this.offWas ?? this.off), Math.max(1e-4, this.speed * slow * dt)) * 0.8; this.offWas = this.off;
     if (R && !want && this.off <= 0) this.round = null;
     b.root.position.set(p.x + p.n[0] * this.off, y, p.z + p.n[1] * this.off); b.root.rotation.y = p.yaw - turn;
-    o.walking = this.phase === 'run' && !this.air;
+    o.walking = this.phase === 'run' && !this.air; o.v = this.phase === 'run' ? this.speed * slow : 0;      // (o.v: her steps quicken with her speed)
     return o;
   }
   // a tap on the screen (main.js, as the finger comes down; for a cone, which side of it: +1 out, -1 in): her move, if there's
