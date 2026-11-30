@@ -2,7 +2,7 @@
 // the farmer … a training playground … the gamer has to play the chicken to jump"; her choices: on the show field, tap as
 // she reaches a hurdle, 3 laps a day each, Friendly to race; the picture "Yes, as drawn"): node traintest.mjs [OUT] (LANG=fr;
 // W, H). A hen not Friendly yet: her card says so, no Train; not among the runners ("No hen is Friendly enough" when none
-// is). Friendly: her card's Race training (fitness as bolts, "3 laps left today", Train her); her first session: How
+// is). Friendly: her card's Race training (fitness as bolts, "Ready for a run today", Train her); her first session: How
 // training works, then the circuit on the show field ("Get ready…", "Tap as the ring turns green!"), a ring closing round
 // each hurdle ahead, green at the right moment; taps on green: clean jumps (high), early: scrambled (lower); her three laps;
 // the result (clean jumps of 12, fitness bolts before and after, the XP); back to the farm. Trained today: again tomorrow;
@@ -42,9 +42,9 @@ ok('none Friendly: the runner picker says so, no runners', s && s.kind === 'runn
 await close();
 await p.evaluate(id => { const g = window.__farm.game(); g.bird(id).trust = 3; g.save(); }, hen.id);      // (Friendly)
 c = await card();
-ok('Friendly: her fitness (no bolts yet), "3 laps left today", Train her', c && c.btn && c.bolts === 0 && (fr ? /Encore 3 tours/ : /3 laps left today/).test(c.t), c);
+ok('Friendly: her fitness (no bolts yet), "3 laps left today", Train her', c && c.btn && c.bolts === 0 && (fr ? /Prête pour un parcours/ : /Ready for a run today/).test(c.t), c);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtrain').scrollIntoView({ block: 'center' })); await shot('1_card');
-await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2);
+await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 s = await sheet();
 ok('her first session: "How training works" first (three lines), then Let\'s train!', s && s.kind === 'trainhelp' && (fr ? /cercle se resserre/ : /ring closes round/).test(s.t), s);
 await shot('2_help');

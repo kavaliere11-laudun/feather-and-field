@@ -310,7 +310,7 @@ async function moments() {
 // Sundays (a bird entered for Best in show, the hen race cheered on); the greenhouse's tomatoes picked; each bird card's tabs
 // looked at; once a day the dog's, the farmer's and a coop's cards (the dog's fetch played once)
 const tapWorld = async (x, y, z) => { const s = await p.evaluate(([x, y, z]) => window.__farm.toScreen(x, y, z), [x, y, z]); await p.touchscreen.tap(s[0], s[1]); };
-const showNow = () => p.evaluate(() => { const S = window.__farm.showDay(); return S ? { ph: S.phase, cue: S.cue ? { k: S.cue.k, tapped: S.cue.tapped } : null, cheer: !!S.cheer } : null; });
+const showNow = () => p.evaluate(() => { const S = window.__farm.showDay(); return S ? { ph: S.phase, cue: S.cue ? { k: S.cue.k, tapped: S.cue.tapped, mode: S.cue.mode, n: S.cue.n } : null, cheer: !!S.cheer } : null; });
 async function trainingGround() {
   const g = await p.evaluate(() => { const f = window.__farm, G = f.game(); return { open: G.feteOpen(), own: G.decorOwned('training_ground'), can: G.raceHens().some(b => G.canTrain(b)), it: (f.deco.items().find(q => q.id === 'training_ground') || {}).at || null }; });
   if (!g.open) return;
@@ -330,14 +330,30 @@ async function trainingGround() {
   await once('card:trainpick', 'card_trainpick'); if (!seen.has('tptext')) { seen.add('tptext'); await note('card trainpick', c.text); }
   if (!(await click('.gsheet [data-train]'))) { await closeCard(); return; }
   await act(0.4); c = await cardNow();
-  if (c && c.kind === 'trainhelp') { await note('card trainhelp', c.text); await once('card:trainhelp', 'card_trainhelp'); await click('[data-traingo]'); }
+  // (30 Nov 2026: which run: the four, a different one open to her each day in turn, the harder ones as her ⚡ opens them)
+  let kind = 'hurdles';
+  if (c && c.kind === 'runpick') { await once('card:runpick', 'card_runpick'); if (!seen.has('rptext')) { seen.add('rptext'); await note('card runpick', c.text); }
+    const open = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) button[data-run]')].map(b => b.dataset.run));
+    kind = open[(await state()).day % open.length] || 'hurdles'; await click(`.gsheet [data-run="${kind}"]`); await act(0.4); c = await cardNow(); }
+  if (c && c.kind === 'trainhelp') { await note('card trainhelp', c.text); await once('card:trainhelp:' + kind, 'card_trainhelp_' + kind); await click('[data-traingo]'); }
   for (let i = 0; i < 60 && !(await showNow()); i++) await run(0.5);
-  await once('tg:run', 'training_run');
-  for (let i = 0, plan = null; i < 3000; i++) {
+  await once('tg:run:' + kind, 'training_' + kind);
+  let holding = false;
+  for (let i = 0, plan = null; i < 6000; i++) {
     const st = await showNow(); if (!st || st.ph === 'end') break;
-    if (st.cue && !st.cue.tapped) { if (plan === null) plan = rnd() < HIT ? 0.85 : 0.35; if (st.cue.k >= plan) { await p.touchscreen.tap(W / 2, H / 2); plan = null; } } else plan = null;
-    await run0(st.cue ? 1 / 15 : 0.25); if (i % 20 === 0) await qaPoll();
+    const cu = st.cue;
+    if (cu && cu.mode === 'weave') { if (cu.k >= 0.66 && cu.n < 4 && rnd() < HIT) await p.touchscreen.tap(W / 2, H / 2); }      // (the poles: tap-tap-tap-tap)
+    else if (cu && !cu.tapped) {
+      if (plan === null) plan = rnd() < HIT ? 0.88 : 0.35;
+      if (cu.k >= plan) { plan = null;
+        if (cu.mode === 'side') { const r = await p.evaluate(() => { const R = document.querySelector('.gtrain-ring'); return R && !R.hidden ? [parseFloat(R.style.left), parseFloat(R.style.top)] : null; }); if (r) await p.touchscreen.tap(r[0], r[1]); }      // (a cone: its ring, on the side to pass)
+        else if (cu.mode === 'hold') { await p.mouse.move(W / 2, H / 2); await p.mouse.down(); holding = true; }      // (the tunnel: held)
+        else await p.touchscreen.tap(W / 2, H / 2); }
+    } else if (!cu) plan = null;
+    if (holding && (!cu || cu.mode !== 'hold')) { await p.mouse.up(); holding = false; }
+    await run0(cu ? 1 / 15 : 0.25); if (i % 20 === 0) await qaPoll();
   }
+  if (holding) await p.mouse.up();
   for (let i = 0; i < 20 && (((await cardNow()) || {}).kind !== 'trainres'); i++) await run(0.5);
   c = await cardNow(); if (c) { await note('card ' + c.kind, c.text); await once('card:trainres', 'card_trainres'); }
   tally('training'); await closeCard(); await act(1);

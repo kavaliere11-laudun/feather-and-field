@@ -65,19 +65,86 @@ const { at, sOf } = track(S), out = {};
   return out;
 }
 
+// ---- more runs (30 Nov 2026, Audrey: "we need different training runs as this is a very entertaining part of the game … different
+// levels of difficulty … it needs to be fun and entertaining"; her picks: the cone slalom, the stepping stones, the agility course,
+// "Opened by her ⚡, pay more"): each its own things on the same oval, put down over it for her run (the hurdles hidden meanwhile)
+// and taken away after. Stations: where on the lap (u), what (k), each a moment to tap.
+export const RUNS = {
+  hurdles: { level: 0, need: 0, gain: 2, speed: 0.62, green: [0.7, 1.08] },
+  slalom: { level: 1, need: 40, gain: 3, speed: 0.62, green: [0.55, 1.1], st: [0.13, 0.25, 0.37, 0.63, 0.75, 0.87].map(u => ({ k: 'cone', u })) },
+  stones: { level: 1, need: 40, gain: 3, speed: 0.56, green: [0.74, 1.06], streams: [0.25, 0.75], st: null },
+  agility: { level: 2, need: 80, gain: 4, speed: 0.7, green: [0.76, 1.05], st: [{ k: 'jump', u: 0.13 }, { k: 'tunnel', u: 0.33 }, { k: 'seesaw', u: 0.62 }, { k: 'poles', u: 0.84 }] },
+};
+const MODE = { bale: 'jump', fence: 'jump', tyre: 'jump', puddle: 'jump', jump: 'jump', stone: 'hop', cone: 'side', tunnel: 'hold', seesaw: 'tip', poles: 'weave' };
+export function runCourse(g, grade, S, kind) {
+  const R = RUNS[kind], { at, sOf, uAt } = track(S), grp = new THREE.Group(); g.add(grp);
+  const mats = {}, M = (c, std) => { const k = c + (std ? 's' : ''); if (!mats[k]) { mats[k] = std ? new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.05 }) : new THREE.MeshLambertMaterial({ color: c }); if (grade) grade(mats[k]); } return mats[k]; };
+  const piece = (H) => { const p = at(H.u), q = new THREE.Group(); q.position.set(p.x, 0, p.z); q.rotation.y = p.yaw; grp.add(q); return q; };
+  const put = (q, geo, c, x, y, z, rx = 0, ry = 0, rz = 0, shadow = true) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; q.add(m); return m; };
+  let st = R.st;
+  if (kind === 'stones') {      // (a little stream across each long side, three stones over it, each a hop)
+    st = [];
+    for (const u0 of R.streams) {
+      const s0 = sOf(u0), q = piece({ u: u0 });
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.95), M('#6fb0d8', true)); w.rotation.x = -Math.PI / 2; w.position.y = 0.01; w.receiveShadow = true; q.add(w);
+      for (const z of [-0.5, 0.5]) put(q, new THREE.BoxGeometry(0.78, 0.025, 0.07), '#8a6a48', 0, 0.012, z, 0, 0, 0, false);      // (its muddy banks)
+      for (const [x, z] of [[-0.34, -0.36], [-0.33, 0.3], [0.33, -0.3], [0.34, 0.34], [-0.36, 0.05], [0.34, 0.02]]) for (let k = 0; k < 3; k++) put(q, new THREE.CylinderGeometry(0.008, 0.01, 0.2 + k * 0.05, 5), '#4f8a3a', x + k * 0.03, 0.1 + k * 0.025, z + (k - 1) * 0.03, 0.1 * (k - 1), 0, 0.15 * (k - 1));      // (reeds at its ends)
+      for (const [x, z] of [[-0.2, -0.22], [0.19, 0.24]]) { const lp = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), M('#5b9a45')); lp.rotation.x = -Math.PI / 2; lp.position.set(x, 0.014, z); q.add(lp); }      // (lily pads)
+      for (const dz of [-0.3, 0, 0.3]) { const u = uAt(s0 + dz); st.push({ k: 'stone', u }); const p = at(u), sq = new THREE.Group(); sq.position.set(p.x, 0, p.z); sq.rotation.y = p.yaw; grp.add(sq);
+        put(sq, new THREE.CylinderGeometry(0.085, 0.1, 0.05, 12), '#9c9a92', 0, 0.025, 0); put(sq, new THREE.CylinderGeometry(0.06, 0.08, 0.02, 10), '#b3b1a8', 0.01, 0.055, -0.01); }
+    }
+  }
+  const out = { group: grp, stations: st.map(H => ({ ...H, s: sOf(H.u), at: (({ x, z }) => [x, z])(at(H.u)) })) };
+  for (const H of out.stations) {
+    if (H.k === 'stone') { H.h = 0.06; continue; }
+    const q = H.grp = piece(H);
+    if (H.k === 'cone') {      // (an orange cone with white bands, on its square foot)
+      put(q, new THREE.BoxGeometry(0.18, 0.018, 0.18), '#e8742c', 0, 0.009, 0); put(q, new THREE.ConeGeometry(0.075, 0.33, 16), '#f08a3a', 0, 0.18, 0);
+      for (const [y, r] of [[0.12, 0.058], [0.21, 0.04]]) put(q, new THREE.CylinderGeometry(r, r + 0.007, 0.03, 16), '#f6f3ea', 0, y, 0);
+      H.h = 0.33;
+    } else if (H.k === 'jump') {      // (two striped wings and a yellow bar)
+      for (const x of [-0.26, 0.26]) { for (let i = 0; i < 4; i++) put(q, new THREE.CylinderGeometry(0.018, 0.018, 0.08, 8), i % 2 ? '#f6f3ea' : '#3a78c9', x, 0.04 + i * 0.08, 0); put(q, new THREE.BoxGeometry(0.1, 0.012, 0.1), '#3a78c9', x, 0.006, 0); }
+      put(q, new THREE.CylinderGeometry(0.014, 0.014, 0.52, 8), '#f2c230', 0, 0.2, 0, 0, 0, Math.PI / 2); H.h = 0.2;
+    } else if (H.k === 'tunnel') {      // (a purple fabric tunnel along the way, its hoops showing)
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.7, 20, 1, true), M('#7a4fc4')); t.material.side = THREE.DoubleSide; t.rotation.x = Math.PI / 2; t.position.y = 0.15; t.castShadow = true; q.add(t);
+      for (let i = 0; i < 5; i++) put(q, new THREE.TorusGeometry(0.172, 0.009, 6, 24), '#5a3698', 0, 0.15, -0.33 + i * 0.165);
+      put(q, new THREE.BoxGeometry(0.36, 0.01, 0.7), '#5a3698', 0, 0.004, 0, 0, 0, 0, false); H.h = 0; H.len = 0.7;
+    } else if (H.k === 'seesaw') {      // (a yellow plank with blue ends on a red pivot, tipping as she crosses its middle)
+      put(q, new THREE.CylinderGeometry(0.07, 0.07, 0.14, 3), '#d9473a', 0, 0.07, 0, 0, 0, Math.PI / 2);
+      const pl = new THREE.Group(); pl.position.y = 0.13; q.add(pl); H.plank = pl;
+      put(pl, new THREE.BoxGeometry(0.16, 0.022, 1.0), '#f2c230', 0, 0, 0); for (const z of [-0.43, 0.43]) put(pl, new THREE.BoxGeometry(0.162, 0.024, 0.14), '#3a78c9', 0, 0, z);
+      pl.rotation.x = -0.24; H.h = 0.13; H.len = 1.0;
+    } else if (H.k === 'poles') {      // (five red and white weave poles along the way)
+      put(q, new THREE.BoxGeometry(0.04, 0.012, 0.86), '#f6f3ea', 0, 0.006, 0);
+      for (let i = 0; i < 5; i++) { const z = -0.36 + i * 0.18; put(q, new THREE.CylinderGeometry(0.013, 0.013, 0.34, 8), i % 2 ? '#d9473a' : '#f6f3ea', 0, 0.17, z); put(q, new THREE.SphereGeometry(0.018, 8, 6), '#d9473a', 0, 0.345, z); }
+      H.h = 0.34; H.len = 0.86;
+    }
+  }
+  return out;
+}
+
 export class TrainRun {
   // ctx: { scene, grade, newBird(plot, breed, kind, colour, pos, yaw, r), plots, allBirds, r, at: { x, z }, look, runner:
-  //   { breed, kind, colour }, laps (1 to 3), title, sub, say(key), hearts(world), onEnd({ clean, jumps }) }
+  //   { breed, kind, colour }, run ('hurdles', 'slalom', 'stones', 'agility'), laps, title, sub, say(key), hearts(world),
+  //   onEnd({ clean, scrambled, missed, jumps } or { skipped }); ground: { group, course, run } on the farm }
+  // Each obstacle has its way (MODE): jump (a ring: tap on the green, no tap: round it), hop (a stone: tap on the green, no tap: a
+  // splash, she wades), side (a cone: tap the ring on the side she's to pass; the other side or none: the cone wobbles), hold (the
+  // tunnel: tap on the green and keep holding till she's through; let go early: scrambled; none: round it), tip (the seesaw: she
+  // walks up it, tap on the green as she's at the top and it tips down gently; off the green or none: it tips with a bump), weave
+  // (the poles: tap-tap-tap-tap as she goes through, one tap a pole; fewer: she runs out beside them)
   constructor(ctx) {
     this.ctx = ctx; const r = this.r = ctx.r || Math.random;
     const S = this.S = ctx.ground ? FARM_TRAIN : TRAIN, K = this.K = track(S);
-    // (on the show field: the tent's ground, the sign and the course drawn here; on the farm: the training ground's own frame and
-    // its course, already there)
+    const kind = this.kind = RUNS[ctx.run] ? ctx.run : 'hurdles', RUN = this.RUN = RUNS[kind];
     const G = this.G = ctx.ground ? { group: ctx.ground.group, world: (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(ctx.ground.group.matrixWorld), farm: true }
       : new ShowGround(ctx.scene, { x: ctx.at.x, z: ctx.at.z, deg: 45, grade: ctx.grade });
     if (!G.farm) G.sign(ctx.title, ctx.sub);
     this.plot = { kind: 'lineup', frame: G.group, birds: [], centre: G.world(S.cx, 0, S.cz) };
-    { const C = ctx.ground ? ctx.ground.course : trainCourse(G.group, ctx.grade, S); this.flag = C.flag; this.hurdles = C.hurdles; }
+    { const C = ctx.ground ? ctx.ground.course : trainCourse(G.group, ctx.grade, S); this.flag = C.flag; this.hurdles = C.hurdles;
+      let st = C.hurdles;
+      if (kind !== 'hurdles') { const Rn = ctx.ground ? ctx.ground.run : runCourse(G.group, ctx.grade, S, kind); for (const H of C.hurdles) if (H.grp) H.grp.visible = false; this.own = ctx.ground ? null : Rn; st = Rn.stations; }
+      this.st = st.map(H => Object.assign(H, { mode: MODE[H.k] || 'jump' })); }
+    this.st.filter(H => H.mode === 'side').forEach((H, i) => { H.side = i % 2 ? -1 : 1; });      // (round the cones turn about: out, in, out…)
     const p0 = K.at(0.02), R = ctx.runner;
     this.hen = ctx.newBird(this.plot, R.breed, R.kind || 'hen', R.colour || null, [p0.x, 0, p0.z], p0.yaw, r);
     this.hen.stay = true; this.hen.shadowY = 0.015; this.plot.birds.push(this.hen);
@@ -86,34 +153,50 @@ export class TrainRun {
     this.farmer = new Farmer(G.group, ctx.look, ctx.grade, r); this.farmer.ownShadow();
     if (G.farm) { this.farmer.pos.set(S.cx, 0, S.cz); this.farmer.root.rotation.y = 1.2; }      // (on the farm: in the middle of the oval, turning to watch her go round)
     else { const p = K.at(0.02); this.farmer.pos.set(p.x + p.n[0] * 0.8, 0, p.z + p.n[1] * 0.8); this.farmer.root.rotation.y = -1.2; }      // (by the start line, outside the oval: clear of every hurdle)
-    this.laps = Math.max(1, Math.min(3, ctx.laps || 1));
-    this.s = K.sOf(0.02); this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0; this.said = {}; this.done = false;
+    this.laps = Math.max(1, Math.min(6, ctx.laps || 1));
+    this.s = K.sOf(0.02); this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0;
+    this.fx = null; this.wade = 0; this.drops = []; this.held = false; this.said = {}; this.done = false;
     this.update(0);
   }
-  // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each hurdle in a jump (clean: high and
-  // long, a flap; scrambled: lower, a flurry)
+  get speed() { return this.RUN.speed; }
+  get green() { return this.RUN.green; }
+  // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each obstacle in its way
   step(dt) {
     const b = this.hen, o = { walking: false, peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0 };
-    const R = this.round, slow = R && this.s < R.sC + 0.3 ? 0.5 : 1;      // (going round a hurdle: slower, out to its end and back)
-    if (this.phase === 'run') this.s += TRAIN.speed * slow * dt;
-    const u = this.K.uAt(this.s), p = this.K.at(u); let y = 0.015, turn = 0;
-    if (this.air) { const k = (this.s - this.air.s0) / this.air.len; if (k >= 1) this.air = null; else { y += Math.sin(Math.PI * k) * this.air.h; o.flap = 1; } }
-    if (R) {
-      const want = this.s < R.sC + 0.3 ? 0.42 : 0, was = this.off, step = 0.75 * dt;
-      this.off = want > was ? Math.min(want, was + step) : Math.max(want, was - step);
-      turn = Math.atan2(this.off - was, Math.max(1e-4, TRAIN.speed * slow * dt)) * 0.8;
-      if (!want && this.off <= 0) this.round = null;
-    }
+    const F = this.fx, R = this.round, slow = (R && this.s < R.sC + 0.3) || this.wade > 0 ? 0.5 : F && F.slow ? F.slow : 1;
+    if (this.phase === 'run') this.s += this.speed * slow * dt;
+    const u = this.K.uAt(this.s), p = this.K.at(u); let y = 0.015, turn = 0, want = 0, slew = 0.75;
+    if (this.air) { const k = (this.s - this.air.s0) / this.air.len; if (k >= 1) this.air = null; else { y += Math.sin(Math.PI * k) * this.air.h + (this.air.land || 0) * Math.min(1, k * 1.4); o.flap = this.air.h > 0.1 ? 1 : 0.4; } }
+    if (R) want = this.s < R.sC + 0.3 ? 0.42 : 0;
+    if (F) {
+      const z = this.s - F.sC;      // (where she is along the obstacle: 0 at its middle)
+      if (F.mode === 'side') { const k = (z + 0.42) / 0.84; want = k > 0 && k < 1 ? F.go * 0.24 * Math.sin(Math.PI * k) : 0; slew = 2.2; }
+      else if (F.mode === 'weave') { const k = (z + F.len / 2) / F.len; if (k > 0 && k < 1) { const can = F.n / 4 >= k - 0.1; want = can ? 0.085 * Math.cos(Math.PI * (k - 0.08) / 0.2093) : 0.13; slew = 3; } }      // (round each pole in turn, a tap a pole; short of taps: out beside them)
+      else if (F.mode === 'tip' && F.plank && Math.abs(z) < F.len / 2 + 0.02) y = Math.max(0.015, 0.143 - z * Math.sin(F.plank.rotation.x));      // (on the plank: its height under her)
+      else if (F.mode === 'hold' && F.inside && Math.abs(z) < F.len / 2) y = 0.012;
+      if (F.mode === 'hold' && F.inside) b.root.visible = Math.abs(z) > F.len / 2 - 0.06;      // (out of sight in the tunnel)
+    } else if (!b.root.visible) b.root.visible = true;
+    if (this.wade > 0) { y = 0.0; o.flap = 0.2; }
+    this.off = want > this.off ? Math.min(want, this.off + slew * dt) : Math.max(want, this.off - slew * dt);
+    if (dt > 0) turn = Math.atan2(this.off - (this.offWas ?? this.off), Math.max(1e-4, this.speed * slow * dt)) * 0.8; this.offWas = this.off;
+    if (R && !want && this.off <= 0) this.round = null;
     b.root.position.set(p.x + p.n[0] * this.off, y, p.z + p.n[1] * this.off); b.root.rotation.y = p.yaw - turn;
     o.walking = this.phase === 'run' && !this.air;
     return o;
   }
-  // a tap: her jump, if a ring is up for the hurdle ahead (green: clean; else scrambled); none else
-  tap() {
-    const c = this.cue; if (!c || c.tapped) return false;
-    c.tapped = true; c.clean = c.k >= TRAIN.green[0] && c.k <= TRAIN.green[1];
+  // a tap on the screen (main.js, as the finger comes down; for a cone, which side of it: +1 out, -1 in): her move, if there's
+  // one up; none else. release(): the finger up (the tunnel)
+  press(side) {
+    const c = this.cue; this.held = true; if (!c) return false;
+    if (c.mode === 'weave') { if (c.on || c.k >= 0.6) { c.n++; c.tapped = true; return true; } return false; }
+    if (c.tapped) return false;
+    c.tapped = true; c.clean = c.k >= this.green[0] && c.k <= this.green[1];
+    if (c.mode === 'side') { c.go = side || c.side; c.clean = c.go === c.side; }
+    if (c.mode === 'hold') c.hold = c.clean;
     return true;
   }
+  tap(side) { return this.press(side); }
+  release() { this.held = false; const F = this.fx; if (F && F.mode === 'hold' && F.inside && F.hold) F.let = true; }
   update(dt) {
     if (this.done) return;
     this.t += dt;
@@ -121,26 +204,33 @@ export class TrainRun {
     let fw = { pose: 'hips', face: 'happy', props: {} };
     if (this.phase === 'ready') { if (this.t > 0.2) say('ready'); if (this.t >= T.ready) { this.phase = 'run'; say('go'); } }
     else if (this.phase === 'run') {
-      // the hurdle ahead: its ring from cue seconds before she's there (k: 0 just shown, 1 she's at it); the jump at it
-      const H = this.hurdles[this.next % 4], lapS = this.lap * this.K.LEN, hs = lapS + H.s, lead = 0.2, to = hs - lead - this.s;
-      if (to <= T.cue * T.speed && !this.cue) this.cue = { i: this.next % 4, at: H.at, k: 0, tapped: false, clean: false };
+      const n = this.st.length, H = this.st[this.next % n], lapS = Math.floor(this.next / n) * this.K.LEN, hs = lapS + H.s, spd = this.speed;
+      // (the moment she must have been told: just before a jump or a stone; as she reaches a cone's side; the tunnel's mouth; the
+      // seesaw's middle; the poles as she comes up to them)
+      const lead = H.mode === 'hop' ? 0.12 : H.mode === 'side' ? 0.3 : H.mode === 'hold' ? (H.len || 0.7) / 2 + 0.08 : H.mode === 'tip' ? 0 : H.mode === 'weave' ? (H.len || 0.86) / 2 + 0.1 : 0.2;
+      const to = hs - lead - this.s, win = T.cue * spd;
+      if (H.mode === 'tip' && !this.fx && this.s >= hs - (H.len || 1) / 2 - 0.05) this.fx = { mode: 'tip', sC: hs, len: H.len || 1, plank: H.plank, y0: 0, H, slow: 0.7 };      // (onto the seesaw: up it she goes)
+      if (to <= win && !this.cue) this.cue = { i: this.next % n, at: H.at, k: 0, tapped: false, clean: false, mode: H.mode, side: H.side || 1, n: 0, on: H.mode !== 'weave' };
       if (this.cue) {
-        this.cue.k = 1 - to / (T.cue * T.speed);
-        if (to <= 0 || (this.cue.tapped && this.cue.k >= T.green[0] - 0.02)) {      // (she's there: over it if you tapped, else round it)
-          const clean = this.cue.tapped && this.cue.clean; this.jumps.push(clean ? 'c' : this.cue.tapped ? 's' : 'm');
-          if (this.cue.tapped) this.air = { s0: this.s, len: clean ? 0.66 : 0.46, h: clean ? H.h + 0.26 : H.h + 0.05 };
-          else this.round = { sC: hs };
-          if (clean && ctx.hearts) ctx.hearts(this.G.world(H.at[0], 0.55, H.at[1]));
-          say(clean ? null : null); this.cue = null; this.next++;
-          if (this.next % 4 === 0) this.lap++;
-        }
+        const c = this.cue; c.k = 1 - to / win;
+        if (c.mode === 'weave') { if (!this.fx && to <= 0) { this.fx = { mode: 'weave', sC: hs, len: H.len || 0.86, n: 0 }; c.on = true; } if (this.fx) this.fx.n = c.n; }
+        const decide = c.mode === 'weave' ? false : to <= 0 || (c.tapped && (c.mode === 'jump' || c.mode === 'hop') && c.k >= this.green[0] - 0.02);
+        if (decide && !c.decided) { c.decided = true; this.over(H, hs, c); }
       }
-      // (her last hurdle cleared: on to the start line, then done)
-      if (this.lap >= this.laps && !this.air && !this.round && this.s >= this.laps * this.K.LEN + this.K.sOf(0.02)) { this.phase = 'end'; this.endAt = this.t; say(this.count().clean >= this.jumps.length * 0.75 ? 'great' : 'good'); }
+      if (this.fx) this.fxStep(dt, hs);
+      this.drops = this.drops.filter(d => { d.t += dt; d.m.position.x += d.v[0] * dt; d.m.position.z += d.v[2] * dt; d.v[1] -= 3.2 * dt; d.m.position.y += d.v[1] * dt; if (d.t > 0.7 || d.m.position.y < 0) { d.m.removeFromParent(); return false; } return true; });
+      if (this.wade > 0) this.wade -= dt;
+      // (her last obstacle done: on to the start line, then over)
+      if (this.next >= this.laps * n && !this.air && !this.round && !this.fx && this.s >= this.laps * this.K.LEN + this.K.sOf(0.02)) { this.phase = 'end'; this.endAt = this.t; say(this.count().clean >= this.jumps.length * 0.75 ? 'great' : 'good'); }
+      this.lap = Math.min(this.laps, Math.floor(this.next / n));
       fw = { pose: 'wave', face: 'happy', props: {}, anim: (Q, F, tt) => { Q.shR[0] += 6 * Math.sin(tt * 4); } };
     } else if (this.phase === 'end') {
       fw = { pose: 'clap', face: 'happy', props: {} };
-      if (this.t - this.endAt > T.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(this.skipped ? { skipped: true } : { ...this.count(), jumps: this.jumps.length }); }
+      if (this.t - this.endAt > T.after && !this.ended) { this.ended = true; if (ctx.onEnd) ctx.onEnd(this.skipped ? { skipped: true } : { ...this.count(), jumps: this.jumps.length, run: this.kind }); }
+    }
+    for (const H of this.st) {
+      if (H.wob) { H.wob = Math.max(0, H.wob - dt); if (H.grp) H.grp.rotation.z = Math.sin(H.wob * 24) * H.wob * 0.5; }
+      if (H.plank && !(this.fx && this.fx.H === H)) H.plank.rotation.x += (-0.24 - H.plank.rotation.x) * Math.min(1, dt * 2);      // (a seesaw at rest: down at the end she comes to)
     }
     // the farmer turns to follow her round
     const hp = this.hen.root.position, fp = this.farmer.pos, want = Math.atan2(hp.x - fp.x, hp.z - fp.z);
@@ -148,23 +238,67 @@ export class TrainRun {
     if (this.flag) this.flag.rotation.y = 0.3 + Math.sin(this.t * 3) * 0.15;
     this.farmer.want = fw; this.farmer.update(dt > 0 ? dt : 1);
   }
+  // at an obstacle: what she does, as you told her or not
+  over(H, hs, c) {
+    const ctx = this.ctx, heart = () => { if (ctx.hearts) ctx.hearts(this.G.world(H.at[0], 0.55, H.at[1])); }, done = r => { this.jumps.push(r); this.cue = null; this.next++; };
+    if (c.mode === 'jump') {
+      if (c.tapped) { this.air = { s0: this.s, len: c.clean ? 0.66 : 0.46, h: c.clean ? H.h + 0.26 : H.h + 0.05 }; if (c.clean) heart(); } else this.round = { sC: hs };
+      done(c.clean ? 'c' : c.tapped ? 's' : 'm');
+    } else if (c.mode === 'hop') {
+      if (c.tapped) { this.air = { s0: this.s, len: 0.24, h: c.clean ? 0.12 : 0.06 }; if (c.clean) heart(); }
+      else { this.wade = 0.7; this.splash(H.at); }
+      done(c.clean ? 'c' : c.tapped ? 's' : 'm');
+    } else if (c.mode === 'side') {
+      const go = c.tapped ? c.go : c.side; this.fx = { mode: 'side', sC: hs, go, H };
+      if (!c.clean) H.wob = 0.9; else heart();
+      done(c.clean ? 'c' : 'm');
+    } else if (c.mode === 'hold') {
+      if (c.tapped) { this.fx = { mode: 'hold', sC: hs, len: H.len || 0.7, inside: true, hold: c.hold && this.held, let: !this.held, H }; }
+      else { this.round = { sC: hs }; done('m'); }
+    } else if (c.mode === 'tip') {
+      const F = this.fx || { mode: 'tip', sC: hs, len: H.len || 1, plank: H.plank, H }; this.fx = F;
+      F.tip = c.tapped ? (c.clean ? 'gentle' : 'bump') : 'bump'; F.tipT = 0; if (c.clean) heart(); else if (H.grp) H.wob = 0.5;
+      done(c.clean ? 'c' : c.tapped ? 's' : 'm');
+    }
+  }
+  // what's under way at an obstacle (through the tunnel, over the seesaw, through the poles, past a cone), and its end
+  fxStep(dt, hs) {
+    const F = this.fx, z = this.s - F.sC;
+    if (F.mode === 'tip' && F.plank) {      // (the plank: down at her end, then (tipped) down at the far end)
+      const goal = F.tip ? 0.24 : -0.24; F.plank.rotation.x += (goal - F.plank.rotation.x) * Math.min(1, dt * (F.tip === 'bump' ? 14 : 4));
+      if (F.tip === 'bump' && Math.abs(goal - F.plank.rotation.x) < 0.02 && !F.bumped) { F.bumped = true; if (F.H.grp) F.H.wob = 0.4; }
+      if (z > F.len / 2 + 0.05) this.fx = null;
+    } else if (F.mode === 'hold') {
+      if (F.inside && z > F.len / 2 + 0.04) { const c = this.cue; this.hen.root.visible = true; this.fx = null; this.jumps.push(F.hold && !F.let ? 'c' : 's'); if (F.hold && !F.let && this.ctx.hearts) this.ctx.hearts(this.G.world(F.H.at[0], 0.55, F.H.at[1])); this.cue = null; this.next++; void c; }
+    } else if (F.mode === 'weave') {
+      if (z > F.len / 2 + 0.05) { const n = F.n, r = n >= 4 ? 'c' : n >= 2 ? 's' : 'm'; this.fx = null; this.jumps.push(r); if (r === 'c' && this.ctx.hearts) { const H = this.st[this.next % this.st.length]; this.ctx.hearts(this.G.world(H.at[0], 0.55, H.at[1])); } this.cue = null; this.next++; }
+    } else if (F.mode === 'side') { if (z > 0.45) this.fx = null; }
+  }
+  // water flicking up where she wades (a stone missed)
+  splash(at) {
+    const M = this.dropMat || (this.dropMat = new THREE.MeshBasicMaterial({ color: '#dff1fb', transparent: true, opacity: 0.85 }));
+    for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 5, 4), M); m.position.set(at[0], 0.03, at[1]); this.G.group.add(m); const a = this.r() * Math.PI * 2, v = 0.3 + this.r() * 0.4; this.drops.push({ m, t: 0, v: [Math.cos(a) * v, 0.9 + this.r() * 0.6, Math.sin(a) * v] }); }
+  }
   // which lap she's on (1 to laps), from where she is: for the line at the top (30 Nov 2026, Audrey: "for how long is the training going on?")
   lapNow() { return Math.max(1, Math.min(this.laps, 1 + Math.floor((this.s - this.K.sOf(0.02)) / this.K.LEN))); }
-  // her jumps so far: clean, scrambled (tapped off the green), missed (no tap: round it)
+  // her moves so far: clean, scrambled (off the green, let go early, a few poles), missed (no tap: round it, wading, a wobble)
   count() { const J = this.jumps; return { clean: J.filter(j => j === 'c').length, scrambled: J.filter(j => j === 's').length, missed: J.filter(j => j === 'm').length }; }
-  // Skip: over at once, nothing counted (main.js: no fitness, no XP, her laps kept)
-  skip() { if (this.done || this.ended) return; this.skipped = true; this.cue = null; this.air = null; this.round = null; this.off = 0; this.phase = 'end'; this.endAt = this.t - TRAIN.after; this.update(0.01); }
+  // Skip: over at once, nothing counted (main.js: no fitness, no XP, her day kept)
+  skip() { if (this.done || this.ended) return; this.skipped = true; this.cue = null; this.air = null; this.round = null; this.fx = null; this.off = 0; this.hen.root.visible = true; this.phase = 'end'; this.endAt = this.t - TRAIN.after; this.update(0.01); }
   // (the mock-up: her at a hurdle in the air, the ring on the next one)
-  pose(i, k, air) { const H = this.hurdles[i]; this.phase = 'run'; this.s = air ? H.s + 0.06 : H.s - 0.2 - (1 - k) * TRAIN.cue * TRAIN.speed; this.next = i; this.cue = { i, at: H.at, k, tapped: false, clean: false }; if (air) { this.air = { s0: H.s - 0.27, len: 0.66, h: H.h + 0.26 }; this.cue = null; } }
+  pose(i, k, air) { const H = this.st[i]; this.phase = 'run'; this.s = air ? H.s + 0.06 : H.s - 0.2 - (1 - k) * TRAIN.cue * this.speed; this.next = i; this.cue = { i, at: H.at, k, tapped: false, clean: false, mode: H.mode, side: H.side || 1, n: 0, on: true }; if (air) { this.air = { s0: H.s - 0.27, len: 0.66, h: H.h + 0.26 }; this.cue = null; } this.update(0); }
   centre() { return this.G.world(this.S.cx, 0, this.S.cz); }
-  cueWorld() { return this.cue ? this.G.world(this.cue.at[0], 0.12, this.cue.at[1]) : null; }
+  cueWorld() { if (!this.cue) return null; const c = this.cue, H = this.st[c.i]; if (c.mode !== 'side' || !H) return this.G.world(c.at[0], 0.12, c.at[1]); const p = this.K.at(H.u); return this.G.world(c.at[0] + p.n[0] * 0.24 * c.side, 0.08, c.at[1] + p.n[1] * 0.24 * c.side); }
+  // (a cone: where each of its two sides is on the screen, for main.js to tell which one a tap is nearer)
+  sideWorld(sgn) { const c = this.cue; if (!c || c.mode !== 'side') return null; const H = this.st[c.i], p = this.K.at(H.u); return this.G.world(c.at[0] + p.n[0] * 0.24 * sgn, 0.08, c.at[1] + p.n[1] * 0.24 * sgn); }
   dispose() {
     this.done = true;
     const { plots, allBirds } = this.ctx, i = plots.indexOf(this.plot);
     if (i >= 0) plots.splice(i, 1);
     for (const b of this.plot.birds) { const k = allBirds.indexOf(b); if (k >= 0) allBirds.splice(k, 1); b.root.removeFromParent(); }
+    for (const d of this.drops) d.m.removeFromParent();
     if (this.farmer && this.farmer.shadow) this.farmer.shadow.dispose();
-    if (this.G.farm) { if (this.farmer) this.farmer.root.removeFromParent(); if (this.flag) this.flag.rotation.y = 0.3; }      // (the training ground stays on the farm)
+    if (this.G.farm) { if (this.farmer) this.farmer.root.removeFromParent(); if (this.flag) this.flag.rotation.y = 0.3; for (const H of this.st) if (H.grp) H.grp.rotation.z = 0; }      // (the training ground stays on the farm)
     else this.G.group.removeFromParent();
   }
 }

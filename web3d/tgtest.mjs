@@ -55,7 +55,7 @@ const picks = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not(
 const noScroll = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return ![s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }); });
 ok('a tap on it: "Who\'s training?", her two hens with Train her, Move, no scrolling', s && s.kind === 'trainpick' && (fr ? /Qui s’entraîne/ : /Who’s training/).test(s.t) && picks.length === 2 && /Move|Déplacer/.test(s.t) && noScroll, { s, picks, noScroll });
 await shot('3_pick');
-await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), picks[0]); await run(0.2);
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), picks[0]); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 s = await sheet();
 ok('her first session: How training works', s && s.kind === 'trainhelp', s);
 await p.evaluate(() => document.querySelector('[data-traingo]').click());
@@ -93,7 +93,7 @@ const other = again.find(x => x[0] !== picks[0])[0];
 const state2 = () => p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: g.fitness(b), left: g.trainLeft(b), xp: g.data.xp }; }, other);
 const before2 = await state2();
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
-await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2);
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 }); await run(3.5);
 const lapTip = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : ''; });
 ok('under way: which lap of three, at the top', (fr ? /Tour 1 sur 3/ : /Lap 1 of 3/).test(lapTip), lapTip);
@@ -101,7 +101,7 @@ await p.evaluate(() => document.querySelector('.gskip').click()); await run(4);
 const sk = await state2(), skHint = await p.evaluate(() => (window.__hints || []).slice(-3).join(' | ')), skOpen = await p.evaluate(() => ({ show: !!window.__farm.showDay(), kind: window.__farm.gameUI().kind }));
 ok('Skip: back on the farm, nothing counted (no ⚡, no XP), her laps kept, said', !skOpen.show && skOpen.kind !== 'trainres' && sk.fit === before2.fit && sk.left === 3 && sk.xp === before2.xp && (fr ? /pas de ⚡/ : /no ⚡/).test(skHint), { before2, sk, skHint, skOpen });
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
-await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2);
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 });
 const rnd = { off: 0, air: 0, laps: 0 };
 for (let i = 0; i < 4000; i++) {

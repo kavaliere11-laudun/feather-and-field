@@ -320,7 +320,7 @@ export const TEXT = {
     wardrobe_t: '{farmer}’s outfits', outfit_tip_t: 'Change outfits any time', outfit_tip: 'Tap {farmer} on the farm to choose what to wear.',
     crop_tomato: 'Tomatoes', crop_l_tomato: 'tomatoes', ord_tomato: 'Tomatoes', treat_tomato: 'An extra egg from each hen, and a little experience for every bird.', gh_ripe: '{n} ripe tomatoes', gh_ripe1: 'A ripe tomato', gh_none: 'No ripe tomatoes yet: the next in {t}.', gh_full: 'the plants are full', gh_pick: 'Pick them', gh_picked: '🍅 {n} tomatoes to your pantry', gh_picked1: '🍅 A tomato to your pantry',
     bird_tab_about: 'About', bird_tab_train: 'Training', bird_tab_shows: 'Shows', worms_s: 'Worms · {n}', treat_s: 'Treat', bird_morning: 'In the morning', worms_none_s: 'None yet',
-    dec_training_ground: 'Training ground', decl_training_ground: 'A little circuit with hurdles: tap it to train a hen for the fête’s race.', tg_free: '🏁 Free, for the race', tg_tap: 'Tap a hen to train her.', tr_lap: 'Lap {n} of {m}', tr_skipped: 'Training skipped: {name} gets no ⚡. She can try again later.', tg_pick_t: 'Who’s training?', tg_none: 'No hen can train just now: she must be {level}, and has 3 laps a day.',
+    dec_training_ground: 'Training ground', decl_training_ground: 'A little circuit with hurdles: tap it to train a hen for the fête’s race.', tg_free: '🏁 Free, for the race', rn_pick_t: 'Which run for {name}?', rn_hurdles: 'Hurdle dash', rn_slalom: 'Cone slalom', rn_stones: 'Stepping stones', rn_agility: 'Agility course', rn_easy: 'Easy', rn_medium: 'Medium', rn_hard: 'Hard', rn_laps: '{n} laps', rn_ready: 'Ready for a run today.', rn_slalom_1: 'Four laps, six cones a lap: about a minute.', rn_slalom_2: 'A ring shows which side of each cone she\'s to pass: tap it. The other side, or no tap, and the cone wobbles.', rn_stones_1: 'Four laps, two little streams a lap, three stones in each.', rn_stones_2: 'Tap as each stone\'s ring turns green and she hops onto it. No tap: splash! She wades across.', rn_agility_1: 'Four laps: a jump, the tunnel, the seesaw and the weave poles.', rn_agility_2: 'Jump: tap on the green. Tunnel: tap on the green and hold till she\'s out. Seesaw: tap as she\'s at the top. Poles: tap-tap-tap-tap!', rn_help_3: 'Harder runs make her fitter faster, and a run done well wins a medal. One run a day each.', rn_tip_side: '👆 Tap the ring on the side she\'s to pass!', rn_tip_hold: '👆 Tap on the green, then hold!', rn_tip_tip: '👆 Tap as she reaches the top!', rn_tip_weave: '👆 Tap-tap-tap-tap through the poles!', rn_res: '{name}: {c} of {n} spot on', rn_m1: 'Bronze', rn_m2: 'Silver', rn_m3: 'Gold', rn_new: 'New!', rn_tip_hop: '👆 Tap as each stone\'s ring turns green!', rn_tip_go: '👆 Each obstacle its own way: watch the rings!', tg_tap: 'Tap a hen to train her.', tr_lap: 'Lap {n} of {m}', tr_skipped: 'Training skipped: {name} gets no ⚡. She can try again later.', tg_pick_t: 'Who’s training?', tg_none: 'No hen can train just now: she must be {level}, and has 3 laps a day.',
     tr_done_s: 'Trained today',
     cuddle_s: '♥ Cuddle',
     hunt_hint: '🥚✨ {hen} has hidden today’s golden egg somewhere on your farm. Can you find it?', hunt_found: '✨ You found {hen}’s golden egg! +{c} coins, +{x} XP',
@@ -728,7 +728,7 @@ export const TEXT = {
     wardrobe_t: 'Les tenues de {farmer}', outfit_tip_t: 'Changer de tenue quand vous voulez', outfit_tip: 'Touchez {farmer} dans la ferme pour choisir sa tenue.',
     crop_tomato: 'Tomates', crop_l_tomato: 'tomates', ord_tomato: 'Tomates', treat_tomato: 'Un œuf de plus de chaque poule, et un peu d’expérience pour chaque oiseau.', gh_ripe: '{n} tomates mûres', gh_ripe1: 'Une tomate mûre', gh_none: 'Pas encore de tomate mûre\u00a0: la prochaine dans {t}.', gh_full: 'les plants sont pleins', gh_pick: 'Les cueillir', gh_picked: '🍅 {n} tomates dans votre garde-manger', gh_picked1: '🍅 Une tomate dans votre garde-manger',
     bird_tab_about: 'Portrait', bird_tab_train: 'Entraînement', bird_tab_shows: 'Concours', worms_s: 'Vers · {n}', treat_s: 'Friandise', bird_morning: 'Demain matin', worms_none_s: 'Pas encore',
-    dec_training_ground: 'Terrain d’entraînement', decl_training_ground: 'Un petit parcours avec des obstacles\u00a0: touchez-le pour entraîner une poule pour la course de la fête.', tg_free: '🏁 Gratuit, pour la course', tg_tap: 'Touchez une poule pour l’entraîner.', tr_lap: 'Tour {n} sur {m}', tr_skipped: 'Entraînement passé\u00a0: pas de ⚡ pour {name}. Elle pourra réessayer plus tard.', tg_pick_t: 'Qui s’entraîne\u00a0?', tg_none: 'Aucune poule ne peut s’entraîner pour l’instant\u00a0: il faut qu’elle soit {level}, et elle a 3 tours par jour.',
+    dec_training_ground: 'Terrain d’entraînement', decl_training_ground: 'Un petit parcours avec des obstacles\u00a0: touchez-le pour entraîner une poule pour la course de la fête.', tg_free: '🏁 Gratuit, pour la course', rn_pick_t: 'Quel parcours pour {name}\u00a0?', rn_hurdles: 'Course de haies', rn_slalom: 'Slalom des plots', rn_stones: 'Pas japonais', rn_agility: 'Parcours d’agility', rn_easy: 'Facile', rn_medium: 'Moyen', rn_hard: 'Difficile', rn_laps: '{n} tours', rn_ready: 'Prête pour un parcours aujourd’hui.', rn_slalom_1: 'Quatre tours, six plots par tour\u00a0: environ une minute.', rn_slalom_2: 'Un cercle montre de quel côté passer chaque plot\u00a0: touchez-le. De l’autre côté, ou sans toucher, le plot vacille.', rn_stones_1: 'Quatre tours, deux petits ruisseaux par tour, trois pierres dans chacun.', rn_stones_2: 'Touchez quand le cercle de chaque pierre devient vert et elle saute dessus. Sans toucher\u00a0: plouf\u00a0! Elle traverse à pied.', rn_agility_1: 'Quatre tours\u00a0: une barre, le tunnel, la balançoire et le slalom de piquets.', rn_agility_2: 'Barre\u00a0: touchez sur le vert. Tunnel\u00a0: touchez sur le vert et gardez le doigt jusqu’à sa sortie. Balançoire\u00a0: touchez quand elle est en haut. Piquets\u00a0: tap-tap-tap-tap\u00a0!', rn_help_3: 'Les parcours plus durs la rendent plus vite en forme, et un parcours bien réussi gagne une médaille. Un parcours par jour chacune.', rn_tip_side: '👆 Touchez le cercle du côté où elle doit passer\u00a0!', rn_tip_hold: '👆 Touchez sur le vert, puis gardez le doigt\u00a0!', rn_tip_tip: '👆 Touchez quand elle arrive en haut\u00a0!', rn_tip_weave: '👆 Tap-tap-tap-tap entre les piquets\u00a0!', rn_res: '{name}\u00a0: {c} sur {n} parfaits', rn_m1: 'Bronze', rn_m2: 'Argent', rn_m3: 'Or', rn_new: 'Nouveau\u00a0!', rn_tip_hop: '👆 Touchez quand le cercle de chaque pierre devient vert\u00a0!', rn_tip_go: '👆 Chaque obstacle à sa façon\u00a0: suivez les cercles\u00a0!', tg_tap: 'Touchez une poule pour l’entraîner.', tr_lap: 'Tour {n} sur {m}', tr_skipped: 'Entraînement passé\u00a0: pas de ⚡ pour {name}. Elle pourra réessayer plus tard.', tg_pick_t: 'Qui s’entraîne\u00a0?', tg_none: 'Aucune poule ne peut s’entraîner pour l’instant\u00a0: il faut qu’elle soit {level}, et elle a 3 tours par jour.',
     tr_done_s: 'Entraînée',
     cuddle_s: '♥ Câlin',
     hunt_hint: '🥚✨ {hen} a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?', hunt_found: '✨ Vous avez trouvé l’œuf d’or de {hen} ! +{c} pièces, +{x} XP',
@@ -1159,6 +1159,12 @@ export const FETE = {
   // fading 2 a day after a week untrained), a little from her stars and nature; only a Friendly hen (or more) races and
   // trains; each cheer's burst, and the most it adds up to, bigger the more she loves the farmer
   train: { laps: 3, clean: 2, scramble: 0.5, max: 100, fadeAfter: 7, fade: 2, trust: 1, xp: 2 },
+  // the training runs (30 Nov 2026, Audrey: "we need different training runs … different levels on difficulty … fun and entertaining";
+  // her picks the cone slalom, the stepping stones, the agility course, "Opened by her ⚡, pay more", and "Make some of them longer"):
+  // each opened by her fitness (need: 40 = ⚡⚡, 80 = ⚡⚡⚡⚡), its laps and its moves a lap (per), the fitness a run all spot on
+  // gives (full: a scrambled move a quarter of a spot-on one); a medal for a run done well (half spot on: bronze, three quarters:
+  // silver, all: gold), her best kept; one run a day each
+  runs: { hurdles: { need: 0, laps: 3, per: 4, full: 24 }, slalom: { need: 40, laps: 4, per: 6, full: 32 }, stones: { need: 40, laps: 4, per: 6, full: 32 }, agility: { need: 80, laps: 4, per: 4, full: 40 } },
   pace: { base: 0.40, fit: 0.0025, star: 0.012, spurt: [0.13, 0.05], cap: [0.18, 0.065] },      // (balanced by /tmp racesim: untrained last; fitness 50 and Trusting, 2nd or 1st with quick cheering; 80, first)
   // Best in show (29 Nov 2026, as drawn: "Judged at 4 pm"): her best bird entered (free) till 4; judged at 4 against the
   // village's best five (a little stronger as the farm grows); 1st Best in show (a sash on her card), 2nd, 3rd, the rest
@@ -1731,12 +1737,13 @@ export function checkFarm(d, now = Date.now()) {
     if (typeof b.worm === 'string' && /^\d{8}$/.test(b.worm) && b.worm <= dayKey(now + TZ_SLACK)) nb.worm = b.worm;      // (the day she last found worms for the farmer: never ahead of today)
     { const lv = TRUST_AT.filter(n => nb.trust >= n).length - 1, ok = TRICK_IDS.reduce((m, id, i) => m | (lv >= TRICKS[id].trust ? 1 << i : 0), 0), tk = int(b.tk, 0, 7, 0) & ok;      // (tricks learned: only those her trust allows; a chicken's)
       if (tk && !kindOf(coop.breed)) nb.tk = tk; }
-    // her race training (29 Nov 2026): fitness 0 to 100 (no more than 24 a day since she came), when she last trained (not
+    // her race training (29 Nov 2026): fitness 0 to 100 (no more than 40 a day since she came; 24 till the new runs of 30 Nov), when she last trained (not
     // ahead of now), her laps that day (1 to 3; not ahead of today)
     if (nb.sex === 'h' && !kindOf(coop.breed) && Number.isFinite(b.fit) && b.fit > 0 && Number.isFinite(b.fitAt) && b.fitAt <= now + TZ_SLACK && b.fitAt >= nb.since) {
-      nb.fit = Math.min(FETE.train.max, b.fit, (Math.floor((now - nb.since) / DAY_MS) + 1) * 24); nb.fitAt = b.fitAt;
+      nb.fit = Math.min(FETE.train.max, b.fit, (Math.floor((now - nb.since) / DAY_MS) + 1) * 40); nb.fitAt = b.fitAt;      // (40: the most a day, the agility course all spot on)
       if (typeof b.trd === 'string' && /^\d{8}$/.test(b.trd) && b.trd <= dayKey(now + TZ_SLACK) && Number.isInteger(b.trl) && b.trl >= 1 && b.trl <= FETE.train.laps) { nb.trd = b.trd; nb.trl = b.trl; }
     }
+    if (nb.sex === 'h' && !kindOf(coop.breed) && b.trm && typeof b.trm === 'object' && !Array.isArray(b.trm)) { const m = {}; for (const k of Object.keys(FETE.runs)) if (Number.isInteger(b.trm[k]) && b.trm[k] >= 1 && b.trm[k] <= 3) m[k] = b.trm[k]; if (Object.keys(m).length) nb.trm = m; }      // (her best medal on each training run, 30 Nov 2026: 1 bronze to 3 gold)
     // her rosettes (1st, 2nd, 3rd at the Village, County and National): a show a day at most since she came
     const most = Math.floor((now - nb.since) / DAY_MS) + 1, ros = Array.isArray(b.ros) && b.ros.length === 9 && b.ros.every(n => Number.isInteger(n) && n >= 0) ? b.ros : null;
     nb.ros = ros && ros.reduce((a, n) => a + n, 0) <= most ? ros.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -1835,6 +1842,7 @@ export function checkFarm(d, now = Date.now()) {
   if (d.shelves === true) out.shelves = true;
   if (d.raceHelp === true) out.raceHelp = true;      // (the hen race's How it works, seen: 29 Nov 2026)
   if (d.trainHelp === true) out.trainHelp = true;      // (the training ground's How it works, seen)
+  if (Array.isArray(d.runSeen)) { const r = [...new Set(d.runSeen.filter(k => typeof k === 'string' && FETE.runs[k] && k !== 'hurdles'))]; if (r.length) out.runSeen = r; }      // (each new run's How it works, seen)
   if (d.outfitTip === true) out.outfitTip = true;      // (the first new outfit's how-to-change, seen: 29 Nov 2026)
   if (d.shelvesC === true && levelOf(out.xp) >= PANTRY.coinsLv) { out.shelvesC = true; out.shelves = true; }      // (bought with coins, from their level)
   // when the farm was last open (for the welcome-back summary): never ahead of now
@@ -3212,14 +3220,18 @@ export class Game {
   canTrain(b, now = Date.now()) { return !!b && b.sex === 'h' && !kindOf(b.breed) && this.feteOpen() && this.trustLevel(b) >= FETE.train.trust && this.trainLeft(b, now) > 0; }
   // (30 Nov 2026, her choice "Runs round it, no ⚡": a jump only for a tap: clean ones 2, scrambled ones (tapped off the green) ½,
   // a hurdle gone round nothing)
-  trainDone(id, laps, clean, scrambled = 0, now = Date.now()) {
-    const T = FETE.train, b = this.bird(id); if (!b || !this.canTrain(b, now)) return null;
-    const n = Math.max(1, Math.min(this.trainLeft(b, now), laps | 0)), jumps = n * 4, c = Math.max(0, Math.min(jumps, clean | 0)), sc = Math.max(0, Math.min(jumps - c, scrambled | 0));
-    const was = this.fitness(b, now), fit = Math.min(T.max, was + c * T.clean + sc * T.scramble);
-    b.fit = Math.round(fit * 10) / 10; b.fitAt = now; const day = dayKey(now); b.trl = (b.trd === day ? b.trl || 0 : 0) + n; b.trd = day;
+  trainDone(id, laps, clean, scrambled = 0, now = Date.now(), kind = 'hurdles') {
+    const T = FETE.train, R = FETE.runs[kind], b = this.bird(id); if (!b || !R || !this.canTrain(b, now) || this.fitness(b, now) < R.need) return null;
+    const n = R.laps, jumps = n * R.per, c = Math.max(0, Math.min(jumps, clean | 0)), sc = Math.max(0, Math.min(jumps - c, scrambled | 0)), per = R.full / jumps;
+    const was = this.fitness(b, now), fit = Math.min(T.max, was + c * per + sc * per / 4);
+    b.fit = Math.round(fit * 10) / 10; b.fitAt = now; const day = dayKey(now); b.trl = T.laps; b.trd = day;      // (a run a day)
+    const medal = c >= jumps ? 3 : c >= jumps * 0.75 ? 2 : c >= jumps * 0.5 ? 1 : 0, best = (b.trm && b.trm[kind]) || 0;
+    if (medal > best) b.trm = { ...(b.trm || {}), [kind]: medal };
     const xp = n * T.xp; this.data.xp += xp; this.save();
-    return { was, fit, clean: c, jumps, xp, laps: n };
+    return { was, fit, clean: c, jumps, xp, laps: n, run: kind, medal, best: Math.max(best, medal), fresh: medal > best };
   }
+  // the runs open to her now (her fitness)
+  runOpen(b, kind, now = Date.now()) { const R = FETE.runs[kind]; return !!R && this.fitness(b, now) >= R.need; }
   racePay(place) { const P = FETE.race; return { coins: Math.max(5, Math.round(P.pay(this.level) * P.share[place - 1] / 5) * 5), xp: P.xp[place - 1] }; }
   raceDone(id, place, now = Date.now()) {
     if (!this.feteDayOn(now) && !this.feteDayOn(now - 600e3)) return null;      // (a race begun just before 6: still paid)

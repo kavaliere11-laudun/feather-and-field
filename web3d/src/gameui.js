@@ -224,7 +224,7 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -495,11 +495,12 @@ export class GameUI {
       const rc = el('div', 'gtrain'), n = Math.round(g.fitness(b) / 20), bolts = el('p', 'gtrain-fit'); bolts.append(el('span', 'gnote', this.t('tr_fit') + ' '));
       for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
       rc.append(bolts);
+      { const M = b.trm || {}, got = Object.keys(FETE.runs).filter(k => M[k]); if (got.length) rc.append(el('p', 'gnote gtrain-med', got.map(k => ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_' + k)).join(' · '))); }      // (her best medal on each run: 30 Nov 2026)
       const tl = g.trainLeft(b);
       if (lv < FETE.train.trust) rc.append(el('p', 'gnote', this.t('tr_need')));
       else if (!tl) rc.append(el('p', 'gnote', this.t('tr_done_today')));
       else if (state === 'night') rc.append(el('p', 'gnote', this.t('tr_day')));
-      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t(tl === 1 ? 'tr_left1' : 'tr_left', { n: tl }))); row.append(tt);
+      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t('rn_ready'))); row.append(tt);      // (a run a day: 30 Nov 2026)
         const go = el('button', 'gbtn gsmallbtn', this.t('tr_btn')); go.type = 'button'; go.dataset.train = b.id; go.addEventListener('click', () => { if (this.o.train) this.o.train(b.id); }); row.append(go); rc.append(row); }
       P.train.append(rc);
     }
@@ -1377,6 +1378,26 @@ export class GameUI {
     b.append(tiles);
     if (h.move) { const mv = el('button', 'gbtn galt gsmallbtn gtg-move', this.t('dec_move')); mv.type = 'button'; mv.dataset.tgmove = '1'; mv.addEventListener('click', () => h.move()); top.append(mv); }
   }
+  // which run (30 Nov 2026, Audrey's new runs, "Opened by her ⚡, pay more"): the four as picture tiles, how hard and how long; one
+  // her fitness doesn't open yet: the ⚡ it needs; her best medal on each (h: { go(kind) })
+  runPickSheet(bd, h = {}) {
+    const g = this.g, b = this.open('runpick', '🏁 ' + this.t('rn_pick_t', { name: bd.name })), M = bd.trm || {}, f = g.fitness(bd);
+    this.bird = null;
+    const tiles = el('div', 'grun-tiles');
+    for (const [k, R] of Object.entries(FETE.runs)) {
+      const open = f >= R.need, t = el(open ? 'button' : 'div', 'grun' + (open ? '' : ' grun-off')); t.dataset.run = k;
+      const pic = el('img', 'grun-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = 'runs/' + k + '.webp' + (this.o.bust || '');
+      const hard = R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy', tag = el('span', 'grun-lv grun-' + hard, this.t('rn_' + hard));
+      const info = el('span', 'grun-i'); info.append(el('span', 'grun-n', this.t('rn_' + k)));
+      const sub = el('span', 'grun-s', this.t('rn_laps', { n: R.laps }));
+      info.append(sub, el('span', 'grun-m', open ? (M[k] ? ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) : '') : '🔒 ' + '⚡'.repeat(Math.round(R.need / 20))));
+      const pw = el('span', 'grun-pw'); pw.append(pic, tag);
+      t.append(pw, info);
+      if (open) { t.type = 'button'; t.setAttribute('aria-label', this.t('rn_' + k) + ' · ' + this.t('rn_' + hard)); t.addEventListener('click', () => h.go && h.go(k)); }
+      tiles.append(t);
+    }
+    b.append(tiles);
+  }
   // before her first race (29 Nov 2026, Audrey: "Before the first one the player plays, add a popup to explain"): what
   // happens and what to do, three lines with their pictures; Let's race! (h.go)
   raceHelpCard(h = {}) {
@@ -1388,15 +1409,17 @@ export class GameUI {
   // the training ground's How it works (before her first session) and a session's result (her clean jumps, her fitness
   // before and after as bolts, the XP)
   trainHelpCard(h = {}) {
-    const b = this.open('trainhelp', '🏁 ' + this.t('tr_help_t'), true);
+    const run = h.run && h.run !== 'hurdles' ? h.run : null, b = this.open('trainhelp', '🏁 ' + (run ? this.t('rn_' + run) : this.t('tr_help_t')), true);
     this.bird = null;
-    for (const [e, k] of [['🐔', 'tr_help_1'], ['🟢', 'tr_help_2'], ['⚡', 'tr_help_3']]) { const r = el('div', 'gfd-help'); r.append(el('span', 'gfd-help-e', e), el('p', 'gtext', this.t(k))); b.append(r); }
+    const L = run ? [['🐔', 'rn_' + run + '_1'], [{ slalom: '👆', stones: '💦', agility: '✋' }[run], 'rn_' + run + '_2'], ['🥇', 'rn_help_3']] : [['🐔', 'tr_help_1'], ['🟢', 'tr_help_2'], ['⚡', 'tr_help_3']];      // (each new run its own: 30 Nov 2026)
+    for (const [e, k] of L) { const r = el('div', 'gfd-help'); r.append(el('span', 'gfd-help-e', e), el('p', 'gtext', this.t(k))); b.append(r); }
     const go = el('button', 'gbtn', this.t('tr_help_go')); go.type = 'button'; go.dataset.traingo = '1'; go.addEventListener('click', () => h.go && h.go()); b.append(go);
   }
   trainResult(r = {}) {
     const b = this.open('trainres', '🏁 ' + this.t('tr_sign'), true), bolts = f => { const p = el('span', 'gtrain-b'); const n = Math.round(f / 20); for (let i = 0; i < 5; i++) p.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡')); return p; };
     this.bird = null;
-    b.append(el('p', 'gtext gcenter gtrain-res', this.t('tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
+    b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
+    if (r.medal) b.append(el('p', 'gcenter gtrain-medal', ['', '🥉', '🥈', '🥇'][r.medal] + ' ' + this.t('rn_m' + r.medal) + (r.fresh ? ' · ' + this.t('rn_new') : '')));      // (a medal for a run done well: 30 Nov 2026)
     const fx = el('p', 'gcenter gtrain-fx'); fx.append(bolts(r.was || 0), el('span', 'gtrain-arrow', '→'), bolts(r.fit || 0)); b.append(fx);
     if (r.xp) b.append(el('p', 'gnote gcenter', '+' + r.xp + ' XP'));
     const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
