@@ -9459,7 +9459,7 @@ function startDecor(id) {
   gameUI.close(); holdBird(null); henOff(); tagBird = null; tag.classList.remove('on');
   let at = own && own.x !== null ? { x: own.x, z: own.z, deg: own.deg || 45 } : null;
   if (!at) { at = decorFreeNear(id, view.target.x, view.target.z, 40, true, isW ? WHEAT_DEGS : isK ? [KENNEL_DEG] : [45], true);
-    if (!at && id === 'training_ground') at = decorFreeNear(id, view.target.x, view.target.z, 40, true, [135, 0, 90], true);      // (the training ground, long: any way round when it won't go the usual way; 29 Nov 2026 QA, no room for it at level 4)
+    if (!at && id === 'training_ground') at = decorFreeNear(id, view.target.x, view.target.z, 40, true, [0, 90, 135], true);      // (the training ground, long: any way round when it won't go the usual way, a three-quarter turn first (its sign still faces you); 29 Nov 2026 QA, no room for it at level 4)
     if (!at) { hint(game.t('dec_no_room')); return false; } }
   DMOVE.id = id; DMOVE.buy = !own; DMOVE.from = own && own.x !== null ? { ...at } : null; DMOVE.at = { ...at }; DMOVE.moved = false; DMOVE.nav = false;
   DMOVE.item = addDecor(id, at.x, at.z, at.deg);
