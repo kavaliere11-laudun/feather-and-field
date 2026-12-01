@@ -804,6 +804,19 @@ GARDENS.aya = { blocks: [[-0.35, 1.9, 0.46]], treat: 'orange', warm: [[-0.35, 1.
 GARDENS.pea = { blocks: [[0.75, 1.55, 0.58], [2.4, 2.2, 0.14], [-2.0, 2.85, 0.2]], treat: 'bell', warm: [[0.75, 1.55, 0.62]], spin: [0.75, 1.55], carousel: true,      // (the carousel off the yard's middle: the birds' ways round things go by there)
  
   striker: { at: [2.4, 2.2], pad: [2.4, 2.44], y0: 0.16, y1: 1.27 }, mirror: { at: [-2.0, 2.85], spot: [-0.9, 2.8], face: -Math.PI / 2 } };      // (the Winter Carousel: its carousel (the `spin` play gentler, with music), the strength game and the peacock's ice mirror: stylized/coops.py STRIKER, MIRROR)
+// (1 Dec 2026, the Village Post Office's garden, for the Speckled Sussex: the parcel slide (up three parcels, down the mail chute into
+// a heap of letters: the Ice Palace's way, stylized/coops.py PARCEL), a stocking for the treat; warm: its red chute kept clear of snow)
+GARDENS.sus = { blocks: [[0.75, 2.6, 0.24], [1.15, 2.6, 0.2], [1.5, 2.6, 0.17], [2.07, 2.36, 0.15]], treat: 'stocking', warm: [[0.83, 2.6, 0.3], [1.38, 2.6, 0.36]],
+  chute: { z: 2.6, foot: 0.33, steps: [[0.63, 0.16], [0.81, 0.3], [0.99, 0.42]], top: [1.09, 0.42], end: [1.67, 0.04], land: 2.03 } };
+// (1 Dec 2026, the Pâtisserie's garden, for the Marans: the bûche den (a giant yule-log cake the hens walk into and peek out of: the
+// igloo's way, stylized/coops.py BUCHE), macarons for the treat; warm: the bûche kept chocolate, not snowed on)
+GARDENS.mar = { blocks: [[1.75, 2.6, 0.4]], treat: 'macarons', warm: [[1.75, 2.6, 0.48]], igloo: { at: [1.75, 2.6], r: 0.36 } };
+// (1 Dec 2026, the Star Observatory's garden, for the Lavender Araucana: the planet roundabout (a starry disc with a gold sun, ridden
+// round as the Gingerbread garden's peppermint is: stylized/coops.py orrery), a star cookie for the treat; warm: its blue kept clear)
+GARDENS.ara = { blocks: [[1.6, 2.55, 0.35]], treat: 'starcookie', warm: [[1.6, 2.55, 0.4]], spin: [1.6, 2.55], spinModel: 'orrery' };
+// (1 Dec 2026, the Lantern Pavilion's garden, for the Partridge Cochin: a big red festival drum to bounce on (the gumdrop's way, its
+// top as high: stylized/coops.py fest_drum), a red lantern of seed cake for the treat; warm: the drum kept red)
+GARDENS.coc = { blocks: [[1.6, 2.55, 0.3]], treat: 'redlantern', warm: [[1.6, 2.55, 0.36]], bounce: [1.6, 2.55], bounceModel: 'festdrum' };
 const NO_GARDEN = { blocks: [], treat: null, warm: null, ice: true };
 export function winterGarden(k) { return GARDENS[k] || NO_GARDEN; }
 export function addWinter(plot, garden = null, part = null) {
@@ -814,16 +827,16 @@ export function addWinter(plot, garden = null, part = null) {
   if (G.lift && part) { T.lift = { ...G.lift, u: 0, by: null, next: 0, mesh: hang('liftchair', [0, 0]) }; placeChair(T.lift, 0); }
   if (G.striker && part) { const K = T.striker = { ...G.striker, by: null, next: 0, h: 0, v: 0, rung: false, mesh: hang('puck', [0, 0]) }; K.mesh.position.set(K.at[0] - 0.03, K.y0, K.at[1] + 0.03); }
   if (G.mirror) T.mirror = { ...G.mirror, by: null, next: 0 };
-  else if (G.spin && part) { T.spin = { at: G.spin, r: 0.33, a: 0, w: 0, by: null, next: 0, mesh: hang('roundabout', G.spin), top: 3.4, seat: SEAT, y: SPIN_Y }; T.spin.mesh.scale.setScalar(0.83); }
+  else if (G.spin && part) { T.spin = { at: G.spin, r: 0.33, a: 0, w: 0, by: null, next: 0, mesh: hang(G.spinModel || 'roundabout', G.spin), top: 3.4, seat: SEAT, y: SPIN_Y }; T.spin.mesh.scale.setScalar(0.83); }      // (the Star Observatory's: its planet roundabout, 1 Dec 2026)
   if (G.roll && part) { const R = T.roll = { ...G.roll, u: 0, hide: 0, spinA: 0, by: null, next: 0, mesh: hang('snowball', G.roll.a) }; R.mesh.rotation.order = 'YXZ'; placeBall(R); }
   if (G.soak) T.soak = { ...G.soak, by: null, next: 0 };
   if (G.steam) T.steam = G.steam.map(q => ({ at: q, t: Math.random() * q[3] }));
   if (G.globe) addGlobe(plot, T, G.globe);      // (a little smaller than modelled: clear of the gate, the feeder and the trough)
-  if (G.bounce && part) T.bounce = { at: G.bounce, sq: 1, want: 1, by: null, next: 0, mesh: hang('gumdrop', G.bounce) };
+  if (G.bounce && part) T.bounce = { at: G.bounce, sq: 1, want: 1, by: null, next: 0, mesh: hang(G.bounceModel || 'gumdrop', G.bounce) };      // (the Lantern Pavilion's: its festival drum, 1 Dec 2026)
   if (G.train && part) { T.train = { ...G.train, a: 0, by: null, next: 0, engine: hang('train_engine', G.train.c), wagon: hang('train_wagon', G.train.c), wagon2: hang('train_wagon', G.train.c) }; T.train2 = { by: null, next: 0 }; placeTrain(T.train); }
   if (G.chute) { T.chute = { ...G.chute, by: null, next: 0, back: 0 }; if (G.chute.sled && part) { T.chute.mesh = hang('sledge', [0, 0]); restSledge(T.chute); } }
-  if (G.igloo) {                                      // (the winter garden's igloo: stylized/coops.py IGLOO; its door looks to the yard's middle)
-    const at = [1.9, 2.65], R = 0.5, d = [-Math.SQRT1_2, -Math.SQRT1_2];      /* (straight along the front fence the drinking fountain stands before the door: tried 14 Nov, put back) */
+  if (G.igloo) {                                      // (the winter garden's igloo: stylized/coops.py IGLOO; its door looks to the yard's middle; the Pâtisserie's bûche den the same way, its own place: G.igloo {at, r})
+    const at = G.igloo.at || [1.9, 2.65], R = G.igloo.r || 0.5, d = [-Math.SQRT1_2, -Math.SQRT1_2];      /* (straight along the front fence the drinking fountain stands before the door: tried 14 Nov, put back) */
     T.igloo = { at, r: R, by: null, next: 0, spot: [at[0] + d[0] * (R + 0.3), at[1] + d[1] * (R + 0.3)], door: [at[0] + d[0] * (R - 0.1), at[1] + d[1] * (R - 0.1)], face: Math.atan2(-d[0], -d[1]) };
   }
   if (!iceTex) iceTex = fxTex(128, c => {

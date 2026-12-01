@@ -325,6 +325,13 @@ export class Sound {
     return this.ctx.state;
   }
   // a little rising chime (a bird's new star): three soft notes, made here (no recording); not with the sounds switched off
+  // a little jingle of bells (the Christmas dress put on: 1 Dec 2026): quick high notes tumbling, bright and soft
+  jingle() {
+    if (!this.ctx || this.hidden || this.ctx.state !== 'running' || (this.o.sounds && !this.o.sounds())) return false;
+    const t0 = this.ctx.currentTime + 0.03;
+    [[2093, 0], [2637, 0.07], [3136, 0.14], [2349, 0.21], [2794, 0.28], [3520, 0.36], [2637, 0.46], [3136, 0.52]].forEach(([f, d]) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.07, t0 + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.4); o.connect(g); g.connect(this.fx); o.start(t0 + d); o.stop(t0 + d + 0.45); });
+    return true;
+  }
   chime() {
     if (!this.ctx || this.hidden || this.ctx.state !== 'running' || (this.o.sounds && !this.o.sounds())) return false;
     const t0 = this.ctx.currentTime + 0.03;

@@ -2946,6 +2946,523 @@ def winter_gingerbread(seed=78, name='theme_winter_orp', house='orp', FL=0.2, wx
     return finish(objs, name)
 
 
+def winter_postoffice(seed=87, name='theme_winter_sus', house='sus', FL=0.2, wx=0.415, NF=0.08):
+    """The Village Post Office (the winter collection's building for the Speckled Sussex; 1 Dec 2026, Audrey: "I think we are
+    missing some of the winter coops", her pick "Yes, these four"): a little two-storey post office at Christmas. A shopfront
+    painted post-box red with gold lining and cream pilasters, a black fascia with a gold envelope and posthorn (no words), a
+    cream upper storey with a sash window, its gable to the front with a round clock in it, a steep slate roof deep in snow with
+    icicles, a brick chimney; on its side a bow window lit warm, little parcels and cards in it; a red pillar box at the corner,
+    a hanging sign with an envelope, the postman's sledge piled with parcels and a sack of letters, a holly wreath on the green
+    door, a lantern. (house, FL, wx, NF: the Speckled Sussex's own pop door, nest window and nest: the Thatched Cottage's.)"""
+    random.seed(seed); objs = []
+    red = C('po_red', '#b3262a', rough=0.45, var=0.03); redd = C('po_redd', '#7e1a1d', rough=0.5, var=0.03)
+    cream = C('po_cream', '#efe5d0', rough=0.75, var=0.03); creamd = C('po_creamd', '#d8cbb0', rough=0.8, var=0.03)
+    gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7); black = C('po_black', '#1f2224', rough=0.4)
+    green = C('po_green', '#2f5d44', rough=0.5, var=0.04); slate = C('wslate', '#454c57', rough=0.65, var=0.1, hue_var=0.01)
+    brick = C('po_brick', '#9a5240', rough=0.85, var=0.08); paper = C('po_paper', '#f4efe2', rough=0.8)
+    snow = C('wc_snow', '#f6fafe', rough=0.55, var=0.012, sss=0.2); ice = C('po_ice', '#dff1fb', rough=0.15, spec=0.8, sss=0.3)
+    glass = C('wc_glow', '#ffd98a', rough=0.3, emission=('#ffc76a', 1.4)); holly = C('wg_holly1', '#1f5a34', rough=0.6)
+    hred = C('gb_red', '#d5303a', rough=0.35); sack_m = C('po_sack', '#cdb48a', rough=0.95, var=0.05); wood = C('po_wood', '#8a5a36', rough=0.75, var=0.08, grain=0.3, grain_scale=G)
+    wraps = [C('po_wr1', '#c8343a', rough=0.5), C('po_wr2', '#2f7a4a', rough=0.5), C('po_wr3', '#e0b347', rough=0.45), C('po_wr4', '#3d6aa8', rough=0.5), C('po_wr5', '#f2ede2', rough=0.6)]
+    EAVE, UP, PEAK = 1.55, 1.07, 2.12                      # (the shop below, the upper storey from UP, the ridge front to back)
+    keep = lambda x, y, r: BLOCKS.setdefault(name, []).append([round(x, 3), round(-y, 3), r])
+    def parcel(x, y, z, sx, sy, sz, m, rib=None, yaw=0.0):   # a parcel tied with string (or ribbon) both ways
+        objs.append(box('parcel', (sx, sy, sz), (x, y, z + sz / 2), (0, 0, yaw), m=m, bevel=0.006, segs=1))
+        rb = rib or paper; c, s_ = math.cos(yaw), math.sin(yaw)
+        objs.append(box('pstr', (sx + 0.004, 0.008, sz + 0.004), (x, y, z + sz / 2), (0, 0, yaw), m=rb, bevel=0.0, segs=1))
+        objs.append(box('pstr', (0.008, sy + 0.004, sz + 0.004), (x, y, z + sz / 2), (0, 0, yaw), m=rb, bevel=0.0, segs=1))
+    # ---- the walls: the shop's red, the upper storey cream, a cornice between, pilasters at the corners
+    core = box('core', (2 * W2, 2 * D2, EAVE), (0, 0, EAVE / 2), m=red, bevel=0.012, segs=2); objs.append(core)
+    objs.append(box('upper', (2 * W2 + 0.024, 2 * D2 + 0.024, EAVE - UP), (0, 0, UP + (EAVE - UP) / 2), m=cream, bevel=0.01, segs=2))
+    objs.append(box('cornice', (2 * W2 + 0.09, 2 * D2 + 0.09, 0.05), (0, 0, UP + 0.005), m=creamd, bevel=0.015, segs=2))
+    objs.append(box('cornsnow', (2 * W2 + 0.1, 0.07, 0.03), (0, -D2 - 0.03, UP + 0.045), m=snow, bevel=0.012, segs=2))
+    for sx in (-1, 1):
+        for sy in (-1, 1): objs.append(box('pilaster', (0.07, 0.07, UP - 0.02), (sx * (W2 + 0.012), sy * (D2 + 0.012), (UP - 0.02) / 2), m=cream, bevel=0.012, segs=1))
+        objs.append(box('plinth', (0.06, 2 * D2 - 0.1, 0.12), (sx * (W2 + 0.012), 0, 0.06), m=redd, bevel=0.008, segs=1))
+    # the fascia: black, gold edged, a gold envelope and posthorn in its middle (no words)
+    fz = UP - 0.085
+    objs.append(box('fascia', (2 * W2 - 0.12, 0.03, 0.13), (0, -D2 - 0.02, fz), m=black, bevel=0.006, segs=1))
+    for dz in (-0.07, 0.07): objs.append(box('fgold', (2 * W2 - 0.12, 0.034, 0.012), (0, -D2 - 0.022, fz + dz), m=gold, bevel=0.0, segs=1))
+    objs.append(box('envelope', (0.12, 0.012, 0.075), (-0.13, -D2 - 0.04, fz), m=paper, bevel=0.004, segs=1))
+    for s_ in (-1, 1): objs.append(box('envflap', (0.072, 0.006, 0.01), (-0.13 + s_ * 0.029, -D2 - 0.047, fz + 0.014), (0, s_ * 0.55, 0), m=creamd, bevel=0.0, segs=1))
+    objs.append(cyl('seal', 0.014, 0.008, (-0.13, -D2 - 0.05, fz - 0.005), (math.radians(90), 0, 0), m=hred, verts=10, bevel=0.0))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.035, minor_radius=0.008, major_segments=16, minor_segments=5, location=(0.12, -D2 - 0.045, fz), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; setmat(o, gold); objs.append(o)
+    objs.append(cyl('hornbell', 0.022, 0.05, (0.175, -D2 - 0.045, fz + 0.012), (0, math.radians(90), 0), m=gold, verts=10, r2=0.006, bevel=0.0))
+    # gold lining on the red: a frame round each panel of the shopfront (clear of the doors and the nest window)
+    for (x0, x1) in ((-W2 + 0.05, -0.47), (0.19, 0.2)):
+        if x1 - x0 < 0.05: continue
+        for z in (0.08, UP - 0.2): objs.append(box('lining', (x1 - x0, 0.012, 0.01), ((x0 + x1) / 2, -D2 - 0.008, z), m=gold, bevel=0.0, segs=1))
+    # ---- the upper storey: a white sash window over the door; the gable to the front, a round clock in it
+    window(objs, 0.045, -D2 - 0.013, 1.32, 0.3, 0.3, paper, glass)
+    objs.append(box('wsill', (0.38, 0.06, 0.03), (0.045, -D2 - 0.04, 1.155), m=creamd, bevel=0.006, segs=1))
+    objs.append(box('wsillsnow', (0.36, 0.06, 0.025), (0.045, -D2 - 0.045, 1.18), m=snow, bevel=0.01, segs=2))
+    for sy in (-1, 1):                                      # the gables (front and back): cream, boarded, up under the roof
+        o = prism_gable(0, EAVE - 0.03, PEAK - 0.01, W2 + 0.012, 0.03, cream, name='pgable'); o.rotation_euler = (0, 0, math.pi / 2); o.location = (0, sy * (D2 + 0.012), 0); objs.append(o)
+        for i in range(1, 11):
+            x = -W2 + i * 2 * W2 / 11; top = EAVE + (PEAK - EAVE) * (1 - abs(x) / W2) - 0.07
+            if top > EAVE + 0.03: objs.append(box('groove', (0.008, 0.006, top - EAVE + 0.02), (x, sy * (D2 + 0.03), (EAVE - 0.02 + top) / 2), m=creamd, bevel=0.0, segs=1))
+    window(objs, -W2 - 0.013, 0.0, 1.32, 0.26, 0.26, paper, glass, normal=(-1, 0, 0))      # (a window upstairs at its side and back)
+    window(objs, 0.0, D2 + 0.013, 1.32, 0.26, 0.26, paper, glass, normal=(0, 1, 0))
+    cz = EAVE + 0.24                                        # the clock: a white face in a gold ring, black hands at five past twelve
+    objs.append(cyl('clock', 0.13, 0.03, (0, -D2 - 0.03, cz), (math.radians(90), 0, 0), m=paper, verts=24, bevel=0.004))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.135, minor_radius=0.014, major_segments=24, minor_segments=6, location=(0, -D2 - 0.045, cz), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; setmat(o, gold); objs.append(o)
+    for k in range(12): aa = k * math.pi / 6; objs.append(box('tick', (0.008, 0.006, 0.022 if k % 3 else 0.032), (math.sin(aa) * 0.1, -D2 - 0.048, cz + math.cos(aa) * 0.1), (0, -aa, 0), m=black, bevel=0.0, segs=1))
+    objs.append(box('hand', (0.009, 0.006, 0.085), (0, -D2 - 0.052, cz + 0.04), m=black, bevel=0.0, segs=1))
+    objs.append(box('hand', (0.008, 0.006, 0.06), (0.026, -D2 - 0.054, cz + 0.016), (0, -math.radians(30) * 0 - 1.05, 0), m=black, bevel=0.0, segs=1))
+    # ---- the roof: slate, deep in snow, icicles along both eaves; a brick chimney with snow on it
+    over, go = 0.18, 0.14; run = W2 + over; rise = PEAK - (EAVE - 0.06); ang = math.atan2(rise, run); L = math.hypot(run, rise)
+    for sx in (-1, 1):
+        cx_, cz_ = sx * run / 2, (EAVE - 0.06 + PEAK) / 2; nx, nz = sx * math.sin(ang), math.cos(ang)
+        objs.append(box('roof', (L, 2 * D2 + 2 * go, 0.05), (cx_, 0, cz_), (0, sx * ang, 0), m=slate, bevel=0.008, segs=1))
+        objs.append(box('roofsnow', (L + 0.02, 2 * D2 + 2 * go + 0.04, 0.09), (cx_ + nx * 0.065, 0, cz_ + nz * 0.065), (0, sx * ang, 0), m=snow, bevel=0.04, segs=4))
+        for k in range(12):                                 # icicles hanging from the eave
+            y = -D2 - go + 0.05 + k * (2 * D2 + 2 * go - 0.1) / 11; ln = 0.05 + (k * 37 % 5) * 0.018
+            objs.append(cyl('icicle', 0.012, ln, (sx * (run - 0.01), y, EAVE - 0.08 - ln / 2), (math.radians(180), 0, 0), m=ice, verts=6, r2=0.001, bevel=0.0))
+        for k in range(6): objs.append(sphere('eavesnow', 0.06, (sx * (run - 0.02), -D2 - go + 0.08 + k * (2 * D2 + 2 * go - 0.16) / 5, EAVE - 0.02), (0.9, 1.6, 0.6), m=snow, seg=10, rings=6))
+    objs.append(cyl('ridgesnow', 0.075, 2 * D2 + 2 * go + 0.04, (0, 0, PEAK + 0.06), (math.radians(90), 0, 0), m=snow, verts=12, bevel=0.03))
+    chx, chy = -0.33, 0.22; chz0 = EAVE + (PEAK - EAVE) * (1 - abs(chx) / W2) - 0.25
+    objs.append(box('chimney', (0.2, 0.22, 0.62), (chx, chy, chz0 + 0.31), m=brick, bevel=0.012, segs=1))
+    objs.append(box('chimcap', (0.25, 0.27, 0.05), (chx, chy, chz0 + 0.63), m=creamd, bevel=0.01, segs=1))
+    for k in (-1, 1): objs.append(cyl('pot', 0.04, 0.12, (chx + k * 0.05, chy, chz0 + 0.71), m=brick, verts=10, r2=0.032, bevel=0.0))
+    objs.append(sphere('chimsnow', 0.1, (chx, chy, chz0 + 0.67), (1.2, 1.25, 0.45), m=snow, seg=12, rings=8))
+    # ---- the front: a green door with a holly wreath; the nest window in cream; the pop door; a lantern
+    arched_door(objs, 0.045, -D2 - 0.005, FL, 0.24, 0.56, green, cream, gold)
+    wz = FL + 0.38
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.06, minor_radius=0.02, major_segments=14, minor_segments=6, location=(0.045, -D2 - 0.05, wz), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; setmat(o, holly); objs.append(o)
+    for aa in (0.4, 2.2, 4.3): objs.append(sphere('wberry', 0.013, (0.045 + math.cos(aa) * 0.06, -D2 - 0.072, wz + math.sin(aa) * 0.06), m=hred, seg=8, rings=5))
+    objs.append(box('wbow', (0.05, 0.012, 0.026), (0.045, -D2 - 0.072, wz - 0.062), m=hred, bevel=0.004, segs=1))
+    nest_window(objs, house, FL, wx, cream, solids=[core], nest_floor=NF, door='drop', door_m=green)
+    pop_door(objs, FL, cream, C('wood', '#a7744a', rough=0.75, var=0.13, grain=0.38, grain_scale=G), C('darkwood', '#6d4a31', rough=0.8))
+    straw_bits(objs, (-0.31, -D2 - 0.04, FL + 0.01), 0.08, 12, 0.0)
+    lx, lz = 0.415, 0.86                                    # (over the nest window, under the fascia)
+    objs.append(box('lbrk', (0.012, 0.07, 0.012), (lx, -D2 - 0.035, lz + 0.08), m=black, bevel=0.0, segs=1))
+    objs.append(box('lantern', (0.07, 0.07, 0.09), (lx, -D2 - 0.07, lz), m=C('lamp', '#ffd98a', rough=0.3, emission=('#ffcf70', 1.0)), bevel=0.006, segs=1))
+    objs.append(cyl('lroof', 0.06, 0.04, (lx, -D2 - 0.07, lz + 0.065), (0, 0, math.pi / 4), m=black, verts=4, r2=0.0, bevel=0.0))
+    light_at(name, lx, -D2 - 0.07, lz)
+    # ---- its side: a bow window lit warm, parcels and cards in it, snow on its top
+    bx0, bw, bd, bz0, bh = W2 + 0.012, 0.6, 0.13, 0.26, 0.56
+    objs.append(box('bay', (bd, bw, 0.06), (bx0 + bd / 2, 0.0, bz0 - 0.03), m=cream, bevel=0.01, segs=1))
+    objs.append(box('bayroof', (bd + 0.04, bw + 0.06, 0.05), (bx0 + bd / 2 + 0.01, 0.0, bz0 + bh + 0.025), m=creamd, bevel=0.012, segs=1))
+    objs.append(box('baysnow', (bd + 0.03, bw + 0.05, 0.05), (bx0 + bd / 2 + 0.012, 0.0, bz0 + bh + 0.07), m=snow, bevel=0.022, segs=3))
+    objs.append(box('bayglass', (0.02, bw - 0.02, bh), (bx0 + bd, 0.0, bz0 + bh / 2), m=glass, bevel=0.0, segs=1))
+    for sy in (-1, 1): objs.append(box('bayglass', (bd, 0.02, bh), (bx0 + bd / 2, sy * (bw / 2 - 0.01), bz0 + bh / 2), m=glass, bevel=0.0, segs=1))
+    for k in range(5): y = -bw / 2 + k * bw / 4; objs.append(box('baybar', (0.03, 0.028, bh), (bx0 + bd + 0.012, y, bz0 + bh / 2), m=cream, bevel=0.004, segs=1))
+    for z in (bz0 + bh * 0.62,): objs.append(box('baybar', (0.03, bw, 0.022), (bx0 + bd + 0.012, 0.0, z), m=cream, bevel=0.004, segs=1))
+    for (y, z, s_, m) in ((-0.2, bz0 + 0.01, 0.09, wraps[0]), (-0.08, bz0 + 0.01, 0.07, wraps[2]), (-0.12, bz0 + 0.08, 0.06, wraps[1]), (0.1, bz0 + 0.01, 0.1, wraps[3]), (0.21, bz0 + 0.01, 0.06, wraps[0]), (0.13, bz0 + 0.11, 0.055, wraps[4])):
+        parcel(bx0 + bd + 0.04, y, z, 0.05, s_, s_ * 0.8, m, rib=wraps[2] if m is not wraps[2] else hred)
+    for k, y in enumerate((-0.18, -0.02, 0.15)):            # Christmas cards along a string across the glass
+        objs.append(box('card', (0.008, 0.06, 0.075), (bx0 + bd + 0.03, y, bz0 + bh * 0.8), (0.15 * (k - 1), 0, 0), m=(paper, wraps[0], wraps[1])[k], bevel=0.0, segs=1))
+    objs.append(box('cardstr', (0.004, bw - 0.06, 0.004), (bx0 + bd + 0.032, 0.0, bz0 + bh * 0.8 + 0.04), m=gold, bevel=0.0, segs=1))
+    keep(bx0 + bd / 2, 0.0, 0.25)
+    # ---- the hanging sign: from a bracket at the front corner, a round board with an envelope
+    hx = -W2 - 0.03; hz = 1.32
+    objs.append(box('sbrk', (0.3, 0.02, 0.02), (hx - 0.14, -D2 - 0.02, hz), m=black, bevel=0.0, segs=1))
+    objs.append(box('sbrk2', (0.2, 0.012, 0.012), (hx - 0.09, -D2 - 0.02, hz - 0.08), (0, -0.55, 0), m=black, bevel=0.0, segs=1))
+    for k in (-1, 1): objs.append(cyl('schain', 0.004, 0.05, (hx - 0.2 + k * 0.06, -D2 - 0.02, hz - 0.03), m=black, verts=4, bevel=0.0))
+    objs.append(cyl('sign', 0.11, 0.025, (hx - 0.2, -D2 - 0.02, hz - 0.15), (math.radians(90), 0, 0), m=red, verts=24, bevel=0.004))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.11, minor_radius=0.01, major_segments=24, minor_segments=5, location=(hx - 0.2, -D2 - 0.02, hz - 0.15), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; setmat(o, gold); objs.append(o)
+    for sy in (-1, 1): objs.append(box('senv', (0.1, 0.01, 0.065), (hx - 0.2, -D2 - 0.02 + sy * 0.016, hz - 0.15), m=paper, bevel=0.003, segs=1))
+    objs.append(box('ssnow', (0.07, 0.03, 0.02), (hx - 0.2, -D2 - 0.02, hz - 0.035), m=snow, bevel=0.008, segs=1))
+    # ---- the pillar box at the front right corner (red, a domed cap, a black slot and foot, a cap of snow)
+    px, py = W2 + 0.3, -D2 - 0.2; keep(px, py, 0.13)
+    objs.append(cyl('pbfoot', 0.1, 0.05, (px, py, 0.025), m=black, verts=20, bevel=0.004))
+    objs.append(cyl('pillar', 0.085, 0.5, (px, py, 0.3), m=red, verts=20, bevel=0.006))
+    objs.append(cyl('pbband', 0.088, 0.03, (px, py, 0.5), m=redd, verts=20, bevel=0.0))
+    objs.append(sphere('pbcap', 0.095, (px, py, 0.56), (1, 1, 0.5), m=red, seg=20, rings=8))
+    objs.append(box('pbslot', (0.08, 0.01, 0.014), (px, py - 0.083, 0.45), m=black, bevel=0.002, segs=1))
+    objs.append(sphere('pbsnow', 0.075, (px, py, 0.6), (1, 1, 0.45), m=snow, seg=12, rings=8))
+    # ---- the postman's sledge by its other side, piled with parcels, a sack of letters
+    sxx, syy = -W2 - 0.34, 0.05; keep(sxx, syy, 0.26)
+    for k in (-1, 1):
+        objs.append(box('runner', (0.03, 0.5, 0.02), (sxx + k * 0.12, syy, 0.012), m=wood, bevel=0.004, segs=1))
+        objs.append(cyl('runtip', 0.04, 0.03, (sxx + k * 0.12, syy - 0.25, 0.045), (0, math.radians(90), 0), m=wood, verts=10, bevel=0.0))
+    objs.append(box('sbed', (0.3, 0.46, 0.03), (sxx, syy, 0.07), m=wood, bevel=0.006, segs=1))
+    for (dx, dy, z, s_, m) in ((-0.06, -0.12, 0.085, 0.12, wraps[0]), (0.07, -0.1, 0.085, 0.1, wraps[1]), (-0.02, 0.04, 0.085, 0.14, wraps[3]), (0.0, -0.1, 0.19, 0.09, wraps[2]), (-0.04, 0.06, 0.22, 0.08, wraps[4])):
+        parcel(sxx + dx, syy + dy, z, s_, s_ * 0.9, s_ * 0.8, m, rib=hred if m is not wraps[0] else wraps[2], yaw=dx * 2)
+    objs.append(sphere('sack', 0.12, (sxx + 0.06, syy + 0.15, 0.2), (0.9, 0.85, 1.2), m=sack_m, ico=2, disp=0.1, seed=3))
+    objs.append(cyl('sacktie', 0.035, 0.04, (sxx + 0.06, syy + 0.15, 0.35), m=sack_m, verts=8, r2=0.015, bevel=0.0))
+    for k in range(3): objs.append(box('letter', (0.06, 0.004, 0.04), (sxx + 0.02 + k * 0.03, syy + 0.08, 0.33 + k * 0.01), (0.3 * k, 0, 0.4), m=paper, bevel=0.0, segs=1))
+    # drifts of snow against the walls
+    for (x, y, s_) in ((-0.45, D2 + 0.08, 1.0), (0.15, D2 + 0.1, 1.2), (0.55, D2 + 0.06, 0.9), (W2 + 0.12, 0.38, 0.8), (-W2 - 0.1, -0.3, 0.8), (0.3, -D2 - 0.09, 0.45)):
+        objs.append(sphere('drift', 0.16 * s_, (x, y, 0.0), (1.5, 1.0, 0.45), m=snow, seg=14, rings=8))
+    return finish(objs, name)
+
+
+def winter_patisserie(seed=88, name='theme_winter_mar', house='mar', FL=0.2, wx=0.415, NF=0.08):
+    """The Pâtisserie (the winter collection's building for the Black Copper Marans, who come from France; 1 Dec 2026, Audrey's
+    "Yes, these four"): a little French cake shop at Christmas. A shopfront painted pistachio with gold mouldings, a gold
+    croissant on its fascia (no words), a pink-and-white striped awning with a scalloped edge and a fir garland with red bows;
+    a cream stone upper storey with two tall French windows, grey-blue shutters and a little iron balcony; a grey zinc mansard
+    roof with two round dormer windows, deep in snow; on its side a cake table under its own awning (a tiered Christmas cake, a
+    tower of macarons, a bûche de Noël); a café table and two chairs on the other side; a Paris street lamp. (house, FL, wx,
+    NF: the Marans' own pop door, nest window and nest: the Thatched Cottage's.)"""
+    random.seed(seed); objs = []
+    pist = C('pa_pist', '#8cc5a9', rough=0.5, var=0.03); pistd = C('pa_pistd', '#5f9e83', rough=0.5, var=0.03)
+    stone = C('pa_stone', '#efe4cf', rough=0.8, var=0.04); stoned = C('pa_stoned', '#d6c6a6', rough=0.85, var=0.04)
+    gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7); zinc = C('pa_zinc', '#7f8b96', rough=0.45, metal=0.35, var=0.04)
+    shut = C('pa_shut', '#7f9fb6', rough=0.55, var=0.03); iron = C('po_black', '#1f2224', rough=0.4); pink = C('pa_pink', '#ee9fb8', rough=0.6)
+    white = C('gb_icing', '#fbf7f0', rough=0.5, var=0.01, sss=0.2); choc = C('gb_choc', '#4a2a18', rough=0.6, var=0.05); cherry = C('gb_red', '#d5303a', rough=0.35)
+    snow = C('wc_snow', '#f6fafe', rough=0.55, var=0.012, sss=0.2); glass = C('wc_glow', '#ffd98a', rough=0.3, emission=('#ffc76a', 1.4))
+    fir = C('wg_holly1', '#1f5a34', rough=0.6); crois = C('pa_crois', '#d9a24a', rough=0.5); wood = C('po_wood', '#8a5a36', rough=0.75, var=0.08, grain=0.3, grain_scale=G)
+    mac = [C('pa_mac1', '#f4a7c0', rough=0.6), C('pa_mac2', '#b7dcb0', rough=0.6), C('pa_mac3', '#f6d58a', rough=0.6), C('pa_mac4', '#c7b3e6', rough=0.6), C('pa_mac5', '#a9d3ef', rough=0.6)]
+    UP, EAVE, MZ, PEAK = 1.06, 1.46, 1.86, 2.0             # (the shop below; the stone storey; the mansard's steep slope up to MZ, then its low top)
+    keep = lambda x, y, r: BLOCKS.setdefault(name, []).append([round(x, 3), round(-y, 3), r])
+    rect = lambda hx, hy: [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    # ---- the walls: pistachio below, cream stone above, gold mouldings; quoins at the corners up the stone
+    core = box('core', (2 * W2, 2 * D2, EAVE), (0, 0, EAVE / 2), m=pist, bevel=0.012, segs=2); objs.append(core)
+    objs.append(box('upper', (2 * W2 + 0.024, 2 * D2 + 0.024, EAVE - UP), (0, 0, UP + (EAVE - UP) / 2), m=stone, bevel=0.01, segs=2))
+    for z in (UP + 0.12, UP + 0.24): objs.append(box('course', (2 * W2 + 0.03, 2 * D2 + 0.03, 0.006), (0, 0, z), m=stoned, bevel=0.0, segs=1))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            objs.append(box('pil', (0.07, 0.07, UP - 0.02), (sx * (W2 + 0.012), sy * (D2 + 0.012), (UP - 0.02) / 2), m=pistd, bevel=0.012, segs=1))
+            for k in range(3): objs.append(box('quoin', (0.09 if k % 2 else 0.06, 0.09 if k % 2 == 0 else 0.06, 0.1), (sx * (W2 + 0.02), sy * (D2 + 0.02), UP + 0.07 + k * 0.13), m=stoned, bevel=0.01, segs=1))
+    objs.append(box('cornice', (2 * W2 + 0.1, 2 * D2 + 0.1, 0.05), (0, 0, EAVE - 0.01), m=stoned, bevel=0.015, segs=2))
+    objs.append(box('beltcourse', (2 * W2 + 0.08, 2 * D2 + 0.08, 0.04), (0, 0, UP + 0.005), m=gold, bevel=0.01, segs=1))
+    fz = UP - 0.07                                          # the fascia: pistachio framed in gold, a gold croissant in its middle
+    objs.append(box('fascia', (2 * W2 - 0.1, 0.03, 0.12), (0, -D2 - 0.02, fz), m=pistd, bevel=0.006, segs=1))
+    for dz in (-0.065, 0.065): objs.append(box('fgold', (2 * W2 - 0.1, 0.034, 0.012), (0, -D2 - 0.022, fz + dz), m=gold, bevel=0.0, segs=1))
+    for k in range(5):
+        a = math.radians(-60 + k * 30); objs.append(sphere('crois', 0.026 if k in (0, 4) else 0.034, (math.sin(a) * 0.07, -D2 - 0.045, fz - 0.02 + math.cos(a) * 0.035), (1.3, 0.7, 0.9), (0, -a, 0), m=crois, seg=10, rings=6))
+    # ---- the awning: pink and white stripes, a scalloped edge, a fir garland with red bows along its top
+    aw0, aw1, out = UP - 0.15, UP - 0.33, 0.3; ang = math.atan2(aw0 - aw1, out); L = math.hypot(out, aw0 - aw1); n = 12
+    for i in range(n):
+        x = -W2 + 0.04 + (i + 0.5) * (2 * W2 - 0.08) / n
+        sw = (2 * W2 - 0.08) / n; c_ = pink if i % 2 == 0 else white
+        objs.append(box('awning', (sw * 1.0, L, 0.018), (x, -D2 - out / 2, (aw0 + aw1) / 2), (ang, 0, 0), m=c_, bevel=0.0, segs=1))
+        objs.append(box('valance', (sw * 1.0, 0.012, 0.07), (x, -D2 - out - 0.004, aw1 - 0.035), m=c_, bevel=0.0, segs=1))      # (its hanging edge, scalloped)
+        objs.append(cyl('scallop', sw / 2, 0.012, (x, -D2 - out - 0.004, aw1 - 0.07), (math.radians(90), 0, 0), m=c_, verts=14, bevel=0.0))
+    objs.append(box('awsnow', (2 * W2 - 0.12, L * 0.78, 0.03), (0, -D2 - out / 2 + 0.01, (aw0 + aw1) / 2 + 0.022), (ang, 0, 0), m=snow, bevel=0.012, segs=2))
+    for sx in (-1, 1): objs.append(box('awarm', (0.012, out, 0.012), (sx * (W2 - 0.05), -D2 - out / 2, aw1 + 0.02), (-ang * 0.4, 0, 0), m=iron, bevel=0.0, segs=1))
+    for k in range(16):                                     # the garland along the awning's top
+        x = -W2 + 0.04 + k * (2 * W2 - 0.08) / 15; objs.append(sphere('garl', 0.032, (x, -D2 - 0.03, aw0 + 0.015), (1.3, 1, 0.8), m=fir, ico=1, disp=0.25, seed=k))
+    for x in (-W2 + 0.1, 0.0, W2 - 0.1):
+        for s_ in (-1, 1): objs.append(sphere('bow', 0.02, (x + s_ * 0.022, -D2 - 0.06, aw0 + 0.02), (1.3, 0.5, 0.8), m=cherry, seg=8, rings=5))
+        objs.append(box('bowt', (0.012, 0.01, 0.05), (x, -D2 - 0.06, aw0 - 0.015), m=cherry, bevel=0.0, segs=1))
+    # ---- the stone storey: two tall French windows, shutters, a little iron balcony
+    for wx_ in (-0.27, 0.27):
+        window(objs, wx_, -D2 - 0.013, UP + 0.2, 0.18, 0.28, white, glass)
+        for s_ in (-1, 1): objs.append(box('shutter', (0.1, 0.02, 0.3), (wx_ + s_ * 0.15, -D2 - 0.02, UP + 0.2), m=shut, bevel=0.006, segs=1))
+        for s_ in (-1, 1):
+            for z in (UP + 0.11, UP + 0.2, UP + 0.29): objs.append(box('slat', (0.085, 0.006, 0.008), (wx_ + s_ * 0.15, -D2 - 0.032, z), m=C('pa_shutd', '#617f95', rough=0.55), bevel=0.0, segs=1))
+    objs.append(box('balcony', (2 * W2 - 0.16, 0.1, 0.025), (0, -D2 - 0.05, UP + 0.035), m=stoned, bevel=0.006, segs=1))
+    objs.append(box('balrail', (2 * W2 - 0.16, 0.012, 0.012), (0, -D2 - 0.095, UP + 0.15), m=iron, bevel=0.0, segs=1))
+    for k in range(15): objs.append(cyl('baluster', 0.005, 0.11, (-W2 + 0.09 + k * (2 * W2 - 0.18) / 14, -D2 - 0.095, UP + 0.095), m=iron, verts=4, bevel=0.0))
+    for k in range(7): objs.append(sphere('balcurl', 0.016, (-W2 + 0.14 + k * (2 * W2 - 0.28) / 6, -D2 - 0.095, UP + 0.1), (1, 0.4, 1), m=iron, seg=8, rings=5))
+    objs.append(box('balsnow', (2 * W2 - 0.18, 0.08, 0.02), (0, -D2 - 0.05, UP + 0.058), m=snow, bevel=0.008, segs=1))
+    window(objs, W2 + 0.013, 0.0, UP + 0.2, 0.18, 0.28, white, glass, normal=(1, 0, 0)); window(objs, -W2 - 0.013, 0.0, UP + 0.2, 0.18, 0.28, white, glass, normal=(-1, 0, 0))
+    # ---- the mansard roof: grey zinc, steep then low, two round dormers in front, deep in snow; a stone chimney
+    o0, i0 = rect(W2 + 0.06, D2 + 0.06), rect(W2 - 0.1, D2 - 0.1)
+    objs.append(ring_mesh('mansard', o0, EAVE + 0.01, i0, MZ, zinc, cap_a=True))
+    objs.append(ring_mesh('mantop', rect(W2 - 0.08, D2 - 0.08), MZ, rect(W2 - 0.4, 0.02), PEAK, zinc, cap_a=True, cap_b=True))
+    objs.append(ring_mesh('mansnow', rect(W2 - 0.06, D2 - 0.06), MZ + 0.02, rect(W2 - 0.38, 0.04), PEAK + 0.06, snow, cap_a=True, cap_b=True))
+    for k in range(12):                                     # the zinc's standing seams on the front and back slopes
+        x = -W2 + 0.02 + k * (2 * W2 - 0.04) / 11
+        for sy in (-1, 1): objs.append(box('seam', (0.01, 0.012, (MZ - EAVE) * 1.03), (x * (1 - 0.06 * (1 if abs(x) > 0.4 else 0)), sy * (D2 - 0.01), (EAVE + MZ) / 2), (sy * math.atan2(0.16, MZ - EAVE), 0, 0), m=C('pa_zincl', '#9aa6b0', rough=0.45, metal=0.35), bevel=0.0, segs=1))
+    for x in (-0.3, 0.3):                                   # the dormers: little stone fronts with a round window, a curved zinc hood
+        dy, dz = -D2 + 0.02, (EAVE + MZ) / 2 - 0.02
+        objs.append(box('dormer', (0.19, 0.18, 0.2), (x, dy + 0.06, dz), m=stone, bevel=0.01, segs=1))
+        objs.append(cyl('dormtop', 0.1, 0.19, (x, dy + 0.06, dz + 0.1), (math.radians(90), 0, 0), m=zinc, verts=16, bevel=0.0))
+        objs.append(sphere('dormsnow', 0.09, (x, dy + 0.06, dz + 0.18), (1.1, 1.05, 0.45), m=snow, seg=12, rings=8))
+        objs.append(cyl('oeil', 0.048, 0.02, (x, dy - 0.035, dz), (math.radians(90), 0, 0), m=glass, verts=16, bevel=0.0))
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.052, minor_radius=0.012, major_segments=18, minor_segments=5, location=(x, dy - 0.045, dz), rotation=(math.radians(90), 0, 0))
+        o = bpy.context.object; setmat(o, white); objs.append(o)
+    chx, chy = 0.38, 0.18
+    objs.append(box('chimney', (0.18, 0.2, 0.5), (chx, chy, MZ + 0.05), m=stoned, bevel=0.012, segs=1))
+    for k in (-1, 1): objs.append(cyl('pot', 0.035, 0.12, (chx + k * 0.045, chy, MZ + 0.36), m=C('po_brick', '#9a5240', rough=0.85, var=0.08), verts=10, r2=0.028, bevel=0.0))
+    objs.append(sphere('chimsnow', 0.09, (chx, chy, MZ + 0.31), (1.1, 1.2, 0.4), m=snow, seg=12, rings=8))
+    # ---- the front: a glazed pistachio door, a wreath; the nest window in gold; the pop door
+    arched_door(objs, 0.045, -D2 - 0.005, FL, 0.24, 0.56, pistd, gold, gold)
+    wz = FL + 0.38
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.06, minor_radius=0.02, major_segments=14, minor_segments=6, location=(0.045, -D2 - 0.05, wz), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; setmat(o, fir); objs.append(o)
+    for aa in (0.4, 2.2, 4.3): objs.append(sphere('wberry', 0.013, (0.045 + math.cos(aa) * 0.06, -D2 - 0.072, wz + math.sin(aa) * 0.06), m=cherry, seg=8, rings=5))
+    objs.append(box('wbow', (0.05, 0.012, 0.026), (0.045, -D2 - 0.072, wz - 0.062), m=cherry, bevel=0.004, segs=1))
+    nest_window(objs, house, FL, wx, gold, solids=[core], nest_floor=NF, door='drop', door_m=pistd)
+    pop_door(objs, FL, gold, C('wood', '#a7744a', rough=0.75, var=0.13, grain=0.38, grain_scale=G), C('darkwood', '#6d4a31', rough=0.8))
+    straw_bits(objs, (-0.31, -D2 - 0.04, FL + 0.01), 0.08, 12, 0.0)
+    # ---- its side: a cake table under its own little awning (a tiered Christmas cake, a tower of macarons, a bûche de Noël)
+    tx, ty = W2 + 0.22, 0.0; keep(tx, ty, 0.24)
+    objs.append(box('ctable', (0.26, 0.62, 0.03), (tx, ty, 0.42), m=wood, bevel=0.006, segs=1))
+    objs.append(box('ccloth', (0.27, 0.63, 0.12), (tx, ty, 0.37), m=white, bevel=0.01, segs=1))
+    for s_ in (-1, 1): objs.append(box('cleg', (0.03, 0.03, 0.42), (tx + 0.1, ty + s_ * 0.27, 0.21), m=wood, bevel=0.004, segs=1))
+    for k, (r_, h_) in enumerate(((0.09, 0.08), (0.07, 0.07), (0.05, 0.06))):         # the tiered cake
+        z0 = 0.435 + sum(hh for _, hh in ((0.09, 0.08), (0.07, 0.07), (0.05, 0.06))[:k])
+        objs.append(cyl('tier', r_, h_, (tx, ty - 0.17, z0 + h_ / 2), m=white if k != 1 else pink, verts=18, bevel=0.01))
+        for q in range(6): aa = q * math.tau / 6; objs.append(sphere('tierdot', 0.01, (tx + math.cos(aa) * r_, ty - 0.17 + math.sin(aa) * r_, z0 + h_ - 0.005), m=cherry if k != 1 else white, seg=6, rings=4))
+    objs.append(sphere('cherry', 0.018, (tx, ty - 0.17, 0.66), m=cherry, seg=8, rings=6)); objs.append(sphere('holly', 0.015, (tx + 0.02, ty - 0.16, 0.655), (1.6, 0.5, 0.7), m=fir, seg=8, rings=5))
+    for k in range(9):                                      # the macaron tower: rings of colours, smaller as it rises
+        rr = 0.07 - k * 0.0065; zz = 0.45 + k * 0.026
+        for q in range(max(3, int(rr * 110))): aa = q * math.tau / max(3, int(rr * 110)) + k * 0.4; objs.append(cyl('macaron', 0.016, 0.02, (tx + math.cos(aa) * rr, ty + 0.03 + math.sin(aa) * rr, zz), (math.radians(90), 0, aa + math.pi / 2), m=mac[(k + q) % 5], verts=10, bevel=0.004))
+    objs.append(cyl('buche', 0.045, 0.2, (tx - 0.02, ty + 0.2, 0.48), (math.radians(90), 0, 0), m=choc, verts=14, bevel=0.01))        # the bûche: a chocolate log, icing sugar on top, a little mushroom of meringue
+    for s_ in (-1, 1): objs.append(cyl('bucheend', 0.04, 0.006, (tx - 0.02, ty + 0.2 + s_ * 0.101, 0.48), (math.radians(90), 0, 0), m=C('pa_cream', '#e8d6b4', rough=0.6), verts=14, bevel=0.0))
+    objs.append(box('bucheice', (0.05, 0.18, 0.01), (tx - 0.02, ty + 0.2, 0.522), m=white, bevel=0.004, segs=1))
+    objs.append(cyl('meringue', 0.012, 0.03, (tx - 0.02, ty + 0.25, 0.54), m=white, verts=8, bevel=0.0)); objs.append(sphere('meringuec', 0.02, (tx - 0.02, ty + 0.25, 0.56), (1, 1, 0.6), m=cherry, seg=8, rings=5))
+    for s_ in (-1, 1): objs.append(cyl('cpost', 0.012, 0.62, (tx + 0.12, ty + s_ * 0.3, 0.73), m=iron, verts=6, bevel=0.0))      # its own little striped awning
+    for i in range(6):
+        y = ty - 0.33 + (i + 0.5) * 0.66 / 6; objs.append(box('cawn', (0.32, 0.11, 0.014), (tx + 0.02, y, 1.02), (0, math.radians(14), 0), m=pink if i % 2 == 0 else white, bevel=0.0, segs=1))
+    objs.append(box('cawnsnow', (0.3, 0.62, 0.025), (tx + 0.02, ty, 1.04), (0, math.radians(14), 0), m=snow, bevel=0.01, segs=2))
+    # ---- the other side: a café table and two chairs in the snow, cups of hot chocolate
+    bx, by = -W2 - 0.34, 0.05; keep(bx, by, 0.3)
+    objs.append(cyl('btop', 0.13, 0.02, (bx, by, 0.4), m=white, verts=20, bevel=0.004)); objs.append(cyl('bstem', 0.012, 0.39, (bx, by, 0.2), m=iron, verts=6, bevel=0.0)); objs.append(cyl('bfoot', 0.07, 0.015, (bx, by, 0.008), m=iron, verts=12, bevel=0.0))
+    objs.append(cyl('btopsnow', 0.11, 0.02, (bx, by, 0.42), m=snow, verts=16, bevel=0.006))
+    for s_ in (-1, 1):
+        cx_, cy_ = bx, by + s_ * 0.22
+        objs.append(cyl('cseat', 0.07, 0.02, (cx_, cy_, 0.24), m=wood, verts=14, bevel=0.003))
+        for q in range(4): aa = q * math.pi / 2 + 0.4; objs.append(cyl('cleg', 0.007, 0.24, (cx_ + math.cos(aa) * 0.05, cy_ + math.sin(aa) * 0.05, 0.12), m=iron, verts=4, bevel=0.0))
+        objs.append(box('cback', (0.11, 0.012, 0.16), (cx_, cy_ + s_ * 0.065, 0.33), m=iron, bevel=0.0, segs=1))
+        objs.append(cyl('cup', 0.018, 0.03, (bx + 0.03, by + s_ * 0.05, 0.425), m=white, verts=10, bevel=0.0)); objs.append(cyl('cocoa', 0.015, 0.004, (bx + 0.03, by + s_ * 0.05, 0.44), m=choc, verts=10, bevel=0.0))
+    # ---- a Paris street lamp at the front corner (lit at night), a little fir in a pot by the other
+    lx, ly = -W2 - 0.18, -D2 - 0.28; keep(lx, ly, 0.08)
+    objs.append(cyl('lpbase', 0.05, 0.08, (lx, ly, 0.04), m=iron, verts=10, bevel=0.004)); objs.append(cyl('lppost', 0.018, 0.95, (lx, ly, 0.5), m=iron, verts=8, bevel=0.0))
+    objs.append(box('lphead', (0.08, 0.08, 0.1), (lx, ly, 1.02), m=C('lamp', '#ffd98a', rough=0.3, emission=('#ffcf70', 1.0)), bevel=0.006, segs=1))
+    objs.append(cyl('lpcap', 0.07, 0.06, (lx, ly, 1.1), (0, 0, math.pi / 4), m=iron, verts=4, r2=0.01, bevel=0.0)); objs.append(sphere('lpsnow', 0.04, (lx, ly, 1.135), (1, 1, 0.5), m=snow, seg=8, rings=6))
+    light_at(name, lx, ly, 1.02)
+    fx, fy = W2 + 0.16, -D2 - 0.2; keep(fx, fy, 0.1)
+    objs.append(cyl('fpot', 0.07, 0.11, (fx, fy, 0.055), m=C('pa_pot', '#b8643f', rough=0.8), verts=12, r2=0.055, bevel=0.006))
+    for k in range(3): objs.append(cyl('firtree', 0.1 - k * 0.028, 0.14, (fx, fy, 0.17 + k * 0.1), m=fir, verts=10, r2=0.005, bevel=0.0))
+    objs.append(sphere('firstar', 0.022, (fx, fy, 0.48), m=gold, seg=8, rings=6))
+    for k in range(5): aa = k * 1.3; objs.append(sphere('firbauble', 0.012, (fx + math.cos(aa) * 0.06, fy + math.sin(aa) * 0.06, 0.2 + (k % 3) * 0.07), m=cherry if k % 2 else gold, seg=6, rings=4))
+    for (x, y, s_) in ((-0.45, D2 + 0.08, 1.0), (0.15, D2 + 0.1, 1.2), (0.55, D2 + 0.06, 0.9), (W2 + 0.1, 0.42, 0.7), (-W2 - 0.12, -0.34, 0.7), (0.3, -D2 - 0.09, 0.45)):
+        objs.append(sphere('drift', 0.16 * s_, (x, y, 0.0), (1.5, 1.0, 0.45), m=snow, seg=14, rings=8))
+    return finish(objs, name)
+
+
+def winter_observatory(seed=89, name='theme_winter_ara', house='ara', FL=0.2, wx=0.415, NF=0.08):
+    """The Star Observatory (the winter collection's building for the Lavender Araucana, whose mountain huts are in the Andes,
+    under the clearest skies; 1 Dec 2026, Audrey's "Yes, these four"): a little stone observatory on a winter's night. Walls of
+    pale stone with a woven band of red, white and black under the parapet (the Araucana's own), a turquoise door and trims (her
+    eggs' colour); on its flat roof a white drum and a silver dome in panels, its slit open, a brass telescope looking out at the
+    stars; a deep-blue panel on its side painted with gold constellations; paper star lanterns glowing over the door, star
+    lights along the parapet; a monkey-puzzle tree hung with lights beside it, a telescope on its tripod in the snow. (house, FL,
+    wx, NF: the Araucana's own pop door, nest window and nest: the Thatched Cottage's.)"""
+    random.seed(seed); objs = []
+    stone = C('ob_stone', '#e3d8c3', rough=0.85, var=0.05); stoned = C('ob_stoned', '#c9b99c', rough=0.85, var=0.05)
+    turq = C('ob_turq', '#3fb0a6', rough=0.5, var=0.03); turqd = C('ob_turqd', '#2a857d', rough=0.5); silver = C('ob_silver', '#cfd7df', rough=0.35, metal=0.5, var=0.02)
+    silverd = C('ob_silverd', '#9aa6b2', rough=0.4, metal=0.5); brass = C('ob_brass', '#c9973a', rough=0.3, metal=0.75); dark = C('hall_dark', '#1d1510', rough=1.0)
+    navy = C('ob_navy', '#1f2e5c', rough=0.6); gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7); white = C('gb_icing', '#fbf7f0', rough=0.5, var=0.01, sss=0.2)
+    red = C('ob_red', '#b8312f', rough=0.6); black = C('po_black', '#1f2224', rough=0.4)
+    snow = C('wc_snow', '#f6fafe', rough=0.55, var=0.012, sss=0.2); glass = C('wc_glow', '#ffd98a', rough=0.3, emission=('#ffc76a', 1.4))
+    starlamp = C('ob_star', '#ffe39a', rough=0.4, emission=('#ffd56a', 1.6)); fir = C('ob_puzzle', '#2f5a34', rough=0.7, var=0.06); bark = C('ob_bark', '#6e5440', rough=0.85)
+    EAVE, PAR = 1.12, 0.12; R0, DZ = 0.46, EAVE + 0.05      # (the stone house; its parapet; the dome's drum on the roof)
+    keep = lambda x, y, r: BLOCKS.setdefault(name, []).append([round(x, 3), round(-y, 3), r])
+    def star(x, y, z, r, m, normal=(0, -1, 0), th=0.02):   # a five-pointed star, flat, facing `normal`
+        me = bpy.data.meshes.new('star'); bm = bmesh.new(); vs = []
+        nx, ny = normal[0], normal[1]
+        for dz in (-th / 2, th / 2):
+            ring = []
+            for i in range(10):
+                a = math.pi / 2 + i * math.pi / 5; rr = r if i % 2 == 0 else r * 0.45
+                u, v = math.cos(a) * rr, math.sin(a) * rr
+                p = (x + u, y + ny * dz, z + v) if ny else (x + nx * dz, y + u, z + v)
+                ring.append(bm.verts.new(p))
+            vs.append(ring)
+        bm.faces.new(vs[0]); bm.faces.new(vs[1][::-1])
+        for i in range(10): bm.faces.new((vs[0][i], vs[1][i], vs[1][(i + 1) % 10], vs[0][(i + 1) % 10]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
+        o = link(bpy.data.objects.new('star', me)); setmat(o, m); objs.append(o); return o
+    # ---- the stone house: pale stone, buttressed corners, the woven band under its parapet; snow on the parapet
+    core = box('core', (2 * W2, 2 * D2, EAVE), (0, 0, EAVE / 2), m=stone, bevel=0.012, segs=2); objs.append(core)
+    for sx in (-1, 1):
+        for sy in (-1, 1): objs.append(box('buttress', (0.1, 0.1, EAVE + PAR), (sx * (W2 + 0.02), sy * (D2 + 0.02), (EAVE + PAR) / 2), m=stoned, bevel=0.015, segs=1))
+    for k in range(6): objs.append(box('course', (2 * W2 + 0.012, 2 * D2 + 0.012, 0.006), (0, 0, 0.17 * (k + 1)), m=stoned, bevel=0.0, segs=1))
+    bz = EAVE - 0.06                                        # the woven band: red, white, black in steps
+    objs.append(box('band', (2 * W2 + 0.03, 2 * D2 + 0.03, 0.09), (0, 0, bz), m=red, bevel=0.004, segs=1))
+    for sy, ny in ((-1, -1), (1, 1)):
+        for k in range(16):
+            x = -W2 + 0.04 + k * (2 * W2 - 0.08) / 15
+            objs.append(box('weave', (0.04, 0.01, 0.04), (x, sy * (D2 + 0.018), bz + (0.015 if k % 2 else -0.015)), (0, math.pi / 4, 0), m=white if k % 2 else black, bevel=0.0, segs=1))
+    for sx in (-1, 1):
+        for k in range(11):
+            y = -D2 + 0.04 + k * (2 * D2 - 0.08) / 10
+            objs.append(box('weave', (0.01, 0.04, 0.04), (sx * (W2 + 0.018), y, bz + (0.015 if k % 2 else -0.015)), (math.pi / 4, 0, 0), m=white if k % 2 else black, bevel=0.0, segs=1))
+    o0 = [(-W2 - 0.03, -D2 - 0.03), (W2 + 0.03, -D2 - 0.03), (W2 + 0.03, D2 + 0.03), (-W2 - 0.03, D2 + 0.03)]; i0 = [(-W2 + 0.05, -D2 + 0.05), (W2 - 0.05, -D2 + 0.05), (W2 - 0.05, D2 - 0.05), (-W2 + 0.05, D2 - 0.05)]
+    for (a_, b_) in ((0, 1), (1, 2), (2, 3), (3, 0)):     # the parapet: a low wall all round, snow along its top
+        pa, pb = Vector((*o0[a_], 0)), Vector((*o0[b_], 0)); mid = (pa + pb) / 2; ln = (pb - pa).length; horiz = abs(pb.x - pa.x) > 0.01
+        objs.append(box('parapet', (ln if horiz else 0.08, 0.08 if horiz else ln, PAR), (mid.x + (0 if horiz else -0.04 * (1 if mid.x > 0 else -1)) * 0, mid.y, EAVE + PAR / 2), m=stone, bevel=0.01, segs=1))
+        objs.append(box('parsnow', (ln + 0.02 if horiz else 0.1, 0.1 if horiz else ln + 0.02, 0.035), (mid.x, mid.y, EAVE + PAR + 0.012), m=snow, bevel=0.015, segs=2))
+    objs.append(box('roofsnow', (2 * W2 - 0.02, 2 * D2 - 0.02, 0.04), (0, 0, EAVE + 0.02), m=snow, bevel=0.015, segs=2))
+    # ---- the drum and the dome: silver panels, the slit open, the telescope looking out
+    objs.append(cyl('drum', R0 + 0.02, 0.22, (0, 0.05, DZ + 0.11), m=white, verts=32, bevel=0.01))
+    objs.append(cyl('drumrim', R0 + 0.045, 0.03, (0, 0.05, DZ + 0.235), m=silverd, verts=32, bevel=0.004))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=R0, location=(0, 0.05, DZ + 0.24))
+    dome = bpy.context.object; setmat(dome, silver); dome.scale = (1, 1, 1.0)
+    bm = bmesh.new(); bm.from_mesh(dome.data)
+    for v in [v for v in bm.verts if v.co.z < -0.001]: bm.verts.remove(v)
+    bm.to_mesh(dome.data); bm.free(); objs.append(dome)
+    for k in range(12):                                     # its panels' seams, meridians from rim to top
+        a = k * math.tau / 12
+        for j in range(6):
+            t0, t1 = j * (math.pi / 2) / 6, (j + 1) * (math.pi / 2) / 6
+            p0 = Vector((math.cos(a) * math.cos(t0) * (R0 + 0.004), 0.05 + math.sin(a) * math.cos(t0) * (R0 + 0.004), DZ + 0.24 + math.sin(t0) * (R0 + 0.004)))
+            p1 = Vector((math.cos(a) * math.cos(t1) * (R0 + 0.004), 0.05 + math.sin(a) * math.cos(t1) * (R0 + 0.004), DZ + 0.24 + math.sin(t1) * (R0 + 0.004)))
+            objs.append(cyl('seam', 0.006, (p1 - p0).length + 0.004, tuple((p0 + p1) / 2), (p1 - p0).to_track_quat('Z', 'Y').to_euler(), m=silverd, verts=4, bevel=0.0))
+    sa = math.radians(-60)                                  # the slit: a dark band over the dome, facing front left; the telescope out of it
+    for j in range(16):
+        t = math.radians(6 + j * 5.4); p = Vector((math.cos(sa) * math.cos(t) * (R0 + 0.004), 0.05 + math.sin(sa) * math.cos(t) * (R0 + 0.004), DZ + 0.24 + math.sin(t) * (R0 + 0.004)))
+        objs.append(box('slit', (0.012, 0.13, 0.05), tuple(p), (0, -t, sa), m=dark, bevel=0.0, segs=1))
+    tdir = Vector((math.cos(sa) * math.cos(math.radians(40)), math.sin(sa) * math.cos(math.radians(40)), math.sin(math.radians(40))))
+    tb = Vector((0, 0.05, DZ + 0.3)) + tdir * 0.2
+    objs.append(cyl('scope', 0.055, 0.62, tuple(tb + tdir * 0.25), tdir.to_track_quat('Z', 'Y').to_euler(), m=brass, verts=16, bevel=0.006))
+    objs.append(cyl('scopelens', 0.064, 0.06, tuple(tb + tdir * 0.57), tdir.to_track_quat('Z', 'Y').to_euler(), m=brass, verts=16, bevel=0.004))
+    objs.append(cyl('scopeglass', 0.05, 0.01, tuple(tb + tdir * 0.605), tdir.to_track_quat('Z', 'Y').to_euler(), m=C('ob_lens', '#9fd2f0', rough=0.1, spec=0.9), verts=16, bevel=0.0))
+    objs.append(sphere('domesnow', R0 * 0.55, (0.12, 0.2, DZ + 0.24 + R0 * 0.82), (1, 1, 0.35), m=snow, seg=14, rings=8))
+    objs.append(cyl('vane', 0.008, 0.2, (0, 0.05, DZ + 0.24 + R0 + 0.1), m=gold, verts=6, bevel=0.0))
+    star(0, 0.05, DZ + 0.24 + R0 + 0.24, 0.07, gold, th=0.015)
+    # ---- the front: a turquoise door, star lanterns over it; the nest window in turquoise; the pop door
+    arched_door(objs, 0.045, -D2 - 0.005, FL, 0.24, 0.56, turq, stoned, brass)
+    for k, x in enumerate((-0.16, 0.045, 0.25)):            # paper star lanterns hanging from the band, lit
+        zz = EAVE - 0.2 - (0.05 if k == 1 else 0.0)
+        objs.append(cyl('lstring', 0.003, 0.1, (x, -D2 - 0.05, zz + 0.1), m=black, verts=4, bevel=0.0))
+        star(x, -D2 - 0.05, zz, 0.06 if k == 1 else 0.045, starlamp, th=0.03)
+        light_at(name, x, -D2 - 0.05, zz)
+    nest_window(objs, house, FL, wx, turq, solids=[core], nest_floor=NF, door='drop', door_m=turqd)
+    pop_door(objs, FL, turq, C('wood', '#a7744a', rough=0.75, var=0.13, grain=0.38, grain_scale=G), C('darkwood', '#6d4a31', rough=0.8))
+    straw_bits(objs, (-0.31, -D2 - 0.04, FL + 0.01), 0.08, 12, 0.0)
+    # star lights along the front parapet
+    for k in range(9): star(-W2 + 0.06 + k * (2 * W2 - 0.12) / 8, -D2 - 0.075, EAVE + PAR + 0.02, 0.022, starlamp, th=0.012)
+    # ---- its side: a deep-blue panel painted with gold constellations; a round window
+    objs.append(box('skypanel', (0.012, 2 * D2 - 0.16, 0.62), (W2 + 0.012, 0.0, 0.52), m=navy, bevel=0.0, segs=1))
+    rnd = random.Random(11)
+    for k in range(18): star(W2 + 0.022, rnd.uniform(-D2 + 0.12, D2 - 0.12), rnd.uniform(0.27, 0.78), rnd.uniform(0.008, 0.02), gold, normal=(1, 0, 0), th=0.006)
+    for (pts) in (((-0.25, 0.7), (-0.15, 0.63), (-0.05, 0.66), (0.05, 0.58), (0.12, 0.5)), ((0.08, 0.38), (0.18, 0.33), (0.26, 0.4))):      # two constellations, their lines
+        for (a_, b_) in zip(pts, pts[1:]):
+            pa, pb = Vector((W2 + 0.02, a_[0], a_[1])), Vector((W2 + 0.02, b_[0], b_[1]))
+            objs.append(cyl('cline', 0.003, (pb - pa).length, tuple((pa + pb) / 2), (pb - pa).to_track_quat('Z', 'Y').to_euler(), m=gold, verts=4, bevel=0.0))
+        for q in pts: star(W2 + 0.026, q[0], q[1], 0.022, gold, normal=(1, 0, 0), th=0.008)
+    window(objs, -W2 - 0.013, 0.0, 0.62, 0.24, 0.24, turq, glass, normal=(-1, 0, 0)); window(objs, 0.0, D2 + 0.013, 0.62, 0.26, 0.26, turq, glass, normal=(0, 1, 0))
+    # ---- a monkey-puzzle tree hung with lights by the other side; a telescope on its tripod in the snow at the front corner
+    tx, ty = -W2 - 0.36, 0.1; keep(tx, ty, 0.22)
+    objs.append(cyl('ptrunk', 0.045, 1.2, (tx, ty, 0.6), m=bark, verts=8, r2=0.03, bevel=0.0))
+    for j in range(5):                                      # its tiers of upturned branches
+        z = 0.55 + j * 0.16; n = 6 - (j > 2); L = 0.34 - j * 0.05
+        for k in range(n):
+            a = k * math.tau / n + j * 0.5; d = Vector((math.cos(a), math.sin(a), 0.35)).normalized()
+            p0 = Vector((tx, ty, z)); p1 = p0 + d * L
+            objs.append(cyl('pbranch', 0.028, L, tuple((p0 + p1) / 2), (p1 - p0).to_track_quat('Z', 'Y').to_euler(), m=fir, verts=6, r2=0.018, bevel=0.0))
+            objs.append(sphere('plight', 0.014, tuple(p1 + Vector((0, 0, 0.02))), m=(starlamp, C('ob_lr', '#ff6b6b', rough=0.3, emission=('#ff5a5a', 1.2)), C('ob_lb', '#7ec8ff', rough=0.3, emission=('#6abaff', 1.2)))[(k + j) % 3], seg=6, rings=4))
+            objs.append(sphere('psnow', 0.03, tuple((p0 + p1) / 2 + Vector((0, 0, 0.03))), (1.6, 1, 0.4), m=snow, seg=8, rings=5))
+    star(tx, ty, 1.33, 0.06, starlamp, th=0.02)
+    sx_, sy_ = W2 + 0.3, -D2 - 0.25; keep(sx_, sy_, 0.14)
+    for k in range(3): a = k * math.tau / 3; p0 = Vector((sx_ + math.cos(a) * 0.14, sy_ + math.sin(a) * 0.14, 0)); p1 = Vector((sx_, sy_, 0.42)); objs.append(cyl('tripod', 0.009, (p1 - p0).length, tuple((p0 + p1) / 2), (p1 - p0).to_track_quat('Z', 'Y').to_euler(), m=bark, verts=5, bevel=0.0))
+    td = Vector((0.4, 0.3, 0.8)).normalized()
+    objs.append(cyl('tscope', 0.03, 0.34, tuple(Vector((sx_, sy_, 0.45)) + td * 0.08), td.to_track_quat('Z', 'Y').to_euler(), m=brass, verts=12, bevel=0.004))
+    objs.append(sphere('tsnow', 0.03, (sx_, sy_, 0.47), (1, 1, 0.5), m=snow, seg=8, rings=5))
+    for (x, y, s_) in ((-0.45, D2 + 0.08, 1.0), (0.15, D2 + 0.1, 1.2), (0.55, D2 + 0.06, 0.9), (W2 + 0.12, 0.38, 0.8), (-W2 - 0.12, -0.3, 0.6), (0.3, -D2 - 0.09, 0.45)):
+        objs.append(sphere('drift', 0.16 * s_, (x, y, 0.0), (1.5, 1.0, 0.45), m=snow, seg=14, rings=8))
+    return finish(objs, name)
+
+
+def winter_pavilion(seed=90, name='theme_winter_coc', house='coc', FL=0.2, wx=0.415, NF=0.08):
+    """The Lantern Pavilion (the winter collection's building for the Partridge Cochin, who first came from China; 1 Dec 2026,
+    Audrey's "Yes, these four"): a little lacquered pavilion on a winter's night of lanterns. Vermilion walls framed in dark wood,
+    white lattice panels above, two red columns either side of its door with carved gold brackets; a green-tiled roof whose four
+    corners sweep up to gold tips, deep in snow, a little lantern tower on its ridge glowing through its lattice; round red paper
+    lanterns all along its eaves; strings of red firecrackers by the door; a plum tree in winter blossom beside it. (house, FL,
+    wx, NF: the Cochin's own pop door, nest window and nest: the Thatched Cottage's.)"""
+    random.seed(seed); objs = []
+    verm = C('lp_verm', '#b8322a', rough=0.45, var=0.03); vermd = C('lp_vermd', '#83221d', rough=0.5)
+    wood = C('lp_wood', '#3a2418', rough=0.6, var=0.04); plaster = C('lp_plaster', '#f1e9da', rough=0.85, var=0.02)
+    tile = C('lp_tile', '#3c7a58', rough=0.45, var=0.06); tiled = C('lp_tiled', '#2a5a40', rough=0.5); gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7)
+    lantern = C('lp_lantern', '#e8452f', rough=0.5, emission=('#ff5a32', 1.3)); stoneb = C('lp_stone', '#9b968c', rough=0.9, var=0.08)
+    snow = C('wc_snow', '#f6fafe', rough=0.55, var=0.012, sss=0.2); glass = C('wc_glow', '#ffd98a', rough=0.3, emission=('#ffc76a', 1.4))
+    bark = C('lp_bark', '#3b2a22', rough=0.85); bloom = C('lp_bloom', '#f07a9a', rough=0.6); bloom2 = C('lp_bloom2', '#d23a5a', rough=0.6)
+    EAVE, PEAK, OV = 1.02, 1.72, 0.26
+    keep = lambda x, y, r: BLOCKS.setdefault(name, []).append([round(x, 3), round(-y, 3), r])
+    rect = lambda hx, hy: [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    def lattice(x0, x1, z0, z1, y, ny=-1, nx=0, m=wood, n=4):   # a lattice panel: a grid of thin bars over a pale ground
+        for i in range(n + 1):
+            u = x0 + (x1 - x0) * i / n
+            objs.append(box('lat', (0.012, 0.008, z1 - z0) if nx == 0 else (0.008, 0.012, z1 - z0), (u, y + ny * 0.006, (z0 + z1) / 2) if nx == 0 else (y + nx * 0.006, u, (z0 + z1) / 2), m=m, bevel=0.0, segs=1))
+        for j in range(n + 1):
+            v = z0 + (z1 - z0) * j / n
+            objs.append(box('lat', (x1 - x0, 0.008, 0.012) if nx == 0 else (0.008, x1 - x0, 0.012), ((x0 + x1) / 2, y + ny * 0.006, v) if nx == 0 else (y + nx * 0.006, (x0 + x1) / 2, v), m=m, bevel=0.0, segs=1))
+    def red_lantern(x, y, z, r=0.055):                      # a round red paper lantern: gold cap and foot, a tassel, lit
+        objs.append(sphere('rlan', r, (x, y, z), (1, 1, 0.85), m=lantern, seg=14, rings=10))
+        for dz in (r * 0.85, -r * 0.85): objs.append(cyl('rlcap', r * 0.45, 0.018, (x, y, z + dz), m=gold, verts=10, bevel=0.0))
+        objs.append(cyl('rltassel', 0.006, 0.07, (x, y, z - r - 0.04), m=gold, verts=5, bevel=0.0))
+        light_at(name, x, y, z)
+    # ---- the walls: vermilion, framed in dark wood; white lattice panels high up all round; a stone footing
+    core = box('core', (2 * W2, 2 * D2, EAVE), (0, 0, EAVE / 2), m=verm, bevel=0.012, segs=2); objs.append(core)
+    objs.append(box('footing', (2 * W2 + 0.08, 2 * D2 + 0.08, 0.08), (0, 0, 0.04), m=stoneb, bevel=0.015, segs=2))
+    for sx in (-1, 1):
+        for sy in (-1, 1): objs.append(cyl('post', 0.045, EAVE + 0.02, (sx * (W2 + 0.02), sy * (D2 + 0.02), (EAVE + 0.02) / 2), m=wood, verts=10, bevel=0.0))
+    objs.append(box('beam', (2 * W2 + 0.06, 2 * D2 + 0.06, 0.05), (0, 0, EAVE - 0.025), m=wood, bevel=0.008, segs=1))
+    objs.append(box('beam2', (2 * W2 + 0.04, 2 * D2 + 0.04, 0.03), (0, 0, EAVE - 0.24), m=wood, bevel=0.006, segs=1))
+    objs.append(box('upper', (2 * W2 + 0.02, 2 * D2 + 0.02, 0.17), (0, 0, EAVE - 0.135), m=plaster, bevel=0.004, segs=1))
+    for k in range(5): x0 = -W2 + 0.04 + k * (2 * W2 - 0.08) / 5; lattice(x0 + 0.02, x0 + (2 * W2 - 0.08) / 5 - 0.02, EAVE - 0.215, EAVE - 0.06, -D2 - 0.011, n=3)
+    for sx in (-1, 1):
+        for k in range(3): y0 = -D2 + 0.04 + k * (2 * D2 - 0.08) / 3; lattice(y0 + 0.02, y0 + (2 * D2 - 0.08) / 3 - 0.02, EAVE - 0.215, EAVE - 0.06, sx * (W2 + 0.011), ny=0, nx=sx, n=3)
+    # ---- the roof: green tiles, its four corners swept up to gold tips, its ridge gold-ended, deep in snow
+    objs.append(ring_mesh('roof', rect(W2 + OV, D2 + OV), EAVE - 0.02, rect(0.3, 0.02), PEAK, tile, cap_a=True, cap_b=True))
+    objs.append(ring_mesh('roofsnow', rect(W2 + OV - 0.06, D2 + OV - 0.06), EAVE + 0.04, rect(0.28, 0.0), PEAK + 0.05, snow, cap_a=True, cap_b=True))
+    for sx in (-1, 1):                                      # the rows of tiles' rolls down the front and back (darker ribs)
+        pass
+    for k in range(13):
+        x = -W2 - OV + 0.08 + k * (2 * (W2 + OV) - 0.16) / 12
+        for sy in (-1, 1):
+            p0 = Vector((x, sy * (D2 + OV - 0.01), EAVE - 0.01)); p1 = Vector((x * (0.3 / (W2 + OV)), sy * 0.03, PEAK - 0.02))
+            objs.append(cyl('tileroll', 0.014, (p1 - p0).length * 0.42, tuple(p0 + (p1 - p0) * 0.21), (p1 - p0).to_track_quat('Z', 'Y').to_euler(), m=tiled, verts=6, bevel=0.0))
+    for sx in (-1, 1):                                      # the swept-up corners: a curl of tiles rising to a gold tip
+        for sy in (-1, 1):
+            c0 = Vector((sx * (W2 + OV - 0.04), sy * (D2 + OV - 0.04), EAVE - 0.01)); d_ = Vector((sx * 0.6, sy * 0.6, 0.55)).normalized()
+            objs.append(cyl('upsweep', 0.05, 0.22, tuple(c0 + d_ * 0.09), d_.to_track_quat('Z', 'Y').to_euler(), m=tile, verts=8, r2=0.02, bevel=0.0))
+            objs.append(sphere('uptip', 0.025, tuple(c0 + d_ * 0.21), m=gold, seg=8, rings=6))
+            objs.append(cyl('eavebeam', 0.02, 0.2, tuple(c0 - Vector((0, 0, 0.04)) - Vector((sx, sy, 0)) * 0.07), (0, math.radians(90), math.atan2(sy, sx)), m=wood, verts=6, bevel=0.0))
+    objs.append(box('ridge', (0.66, 0.08, 0.07), (0, 0, PEAK + 0.02), m=tiled, bevel=0.015, segs=1))
+    for sx in (-1, 1):
+        objs.append(cyl('ridgeend', 0.04, 0.16, (sx * 0.34, 0, PEAK + 0.08), (0, math.radians(-25 * sx), 0), m=gold, verts=8, r2=0.015, bevel=0.0))
+    # the little lantern tower on its ridge: lattice glowing warm under its own small swept roof, a gold finial
+    tz = PEAK + 0.04
+    objs.append(box('ltglow', (0.2, 0.2, 0.2), (0, 0, tz + 0.1), m=glass, bevel=0.004, segs=1))
+    for sy in (-1, 1): lattice(-0.1, 0.1, tz, tz + 0.2, sy * 0.1, ny=sy, n=3)
+    for sx in (-1, 1): lattice(-0.1, 0.1, tz, tz + 0.2, sx * 0.1, ny=0, nx=sx, n=3)
+    objs.append(ring_mesh('ltroof', rect(0.2, 0.2), tz + 0.2, rect(0.02, 0.02), tz + 0.36, tile, cap_a=True, cap_b=True))
+    objs.append(sphere('ltsnow', 0.1, (0, 0, tz + 0.3), (1.3, 1.3, 0.45), m=snow, seg=12, rings=8))
+    objs.append(cyl('finial', 0.012, 0.12, (0, 0, tz + 0.42), m=gold, verts=6, bevel=0.0)); objs.append(sphere('finialb', 0.03, (0, 0, tz + 0.48), m=gold, seg=10, rings=6))
+    for sx in (-1, 1):
+        for sy in (-1, 1): objs.append(cyl('ltup', 0.018, 0.08, (sx * 0.19, sy * 0.19, tz + 0.21), (sy * -0.6, sx * 0.6, 0), m=gold, verts=6, r2=0.004, bevel=0.0))
+    # ---- the front: two red columns with gold brackets either side of the door; its door; the nest window; the pop door
+    for x in (-0.12, 0.21):
+        objs.append(cyl('column', 0.035, EAVE - 0.06, (x, -D2 - 0.06, (EAVE - 0.06) / 2), m=verm, verts=12, bevel=0.0))
+        objs.append(cyl('colbase', 0.05, 0.05, (x, -D2 - 0.06, 0.025), m=stoneb, verts=12, bevel=0.0))
+        objs.append(box('bracket', (0.12, 0.05, 0.05), (x, -D2 - 0.06, EAVE - 0.29), m=gold, bevel=0.01, segs=1))
+    objs.append(box('lintel', (0.46, 0.06, 0.06), (0.045, -D2 - 0.06, EAVE - 0.33), m=wood, bevel=0.008, segs=1))
+    for k in range(5): objs.append(sphere('lintelgold', 0.014, (-0.13 + k * 0.088, -D2 - 0.095, EAVE - 0.33), m=gold, seg=8, rings=5))
+    arched_door(objs, 0.045, -D2 - 0.005, FL, 0.24, 0.56, vermd, gold, gold)
+    for s_ in (-1, 1): objs.append(sphere('knocker', 0.02, (0.045 + s_ * 0.04, -D2 - 0.05, FL + 0.32), m=gold, seg=8, rings=6))
+    nest_window(objs, house, FL, wx, wood, solids=[core], nest_floor=NF, door='drop', door_m=vermd)
+    pop_door(objs, FL, wood, C('wood', '#a7744a', rough=0.75, var=0.13, grain=0.38, grain_scale=G), C('darkwood', '#6d4a31', rough=0.8))
+    straw_bits(objs, (-0.31, -D2 - 0.04, FL + 0.01), 0.08, 12, 0.0)
+    for x in (-0.12, 0.21):                                 # strings of red firecrackers hanging by the columns
+        for k in range(6): objs.append(cyl('cracker', 0.012, 0.05, (x + (0.022 if k % 2 else -0.022) * (1 if x > 0 else -1), -D2 - 0.1, EAVE - 0.4 - k * 0.045), (0, 0, 0.5), m=verm if k % 2 else C('lp_crack2', '#d8473a', rough=0.5), verts=6, bevel=0.0))
+    # ---- round red lanterns all along its eaves (front, sides), a big one at each front corner
+    for k in range(5): red_lantern(-W2 - 0.05 + k * (2 * W2 + 0.1) / 4, -D2 - OV + 0.06, EAVE - 0.14, 0.05)
+    for sx in (-1, 1):
+        for k in range(2): red_lantern(sx * (W2 + OV - 0.06), -0.2 + k * 0.4, EAVE - 0.14, 0.05)
+    for k in range(5): objs.append(cyl('lstr', 0.003, 0.08, (-W2 - 0.05 + k * (2 * W2 + 0.1) / 4, -D2 - OV + 0.06, EAVE - 0.05), m=wood, verts=4, bevel=0.0))
+    # ---- a plum tree in winter blossom by its side, snow on its branches
+    px, py = -W2 - 0.4, 0.05; keep(px, py, 0.2)
+    rnd = random.Random(21)
+    def branch(p0, d_, L, lvl):
+        p1 = p0 + d_ * L; objs.append(cyl('plumb', 0.03 * (0.62 ** lvl) + 0.006, L, tuple((p0 + p1) / 2), d_.to_track_quat('Z', 'Y').to_euler(), m=bark, verts=6, bevel=0.0))
+        if lvl >= 3:
+            for k in range(4): objs.append(sphere('blossom', rnd.uniform(0.016, 0.024), tuple(p1 + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.03, 0.04)))), m=bloom if k % 3 else bloom2, seg=6, rings=4))
+            return
+        if lvl >= 1: objs.append(sphere('plumsnow', 0.025 + 0.01 * (3 - lvl), tuple((p0 + p1) / 2 + Vector((0, 0, 0.02))), (1.6, 1, 0.45), m=snow, seg=8, rings=5))
+        for k in range(2 + (lvl < 2)):
+            nd = (d_ + Vector((rnd.uniform(-0.9, 0.9), rnd.uniform(-0.9, 0.9), rnd.uniform(-0.1, 0.5)))).normalized()
+            branch(p1, nd, L * rnd.uniform(0.55, 0.75), lvl + 1)
+            for j in range(3): objs.append(sphere('blossom', rnd.uniform(0.014, 0.02), tuple(p0 + (p1 - p0) * rnd.uniform(0.3, 1.0) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0.02))), m=bloom if j % 2 else bloom2, seg=6, rings=4))
+    branch(Vector((px, py, 0)), Vector((0.1, 0.05, 1)).normalized(), 0.55, 0)
+    for (x, y, s_) in ((-0.45, D2 + 0.08, 1.0), (0.15, D2 + 0.1, 1.2), (0.55, D2 + 0.06, 0.9), (W2 + 0.12, 0.38, 0.8), (-W2 - 0.14, -0.32, 0.6), (0.3, -D2 - 0.1, 0.45), (W2 + 0.1, -0.3, 0.6)):
+        objs.append(sphere('drift', 0.16 * s_, (x, y, 0.0), (1.5, 1.0, 0.45), m=snow, seg=14, rings=8))
+    return finish(objs, name)
+
+
 WINTER = False                     # (set while the winter garden's pen and fence are built: winter_pen, winter_fence)
 IGLOO = (1.9, -2.65, 0.5)          # (the igloo in the winter Deluxe garden: x, y (Blender), its radius; its door looks to the yard's middle)
 
@@ -3059,6 +3576,16 @@ def winter_pen(bk='rir'):
     elif bk == 'aya':
         _swap(root, {'water'}, mat('wg_ice', '#bfe3f2', rough=0.25, spec=0.5, var=0.02))
         hot_pool(objs)
+    elif bk == 'sus':      # (the Village Post Office's, 1 Dec 2026: its well's water frozen; the parcel slide)
+        _swap(root, {'water'}, mat('wg_ice', '#bfe3f2', rough=0.25, spec=0.5, var=0.02))
+        parcel_slide(objs)
+    elif bk == 'mar':      # (the Pâtisserie's, 1 Dec 2026: its fountain frozen; the bûche den)
+        _swap(root, {'water'}, mat('wg_ice', '#bfe3f2', rough=0.25, spec=0.5, var=0.02))
+        buche_den(objs)
+    elif bk == 'ara':      # (the Star Observatory's, 1 Dec 2026: its spring frozen; the planet roundabout is a moving part of its own)
+        _swap(root, {'water'}, mat('wg_ice', '#bfe3f2', rough=0.25, spec=0.5, var=0.02))
+    elif bk == 'coc':      # (the Lantern Pavilion's, 1 Dec 2026: its fountain frozen; the festival drum is a moving part of its own)
+        _swap(root, {'water'}, mat('wg_ice', '#bfe3f2', rough=0.25, spec=0.5, var=0.02))
     _own(objs, root)
     root.name = 'pen_t4' + ('' if bk == 'rir' else '_' + bk) + '_winter'
     return root
@@ -3430,6 +3957,188 @@ def ice_slide(objs):
     objs.append(box('slprop', (0.08, W - 0.04, mid.z - 0.02), (mid.x - 0.08, y, (mid.z - 0.02) / 2), m=iced, bevel=0.01, segs=1))
     for k, (dx, dy, r_) in enumerate(((0.26, 0.0, 0.17), (0.2, 0.14, 0.11), (0.22, -0.13, 0.1), (0.4, 0.05, 0.1))):          # the heap of snow at its foot
         objs.append(sphere('slsnow', r_, (SLIDE['end'][0] + dx, y + dy, 0.0), (1.3, 1.1, 0.42), m=snow, seg=12, rings=8))
+
+
+PARCEL = dict(y=-2.6, steps=((0.63, 0.16), (0.81, 0.3), (0.99, 0.42)), top=(1.09, 0.42), end=(1.67, 0.04))      # (the Post Office garden's parcel slide, along x in the Speckled Sussex's Deluxe yard: its steps (x, height), the chute's top and foot; play.js GARDENS.sus.chute the same)
+
+
+def parcel_slide(objs):
+    """The Village Post Office's garden's own (1 Dec 2026, her yes to "a parcel slide: the hens climb a stack of parcels and slide
+    down a little mail chute into a sack of letters"): three parcels in brown paper and string, each bigger than the last, up to
+    a little red letter box on a post at the top; a chute of red-painted boards between cream rails down the other side, a
+    parcel propping its middle; at its foot a soft heap of letters spilling from an open mail sack."""
+    kraft = C('po_kraft', '#c69c6d', rough=0.85, var=0.05); paper = C('po_paper', '#f4efe2', rough=0.8); red = C('po_red', '#b3262a', rough=0.45, var=0.03)
+    cream = C('po_cream', '#efe5d0', rough=0.75, var=0.03); gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7); sack_m = C('po_sack', '#cdb48a', rough=0.95, var=0.05)
+    wraps = [C('po_wr1', '#c8343a', rough=0.5), C('po_wr2', '#2f7a4a', rough=0.5), C('po_wr4', '#3d6aa8', rough=0.5)]
+    black = C('po_black', '#1f2224', rough=0.4); y = PARCEL['y']; W = 0.32
+    for k, (x, h) in enumerate(PARCEL['steps']):            # the parcels: brown paper, string both ways, a label
+        m = kraft if k != 1 else wraps[0]
+        objs.append(box('plstep', (0.19, W + 0.04, h), (x, y, h / 2), m=m, bevel=0.01, segs=1))
+        objs.append(box('plstr', (0.195, 0.012, h + 0.004), (x, y, h / 2), m=paper if m is kraft else gold, bevel=0.0, segs=1))
+        objs.append(box('plstr', (0.012, W + 0.045, h + 0.004), (x, y, h / 2), m=paper if m is kraft else gold, bevel=0.0, segs=1))
+        objs.append(box('pllabel', (0.06, 0.004, 0.04), (x + 0.04, y - W / 2 - 0.024, h * 0.6), m=paper, bevel=0.0, segs=1))
+    px, ph = PARCEL['steps'][-1]
+    objs.append(cyl('plpost', 0.016, 0.3, (px - 0.06, y + W / 2 - 0.02, ph + 0.15), m=black, verts=6, bevel=0.0))      # a little letter box on a post at the back of the top
+    objs.append(box('plbox', (0.1, 0.07, 0.08), (px - 0.06, y + W / 2 - 0.02, ph + 0.33), m=red, bevel=0.012, segs=1))
+    objs.append(box('plflag', (0.008, 0.05, 0.03), (px - 0.006, y + W / 2 - 0.02, ph + 0.36), m=gold, bevel=0.0, segs=1))
+    a, b = Vector((PARCEL['top'][0], y, PARCEL['top'][1] - 0.02)), Vector((PARCEL['end'][0], y, PARCEL['end'][1] - 0.02))
+    objs.append(plank('plchute', a, b, W, 0.04, (0, 0, 1), red, jitter=0.0, bevel=0.008))
+    for k in range(5):                                      # (the chute's boards' joins)
+        q = a.lerp(b, (k + 0.5) / 5); objs.append(plank('plseam', q + Vector((0, -W / 2 + 0.01, 0.022)), q + Vector((0, W / 2 - 0.01, 0.022)), 0.008, 0.004, (0, 0, 1), C('po_redd', '#7e1a1d', rough=0.5), jitter=0.0, bevel=0.0))
+    for sy in (-1, 1):
+        objs.append(plank('plrail', a + Vector((0, sy * (W / 2 + 0.01), 0.045)), b + Vector((0, sy * (W / 2 + 0.01), 0.045)), 0.07, 0.03, (0, sy, 0), cream, jitter=0.0, bevel=0.008))
+    mid = (a + b) / 2
+    objs.append(box('plprop', (0.1, W - 0.04, mid.z - 0.03), (mid.x - 0.08, y, (mid.z - 0.03) / 2), m=wraps[1], bevel=0.008, segs=1))
+    objs.append(box('plpropstr', (0.012, W - 0.035, mid.z - 0.026), (mid.x - 0.08, y, (mid.z - 0.03) / 2), m=gold, bevel=0.0, segs=1))
+    ex = PARCEL['end'][0]                                   # letters scattered where she lands, and the open mail sack they spill from
+    rnd = random.Random(7)
+    for k in range(30):
+        r_ = rnd.uniform(0.02, 0.24); aa = rnd.uniform(0, math.tau); x = ex + 0.26 + math.cos(aa) * r_ * 1.15; yy = y + math.sin(aa) * r_
+        objs.append(box('plletter', (0.085, 0.06, 0.008), (x, yy, 0.012 + (k % 3) * 0.008), (rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), rnd.uniform(0, math.pi)), m=paper if k % 3 else (wraps[0] if k % 2 else wraps[2]), bevel=0.0, segs=1))
+    sx_, sy_ = ex + 0.4, y + 0.24                           # the sack: sat up, its neck open and rolled, letters poking out of it
+    objs.append(cyl('plsack', 0.12, 0.26, (sx_, sy_, 0.13), m=sack_m, verts=14, r2=0.1, bevel=0.03))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.1, minor_radius=0.025, major_segments=16, minor_segments=6, location=(sx_, sy_, 0.27))
+    o = bpy.context.object; setmat(o, sack_m); objs.append(o)
+    for k in range(6): aa = k * 1.05; objs.append(box('plsackl', (0.08, 0.006, 0.06), (sx_ + math.cos(aa) * 0.04, sy_ + math.sin(aa) * 0.04, 0.29), (0.25 * math.sin(aa), 0.25 * math.cos(aa), aa), m=paper if k % 2 else wraps[2], bevel=0.0, segs=1))
+    objs.append(box('plsackp', (0.07, 0.006, 0.05), (sx_ - 0.02, sy_ - 0.122, 0.14), m=red, bevel=0.0, segs=1))      # (a red patch on it)
+
+
+def stocking():
+    """The Village Post Office's garden's treat: a red Christmas stocking with a white cuff, stuffed with seeds and a sprig of holly."""
+    def build(objs, L):
+        red = C('sw_red', '#c2302d', rough=0.8, var=0.05); white = C('gb_icing', '#fbf7f0', rough=0.8); holly = C('wg_holly1', '#1f5a34', rough=0.6)
+        objs.append(sphere('stleg', 0.05, (0, 0, -L + 0.02), (0.9, 0.7, 1.5), m=red, seg=12, rings=8))
+        objs.append(sphere('stfoot', 0.045, (0.045, 0, -L - 0.05), (1.4, 0.75, 0.85), m=red, seg=12, rings=8))
+        objs.append(cyl('stcuff', 0.05, 0.045, (0, 0, -L + 0.09), m=white, verts=12, bevel=0.01))
+        for k in range(5): objs.append(sphere('stseed', 0.011, (-0.03 + k * 0.015, -0.01 + (k % 2) * 0.02, -L + 0.118), m=C('wg_seed', '#c9a468', rough=0.9), ico=1))
+        for s_ in (-1, 1): objs.append(sphere('stholly', 0.018, (0.02 * s_, -0.035, -L + 0.1), (1.6, 0.4, 0.8), (0, 0, 0.6 * s_), m=holly, seg=8, rings=5))
+        objs.append(sphere('stberry', 0.01, (0, -0.04, -L + 0.105), m=C('gb_red', '#d5303a', rough=0.35), seg=8, rings=5))
+    return _hung('stocking', build)
+
+
+BUCHE = (1.75, -2.6, 0.34, 0.28)       # (the Pâtisserie garden's bûche den: x, y (Blender), half its length, its radius; its open end looks to the yard's middle, as the igloo's door; play.js GARDENS.mar.igloo)
+
+
+def buche_den(objs):
+    """The Pâtisserie's garden's own (1 Dec 2026, her yes to "a giant bûche de Noël the hens walk into and peek out of"): a great
+    chocolate yule-log cake lying in the snow, its bark piped in ridges, icing sugar along its top, two meringue mushrooms and a
+    sprig of holly on it; its near end open, a dark way in ringed with the cream swirl of the sponge; its far end a swirl."""
+    choc = C('gb_choc', '#4a2a18', rough=0.6, var=0.05); chocl = C('pa_chocl', '#6b3f24', rough=0.6, var=0.05); cream = C('pa_cream', '#e8d6b4', rough=0.6)
+    white = C('gb_icing', '#fbf7f0', rough=0.5, var=0.01, sss=0.2); dark = C('hall_dark', '#1d1510', rough=1.0); red = C('gb_red', '#d5303a', rough=0.35); holly = C('wg_holly1', '#1f5a34', rough=0.6)
+    bx, by, H, R = BUCHE; u = Vector((-math.sqrt(0.5), math.sqrt(0.5), 0)); yaw = math.atan2(u.y, u.x)      # (u: towards its open end, the yard's middle)
+    c = Vector((bx, by, R)); rot = (0, math.radians(90), yaw)
+    objs.append(cyl('buche', R, 2 * H, tuple(c), rot, m=choc, verts=24, bevel=0.02))
+    rb = random.Random(4)
+    for k in range(10):                                     # the bark: ridges piped along it, of different lengths, a knot here and there
+        a = math.radians(-25 + k * 230 / 9 + rb.uniform(-6, 6)); off = Vector((-u.y * math.cos(a), u.x * math.cos(a), math.sin(a))) * (R + 0.003); ln = rb.uniform(0.35, 0.95) * (2 * H - 0.06); sh = rb.uniform(-1, 1) * (2 * H - 0.06 - ln) / 2
+        objs.append(cyl('bark', 0.011, ln, tuple(c + off + u * sh), rot, m=chocl if k % 2 else choc, verts=6, bevel=0.0))
+    for k in range(3):
+        a = math.radians(rb.uniform(20, 160)); off = Vector((-u.y * math.cos(a), u.x * math.cos(a), math.sin(a))) * (R + 0.01)
+        objs.append(sphere('knot', 0.025, tuple(c + off + u * rb.uniform(-H * 0.6, H * 0.6)), (1, 1, 0.5), m=chocl, seg=8, rings=5))
+    bpos = c + u * 0.08 + Vector((u.y, -u.x, 0)) * 0.1 + Vector((0, 0, R - 0.04)); bdir = Vector((u.y * 0.5, -u.x * 0.5, 0.86)).normalized()      # a branch stub on top, its cut end a cream swirl
+    objs.append(cyl('bstub', 0.075, 0.16, tuple(bpos + bdir * 0.06), bdir.to_track_quat('Z', 'Y').to_euler(), m=choc, verts=16, bevel=0.01))
+    for k, (rr, m) in enumerate(((0.075, cream), (0.055, chocl), (0.035, cream), (0.016, chocl))):
+        objs.append(cyl('bstubend', rr, 0.008, tuple(bpos + bdir * (0.142 + k * 0.002)), bdir.to_track_quat('Z', 'Y').to_euler(), m=m, verts=16, bevel=0.0))
+    for s_, open_ in ((1, True), (-1, False)):              # the ends: a swirl of sponge and cream (the near one a dark way in)
+        e = c + u * (s_ * (H + 0.004))
+        for k, (rr, m) in enumerate(((R, cream), (R * 0.8, chocl), (R * 0.62, cream), (R * 0.44, chocl), (R * 0.27, cream))):
+            if open_ and rr < R * 0.7: break
+            objs.append(cyl('bswirl', rr, 0.012 + k * 0.002, tuple(e + u * (s_ * k * 0.002)), rot, m=m, verts=24, bevel=0.0))
+        if open_: objs.append(cyl('bhole', R * 0.68, 0.03, tuple(e + u * (s_ * 0.008)), rot, m=dark, verts=24, bevel=0.0))
+    objs.append(sphere('bsugar', 1.0, tuple(c + Vector((0, 0, R - 0.03))), (H * 0.95, 0.12, 0.05), (0, 0, yaw), m=white, seg=16, rings=8))
+    for k, t in enumerate((-0.18, 0.2)):                    # two meringue mushrooms and a sprig of holly
+        q = c + u * t + Vector((0, 0, R + 0.01))
+        objs.append(cyl('mstem', 0.02, 0.06, tuple(q + Vector((0, 0, 0.03))), m=white, verts=8, bevel=0.0))
+        objs.append(sphere('mcap', 0.045, tuple(q + Vector((0, 0, 0.07))), (1, 1, 0.55), m=white if k else red, seg=12, rings=6))
+        if not k: [objs.append(sphere('mdot', 0.008, tuple(q + Vector((math.cos(aa) * 0.025, math.sin(aa) * 0.025, 0.09))), m=white, seg=6, rings=4)) for aa in (0.3, 2.1, 4.0)]
+    q = c - u * 0.02 + Vector((0, 0, R + 0.02))
+    for s_ in (-1, 1): objs.append(sphere('bholly', 0.035, tuple(q + Vector((s_ * 0.03, 0, 0))), (1.6, 0.6, 0.35), (0, 0, yaw + s_ * 0.6), m=holly, seg=10, rings=6))
+    for k in range(3): objs.append(sphere('bberry', 0.014, tuple(q + Vector(((k - 1) * 0.014, 0.01, 0.02))), m=red, seg=8, rings=5))
+    for k, (t, s_) in enumerate(((-0.35, 1.0), (0.0, 0.8), (0.35, 0.9))):      # snow banked along its foot
+        for side in (-1, 1): objs.append(sphere('bsnow', 0.1 * s_, tuple(c + u * t + Vector((-u.y, u.x, 0)) * side * (R + 0.02) - Vector((0, 0, R))), (1.6, 1.0, 0.5), (0, 0, yaw), m=C('wc_snow', '#f6fafe', rough=0.55, var=0.012, sss=0.2), seg=10, rings=6))
+
+
+def macarons():
+    """The Pâtisserie's garden's treat: three macarons threaded on the string (pink, pistachio, lemon), a little red bow."""
+    def build(objs, L):
+        cols = [C('pa_mac1', '#f4a7c0', rough=0.6), C('pa_mac2', '#b7dcb0', rough=0.6), C('pa_mac3', '#f6d58a', rough=0.6)]; filling = C('pa_cream', '#e8d6b4', rough=0.6)
+        for k in range(3):
+            z = -L + 0.07 - k * 0.06
+            for s_ in (-1, 1): objs.append(cyl('macshell', 0.045, 0.018, (0, s_ * 0.013, z), (math.radians(90), 0, 0), m=cols[k], verts=16, bevel=0.007))
+            objs.append(cyl('macfill', 0.04, 0.012, (0, 0, z), (math.radians(90), 0, 0), m=filling, verts=14, bevel=0.0))
+        for s_ in (-1, 1): objs.append(sphere('macbow', 0.018, (s_ * 0.02, 0, -L + 0.11), (1.3, 0.5, 0.8), m=C('gb_red', '#d5303a', rough=0.35), seg=8, rings=5))
+    return _hung('macarons', build)
+
+
+def orrery():
+    """The Star Observatory's garden's roundabout (1 Dec 2026, her yes to "a little planet roundabout: a starry disc with a gold
+    sun in the middle the hens ride round"): a deep-blue disc painted with gold stars, a gold rim, a glowing gold sun on the hub,
+    three little planets on short stalks round its edge (its middle on the ground at the origin: it turns)."""
+    objs = []; navy = C('ob_navy', '#1f2e5c', rough=0.6); gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7)
+    sun = C('ob_sun', '#ffc94a', rough=0.35, emission=('#ffb42e', 0.8)); white = C('gb_icing', '#fbf7f0', rough=0.5)
+    objs.append(cyl('orbdisc', 0.4, 0.06, (0, 0, 0.04), m=navy, verts=32, bevel=0.02))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.4, minor_radius=0.018, major_segments=32, minor_segments=6, location=(0, 0, 0.07))
+    o = bpy.context.object; setmat(o, gold); objs.append(o)
+    for rr in (0.17, 0.28):                                    # two orbits drawn in gold
+        bpy.ops.mesh.primitive_torus_add(major_radius=rr, minor_radius=0.004, major_segments=32, minor_segments=4, location=(0, 0, 0.071))
+        o = bpy.context.object; setmat(o, gold); objs.append(o)
+    rnd = random.Random(5)
+    for k in range(22):                                        # its stars
+        a = rnd.uniform(0, math.tau); r_ = rnd.uniform(0.08, 0.37)
+        objs.append(sphere('orbstar', rnd.uniform(0.006, 0.012), (math.cos(a) * r_, math.sin(a) * r_, 0.072), (1, 1, 0.3), m=white if k % 3 else gold, seg=6, rings=4))
+    objs.append(cyl('orbhub', 0.05, 0.1, (0, 0, 0.11), m=gold, verts=12, bevel=0.01))
+    objs.append(sphere('orbsun', 0.06, (0, 0, 0.19), m=sun, seg=14, rings=10))
+    for k in range(8): a = k * math.tau / 8; objs.append(cyl('sunray', 0.01, 0.05, (math.cos(a) * 0.075, math.sin(a) * 0.075, 0.19), (0, math.radians(90), a), m=sun, verts=5, r2=0.002, bevel=0.0))
+    for k, (col, r_) in enumerate((('#c2734a', 0.026), ('#6fa8dc', 0.032), ('#e0c27a', 0.024))):      # three little planets at its rim
+        a = k * math.tau / 3 + 0.5; x, y = math.cos(a) * 0.37, math.sin(a) * 0.37
+        objs.append(cyl('plstalk', 0.006, 0.06, (x, y, 0.1), m=gold, verts=5, bevel=0.0))
+        objs.append(sphere('planet', r_, (x, y, 0.13 + r_), m=C('ob_pl%d' % k, col, rough=0.5), seg=12, rings=8))
+        if k == 2:
+            bpy.ops.mesh.primitive_torus_add(major_radius=r_ * 1.7, minor_radius=0.004, major_segments=20, minor_segments=4, location=(x, y, 0.13 + r_), rotation=(0.4, 0, 0))
+            o = bpy.context.object; setmat(o, gold); objs.append(o)
+    return finish(objs, 'orrery')
+
+
+def star_cookie():
+    """The Star Observatory's garden's treat: a gold star of seed cake, iced at its edge, hung by one point."""
+    def build(objs, L):
+        cake = C('ob_cookie', '#e2b25a', rough=0.7, var=0.05); icing = C('gb_icing', '#fbf7f0', rough=0.5)
+        for k in range(5):
+            a = math.pi / 2 + k * math.tau / 5
+            objs.append(cyl('ckarm', 0.03, 0.09, (math.cos(a) * 0.035, 0, -L + math.sin(a) * 0.035), (0, -a + math.pi / 2, 0), m=cake, verts=3, r2=0.004, bevel=0.0))
+        objs.append(cyl('ckmid', 0.035, 0.025, (0, 0, -L), (math.radians(90), 0, 0), m=cake, verts=10, bevel=0.004))
+        for k in range(5): a = math.pi / 2 + k * math.tau / 5; objs.append(sphere('ckdot', 0.008, (math.cos(a) * 0.06, -0.014, -L + math.sin(a) * 0.06), m=icing, seg=6, rings=4))
+    return _hung('starcookie', build)
+
+
+def fest_drum():
+    """The Lantern Pavilion's garden's trampoline (1 Dec 2026, her yes to "a big red festival drum the hens hop onto and bounce
+    on"): a fat red barrel drum on a low stand, its pale skin on top held by a ring of gold studs, a gold band round its middle
+    (its foot on the ground at the origin: it squashes as they bounce, its top as high as the gumdrop's)."""
+    objs = []; red = C('lp_verm', '#b8322a', rough=0.45, var=0.03); skin = C('lp_skin', '#efe2c4', rough=0.7, var=0.03)
+    gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7); wood = C('lp_wood', '#3a2418', rough=0.6, var=0.04)
+    for k in range(4): a = k * math.pi / 2 + math.pi / 4; objs.append(box('dleg', (0.05, 0.05, 0.08), (math.cos(a) * 0.2, math.sin(a) * 0.2, 0.04), m=wood, bevel=0.008, segs=1))
+    objs.append(cyl('drumbody', 0.27, 0.18, (0, 0, 0.17), m=red, verts=28, r2=0.27, bevel=0.02))
+    objs.append(sphere('drumbelly', 0.29, (0, 0, 0.17), (1, 1, 0.33), m=red, seg=28, rings=12))
+    objs.append(cyl('drumskin', 0.25, 0.012, (0, 0, 0.265), m=skin, verts=28, bevel=0.004))
+    for z in (0.26, 0.08): 
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.255, minor_radius=0.012, major_segments=28, minor_segments=5, location=(0, 0, z))
+        o = bpy.context.object; setmat(o, gold); objs.append(o)
+    for k in range(20): a = k * math.tau / 20; objs.append(sphere('stud', 0.012, (math.cos(a) * 0.262, math.sin(a) * 0.262, 0.245), m=gold, seg=6, rings=4))
+    for k in range(20): a = k * math.tau / 20; objs.append(sphere('stud', 0.012, (math.cos(a) * 0.262, math.sin(a) * 0.262, 0.095), m=gold, seg=6, rings=4))
+    objs.append(cyl('drumsun', 0.07, 0.004, (0, 0, 0.272), m=C('lp_vermd', '#83221d', rough=0.5), verts=16, bevel=0.0))
+    return finish(objs, 'festdrum')
+
+
+def red_lantern_treat():
+    """The Lantern Pavilion's garden's treat: a little round red lantern of seed cake, a gold cap and tassel."""
+    def build(objs, L):
+        red = C('lp_seedred', '#c83a2e', rough=0.8, var=0.05); gold = C('po_gold', '#d4a640', rough=0.3, metal=0.7)
+        objs.append(sphere('tlan', 0.06, (0, 0, -L - 0.01), (1, 1, 0.85), m=red, seg=14, rings=10))
+        for dz in (0.05, -0.06): objs.append(cyl('tlcap', 0.028, 0.016, (0, 0, -L - 0.01 + dz), m=gold, verts=10, bevel=0.0))
+        objs.append(cyl('tltassel', 0.006, 0.06, (0, 0, -L - 0.1), m=gold, verts=5, bevel=0.0))
+        for k in range(6): a = k * math.tau / 6; objs.append(sphere('tlseed', 0.008, (math.cos(a) * 0.058, math.sin(a) * 0.058, -L + 0.0), m=C('wg_seed', '#c9a468', rough=0.9), ico=1))
+    return _hung('redlantern', build)
 
 
 def snowflake():

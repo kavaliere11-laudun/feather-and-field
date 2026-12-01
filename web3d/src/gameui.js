@@ -793,7 +793,7 @@ export class GameUI {
         else btns.append(el('p', 'gnote', this.t('theme_when_' + T.id)));
         // the nine together, beside its own buttons (29 Nov 2026, Audrey: "Fit the “all nine” CTa next to the one to buy 1 coop. So there is not scroll")
         const all = up.pay && up.pay.on && T.season && g.level >= PAY_LEVEL && g.themeLeft(T.id) > 1 ? up.pay.all(T.id) : null;
-        if (all) { const ab = btn('gbtn gsmallbtn gpay', this.t('pay_all_s', { p: all })); ab.dataset.themego = 'all'; ab.setAttribute('aria-label', this.t('pay_all', { p: all })); ab.addEventListener('click', () => up.pay.onAll(T.id)); btns.append(ab); } }
+        if (all) { const ab = btn('gbtn gsmallbtn gpay', this.t('pay_all_s', { p: all, n: THEMES.winter.breeds.length })); ab.dataset.themego = 'all'; ab.setAttribute('aria-label', this.t('pay_all', { p: all, n: THEMES.winter.breeds.length })); ab.addEventListener('click', () => up.pay.onAll(T.id)); btns.append(ab); } }
       notes.append(why);
     }
     // a seasonal dress owned (1 Dec 2026, Audrey: "What is the Christmas dress?"): its own picture tile beside the buildings, what it is

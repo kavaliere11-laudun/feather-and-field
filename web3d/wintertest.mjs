@@ -48,9 +48,9 @@ await run(2); await close();
 ok('its coop put down where its Deluxe garden will fit', placed.r && placed.ok && placed.put && placed.grow === 4, placed);
 await p.evaluate(() => { window.__ci = 1; });
 await close(); await p.evaluate(() => window.__farm.coopCard(1)); await run(0.2);
-let c = await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('button'); return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; });
+let c = await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('[data-themego]'); return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; });
 ok('its card offers its winter building for 15,000 coins', c && (fr ? B.fr : B.en).test(c.text) && c.btn && c.btn.go === 'buy' && !c.btn.off, c);
-await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r button').click()); await run(0.8);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(0.8);
 let s = await S(); const said = await hintT();
 ok('bought: the building drawn, a Deluxe coop while worn', s.themes.join() === 'winter_' + BREED && s.theme === 'winter' && s.tier === 4 && s.drawn.includes('theme_winter_' + BREED) && s.drawn.some(n => /pen_.*#snow/.test(n)) && s.drawn.some(n => /fence_.*#snow/.test(n)), { s, said });
 if (BREED === 'call') {

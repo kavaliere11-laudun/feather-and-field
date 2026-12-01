@@ -65,6 +65,12 @@ await p.evaluate(() => { const f = window.__farm; f.gameUI().close(); f.coopCard
 sh = await sheet();
 ok('its coop\'s card: "Put on the Christmas dress"', sh && sh.kind === 'coop' && (fr ? /Mettre la parure de Noël/ : /Put on the Christmas dress/).test(sh.coopBtn), sh);
 await p.tap('.gsheet button[data-dress]'); await run(0.3);
+// (1 Dec 2026, Audrey: "Add an animation when the Christmas decorations are put on"): a little show: the garland first, the star last
+const fx0 = await p.evaluate(() => window.__farm.dressFx()); await run(1.5);
+const fx1 = await p.evaluate(() => window.__farm.dressFx()); await run(0.6);
+const fx2 = await p.evaluate(() => window.__farm.dressFx()); await run(2.2);
+const fx3 = await p.evaluate(() => window.__farm.dressFx()), V = (f, k) => f.pcs && (f.pcs.find(x => x[0] === k) || [])[1];
+ok('put on as a little show: the garland drops on first (sparkles), the tree springs up, the lights come on bulb by bulb, the star last; then done', fx0.on && fx0.pcs.length === 4 && !V(fx0, 'star') && !V(fx0, 'tree') && V(fx1, 'garland') && V(fx1, 'tree') && !V(fx1, 'star') && fx1.sparks > 0 && V(fx2, 'lights') && fx2.pcs.find(x => x[0] === 'lights')[2] > 0 && fx3.t === undefined, { fx0, fx1, fx2, fx3 });
 s = await state(); hintT = await p.evaluate(() => document.getElementById('hint').textContent);
 ok('dressed there and then: the garland on its fence, the tree in its pen, the star on its roof, the fairy lights; a hint', s.dress === 'xmas' && ['xmas_fence_t0', 'xmas_tree', 'xmas_star', 'xmas_lights:box_rir'].every(n => s.parts.includes(n)) && (fr ? /Joyeux Noël/ : /Merry Christmas/).test(hintT), { s, hintT });
 await run(8);
@@ -88,9 +94,12 @@ await p.evaluate(() => { const f = window.__farm; f.gameUI().close(); f.coopCard
 sh = await sheet();
 ok('its card: it wears the dress, "Take off the Christmas dress"', sh && (fr ? /Retirer la parure de Noël/ : /Take off the Christmas dress/).test(sh.coopBtn), sh);
 await p.tap('.gsheet button[data-dress]'); await run(0.3);
+const fxo = await p.evaluate(() => window.__farm.dressFx()); await run(2);
+const fxo2 = await p.evaluate(() => window.__farm.dressFx());
+ok('taken off as a show too: each piece goes in a puff of sparkles, then done', fxo.on === false && fxo.pcs.length === 4 && fxo2.t === undefined, { fxo, fxo2 });
 s = await state();
 ok('taken off: its everyday look again', !s.dress && !s.parts.some(n => n.startsWith('xmas')), s);
-await p.evaluate(() => window.__farm.dressCoop(0, 'xmas')); await run(0.3);
+await p.evaluate(() => window.__farm.dressCoop(0, 'xmas')); await run(4.5);
 s = await state(); ok('on again', s.dress === 'xmas' && s.parts.includes('xmas_star'), s);
 // out of its season
 await p.evaluate(() => { window.__T = new Date('2027-07-01T11:00:00+01:00').getTime(); sessionStorage.setItem('__T', window.__T); });

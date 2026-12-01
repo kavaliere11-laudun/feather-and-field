@@ -96,13 +96,13 @@ await reload(); s = await S();
 ok('a save edited to claim some: dropped once Apple answers, flagged', !s.theme && s.paid.length === 0 && s.edited === true, s);
 // the nine together
 await card(); await tap('all'); await run(1.5); s = await S(); said = await hintT();
-ok('the nine together: all nine owned, said', s.paid.length === 9 && (fr ? /neuf bâtiments/ : /All nine/).test(said), { paid: s.paid, said });
+ok('the whole collection together: all ten owned, said', s.paid.length === 10 && (fr ? /Les 10 bâtiments/ : /All 10/).test(said), { paid: s.paid, said });      // (ten since 1 Dec 2026: the Village Post Office)
 c = await card();
 ok('…its card: move in, no money buttons left but "Restore purchases"', c[0].go === 'on' && !c.some(b => b.go === 'pay' || b.go === 'all') && c.some(b => b.go === 'restore'), c);
 await tap('on'); await run(1); s = await S();
 ok('…moved in', s.theme === 'winter' && s.tier === 4, s);
 await card(); await tap('restore'); await run(1); said = await hintT(); s = await S();
-ok('"Restore purchases": said, all nine still owned', (fr ? /Achats restaurés/ : /Purchases restored/).test(said) && s.paid.length === 9 && s.theme === 'winter', said);
+ok('"Restore purchases": said, all nine still owned', (fr ? /Achats restaurés/ : /Purchases restored/).test(said) && s.paid.length === 10 && s.theme === 'winter', said);
 // a farm started again keeps what was bought with money
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');

@@ -14,6 +14,8 @@ exec(compile(head, 'export_coops_head', 'exec'), G)
 coops = G['coops']; one = G['one']; BUDGET = G['BUDGET']; STATS = G['STATS']; write_glb = G['write_glb']
 G['GLOW'].update({'wc_glow'})                             # (the chalet's windows glow at night, with its lantern)
 G['GLOW'].update({'wg_fairy0', 'wg_fairy1', 'wg_fairy2'})
+G['GLOW'].update({'ob_star', 'ob_sun'}); G['GLOWC'].update({'lp_lantern'}) if 'GLOWC' in G else G['GLOW'].add('lp_lantern')      # (the Star Observatory's paper stars and its roundabout's sun glow at night: 1 Dec 2026)
+if 'GLOWC' in G: G['GLOWC'].update({'ob_lr', 'ob_lb'})      # (its monkey-puzzle's red and blue lights keep their colours)
 if 'GLOWC' in G: G['GLOWC'].update({'xlight%d' % i for i in range(len(coops.XLIGHTS))})     # (coloured bulbs that keep their colour: Santa's Workshop's)    # (the winter garden's fairy lights)
 THEMES = {'theme_winter_rir': (lambda: coops.winter_chalet(name='theme_winter_rir', house='rir', FL=0.40, wx=0.445, ramp=0.67), 16000, 'rir'),
           'pen_t4_winter': (coops.winter_pen, 11500, None), 'fence_t4_winter': (coops.winter_fence, 13000, None), 'seedball': (coops.seed_ball, 900, None),
@@ -35,7 +37,17 @@ THEMES = {'theme_winter_rir': (lambda: coops.winter_chalet(name='theme_winter_ri
           'snowball': (coops.snowball, 500, None), 'carousel': (coops.carousel_toy, 1400, None), 'mitten': (coops.mitten, 500, None), 'orange': (coops.orange_slices, 500, None), 'bell': (coops.gold_bell, 600, None),
           'theme_winter_call': (lambda: coops.winter_hut(name='theme_winter_call'), 24000, 'call'),
           'fence_t4_call_winter': (lambda: coops.winter_fence('rir', look='call'), 13000, None),
-          'roundabout': (coops.roundabout, 2200, None), 'gumdrop': (coops.gumdrop, 900, None), 'doughnut': (coops.doughnut, 800, None)}
+          'roundabout': (coops.roundabout, 2200, None), 'gumdrop': (coops.gumdrop, 900, None), 'doughnut': (coops.doughnut, 800, None),
+          'theme_winter_sus': (lambda: coops.winter_postoffice(name='theme_winter_sus'), 20000, 'sus'),      # (the Village Post Office, 1 Dec 2026)
+          'pen_t4_sus_winter': (lambda: coops.winter_pen('sus'), 12500, None), 'fence_t4_sus_winter': (lambda: coops.winter_fence('sus'), 13000, None), 'stocking': (coops.stocking, 600, None),
+          'theme_winter_mar': (lambda: coops.winter_patisserie(name='theme_winter_mar'), 22000, 'mar'),      # (the Pâtisserie, 1 Dec 2026)
+          'pen_t4_mar_winter': (lambda: coops.winter_pen('mar'), 12500, None), 'fence_t4_mar_winter': (lambda: coops.winter_fence('mar'), 13000, None), 'macarons': (coops.macarons, 700, None),
+          'theme_winter_ara': (lambda: coops.winter_observatory(name='theme_winter_ara'), 22000, 'ara'),      # (the Star Observatory, 1 Dec 2026)
+          'pen_t4_ara_winter': (lambda: coops.winter_pen('ara'), 12500, None), 'fence_t4_ara_winter': (lambda: coops.winter_fence('ara'), 13000, None),
+          'orrery': (coops.orrery, 2400, None), 'starcookie': (coops.star_cookie, 600, None),
+          'theme_winter_coc': (lambda: coops.winter_pavilion(name='theme_winter_coc'), 22000, 'coc'),      # (the Lantern Pavilion, 1 Dec 2026)
+          'pen_t4_coc_winter': (lambda: coops.winter_pen('coc'), 12500, None), 'fence_t4_coc_winter': (lambda: coops.winter_fence('coc'), 13000, None),
+          'festdrum': (coops.fest_drum, 2200, None), 'redlantern': (coops.red_lantern_treat, 600, None)}
 NEST0 = json.load(open(os.path.join(HERE, '..', 'web3d', 'models', 'coops.json')))['nests']
 names = []
 for n, (fn, budget, house) in THEMES.items():

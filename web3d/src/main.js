@@ -2406,7 +2406,7 @@ const UPG = { p: null, t: 0, ghost: null, swapped: false, cheered: false, puffIn
 function batchCoops() {
   dropMeshes(COOP_BATCH);
   const lists = {};
-  for (const p of plots) if (p.kind === 'coop' && p.frame && p !== MOVE.plot && p !== UPG.p) for (const [name, M] of coopParts(p)) (lists[name] = lists[name] || []).push(p.frame.matrixWorld.clone().multiply(M));
+  for (const p of plots) if (p.kind === 'coop' && p.frame && p !== MOVE.plot && p !== UPG.p && p !== DRS.p) for (const [name, M] of coopParts(p)) (lists[name] = lists[name] || []).push(p.frame.matrixWorld.clone().multiply(M));
   for (const name in lists) COOP_BATCH.push(...batch(name, lists[name], { cast: true }));
 }
 
@@ -7715,7 +7715,7 @@ function themeCoop(p, t, buy) {
 function payAll(t) {
   if (!store || store.busy) return;
   hint(game.t('pay_busy'));
-  store.buy(setOf(t)).then(st => { payEnd(); if (st === 'bought') { gameUI.close(); hint(game.t('pay_all_done')); } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); });
+  store.buy(setOf(t)).then(st => { payEnd(); if (st === 'bought') { gameUI.close(); hint(game.t('pay_all_done', { n: game.themeCount('winter') })); } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); });
 }
 function payRestore() {
   if (!store || store.busy) return;
@@ -7723,10 +7723,99 @@ function payRestore() {
   store.restore().then(n => { gameUI.close(); hint(game.t(n > 0 ? 'pay_back' : n === 0 ? 'pay_none' : 'pay_fail')); });
 }
 function dressCoop(p, id) {
-  if (!p || !p.gc || MOVE.plot || !game.dressCoop(p.gc.id, id)) return false;
+  if (!p || !p.gc || MOVE.plot) return false;
+  const old = coopParts(p).filter(([n]) => DRESS_PART(n));      // (what it wore: taken off in the show)
+  if (!game.dressCoop(p.gc.id, id)) return false;
   gameUI.close(); retier(p);
-  hint(id ? game.t('dress_done', { coop: game.coopName(p.gc), name: game.dressName(id) }) : game.t('dress_gone', { coop: game.coopName(p.gc) }));
+  const say = () => hint(id ? game.t('dress_done', { coop: game.coopName(p.gc), name: game.dressName(id) }) : game.t('dress_gone', { coop: game.coopName(p.gc) }));
+  if (!p.frame || SHOWDAY) { batchCoops(); say(); } else dressShow(p, !!id, old, say);
   return true;
+}
+// ---- the Christmas dress put on, as a little show (1 Dec 2026, Audrey: "Add an animation when the Christmas decorations are put
+// on"): the view to the coop; the garland drops onto its fence in a shower of sparkles, the little tree springs up, the fairy lights
+// come on bulb by bulb along the eave, the star drops onto the roof with a spin and a flash, a jingle, hearts; then the word. Taken
+// off: each piece shrinks away in a puff of sparkles. The coop drawn on its own meanwhile (out of its style's batch: batchCoops)
+const DRS = { p: null, t: 0, on: true, base: null, pcs: [], sparks: [], end: 0, say: null, mats: {} };
+const DRESS_PART = n => /^xmas_/.test(n);
+const SPARK_COLS = ['#ffd34d', '#ff5a5a', '#5fd16b', '#ffffff', '#ffd34d'];
+function dressShow(p, on, old, say) {
+  if (DRS.p) dressDone(true);
+  const list = on ? coopParts(p) : [...coopParts(p), ...old], g = new THREE.Group(); p.frame.add(g);
+  Object.assign(DRS, { p, t: 0, on, base: g, pcs: [], say, flashed: false });
+  for (const [name, M] of list) {
+    const dress = DRESS_PART(name), at = new THREE.Vector3().setFromMatrixPosition(M), piv = dress ? new THREE.Group() : null, hold = dress ? new THREE.Group() : g;
+    for (const m of meshesOf(parts[name])) {
+      const k = new THREE.Mesh(name.startsWith('xmas_lights') ? m.geometry.clone() : m.geometry, m.material); k.matrixAutoUpdate = false; k.matrix.copy(M).multiply(m.matrixWorld); k.castShadow = true; k.receiveShadow = true; hold.add(k); }
+    if (!dress) continue;
+    const kind = name.startsWith('xmas_fence') ? 'garland' : name === 'xmas_tree' ? 'tree' : name === 'xmas_star' ? 'star' : 'lights';
+    if (kind === 'garland') at.set(0, 0, 0);
+    piv.position.copy(at); hold.position.copy(at).negate(); piv.add(hold); g.add(piv);
+    const P = { kind, piv, at: at.clone(), mesh: hold.children[0], bulbs: 0 };
+    if (kind === 'lights' && P.mesh) { P.bulbs = P.mesh.geometry.attributes.position.count / 60; P.mesh.geometry.setDrawRange(0, on ? 0 : Infinity); }
+    DRS.pcs.push(P);
+  }
+  // (on: the garland, the tree, the lights, the star in turn; off: the other way round, quicker)
+  const order = ['garland', 'tree', 'lights', 'star'], W = on ? { garland: [0.45, 0.6], tree: [1.0, 0.55], lights: [1.45, 0.9], star: [2.2, 0.6] } : { star: [0.35, 0.35], lights: [0.55, 0.4], tree: [0.8, 0.35], garland: [1.0, 0.4] };
+  for (const P of DRS.pcs) { [P.from, P.dur] = W[P.kind]; P.done = false; if (on) P.piv.visible = false; }
+  DRS.pcs.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  DRS.end = on ? Math.max(1.2, ...DRS.pcs.map(P => P.from + P.dur)) + 0.8 : 1.7;
+  batchCoops();
+  const B = penOf(p).pen, c = p.frame.localToWorld(new THREE.Vector3(B ? (B.min[0] + B.max[0]) / 2 : 0, 0, B ? (B.min[2] + B.max[2]) / 2 : 0.4));
+  focusOn(c.x, c.z, sideways() ? 2.3 : 3.0);      // (a little closer than for a new look: the lights and the star are small)
+  renderer.shadowMap.needsUpdate = true; wake(4000);
+}
+// a sparkle: a little four-pointed star in a Christmas colour, out from a spot in the coop's frame, twinkling as it fades
+function dressSpark(p, local, speed = 1, col = null) {
+  if (!DRS.tex) DRS.tex = fxTexture64(64, c => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 14); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
+    c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 5 : 30; c[i ? 'lineTo' : 'moveTo'](32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } c.closePath(); c.fill(); });
+  const k = col || SPARK_COLS[(Math.random() * SPARK_COLS.length) | 0];
+  if (!DRS.mats[k]) { DRS.mats[k] = new THREE.SpriteMaterial({ map: DRS.tex, color: k, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); DRS.mats[k].userData.noGrade = true; }
+  const sp = new THREE.Sprite(DRS.mats[k].clone()), r = Math.random, a = r() * Math.PI * 2;
+  sp.position.copy(p.frame.localToWorld(local.clone())); sp.scale.setScalar(0.01); sp.renderOrder = 6; scene.add(sp);
+  DRS.sparks.push({ sp, v: new THREE.Vector3(Math.cos(a) * (0.15 + r() * 0.45) * speed, (0.25 + r() * 0.7) * speed, Math.sin(a) * (0.15 + r() * 0.45) * speed), s: 0.05 + r() * 0.06, t: 0, life: 0.7 + r() * 0.6, tw: r() * 6 });
+}
+// sparkles along the pen's fence (the garland's), round a spot (the tree, the star)
+function sparksAlong(p, n) { const B = penOf(p).pen || { min: [-1.2, 0, -0.8], max: [1.2, 0, 1.6] }, r = Math.random;
+  for (let i = 0; i < n; i++) { const side = (r() * 4) | 0, u = r(), x = side < 2 ? B.min[0] + u * (B.max[0] - B.min[0]) : side === 2 ? B.min[0] : B.max[0], z = side >= 2 ? B.min[2] + u * (B.max[2] - B.min[2]) : side === 0 ? B.min[2] : B.max[2]; dressSpark(p, new THREE.Vector3(x, 0.3, z), 0.6); } }
+function sparksAt(p, at, n, speed = 1, col = null) { for (let i = 0; i < n; i++) dressSpark(p, at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15)), speed, col); }
+function tickDress(dt) {
+  for (let i = DRS.sparks.length - 1; i >= 0; i--) {
+    const S = DRS.sparks[i]; S.t += dt; const u = Math.min(1, S.t / S.life);
+    S.sp.position.addScaledVector(S.v, dt); S.v.multiplyScalar(1 - dt * 2.2); S.v.y -= dt * 0.3;
+    S.sp.scale.setScalar(S.s * Math.min(1, S.t * 10) * (0.75 + 0.25 * Math.sin(S.t * 18 + S.tw))); S.sp.material.opacity = (1 - u) * (1 - u);
+    if (u >= 1) { S.sp.removeFromParent(); S.sp.material.dispose(); DRS.sparks.splice(i, 1); }
+  }
+  const p = DRS.p; if (!p) { if (DRS.sparks.length) wake(200); return; }
+  DRS.t += dt; renderer.shadowMap.needsUpdate = true; wake(300);
+  const t = DRS.t, back = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };      // (an ease that overshoots a little and settles)
+  for (const P of DRS.pcs) {
+    const u = Math.max(0, Math.min(1, (t - P.from) / P.dur)); if (t < P.from) continue;
+    if (!DRS.on) {      // (off: it shrinks away, a puff of sparkles as it goes)
+      if (!P.puffed) { P.puffed = true; if (P.kind === 'garland') sparksAlong(p, 26); else sparksAt(p, P.kind === 'lights' ? P.at.clone().setY(1) : P.at.clone().setY(P.at.y + 0.25), 10, 0.7); }
+      if (P.kind === 'lights' && P.mesh) P.mesh.geometry.setDrawRange(0, Math.round(P.bulbs * (1 - u)) * 60);
+      else if (P.kind === 'garland') { P.piv.position.y = u * u * 0.5; P.piv.scale.setScalar(1 - u * 0.15); P.piv.visible = u < 1; }
+      else P.piv.scale.setScalar(Math.max(0.001, 1 - u));
+      continue;
+    }
+    P.piv.visible = true;
+    if (P.kind === 'garland') { const e = u < 1 ? 1 - Math.pow(1 - u, 3) : 1; P.piv.position.y = (1 - e) * 0.55 + Math.sin(Math.min(1, u * 1.25) * Math.PI) * 0.02; if (u >= 0.75 && !P.done) { P.done = true; sparksAlong(p, 34); } }
+    else if (P.kind === 'tree') { P.piv.scale.set(Math.max(0.001, back(u)), Math.max(0.001, back(Math.min(1, u * 1.15))), Math.max(0.001, back(u))); P.piv.rotation.y = (1 - u) * 1.4; if (u > 0.5 && !P.done) { P.done = true; sparksAt(p, P.at.clone().setY(0.35), 12, 0.8); } }
+    else if (P.kind === 'lights' && P.mesh) { const k = Math.round(P.bulbs * u); if (k !== P.shown) { if (k > (P.shown || 0) && k % 3 === 0) { const q = P.mesh.geometry.attributes.position; dressSpark(p, new THREE.Vector3(q.getX((k - 1) * 60), q.getY((k - 1) * 60), q.getZ((k - 1) * 60)).applyMatrix4(P.mesh.matrix), 0.35); } P.shown = k; P.mesh.geometry.setDrawRange(0, k * 60); } }
+    else if (P.kind === 'star') {      // (down onto the roof, spinning, a little squash as it lands, then a flash)
+      const e = u * u; P.piv.position.y = P.at.y + (1 - e) * 1.1; P.piv.rotation.y = (1 - u) * 9;
+      const land = Math.max(0, (t - P.from - P.dur) / 0.3), sq = land > 0 && land < 1 ? Math.sin(land * Math.PI) * 0.25 : 0; P.piv.scale.set(1 + sq, 1 - sq, 1 + sq);
+      if (u >= 1 && !P.done) { P.done = true; DRS.flashed = true; sparksAt(p, P.at.clone().setY(P.at.y + 0.12), 26, 1.3, null); sparksAt(p, P.at.clone().setY(P.at.y + 0.12), 10, 0.5, '#ffd34d');
+        if (sound && sound.jingle) sound.jingle(); const top = p.frame.localToWorld(P.at.clone().setY(P.at.y + 0.3)); for (let k = 0; k < 5; k++) spawnHeart(top.clone().add(new THREE.Vector3((k - 2) * 0.16, (k % 2) * 0.08, 0)), k % 2 === 0); if (DRS.say) { DRS.say(); DRS.say = null; } }
+    }
+  }
+  if (DRS.on && !DRS.flashed && !DRS.pcs.some(P => P.kind === 'star') && t > DRS.end - 0.8) { DRS.flashed = true; if (sound && sound.jingle) sound.jingle(); if (DRS.say) { DRS.say(); DRS.say = null; } }
+  if (t >= DRS.end) dressDone();
+}
+function dressDone(now = false) {
+  const p = DRS.p; if (!p) return;
+  if (DRS.base) { DRS.base.traverse(o => { if (o.isMesh && o.geometry !== undefined && DRS.pcs.some(P => P.mesh === o && P.kind === 'lights')) o.geometry.dispose(); }); DRS.base.removeFromParent(); }
+  DRS.p = null; DRS.base = null; DRS.pcs = []; batchCoops(); renderer.shadowMap.needsUpdate = true; wake(800);
+  if (DRS.say) { DRS.say(); DRS.say = null; }
 }
 function buyDress(id) {
   const r = game.buyDress(id); if (!r) return false;
@@ -12129,7 +12218,7 @@ function frame(now) {
   if (poster) { tickPoster(dt); wake(100); }
   if (intro) { intro.update(dt); wake(100); }
   findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay();
-  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); placeBubbles(); tickTurnTip(now); }
+  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); placeBubbles(); tickTurnTip(now); }
   if (!frozen) { WIND.time.value = now / 1000; WATER_T.value = (now / 1000) % 3600; }
   if (now - (DAY.lastSet || 0) > 250) { DAY.lastSet = now; applyDaylight(GROOM_LIVE.on ? 12.5 : clockHour()); }      // the light follows the clock (held at midday while a bird is groomed: groomLive)
   if (GROOM_LIVE.on) { /* (the grooming game over the farm: her drawn live, the farm not) */ }
@@ -12200,6 +12289,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.__separate = (dt) => { for (const p of plots) if (p.birds.length) separate(p.birds, dt); };
 window.__farm = {
+  dressFx: () => DRS.p ? { t: +DRS.t.toFixed(2), on: DRS.on, pcs: DRS.pcs.map(P => [P.kind, P.piv.visible, P.kind === 'lights' && P.mesh ? P.mesh.geometry.drawRange.count : 0]), sparks: DRS.sparks.length } : { sparks: DRS.sparks.length },      // (the dress put on: 1 Dec 2026)
   glInfo: (reset, names) => { if (reset) { renderer.info.autoReset = false; renderer.info.reset(); return null; } if (names) return renderer.info.programs.map(p => p.name + ' ' + p.cacheKey.length); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: renderer.info.programs.length }; },      // (the arcade's smoothness, 1 Dec 2026: draw calls and the like)
   decorModel: id => decorModel(id),      // (decorpics.mjs: a decoration the test village hasn't, made for its picture)
   // (the card audit: the label's longest words, and the label placed as the game places it, over a spot on the screen)
@@ -12273,7 +12363,7 @@ window.__farm = {
   freeze: (on) => { frozen = on; },
   pause: (on) => { paused = on; },                         // tests: stop drawing (the test browser draws slowly) and draw once on demand
   draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); drawFarmerShadows(renderer); renderFarm(); },
-  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
+  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
   decor: () => decorList, props: () => V.props.map(q => { const pt = parts[q.model], bx = pt ? new THREE.Box3().setFromObject(pt) : null; return { model: q.model, pos: q.pos, deg: q.deg, s: q.s || 1, h: bx ? (bx.max.y - bx.min.y) * (q.s || 1) : 1, w: bx ? Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) * (q.s || 1) : 1 }; }), sails: () => sails, decorLife: () => decorLife, decorFree: (x, z) => decorFree && decorFree(x, z), coopPlots: () => plots.filter(p => p.kind === 'coop'), penOf, penVisit: (i, kind, j = 0) => { const p = plots.filter(q => q.kind === 'coop')[i]; henBird = p && p.birds[j]; return sendToPen(kind); }, penSpec, henTap: b => henTapped(b),
   inkPass: () => INK,
   spotChar: (x, z) => { const f = fieldAt(x, z), v = new THREE.Vector3(); let bl = ''; for (const b of blockers()) { if (b.r) { if (Math.hypot(x - b.c[0], z - b.c[1]) < b.r) bl = 'o'; continue; } v.set(x, 0, z).applyMatrix4(b.inv); if (v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1) bl = (b.p.model || '?')[0]; }
