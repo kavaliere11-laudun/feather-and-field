@@ -39,9 +39,16 @@ export function track(T) {
 }
 // the circuit on the grass (in the tent's own frame, or the training ground's on the farm): chalk dashes round the oval, cones at its ends, the start line and
 // its flag, the four hurdles across the way on the straights
+export const TRODDEN = new Set();      // (each circuit's trodden lane under snow: main.js tickSnow)
 export function trainCourse(g, grade, S = TRAIN) {
 const { at, sOf } = track(S), out = {};
-  const mats = {}, M = c => { if (!mats[c]) { mats[c] = new THREE.MeshLambertMaterial({ color: c }); if (grade) grade(mats[c]); } return mats[c]; };
+  const mats = {}, M = c => { if (!mats[c]) { mats[c] = new THREE.MeshLambertMaterial({ color: c }); mats[c].userData.snowMax = 0.3; if (grade) grade(mats[c]); } return mats[c]; };      // (snowMax: only a dusting of snow on it, 1 Dec 2026)
+  // under snow (1 Dec 2026, Audrey: "The field and the obstacle race are too invisible under the snow"): the lane trodden through it, a
+  // band of darker trampled snow and earth under the chalk round the oval, seen only while snow lies (main.js tickSnow: TRODDEN)
+  { const N = 96, pos = [], idx = []; for (let i = 0; i <= N; i++) { const p = at(i / N); for (const off of [-0.34, 0.34]) pos.push(p.x + p.n[0] * off, 0.004, p.z + p.n[1] * off); if (i < N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    const tm = new THREE.MeshLambertMaterial({ color: '#8d7a62', transparent: true, opacity: 0, depthWrite: false }); tm.userData.noSnow = true; if (grade) grade(tm);
+    const band = new THREE.Mesh(geo, tm); band.visible = false; band.receiveShadow = true; band.renderOrder = 1; g.add(band); TRODDEN.add(band); }
   const add = (geo, c, x, y, z, ry = 0, shadow = true) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = shadow; m.receiveShadow = true; g.add(m); return m; };
   for (let i = 0; i < 64; i++) { if (i % 2) continue; const p = at((i + 0.5) / 64); for (const off of [-0.27, 0.27]) add(new THREE.BoxGeometry(0.035, 0.008, 0.16), '#f6f3ea', p.x + p.n[0] * off, 0.006, p.z + p.n[1] * off, p.yaw, false); }
   for (const u of [0.25, 0.75]) { const p = at(u + 0.25), x = p.x + p.n[0] * 0.45, z = p.z + p.n[1] * 0.45; add(new THREE.ConeGeometry(0.07, 0.2, 12), '#f08a3a', x, 0.1, z); add(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 12), '#f7f3ea', x, 0.12, z); }
@@ -57,7 +64,7 @@ const { at, sOf } = track(S), out = {};
       for (let i = 0; i < 5; i++) put(new THREE.BoxGeometry(0.03, 0.2, 0.012), '#f4f0e6', -0.18 + i * 0.09, 0.1, 0.012); }
     else if (H.k === 'tyre') { put(new THREE.TorusGeometry(0.16, 0.055, 10, 24), '#3b3b3e', 0, 0.22, 0);      // (across the way: she jumps through it) for (const x of [-0.23, 0.23]) put(new THREE.CylinderGeometry(0.018, 0.018, 0.4, 8), '#9b7348', x, 0.2, 0);
       put(new THREE.BoxGeometry(0.48, 0.025, 0.025), '#9b7348', 0, 0.39, 0); for (const x of [-0.1, 0.1]) put(new THREE.CylinderGeometry(0.006, 0.006, 0.06, 6), '#cdbb98', x, 0.36, 0); }
-    else { const pud = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshStandardMaterial({ color: '#7fb7d6', roughness: 0.15, metalness: 0.05 })); if (grade) grade(pud.material);
+    else { const pud = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshStandardMaterial({ color: '#7fb7d6', roughness: 0.15, metalness: 0.05 })); pud.material.userData.noSnow = true; if (grade) grade(pud.material);
       pud.rotation.x = -Math.PI / 2; pud.scale.set(1, 0.62, 1); pud.position.y = 0.008; pud.receiveShadow = true; grp.add(pud);
       const mud = new THREE.Mesh(new THREE.RingGeometry(0.29, 0.34, 28), M('#8a6a48')); mud.rotation.x = -Math.PI / 2; mud.scale.set(1, 0.64, 1); mud.position.y = 0.006; grp.add(mud); }
     return { ...H, s: sOf(H.u), at: [p.x, p.z], grp, h: H.k === 'puddle' ? 0.12 : H.k === 'tyre' ? 0.26 : 0.22 };
@@ -78,7 +85,7 @@ export const RUNS = {
 const MODE = { bale: 'jump', fence: 'jump', tyre: 'jump', puddle: 'jump', jump: 'jump', stone: 'hop', cone: 'side', tunnel: 'hold', seesaw: 'tip', poles: 'weave' };
 export function runCourse(g, grade, S, kind) {
   const R = RUNS[kind], { at, sOf, uAt } = track(S), grp = new THREE.Group(); g.add(grp);
-  const mats = {}, M = (c, std) => { const k = c + (std ? 's' : ''); if (!mats[k]) { mats[k] = std ? new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.05 }) : new THREE.MeshLambertMaterial({ color: c }); if (grade) grade(mats[k]); } return mats[k]; };
+  const mats = {}, M = (c, std) => { const k = c + (std ? 's' : ''); if (!mats[k]) { mats[k] = std ? new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.05 }) : new THREE.MeshLambertMaterial({ color: c }); mats[k].userData.snowMax = std ? 0 : 0.3; if (grade) grade(mats[k]); } return mats[k]; };
   const piece = (H) => { const p = at(H.u), q = new THREE.Group(); q.position.set(p.x, 0, p.z); q.rotation.y = p.yaw; grp.add(q); return q; };
   const put = (q, geo, c, x, y, z, rx = 0, ry = 0, rz = 0, shadow = true) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; q.add(m); return m; };
   let st = R.st;

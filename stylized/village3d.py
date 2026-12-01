@@ -312,14 +312,16 @@ def windmill_dec(seed=31, name='windmill'):
         c = Vector((0, R1 + 0.8, Z1 + 0.75)); dvec = Vector((math.cos(aa), 0, math.sin(aa)))
         objs.append(plank('fan', c + dvec * 0.06, c + dvec * 0.42, 0.11, 0.015, (0, 1, 0), trim, jitter=4.0, bevel=0.0))
     objs.append(cyl('fanhub', 0.06, 0.08, (0, R1 + 0.8, Z1 + 0.75), (math.radians(90), 0, 0), m=shaft, verts=10, bevel=0.0))
-    # by the door: sacks of flour and a millstone leaning on the brick
+    # by the door: sacks of flour and a millstone leaning on the brick (1 Dec 2026, Audrey: "I thought we fixed the base of the
+    # windmill": they were half inside it. Now against the two front corner faces, the brick's face at R_B cos 22.5 = 1.257 from
+    # the middle: the sacks' middles 0.16 out from it (their own half-width), the millstone's 0.2 (it leans back on its top edge))
     sack = C('wsack', '#e9dfc9', rough=0.95, var=0.04)
-    for k, (x, y) in enumerate(((0.78, -0.9), (0.95, -0.72), (0.86, -0.78))):
+    for k, (x, y) in enumerate(((0.881, -1.121), (1.121, -0.881), (1.015, -1.015))):
         zz = 0.16 if k < 2 else 0.4
         objs.append(sphere('sack', 0.16, (x, y, zz), (0.9, 0.8, 1.15), m=sack, ico=2, disp=0.12, seed=k))
         objs.append(cyl('sacktie', 0.05, 0.05, (x, y, zz + 0.19), m=sack, verts=8, r2=0.02, bevel=0.0))
-    objs.append(cyl('millstone', 0.38, 0.14, (-0.92, -0.86, 0.4), (math.radians(72), 0, math.radians(-38)), m=C('wmill', '#a39d93', rough=0.9, var=0.05), verts=24, bevel=0.015))
-    objs.append(cyl('millhole', 0.08, 0.15, (-0.92, -0.86, 0.4), (math.radians(72), 0, math.radians(-38)), m=C('wmillh', '#4d4740', rough=0.9), verts=12, bevel=0.0))
+    objs.append(cyl('millstone', 0.38, 0.14, (-1.06, -1.0, 0.4), (math.radians(72), 0, math.radians(-38)), m=C('wmill', '#a39d93', rough=0.9, var=0.05), verts=24, bevel=0.015))
+    objs.append(cyl('millhole', 0.08, 0.15, (-1.06, -1.0, 0.4), (math.radians(72), 0, math.radians(-38)), m=C('wmillh', '#4d4740', rough=0.9), verts=12, bevel=0.0))
     return finish(objs, name)
 
 

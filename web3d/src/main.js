@@ -42,7 +42,7 @@ import { register, tr, urlLang, registered } from './lang.js';
 import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { FeteRace } from './fete.js';
-import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS } from './train.js';
+import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS, TRODDEN } from './train.js';
 import { ArcadeRun, ARCADE } from './arcade.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
@@ -402,13 +402,13 @@ function nightGrade(mat) {
       .replace('#include <common>', '#include <common>\nuniform float dayNight;\nuniform vec3 nightTint;')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n{ float nl = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = mix(gl_FragColor.rgb, nl * nightTint, dayNight); }');
     if (snowable(mat) && sh.vertexShader.includes('#include <defaultnormal_vertex>') && sh.fragmentShader.includes('#include <color_fragment>')) {
-      sh.uniforms.snowCover = SNOW_U; sh.uniforms.snowAll = { value: mat.userData.snowAll || 0 };
+      sh.uniforms.snowCover = SNOW_U; sh.uniforms.snowAll = { value: mat.userData.snowAll || 0 }; sh.uniforms.snowMax = { get value() { return mat.userData.snowMax ?? 1; } };      // (snowMax: how white it may go: a dusting on what must still be seen, 1 Dec 2026)
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vSnowUp;')
         .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n#ifdef USE_SKINNING\nvSnowUp = -1.0;\n#else\nvSnowUp = (vec4(transformedNormal, 0.0) * viewMatrix).y;\n#endif');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vSnowUp;\nuniform float snowCover;\nuniform float snowAll;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif (snowCover > 0.0 && vSnowUp > -0.5) { float su = max(smoothstep(0.35, 0.8, vSnowUp), snowAll); diffuseColor.rgb = mix(diffuseColor.rgb, ' + SNOW_COL + ', snowCover * su); }');
+        .replace('#include <common>', '#include <common>\nvarying float vSnowUp;\nuniform float snowCover;\nuniform float snowAll;\nuniform float snowMax;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif (snowCover > 0.0 && vSnowUp > -0.5) { float su = max(smoothstep(0.35, 0.8, vSnowUp), snowAll); diffuseColor.rgb = mix(diffuseColor.rgb, ' + SNOW_COL + ', snowCover * su * snowMax' + (mat.userData.snowLane ? ' * (1.0 - laneK)' : '') + '); }');
     }
   };
   const base = prevKey && prevKey !== THREE.Material.prototype.customProgramCacheKey ? () => prevKey.call(mat) + '+night' : () => mat.onBeforeCompile.toString();
@@ -818,6 +818,7 @@ function buildGround(img) {
   tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const c = villageCentre();
   const gm = new THREE.MeshLambertMaterial({ map: tex }), detail = grassDetail(), lanes = STORY_LOOK && GAME_MODE ? laneMap(c) : null;
+  if (lanes) gm.userData.snowLane = true;      // (1 Dec 2026, Audrey: "When there is snow the path are not visible anymore, they should still be there": the snow thinner on the lanes, nightGrade)
   gm.onBeforeCompile = sh => {                 // (soft patches, lusher and sunnier: groundPatch; close up, the fine texture of short grass)
     sh.uniforms.grassDetail = { value: detail };
     if (lanes) { sh.uniforms.laneMap = { value: lanes.tex }; sh.uniforms.laneO = { value: lanes.o }; }
@@ -830,7 +831,7 @@ ${LOOK ? lookGround(LOOK) : `{
   float n2 = sin(vGW.x * 0.63 + vGW.y * 0.41 + sin(vGW.y * 0.5) * 2.0) * sin(vGW.y * 0.57 - vGW.x * 0.29);
   float t = smoothstep(-0.6, 0.6, n1 * 0.7 + n2 * 0.3);
   diffuseColor.rgb *= mix(vec3(0.9, 0.98, 0.88), vec3(1.08, 1.05, 0.9), t);
-}`}${lanes ? LANE_GLSL : ''}`);
+}`}${lanes ? 'float laneK = 0.0;' + LANE_GLSL : ''}`);
     if (lanes) sh.fragmentShader = sh.fragmentShader.replace('uniform sampler2D grassDetail;', 'uniform sampler2D grassDetail;\nuniform sampler2D laneMap; uniform vec2 laneO;\n' + LANE_FNS);
   };
   gm.customProgramCacheKey = () => 'ground-patches' + (lanes ? '+lanes' : '') + (LOOK ? '+' + params.get('look') : '');
@@ -871,6 +872,7 @@ const LANE_GLSL = `
   float n1 = ln(vGW * 3.1), n2 = ln(vGW * 11.0), n3 = ln(vGW * 0.7);
   float a = ld / 0.44;
   float lane = 1.0 - smoothstep(0.9, 1.06, a + (n2 - 0.5) * 0.1 + (n1 - 0.5) * 0.08);
+  laneK = lane * (0.62 + 0.3 * ln(vGW * 4.3)) * (1.0 - 0.35 * smoothstep(0.3, 0.8, a));      // (under snow: trodden, the earth showing through, most down the middle: 1 Dec 2026)
   if (lane > 0.0) {
     // (linear colours) a footpath (7 Nov, Audrey: the wheel tracks looked "like cars are involved which is not the case"):
     // warm packed earth, trodden paler and smoother down the middle where feet go, a little darker and rougher towards the
@@ -929,7 +931,7 @@ function ribbon(points, half, y, flowing = false) {
   return g;
 }
 
-const DIRT = new THREE.MeshLambertMaterial({ color: '#c79a62', side: THREE.DoubleSide });
+const DIRT = new THREE.MeshLambertMaterial({ color: '#c79a62', side: THREE.DoubleSide }); DIRT.userData.snowMax = 0.45;      // (the paths still seen under snow: 1 Dec 2026)
 // soft banks: colours (and how much of each shows) from the water outwards, fading into the grass
 const BANK_SOFT = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 const BANK_RINGS = [[0.97, '#4f3a27', 1], [1.015, '#6b4f33', 1], [1.05, '#9a7a50', 1], [1.09, '#b8996a', 0.95], [1.14, '#a99d66', 0.55], [1.21, '#93a05c', 0]];
@@ -1747,7 +1749,7 @@ function fieldSoil(w, d, edge, ROW, z0) {      // the ploughed ground: ridges al
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); m.material.userData.snowMax = 0.45;      // (under snow its ridges and furrows still seen: 1 Dec 2026)
   m.matrixAutoUpdate = false; m.receiveShadow = true;
   return m;
 }
@@ -8785,20 +8787,20 @@ async function showLoad() { SHOW_LOADING++; try { await loadShow(loadGLB, loadJS
 const ARCADE_AT = { x: 520, z: 520 };
 function startArcade(id, level = 1, sun = null) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
-  if (!sun) { level = Math.max(1, Math.min(game.arcOpen(), level | 0 || 1)); while (level > 1 && !game.arcFor(gb, level)) level--; }      // (a level open to her: her ⚡ enough; the Sunday games: her class's level)
+  if (!sun) { level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1)); while (level > 1 && !game.arcFor(gb, level)) level--; }      // (a level open to her: her ⚡ enough; the Sunday games: her class's level)
   const paid = !sun && game.canTrain(gb);      // (her ⚡ and medal only from her first run of the day; after it, practice)
   holdBird(null); henOff();
-  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
+  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { renderer.compile(g, camera, scene); } catch (e) { /* */ } }, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
     runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) },
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
-      const A = game.arcDone(level, r.score), R = paid ? game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met }) : null; gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met, arc: A, practice: !R }); } });
+      const A = game.arcDone(gb, level, r.score), R = paid ? game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met }) : null; gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met, arc: A, practice: !R }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;
   showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; viewTurn = null; focus = null;
-  const c = SHOWDAY.centre(); view.target.set(c.x, ARCADE.lift, c.z); view.size = ARCADE.size; setViewAz(0, ARCADE.el * DEG);
+  const c = SHOWDAY.centre(); view.target.set(c.x, ARCADE.lift, c.z); view.size = ARCADE.size; setViewAz(0, ARCADE.el * DEG); furDetail();      // (her feathers as fine as this close view needs: 1 Dec 2026, Audrey: the Silkie "blurry in the race")
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
   wake(1000);
   return true;
@@ -9264,6 +9266,7 @@ function decorModel(id) {
   const g = new THREE.Group(); g.matrixAutoUpdate = false;
   if (id === 'wheat' || id === 'wheat2') {                  // (a wheat field: its bed, and its wheat in the four stages)
     g.userData.wheat = wheat(null, 4.4, 2.4, g);      // (its own soft-edged ploughed ground, not the village model's bed)
+    g.traverse(o => { if (o.material) for (const mm of [].concat(o.material)) if (mm.userData.snowMax === undefined) mm.userData.snowMax = 0.5; });      // (its wheat dusted, not buried: 1 Dec 2026)
     return g;
   }
   if (id === 'garden') g.userData.beds = gardenBeds(g);      // (the vegetable garden: each bed's signs and crops, shown as they grow)
@@ -11127,13 +11130,14 @@ function tickSnow(dt) {
   else if (SNOWF.on && !snowing) SNOWF.on = false;
   const want = SNOWF.on ? 1 : 0; SNOWF.k += Math.sign(want - SNOWF.k) * Math.min(Math.abs(want - SNOWF.k), dt / 5);
   SNOW_U.value = game.snowCover(now);      // (how white the farm is: settling, lying, melting; by the clock, so a reload finds it as it was)
+  for (const band of TRODDEN) { if (!band.parent) { TRODDEN.delete(band); continue; } const o = Math.min(0.85, SNOW_U.value * 1.2); band.material.opacity = o; band.visible = o > 0.02; }      // (each circuit's lane trodden through the snow)
   // footprints in every coop's yard while the snow lies (a winter garden's own all winter)
   const white = SNOW_U.value > 0.3;
   for (const p of gamePlots()) if (p.kind === 'coop' && p.frame) { if (white !== !!p.snowP) snowPrints(p, white); if (p.snowP) tickSnowPrints(p, dt); }
   // the flakes: round the view, drifting down and swaying a little, each in a new place every time round
   if (!SNOWF.k) { if (SNOWF.pts) SNOWF.pts.visible = false; return; }
-  const P = snowFlakes(); P.visible = !inside.open; P.material.opacity = 0.95 * SNOWF.k; SNOWF.t += dt;
-  P.material.size = camera.isOrthographicCamera ? Math.max(2.5, Math.min(8, 24 / view.size)) * renderer.getPixelRatio() : 0.09;      // (the farm's lens is flat: a flake's size in dots, bigger as the view comes closer)
+  const P = snowFlakes(); P.visible = !inside.open; P.material.opacity = 0.85 * SNOWF.k; SNOWF.t += dt;
+  P.material.size = camera.isOrthographicCamera ? Math.max(1.6, Math.min(4.2, 12 / view.size)) * renderer.getPixelRatio() : 0.05;      // (the farm's lens is flat: a flake's size in dots, a little bigger as the view comes closer; half what it was since 1 Dec 2026, Audrey: "the snow is too big it's annoying on the screen")
   if (P.visible) {
     const A = P.geometry.attributes.position.array, c = view.target, H = view.size * 2.4 + 2, top = 5;
     for (let i = 0; i < FLAKES; i++) {
@@ -12196,6 +12200,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.__separate = (dt) => { for (const p of plots) if (p.birds.length) separate(p.birds, dt); };
 window.__farm = {
+  glInfo: (reset, names) => { if (reset) { renderer.info.autoReset = false; renderer.info.reset(); return null; } if (names) return renderer.info.programs.map(p => p.name + ' ' + p.cacheKey.length); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: renderer.info.programs.length }; },      // (the arcade's smoothness, 1 Dec 2026: draw calls and the like)
   decorModel: id => decorModel(id),      // (decorpics.mjs: a decoration the test village hasn't, made for its picture)
   // (the card audit: the label's longest words, and the label placed as the game places it, over a spot on the screen)
   labelWords: () => { const lots = [{ name: 'Marguerite' }, { name: 'Clementine' }, { name: 'Bartholomew' }, { name: 'Wilhelmina' }];

@@ -28,7 +28,7 @@ const load = async () => {
 };
 const state = () => p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; return { coins: g.data.coins, xp: g.data.xp, dresses: (g.data.dresses || []).join(), dress: c.dress || null, tier: c.tier, edited: g.edited, parts: f.coopParts(0) }; });
 const sheet = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); if (!s) return null; const d = s.querySelector('.gdress'), bt = d && d.querySelector('.gbtn'), cb = s.querySelector('button[data-dress]');
-  return { kind: window.__farm.gameUI().kind, text: s.innerText, dress: d ? d.innerText : null, btn: bt ? bt.textContent : null, dis: bt ? bt.disabled : null, coopBtn: cb ? cb.textContent : null }; });
+  return { kind: window.__farm.gameUI().kind, text: s.innerText, dress: d ? d.innerText : null, btn: bt ? bt.textContent : null, dis: bt ? bt.disabled : null, coopBtn: cb ? (cb.getAttribute('aria-label') || cb.textContent) : null, coopTile: cb && cb.closest('.gcoop-tile') ? cb.closest('.gcoop-tile').innerText.replace(/\s+/g, ' ') : null }; });
 const out = async () => { for (let i = 0; i < 90; i++) { if (!(await p.evaluate(() => { const f = window.__farm, id = f.game().data.coops[0].id; return !!f.coopPlots().find(q => q.gc && q.gc.id === id).farmer; }))) return; await run(1); } };
 const shoot = async (n, night) => {
   await p.evaluate(() => { const f = window.__farm; f.gameUI().close(); const [x, z] = f.coopAt(0); f.lookAt(x, z, 2.4); f.step(1 / 30, 2); f.draw(); });

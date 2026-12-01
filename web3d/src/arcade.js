@@ -14,6 +14,7 @@
 // room she needs after each, at her speed); the duck made fair: a tap waits a moment (80 ms) before it hops, so a swipe down is a
 // duck from the start, and she stays low while the finger stays down.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Farmer } from './farmer.js';
 
 export const ARCADE = { pud: 'a', secs: 45, v0: 1.45, v1: 2.75, g: 7.5, hop: 2.39, boost: 5, boostT: 0.26, duckT: 0.85, wait: 0.08, h: 0.3, hd: 0.15, w: 0.08, bumpT: 1.1, x0: -1.6,
@@ -66,24 +67,38 @@ export class ArcadeRun {
     this.t = 0; this.run = 0; this.d = 0; this.v = ARCADE.v0; this.phase = 'ready'; this.y = 0; this.vy = 0; this.air = false; this.boost = 0; this.held = false;
     this.duck = 0; this.bump = 0; this.things = []; this.corns = []; this.puffs = []; this.nextAt = 3.2; this.cornAt = 1.6; this.eggAt = 4; this.span = this.at(this.L.secs) - 5.8; this.pend = null; this.swiped = false;
     this.met = 0; this.clean = 0; this.corn = 0; this.eggs = 0; this.said = {}; this.done = false; this.tap = () => this.press();
+    // (one of each of the level's things, a golden egg and corn, out of sight, made ready for drawing now, not as each first comes: no
+    // hitch then; the course the same: they take nothing from its dice)
+    if (ctx.compile) { for (const k of new Set(this.L.kinds)) this.make(k, 40); this.goldEgg(40); this.cornRow(40, 1, 0); ctx.compile(this.group); for (const T of this.things.splice(0)) T.g.removeFromParent(); for (const C of this.corns.splice(0)) C.m.removeFromParent(); }
     this.update(0);
   }
   M(c, basic) { const k = c + (basic ? 'b' : ''); if (!this.mats[k]) { this.mats[k] = basic ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshLambertMaterial({ color: c }); if (!basic && this.ctx.grade) this.ctx.grade(this.mats[k]); } return this.mats[k]; }
+  // (1 Dec 2026, Audrey: "level 2 of the arcade has things on the floor to jump over that are not very obvious with the snow"): her
+  // things and corn keep their colours in the snow (sm 0), the track only dusted (sm 0.35): main.js snowMax
+  M2(c, sm) { const k = c + '~' + sm; if (!this.mats[k]) { const m = this.mats[k] = new THREE.MeshLambertMaterial({ color: c }); m.userData.snowMax = sm; if (this.ctx.grade) this.ctx.grade(m); } return this.mats[k]; }
+  // (the things' shapes made once and shared: no new ones as the run goes on, 1 Dec 2026)
+  geo(kind, ...a) { const k = kind + a.join(','), G = this.geos || (this.geos = {}); return G[k] || (G[k] = new THREE[kind + 'Geometry'](...a)); }
   mesh(geo, c, x, y, z, parent, shadow = true) { const m = new THREE.Mesh(geo, this.M(c)); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; (parent || this.group).add(m); return m; }
   // the country: the grass, the track, the fence and the hedge behind it, trees, hills, the sky; the near things in layers that
   // slide by (k: how fast, for the far ones to go slower)
   scenery() {
     const G = this.group, r = this.r, span = 14;
+    // (1 Dec 2026, Audrey: "level 3 the video is not super smooth when the race accelerates": the country was some 750 little
+    // things, each drawn on its own (and again for its shadow); now each layer's are drawn together, one for each colour)
+    const merged = g => { const by = new Map();
+      for (const m of [...g.children]) { if (!m.isMesh) continue; m.updateMatrix(); const k = m.material.uuid + (m.castShadow ? '+s' : ''), geo = m.geometry.clone().applyMatrix4(m.matrix);
+        if (!by.has(k)) by.set(k, { mat: m.material, cast: m.castShadow, recv: m.receiveShadow, geos: [] }); by.get(k).geos.push(geo.index ? geo.toNonIndexed() : geo); g.remove(m); m.geometry.dispose(); }
+      for (const B of by.values()) { const o = new THREE.Mesh(mergeGeometries(B.geos.map(x => { for (const n of Object.keys(x.attributes)) if (!['position', 'normal', 'uv'].includes(n)) x.deleteAttribute(n); return x; }), false), B.mat); o.castShadow = B.cast; o.receiveShadow = B.recv; g.add(o); } };
     { const g = new THREE.Mesh(new THREE.PlaneGeometry(80, 22), this.M('#86b452')); g.rotation.x = -Math.PI / 2; g.position.set(0, 0, 6); g.receiveShadow = true; G.add(g);      // (from just behind the trees to well in front: beyond it, the hills and the sky)
-      const t = new THREE.Mesh(new THREE.PlaneGeometry(80, 0.62), this.M('#cfa874')); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.004, 0); t.receiveShadow = true; G.add(t);
+      const t = new THREE.Mesh(new THREE.PlaneGeometry(80, 0.62), this.M2('#cfa874', 0.35)); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.004, 0); t.receiveShadow = true; G.add(t);
       for (const z of [-0.33, 0.33]) { const e = new THREE.Mesh(new THREE.PlaneGeometry(80, 0.06), this.M('#a9c46a')); e.rotation.x = -Math.PI / 2; e.position.set(0, 0.006, z); G.add(e); } }
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(90, 30), this.M('#a9d6f2', true)); sky.position.set(0, 12, -9); G.add(sky);
     { const far = new THREE.Mesh(new THREE.PlaneGeometry(90, 6), this.M('#9cc565')); far.rotation.x = -Math.PI / 2; far.position.set(0, -0.01, -8); G.add(far); }
     this.layers = [];
-    const layer = (k, wrap, fill) => { const L = { k, wrap, g: new THREE.Group(), x: 0 }; G.add(L.g); fill(L.g); L.g2 = L.g.clone(); G.add(L.g2); this.layers.push(L); return L; };      // (two of each, side by side: no gap as it slides)
+    const layer = (k, wrap, fill) => { const L = { k, wrap, g: new THREE.Group(), x: 0 }; G.add(L.g); fill(L.g); merged(L.g); L.g2 = L.g.clone(); G.add(L.g2); this.layers.push(L); return L; };      // (two of each, side by side: no gap as it slides)
     // the track's ruts, pebbles and tufts, and flowers on the verges
     layer(1, span, g => { for (let i = 0; i < 70; i++) { const x = -span / 2 + r() * span, z = -0.25 + r() * 0.5;
-      if (i % 3 === 0) this.mesh(new THREE.BoxGeometry(0.22 + r() * 0.2, 0.004, 0.025), '#b48c5a', x, 0.007, z * 0.6, g, false);
+      if (i % 3 === 0) this.mesh(new THREE.BoxGeometry(0.22 + r() * 0.2, 0.004, 0.025), '#b48c5a', x, 0.007, z * 0.6, g, false).material = this.M2('#b48c5a', 0.35);
       else if (i % 3 === 1) this.mesh(new THREE.DodecahedronGeometry(0.012 + r() * 0.012, 0), '#a8a39a', x, 0.01, z, g, false);
       else { const zz = (r() < 0.5 ? -1 : 1) * (0.38 + r() * 0.9); this.mesh(new THREE.ConeGeometry(0.02, 0.07 + r() * 0.05, 5), '#5f9a3a', x, 0.04, zz, g, false);
         if (r() < 0.5) this.mesh(new THREE.SphereGeometry(0.018, 6, 5), ['#f2d14b', '#ef8fb0', '#f6f3ea', '#9b8fe0'][(r() * 4) | 0], x + 0.03, 0.08, zz, g, false); } } });
@@ -106,44 +121,44 @@ export class ArcadeRun {
   // a thing on the way, made at its place (x: along the track, ahead of her)
   make(k, x) {
     const g = new THREE.Group(), K = KINDS[k]; g.position.set(x, 0, 0); this.group.add(g);
-    const m = (geo, c, x, y, z, par) => this.mesh(geo, c, x, y, z, par || g);
-    if (k === 'log') { const l = m(new THREE.CylinderGeometry(0.065, 0.07, 0.5, 10), '#7a5638', 0, 0.07, 0); l.rotation.x = Math.PI / 2; for (const z of [-0.251, 0.251]) { const e = m(new THREE.CircleGeometry(0.058, 10), '#d7b98a', 0, 0.065, z); if (z < 0) e.rotation.y = Math.PI; } }
-    else if (k === 'bale' || k === 'bales2') { for (let i = 0; i < (k === 'bales2' ? 2 : 1); i++) { m(new THREE.BoxGeometry(0.28, 0.19, 0.42), '#d8b55f', i * 0.02, 0.095 + i * 0.19, 0); for (const x of [-0.07, 0.07]) m(new THREE.BoxGeometry(0.015, 0.195, 0.425), '#b0843e', x + i * 0.02, 0.095 + i * 0.19, 0); } }
-    else if (k === 'puddle' && !ARCADE.pud) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshStandardMaterial({ color: '#7fb7d6', roughness: 0.15, metalness: 0.05 })); if (this.ctx.grade) this.ctx.grade(p.material); p.rotation.x = -Math.PI / 2; p.scale.set(1, 0.55, 1); p.position.y = 0.008; p.receiveShadow = true; g.add(p);
-      const mud = m(new THREE.RingGeometry(0.21, 0.25, 24), '#8a6a48', 0, 0.006, 0); mud.rotation.x = -Math.PI / 2; mud.scale.set(1, 0.58, 1); }
+    const m = (geo, c, x, y, z, par) => { const o = this.mesh(geo, c, x, y, z, par || g); o.material = this.M2(c, 0); return o; };      // (no snow on her things)
+    if (k === 'log') { const l = m(this.geo('Cylinder', 0.065, 0.07, 0.5, 10), '#7a5638', 0, 0.07, 0); l.rotation.x = Math.PI / 2; for (const z of [-0.251, 0.251]) { const e = m(this.geo('Circle', 0.058, 10), '#d7b98a', 0, 0.065, z); if (z < 0) e.rotation.y = Math.PI; } }
+    else if (k === 'bale' || k === 'bales2') { for (let i = 0; i < (k === 'bales2' ? 2 : 1); i++) { m(this.geo('Box', 0.28, 0.19, 0.42), '#d8b55f', i * 0.02, 0.095 + i * 0.19, 0); for (const x of [-0.07, 0.07]) m(this.geo('Box', 0.015, 0.195, 0.425), '#b0843e', x + i * 0.02, 0.095 + i * 0.19, 0); } }
+    else if (k === 'puddle' && !ARCADE.pud) { const p = new THREE.Mesh(this.geo('Circle', 0.22, 24), new THREE.MeshStandardMaterial({ color: '#7fb7d6', roughness: 0.15, metalness: 0.05 })); if (this.ctx.grade) this.ctx.grade(p.material); p.rotation.x = -Math.PI / 2; p.scale.set(1, 0.55, 1); p.position.y = 0.008; p.receiveShadow = true; g.add(p);
+      const mud = m(this.geo('Ring', 0.21, 0.25, 24), '#8a6a48', 0, 0.006, 0); mud.rotation.x = -Math.PI / 2; mud.scale.set(1, 0.58, 1); }
     else if (k === 'puddle') {      // (30 Nov 2026, Audrey: "the little water pond as an obstacle is not super visible": seen side-on a flat puddle was a line. Now tipped a little towards us (as drawn games do) so it reads as a pool: a mud bank, bright water, ripples and a glint (her pick of the picture: 30 Nov, 21:15); look 'b', not used: reeds and pebbles too)
       const pg = new THREE.Group(); pg.rotation.x = 0.42; pg.position.y = 0.004; g.add(pg);
-      const bank = m(new THREE.CylinderGeometry(0.27, 0.3, 0.035, 28), '#7a5536', 0, 0.0175, 0, pg); bank.scale.z = 0.62;
-      const wm = new THREE.MeshStandardMaterial({ color: '#4aa8e8', roughness: 0.08, metalness: 0.05, emissive: '#1b6aa6', emissiveIntensity: 0.3 }); if (this.ctx.grade) this.ctx.grade(wm);
-      const w = new THREE.Mesh(new THREE.CircleGeometry(0.235, 28), wm); w.rotation.x = -Math.PI / 2; w.scale.set(1, 0.6, 1); w.position.y = 0.037; pg.add(w);
+      const bank = m(this.geo('Cylinder', 0.27, 0.3, 0.035, 28), '#7a5536', 0, 0.0175, 0, pg); bank.scale.z = 0.62;
+      let wm = this.waterMat; if (!wm) { wm = this.waterMat = new THREE.MeshStandardMaterial({ color: '#4aa8e8', roughness: 0.08, metalness: 0.05, emissive: '#1b6aa6', emissiveIntensity: 0.3 }); wm.userData.noSnow = true; if (this.ctx.grade) this.ctx.grade(wm); }
+      const w = new THREE.Mesh(this.geo('Circle', 0.235, 28), wm); w.rotation.x = -Math.PI / 2; w.scale.set(1, 0.6, 1); w.position.y = 0.037; pg.add(w);
       const rm = this.rippleMat || (this.rippleMat = new THREE.MeshBasicMaterial({ color: '#eaf7ff', transparent: true, opacity: 0.75 }));
-      for (const [r0, r1, x] of [[0.06, 0.075, -0.05], [0.12, 0.133, -0.05], [0.04, 0.052, 0.12]]) { const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 24), rm); r.rotation.x = -Math.PI / 2; r.scale.set(1, 0.6, 1); r.position.set(x, 0.039, 0.01); pg.add(r); }
-      const gl = new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), rm); gl.rotation.x = -Math.PI / 2; gl.scale.set(1.8, 0.5, 1); gl.position.set(0.1, 0.04, -0.06); pg.add(gl);
+      for (const [r0, r1, x] of [[0.06, 0.075, -0.05], [0.12, 0.133, -0.05], [0.04, 0.052, 0.12]]) { const r = new THREE.Mesh(this.geo('Ring', r0, r1, 24), rm); r.rotation.x = -Math.PI / 2; r.scale.set(1, 0.6, 1); r.position.set(x, 0.039, 0.01); pg.add(r); }
+      const gl = new THREE.Mesh(this.geo('Circle', 0.03, 12), rm); gl.rotation.x = -Math.PI / 2; gl.scale.set(1.8, 0.5, 1); gl.position.set(0.1, 0.04, -0.06); pg.add(gl);
       if (ARCADE.pud === 'b') {
-        for (const [x, z, r] of [[-0.24, 0.1, 0.025], [-0.19, 0.15, 0.018], [0.23, 0.12, 0.022], [0.27, 0.04, 0.016]]) { const st = m(new THREE.SphereGeometry(r, 8, 6), '#b9b2a6', x, 0.035, z, pg); st.scale.y = 0.7; }
-        for (let i = 0; i < 6; i++) { const rd = m(new THREE.ConeGeometry(0.008, 0.13 + (i % 3) * 0.03, 5), i % 2 ? '#5e9b3a' : '#7bb24a', 0.1 + i * 0.022, 0.07 + (i % 3) * 0.015, -0.13 - (i % 2) * 0.02, pg); rd.rotation.z = (i - 2.5) * 0.08; }
-        const cat = m(new THREE.CylinderGeometry(0.011, 0.011, 0.05, 6), '#7a4a26', 0.144, 0.17, -0.13, pg); cat.rotation.z = -0.08; } }
-    else if (k === 'ball') { m(new THREE.SphereGeometry(0.09, 16, 12), '#e0483a', 0, 0.09, 0); const b = m(new THREE.TorusGeometry(0.09, 0.018, 6, 20), '#f6f3ea', 0, 0.09, 0); b.rotation.y = Math.PI / 2; g.userData.spin = g.children.slice(-2); }
-    else if (k === 'bucket') { m(new THREE.CylinderGeometry(0.1, 0.085, 0.28, 16, 1, true), '#a8aeb4', 0, 0.14, 0).material.side = THREE.DoubleSide; m(new THREE.CircleGeometry(0.085, 14), '#8f959b', 0, 0.002, 0).rotation.x = -Math.PI / 2;
-      const h = m(new THREE.TorusGeometry(0.1, 0.006, 5, 16, Math.PI), '#6b7076', 0, 0.28, 0); h.rotation.y = Math.PI / 2; m(new THREE.CircleGeometry(0.095, 14), '#7fb0cf', 0, 0.25, 0).rotation.x = -Math.PI / 2; }
+        for (const [x, z, r] of [[-0.24, 0.1, 0.025], [-0.19, 0.15, 0.018], [0.23, 0.12, 0.022], [0.27, 0.04, 0.016]]) { const st = m(this.geo('Sphere', r, 8, 6), '#b9b2a6', x, 0.035, z, pg); st.scale.y = 0.7; }
+        for (let i = 0; i < 6; i++) { const rd = m(this.geo('Cone', 0.008, 0.13 + (i % 3) * 0.03, 5), i % 2 ? '#5e9b3a' : '#7bb24a', 0.1 + i * 0.022, 0.07 + (i % 3) * 0.015, -0.13 - (i % 2) * 0.02, pg); rd.rotation.z = (i - 2.5) * 0.08; }
+        const cat = m(this.geo('Cylinder', 0.011, 0.011, 0.05, 6), '#7a4a26', 0.144, 0.17, -0.13, pg); cat.rotation.z = -0.08; } }
+    else if (k === 'ball') { m(this.geo('Sphere', 0.09, 16, 12), '#e0483a', 0, 0.09, 0); const b = m(this.geo('Torus', 0.09, 0.018, 6, 20), '#f6f3ea', 0, 0.09, 0); b.rotation.y = Math.PI / 2; g.userData.spin = g.children.slice(-2); }
+    else if (k === 'bucket') { m(this.geo('Cylinder', 0.1, 0.085, 0.28, 16, 1, true), '#a8aeb4', 0, 0.14, 0).material.side = THREE.DoubleSide; m(this.geo('Circle', 0.085, 14), '#8f959b', 0, 0.002, 0).rotation.x = -Math.PI / 2;
+      const h = m(this.geo('Torus', 0.1, 0.006, 5, 16, Math.PI), '#6b7076', 0, 0.28, 0); h.rotation.y = Math.PI / 2; m(this.geo('Circle', 0.095, 14), '#7fb0cf', 0, 0.25, 0).rotation.x = -Math.PI / 2; }
     else if (k === 'branch') {      // (an old tree just behind the fence, a leafy bough hanging low over the track)
-      m(new THREE.CylinderGeometry(0.09, 0.12, 1.1, 8), '#6e5034', -0.05, 0.55, -0.85); m(new THREE.SphereGeometry(0.45, 10, 8), '#4c8a34', -0.05, 1.2, -0.85);
-      const b = m(new THREE.CylinderGeometry(0.025, 0.04, 0.9, 7), '#6e5034', 0, 0.62, -0.42); b.rotation.x = Math.PI / 2 + 0.55;
-      const bb = m(new THREE.CylinderGeometry(0.018, 0.025, 0.56, 6), '#6e5034', 0, 0.3, 0); bb.rotation.z = Math.PI / 2;
-      for (let i = 0; i < 7; i++) m(new THREE.SphereGeometry(0.06 + (i % 3) * 0.012, 8, 6), i % 2 ? '#4f8a35' : '#5f9e40', -0.24 + i * 0.08, 0.285 + (i % 2) * 0.04, (i % 3 - 1) * 0.06); }
+      m(this.geo('Cylinder', 0.09, 0.12, 1.1, 8), '#6e5034', -0.05, 0.55, -0.85); m(this.geo('Sphere', 0.45, 10, 8), '#4c8a34', -0.05, 1.2, -0.85);
+      const b = m(this.geo('Cylinder', 0.025, 0.04, 0.9, 7), '#6e5034', 0, 0.62, -0.42); b.rotation.x = Math.PI / 2 + 0.55;
+      const bb = m(this.geo('Cylinder', 0.018, 0.025, 0.56, 6), '#6e5034', 0, 0.3, 0); bb.rotation.z = Math.PI / 2;
+      for (let i = 0; i < 7; i++) m(this.geo('Sphere', 0.06 + (i % 3) * 0.012, 8, 6), i % 2 ? '#4f8a35' : '#5f9e40', -0.24 + i * 0.08, 0.285 + (i % 2) * 0.04, (i % 3 - 1) * 0.06); }
     else if (k === 'line') {      // (two posts behind the track, their arms over it, the washing line along it: shirts and socks pegged on)
-      for (const x of [-0.42, 0.42]) { m(new THREE.CylinderGeometry(0.022, 0.022, 0.62, 7), '#8a6a48', x, 0.31, -0.5); const a = m(new THREE.CylinderGeometry(0.014, 0.014, 0.52, 6), '#8a6a48', x, 0.6, -0.25); a.rotation.x = Math.PI / 2; }
-      const rope = m(new THREE.CylinderGeometry(0.005, 0.005, 0.86, 5), '#f4f0e6', 0, 0.58, 0); rope.rotation.z = Math.PI / 2;
-      const C = ['#e46b6b', '#6ba0e4', '#f2d14b', '#f6f3ea', '#9bd07a']; for (let i = 0; i < 5; i++) { const x = -0.3 + i * 0.15, tall = i % 2 ? 0.25 : 0.36; m(new THREE.BoxGeometry(0.12, tall, 0.012), C[i], x, 0.58 - tall / 2, 0); m(new THREE.BoxGeometry(0.012, 0.03, 0.015), '#c9a26b', x, 0.58, 0.01); } }
+      for (const x of [-0.42, 0.42]) { m(this.geo('Cylinder', 0.022, 0.022, 0.62, 7), '#8a6a48', x, 0.31, -0.5); const a = m(this.geo('Cylinder', 0.014, 0.014, 0.52, 6), '#8a6a48', x, 0.6, -0.25); a.rotation.x = Math.PI / 2; }
+      const rope = m(this.geo('Cylinder', 0.005, 0.005, 0.86, 5), '#f4f0e6', 0, 0.58, 0); rope.rotation.z = Math.PI / 2;
+      const C = ['#e46b6b', '#6ba0e4', '#f2d14b', '#f6f3ea', '#9bd07a']; for (let i = 0; i < 5; i++) { const x = -0.3 + i * 0.15, tall = i % 2 ? 0.25 : 0.36; m(this.geo('Box', 0.12, tall, 0.012), C[i], x, 0.58 - tall / 2, 0); m(this.geo('Box', 0.012, 0.03, 0.015), '#c9a26b', x, 0.58, 0.01); } }
     const T = { k, x, g, ...K, done: false, hit: false, wob: 0, vx: 0 };
     this.things.push(T); return T;
   }
   // corn on the way: a row along the ground, or an arc over a hop (picked up as she goes through it)
   cornRow(x, n, arc, y0 = 0.1) {
-    for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0.5, y = y0 + (arc ? Math.sin(Math.PI * u) * arc : 0), m = new THREE.Mesh(this.cornGeo || (this.cornGeo = new THREE.SphereGeometry(0.03, 8, 6)), this.M('#f2c230'));
+    for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0.5, y = y0 + (arc ? Math.sin(Math.PI * u) * arc : 0), m = new THREE.Mesh(this.cornGeo || (this.cornGeo = new THREE.SphereGeometry(0.03, 8, 6)), this.M2('#f2c230', 0));
       m.scale.set(0.8, 1.15, 0.8); m.position.set(x + i * 0.17, y, 0); m.castShadow = true; this.group.add(m); this.corns.push({ m, x: x + i * 0.17, y, egg: false }); }
   }
-  goldEgg(x, y = 0.52) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: '#f2c230', metalness: 0.6, roughness: 0.25, emissive: '#b98a10', emissiveIntensity: 0.7 })); m.scale.set(0.82, 1.1, 0.82); m.position.set(x, y, 0); m.castShadow = true; this.group.add(m); this.corns.push({ m, x, y, egg: true }); }
+  goldEgg(x, y = 0.52) { const m = new THREE.Mesh(this.geo('Sphere', 0.045, 12, 10), this.eggMat || (this.eggMat = new THREE.MeshStandardMaterial({ color: '#f2c230', metalness: 0.6, roughness: 0.25, emissive: '#b98a10', emissiveIntensity: 0.7 }))); m.scale.set(0.82, 1.1, 0.82); m.position.set(x, y, 0); m.castShadow = true; this.group.add(m); this.corns.push({ m, x, y, egg: true }); }
   // the finish: two posts, the red ribbon and bunting, ahead of her
   finish(x) { const g = new THREE.Group(); g.position.set(x, 0, 0); this.group.add(g); this.fin = { g, x };
     for (const z of [-0.45, 0.45]) this.mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 8), '#f6f3ea', 0, 0.35, z, g);
@@ -251,5 +266,6 @@ export class ArcadeRun {
     for (const b of this.plot.birds) { const k = allBirds.indexOf(b); if (k >= 0) allBirds.splice(k, 1); b.root.removeFromParent(); }
     if (this.farmer && this.farmer.shadow) this.farmer.shadow.dispose();
     this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.group.removeFromParent();
+    for (const k in this.geos || {}) this.geos[k].dispose();
   }
 }

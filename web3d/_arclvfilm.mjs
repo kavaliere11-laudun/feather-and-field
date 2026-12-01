@@ -43,7 +43,7 @@ const at = placed.it.at;
 
 const LV = +(process.env.LV || 6), moves = JSON.parse(fs.readFileSync(`/tmp/claude-0/arcmoves_${LV}.json`, 'utf8'));
 const hen = await p.evaluate(LV => { const f = window.__farm, g = f.game(), b = g.raceHens()[0]; b.trust = 3; b.fit = 62; g.data.runSeen = ['arcade']; g.data.trainSeen = true;
-  const best = [150, 170, 140, 180, 230, 260, 250, 330, 400]; g.data.arcLv = {}; for (let n = 1; n < LV; n++) g.data.arcLv[n] = best[n - 1]; g.save(); return b.id; }, LV);
+  const best = [150, 170, 140, 180, 230, 260, 250, 330, 400]; b.arc = {}; for (let n = 1; n < LV; n++) b.arc[n] = best[n - 1]; g.save(); return b.id; }, LV);      // (her own levels: 1 Dec 2026)
 await close();
 const tp = await p.evaluate(at => window.__farm.toScreen(at[0], 0.3, at[1]), at);
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
@@ -74,6 +74,6 @@ for (let f = 0; f < 80 * 30; f++) {
   if (st.ph === 'end' && (await p.evaluate(() => window.__farm.gameUI().kind === 'trainres'))) { console.log('end', JSON.stringify(st)); break; }
 }
 await run(0.6); await shot('d_result'); await film(1);
-console.log('result', JSON.stringify(await sheet()), 'open', await p.evaluate(() => window.__farm.game().arcOpen()));
+console.log('result', JSON.stringify(await sheet()), 'open', await p.evaluate(id => window.__farm.game().arcOpen(window.__farm.game().bird(id)), hen));
 console.log('frames', fr0, 'errors', JSON.stringify(errs));
 await b.close();
