@@ -53,7 +53,7 @@ const openRuns = async () => { await close(); await p.touchscreen.tap(tp[0], tp[
   return p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: s.innerText.replace(/\s+/g, ' '), tiles: [...s.querySelectorAll('[data-run]')].map(t => [t.dataset.run, t.matches('button')]), scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }) }; }); };
 await setFit(30);
 let rp = await openRuns();
-ok('her fitness ⚡ (30): the obstacle course\'s runs, four tiles; the hurdle dash open, the other three locked (⚡⚡, ⚡⚡⚡⚡)', rp.kind === 'runpick' && rp.tiles.length === 4 && rp.tiles.every(([k, o]) => o === (k === 'hurdles')) && /🔒 ⚡⚡ /.test(rp.t + ' ') && /🔒 ⚡⚡⚡⚡/.test(rp.t) && !rp.scroll, rp);
+ok('her fitness ⚡ (30): the obstacle course\'s runs, four tiles; the hurdle dash open, the other three locked (⚡⚡, ⚡⚡⚡⚡)', rp.kind === 'runpick' && rp.tiles.length === 4 && rp.tiles.every(([k, o]) => o === (k === 'hurdles')) && (fr ? /🔒 S’ouvre quand sa forme physique atteint ⚡⚡\s?:/ : /🔒 Opens when her fitness is ⚡⚡: train her/).test(rp.t) && (fr ? /atteint ⚡⚡⚡⚡/ : /fitness is ⚡⚡⚡⚡/).test(rp.t) && !rp.scroll, rp);
 await shot('1_runs_locked');
 await setFit(100);
 rp = await openRuns();

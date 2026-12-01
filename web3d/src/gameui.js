@@ -1312,16 +1312,16 @@ export class GameUI {
   feteDayCard(h = {}) {
     const g = this.g, b = this.open('feteday', '🎪 ' + this.t('fd_title')), F = g.fd(), MEDAL = ['🥇', '🥈', '🥉', '🎀'];
     this.bird = null;
-    b.append(el('p', 'gtext gfete-sub', this.t('sg_sub_day')));
+    b.append(el('p', 'gnote gfete-sub gsg-sub', this.t('sg_sub_day')));
     // the Sunday games (30 Nov 2026, as drawn): the race, the obstacle course, the track dash, each its picture, her hens in it today
     // (name, class, medal and score) and + Enter a hen (h.enter(game)); then Best in show; the two bonuses under them
     const tiles = el('div', 'gsg-tiles'), S = g.sun(), PIC = { race: 'race', course: 'agility', dash: 'arcade' }, IC = { race: '🏃', course: '🚧', dash: '🕹️' };
     for (const k of SUNDAY.games) {
       const t = el('div', 'gsg-tile'); t.dataset.sg = k;
-      const im = el('img', 'gsg-pic'); im.decoding = 'async'; im.src = 'runs/' + PIC[k] + '.webp' + (this.o.bust || ''); im.alt = ''; t.append(im, el('p', 'gsg-n', IC[k] + ' ' + this.t('sg_' + k)));
+      const im = el('img', 'gsg-pic'); im.decoding = 'async'; im.src = 'runs/' + PIC[k] + '.webp' + (this.o.bust || ''); im.alt = ''; const pw = el('div', 'gsg-pw'); pw.append(im); t.append(pw, el('p', 'gsg-n', IC[k] + ' ' + this.t('sg_' + k)));      // (+ Enter a hen on the picture: room for her hens under)
       const ents = S[k].filter(e => g.bird(e.b)); if (ents.length > 2) t.querySelector('.gsg-n').append(el('span', 'gsg-more', ' +' + (ents.length - 2)));      // (the last two; how many more before them, by the game's name)
-      for (const e of ents.slice(-2)) { const bd = g.bird(e.b); if (!bd) continue; const r = el('div', 'gsg-ent'); r.append(el('span', 'gsg-en', bd.name), el('span', 'gsg-cls gsg-k' + e.c, this.t('tier_' + e.c)), el('span', 'gsg-sc', (MEDAL[e.pl - 1] || '') + ' ' + e.s)); t.append(r); }
-      if (h.enter) { const go = el('button', 'gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); t.append(go); }
+      for (const e of ents.slice(-2)) { const bd = g.bird(e.b); if (!bd) continue; const r = el('div', 'gsg-ent'), top = el('div', 'gsg-et'); top.append(el('span', 'gsg-en', (MEDAL[e.pl - 1] || '') + ' ' + bd.name), el('span', 'gsg-sc', e.s + '/100')); r.append(top, el('div', 'gsg-es', this.t('sg_row', { p: this.t('sg_p' + e.pl), cls: this.t('tier_' + e.c) }))); t.append(r); }      // (23:37, Audrey: "not too sure what the different chickens mean": her medal and name, her score out of 100; her place and class said under)
+      if (h.enter) { const go = el('button', 'gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); pw.append(go); }
       tiles.append(t);
     }
     const bon = el('div', 'gsg-bonus');
@@ -1375,7 +1375,7 @@ export class GameUI {
     };
     for (const bd of hens) {
       const inIt = g.sunEntered(bd.id, game), t = el(inIt ? 'div' : 'button', 'gsg-hen' + (inIt ? ' off' : '')); t.dataset.sghen = bd.id;
-      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), this.formEl(bd));
+      const info = el('div', 'gsg-hi'), nf = Math.round(g.fitness(bd) / 20); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', (nf ? '⚡'.repeat(nf) : '⚡ 0') + ' · ' + this.t('trust_lv' + g.trustLevel(bd))), this.formEl(bd));      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
       t.append(this.henPic(bd.breed), info);
       if (!inIt) { t.type = 'button'; t.addEventListener('click', () => { pick = bd; cls = 'v'; draw(); }); }
       left.append(t);
@@ -1469,13 +1469,13 @@ export class GameUI {
     };
     const tiles = el('div', 'grun-tiles' + (group ? ' grun-four' : ' grun-two'));
     if (!group) {
-      tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'arcadetag', this.t('rn_arcadetag'), this.t('ar_lvs', { n: g.arcOpen() }), M.arcade ? ['', '🥉', '🥈', '🥇'][M.arcade] + ' ' + this.t('rn_m' + M.arcade) : '', true, () => h.go && h.go('arcade')));
-      const runs = Object.entries(FETE.runs).filter(([, R]) => !R.arcade), open = runs.filter(([, R]) => f >= R.need).length, meds = runs.filter(([k]) => M[k]).map(([k]) => ['', '🥉', '🥈', '🥇'][M[k]]).join('');
-      tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', this.t('rn_easy') + ' → ' + this.t('rn_hard'), this.t('rn_runs', { n: runs.length, o: open }), today ? '✓ ' + this.t('tr_done_s') : meds, !today, () => this.runPickSheet(bd, h, 'course')));
+      tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'easy', this.t('rn_easy') + ' → ' + this.t('rn_hard'), this.t('ar_lvs', { n: g.arcOpen() }), M.arcade ? this.t('rn_best', { m: ['', '🥉', '🥈', '🥇'][M.arcade] + ' ' + this.t('rn_m' + M.arcade) }) : '', true, () => h.go && h.go('arcade')));      // (30 Nov, 23:37, Audrey: the badges alike on both)
+      const runs = Object.entries(FETE.runs).filter(([, R]) => !R.arcade), open = runs.filter(([, R]) => f >= R.need).length, meds = runs.filter(([k]) => M[k]).map(([k]) => ['', '🥉', '🥈', '🥇'][M[k]]).join(''), medsT = meds ? this.t('rn_best', { m: meds }) : '';
+      tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', this.t('rn_easy') + ' → ' + this.t('rn_hard'), this.t('rn_runs', { n: runs.length, o: open }), today ? '✓ ' + this.t('tr_done_s') : medsT, !today, () => this.runPickSheet(bd, h, 'course')));
     } else for (const [k, R] of Object.entries(FETE.runs)) {
       if (R.arcade) continue;
       const open = f >= R.need, hard = R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy';
-      tiles.append(tile(k, k, this.t('rn_' + k), hard, this.t('rn_' + hard), this.t('rn_laps', { n: R.laps }), open ? (M[k] ? ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) : '') : '🔒 ' + '⚡'.repeat(Math.round(R.need / 20)), open, () => h.go && h.go(k)));
+      tiles.append(tile(k, k, this.t('rn_' + k), hard, this.t('rn_' + hard), this.t('rn_laps', { n: R.laps }), open ? (M[k] ? this.t('rn_best', { m: ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) }) : '') : '🔒 ' + this.t('rn_opens', { b: '⚡'.repeat(Math.round(R.need / 20)) }), open, () => h.go && h.go(k)));      // (23:37, Audrey: "explain what it takes to unlock"; her best medal)
     }
     b.append(tiles);
   }
