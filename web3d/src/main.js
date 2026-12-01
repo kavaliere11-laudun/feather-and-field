@@ -12289,6 +12289,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.__separate = (dt) => { for (const p of plots) if (p.birds.length) separate(p.birds, dt); };
 window.__farm = {
+  restore: () => payRestore(),      // (Restore purchases, as Settings does: storetest)
   dressFx: () => DRS.p ? { t: +DRS.t.toFixed(2), on: DRS.on, pcs: DRS.pcs.map(P => [P.kind, P.piv.visible, P.kind === 'lights' && P.mesh ? P.mesh.geometry.drawRange.count : 0]), sparks: DRS.sparks.length } : { sparks: DRS.sparks.length },      // (the dress put on: 1 Dec 2026)
   glInfo: (reset, names) => { if (reset) { renderer.info.autoReset = false; renderer.info.reset(); return null; } if (names) return renderer.info.programs.map(p => p.name + ' ' + p.cacheKey.length); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: renderer.info.programs.length }; },      // (the arcade's smoothness, 1 Dec 2026: draw calls and the like)
   decorModel: id => decorModel(id),      // (decorpics.mjs: a decoration the test village hasn't, made for its picture)

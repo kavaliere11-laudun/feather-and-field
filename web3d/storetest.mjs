@@ -74,7 +74,7 @@ ok('…a save claiming one bought with money: not believed (the coop in its own 
 await shop({ __shop: true, __owned: [], __how: 'cancelled' }); await reload();
 c = await card();
 const pay = c.find(b => b.go === 'pay'), all = c.find(b => b.go === 'all'), res = c.find(b => b.go === 'restore');
-ok('in the app: coins (too few: not to be tapped), "Or have it now" at Apple\'s price, the nine together, "Restore purchases"', c[0].go === 'buy' && c[0].off && pay && /£1\.99/.test(pay.t) && pay.t.trim() === '£1.99' && all && /£9\.99/.test(all.t) && res && (fr ? /Restaurer les achats/ : /Restore purchases/).test(res.t), c);
+ok('in the app: coins (too few: not to be tapped), "Or have it now" at Apple\'s price, the whole collection together ("Restore purchases" in Settings only since 28 Nov)', c[0].go === 'buy' && c[0].off && pay && /£1\.99/.test(pay.t) && pay.t.trim() === '£1.99' && all && /£9\.99/.test(all.t) && /13/.test(all.t) && !res, c);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme').scrollIntoView({ block: 'center' })); await p.waitForTimeout(700); await shoot('1_card');
 await tap('pay'); await run(1); s = await S();
 ok('a purchase cancelled: nothing changes, nothing said wrong', !s.theme && s.paid.length === 0 && s.coins === 3000, { s, said: await hintT() });
@@ -96,13 +96,13 @@ await reload(); s = await S();
 ok('a save edited to claim some: dropped once Apple answers, flagged', !s.theme && s.paid.length === 0 && s.edited === true, s);
 // the nine together
 await card(); await tap('all'); await run(1.5); s = await S(); said = await hintT();
-ok('the whole collection together: all ten owned, said', s.paid.length === 10 && (fr ? /Les 10 bâtiments/ : /All 10/).test(said), { paid: s.paid, said });      // (ten since 1 Dec 2026: the Village Post Office)
+ok('the whole collection together: all 13 owned, said', s.paid.length === 13 && (fr ? /Les 13 bâtiments/ : /All 13/).test(said), { paid: s.paid, said });      // (13 since 1 Dec 2026: the Post Office, the Pâtisserie, the Star Observatory, the Lantern Pavilion)
 c = await card();
-ok('…its card: move in, no money buttons left but "Restore purchases"', c[0].go === 'on' && !c.some(b => b.go === 'pay' || b.go === 'all') && c.some(b => b.go === 'restore'), c);
+ok('…its card: move in, no money buttons left', c[0].go === 'on' && !c.some(b => b.go === 'pay' || b.go === 'all'), c);
 await tap('on'); await run(1); s = await S();
 ok('…moved in', s.theme === 'winter' && s.tier === 4, s);
-await card(); await tap('restore'); await run(1); said = await hintT(); s = await S();
-ok('"Restore purchases": said, all nine still owned', (fr ? /Achats restaurés/ : /Purchases restored/).test(said) && s.paid.length === 10 && s.theme === 'winter', said);
+await p.evaluate(() => window.__farm.restore()); await run(1); said = await hintT(); s = await S();
+ok('"Restore purchases" (from Settings): said, all 13 still owned', (fr ? /Achats restaurés/ : /Purchases restored/).test(said) && s.paid.length === 13 && s.theme === 'winter', said);
 // a farm started again keeps what was bought with money
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
