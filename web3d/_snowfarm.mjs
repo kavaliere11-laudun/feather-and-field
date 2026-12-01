@@ -57,7 +57,7 @@ await p.evaluate(() => window.__farm.lookAt(-6, -6, 11)); await run(0.5); await 
 await p.evaluate(() => window.__farm.lookAt(-14, 2, 11)); await run(0.5); await snap('c_farm2');
 await p.evaluate(() => window.__farm.lookAt(4, 8, 11)); await run(0.5); await snap('d_farm3');
 // the arcade in the snow: a Silkie if there is one, level 2
-const hen = await p.evaluate(() => { const g = window.__farm.game(); let b = g.data.birds.find(x => x.sex === 'h' && /silkie/.test(x.breed)) || g.raceHens()[0]; b.trust = 3; b.fit = 30; b.arc = { 1: 160 }; g.data.runSeen = ['arcade']; g.data.trainSeen = true; g.save(); return [b.id, b.breed]; });
+const hen = await p.evaluate(SIL => { const g = window.__farm.game(); let b = g.raceHens()[0]; if (SIL) b.breed = 'sil'; b.trust = 3; b.fit = 30; b.arc = { 1: 160 }; g.data.runSeen = ['arcade']; g.data.trainSeen = true; g.save(); return [b.id, b.breed]; }, process.env.SIL === '1');
 console.log('runner', hen);
 await close();
 await p.evaluate(id => window.__farm.runGo(id, 'arcade'), hen[0]); await run(0.3);
@@ -67,5 +67,6 @@ await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-level
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade; }, null, { timeout: 60000 });
 await run(5); await snap('e_arcade');
 await run(4); await snap('f_arcade2');
+await run(6); await snap('g_arcade3');
 console.log('errors', JSON.stringify(errs));
 await b.close();

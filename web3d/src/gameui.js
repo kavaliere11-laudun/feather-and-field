@@ -1535,10 +1535,10 @@ export class GameUI {
     if (r.run === 'arcade') {      // (the arcade run: its level, corn and eggs, her score out of 100, the next level opened (or how many more to pass), her best; practice: no ⚡)
       const A = r.arc || {};
       b.append(el('p', 'gcenter gtrain-score', this.t('ar_lv', { n: A.level || r.level || 1 }) + ' · 🌽 ' + (r.corn || 0) + (r.eggs ? ' · 🥚 ' + r.eggs : '')));
-      if (A.level) { const row = el('p', 'gcenter garc-row'), L = el('span', 'gnote garc-line'), R = el('span', 'garc-rate'); R.append(String(A.rate), el('small', '', ' / 100')); row.append(R, L);      // (out of 100 and what it opens, one line)
+      if (A.level) { const row = el('p', 'gcenter garc-row'), col = el('span', 'garc-col'), L = el('span', 'gnote garc-line'), R = el('span', 'garc-rate'); R.append(String(A.rate), el('small', '', ' / 100')); col.append(L); row.append(R, col);      // (what it opens, and the farm's best under it: beside her score, no taller)      // (out of 100 and what it opens, one line)
         L.textContent = A.opened ? '🔓 ' + this.t('ar_unlocked', { n: A.opened }) : A.rate < A.pass ? '🎯 ' + this.t(A.level === 10 ? 'ar_togo10' : 'ar_togo', { n: A.pass - A.rate, m: A.level + 1 }) : A.newBest ? '⭐ ' + this.t('ar_newbest') : this.t('ar_best', { n: A.best });
-        b.append(row);
-        if (A.rec) b.append(el('p', 'gnote gcenter garc-recl', '🏆 ' + (A.newRec ? this.t('ar_newrec') : this.t('ar_rec', { n: A.rec }) + (A.recName ? ' · ' + A.recName : '')))); }      // (the farm's best on this level: 1 Dec 2026)
+        if (A.rec) col.append(el('span', 'garc-recl', '🏆 ' + (A.newRec ? this.t('ar_newrec') : this.t('ar_rec', { n: A.rec }) + (A.recName ? ' · ' + A.recName : ''))));      // (the farm's best on this level: 1 Dec 2026)
+        b.append(row); }
       if (r.practice) { b.append(el('p', 'gnote gcenter', this.t('ar_practice'))); const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok); return; }
     }
     if (r.medal) b.append(el('p', 'gcenter gtrain-medal', ['', '🥉', '🥈', '🥇'][r.medal] + ' ' + this.t('rn_m' + r.medal) + (r.fresh ? ' · ' + this.t('rn_new') : '') + (r.run === 'arcade' && r.xp ? ' · +' + r.xp + ' XP' : '')));      // (a medal for a run done well: 30 Nov 2026; the arcade's XP with it: a line less)

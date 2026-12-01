@@ -111,6 +111,8 @@ const res = await sheet(), bd = await p.evaluate(id => { const f = window.__farm
 const m = res && /(\d+) (?:of|sur) (\d+)/.exec(res.t), cl = m ? +m[1] : 0, met = m ? +m[2] : 0;
 ok('level 1 played through: most cleared, corn, a score out of 100, level 2 unlocked, a medal, her fitness up by her share of 36, her best kept, no more today', res && res.kind === 'trainres' && met >= 8 && cl >= met * 0.75 && (fr ? /Niveau 1 · 🌽 \d+.*\d+ \/ 100.*Niveau 2 débloqué/ : /Level 1 · 🌽 \d+.*\d+ \/ 100.*Level 2 unlocked!/).test(res.t) && bd.trm.arcade >= 2 && Math.abs(bd.fit - 36 * cl / met) < 0.2 && bd.best > 0 && bd.open === 2 && bd.left === 0, { res, bd, cl, met });
 await shot('5_result');
+const fit5 = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), k = s.querySelector('[data-trainok]'), a = s.getBoundingClientRect(), r = k.getBoundingClientRect(); return { scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }), btn: r.bottom <= a.bottom + 1 && r.bottom <= innerHeight, rec: (s.querySelector('.garc-recl') || {}).textContent || '' }; });
+ok('the result fits, nothing to scroll: her score, what it opens and the farm\'s best beside it, the button in full', !fit5.scroll && fit5.btn && /🏆 /.test(fit5.rec), fit5);
 await close(); await run(1);
 const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), y: window.__farm.viewAt() }));
 ok('closed: back on the farm', !back.sd && !back.body, back);
