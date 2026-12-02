@@ -55,7 +55,8 @@ BUILD.update({'fountain': (lambda: grand.fountain_dec(part='stone'), 30000), 'fo
               'clock_tower': (lambda: grand.clock_tower_dec(part='tower'), 40000), 'clock_tower_bell': (lambda: grand.clock_tower_dec(part='bell', name='clock_tower_bell'), 2000),
               'topiary_garden': (grand.topiary_garden_dec, 40000),
               'training_ground': (grand.training_ground_dec, 9000),      # (29 Nov 2026: the hens' training ground on the farm; its circuit drawn by the browser)
-              'fete_bunting': (lambda: grand.fete_bunting_dec(part='base'), 14000), 'fete_bunting_flags': (lambda: grand.fete_bunting_dec(part='flags', name='fete_bunting_flags'), 6000)})      # (the Sunday fête's first keepsake, 28 Nov 2026)
+              'fete_bunting': (lambda: grand.fete_bunting_dec(part='base'), 14000), 'fete_bunting_flags': (lambda: grand.fete_bunting_dec(part='flags', name='fete_bunting_flags'), 6000),
+              'clean_sweep': (lambda: grand.clean_sweep_dec(stars=0), 14000), 'clean_sweep_star': (lambda: grand.clean_sweep_dec(part='star', name='clean_sweep_star'), 200)})      # (the Sunday games' Clean Sweep trophy, 2 Dec 2026: its stars put on by the browser)      # (the Sunday fête's first keepsake, 28 Nov 2026)
 names = []
 for n in WANT:
     fn, budget = BUILD[n]; BUDGET[n] = budget; one(n, fn); names.append(n)

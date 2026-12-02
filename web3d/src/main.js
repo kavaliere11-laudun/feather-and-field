@@ -659,7 +659,7 @@ async function start() {
     retireOldCache();
     loading.querySelector('.msg').textContent = game.t('loading');
     turnSideways();
-    gameUI = new GameUI(game, { version: VERSION, fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
+    gameUI = new GameUI(game, { version: VERSION, putTrophy: () => buyDecor('clean_sweep'), fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
     // (a new farm: grandma's story, then who's farming, while the farm loads; automated checks skip the story unless ?story)
     if (!game.data) welcome = (!navigator.webdriver || params.has('story') ? gameUI.story() : Promise.resolve()).then(() => gameUI.welcome());
   }
@@ -8565,6 +8565,7 @@ const SHOP_STAGES = {
     if (id === 'fountain') { fountainWater(G, FOUNTAIN_PV_T); return { tick: dt => { FOUNTAIN_PV_T.value = (FOUNTAIN_PV_T.value + dt) % 3600; } }; }      // (its water moving, as on the farm)
     if (id === 'tree_house') { const w = treeSwing(G), T = { t: 0 }; return { tick: dt => { T.t += dt; swingSway(w, T.t); } }; }      // (its swing swaying, as on the farm)
     if (id === 'fete_bunting') { const w = feteFlags(G), T = { t: 0 }; return { tick: dt => { T.t += dt; flagSway(w, T.t); } }; }      // (its bunting in the breeze, as on the farm)
+    if (id === 'clean_sweep') { const S = sweepStars(G); if (S) S.set(Math.max(1, game.sweepStars())); return {}; }      // (its stars as on the farm, one at least)
     if (id === 'hot_air_balloon') { const B = balloonParts(G), T = { t: 0 }; return { tick: dt => { T.t += dt; balloonMove(B, balloonSway(T.t)); } }; }      // (bobbing, its pennant fluttering, as on the farm)
     if (id === 'clock_tower') { const C = clockParts(G); return { tick: dt => clockMove(C, clockHour(), dt) }; }      // (the time now on its clocks, as on the farm)
     return {};
@@ -8829,7 +8830,7 @@ function sunEnd(id, sun, r) {      // (r: { skipped } or { play })
   const gb = game.bird(id), name = gb ? gb.name : '';
   if (r.skipped) { game.sunBack(); gameUI.refresh(); endShowDay(); hint(game.t('sg_skipped', { name })); return; }
   const R = game.sunDone(id, sun.game, sun.cls, r.play); gameUI.refresh();
-  if (R) { gameUI.bumpCoins(); gameUI.sunResult(R, name); } else endShowDay();
+  if (R) { gameUI.bumpCoins(); gameUI.sunResult(R, name); if (R.sweep) { const T = DEC.items.clean_sweep; if (T && T.group.userData.stars) T.group.userData.stars.set(game.sweepStars()); } } else endShowDay();      // (a Clean sweep: a new star on the trophy, if it's on the farm)
 }
 // Best in show (as drawn): her best bird entered from the fête's card ("Enter <name>"), said; judged at 4 (game.js bisTick,
 // each tick); its result as the farm is free: "Best in show!" with Watch the judging (the show day's tent, its sign "Sunday
@@ -9434,6 +9435,7 @@ function decorModel(id) {
   if (id === 'fountain') fountainWater(g);                  // (its water, moving: fountainMat)
   if (id === 'tree_house') g.userData.swing = treeSwing(g, nightGrade);      // (its swing, swaying: tickDecor)
   if (id === 'fete_bunting') g.userData.flags = feteFlags(g, nightGrade);      // (its strings of bunting, in the breeze)
+  if (id === 'clean_sweep') g.userData.stars = sweepStars(g, nightGrade);      // (a gold star for each Clean sweep, up to five)
   if (id === 'training_ground') g.userData.course = trainCourse(g, nightGrade, FARM_TRAIN);      // (its circuit: chalk, cones, the start line and flag, four hurdles)
   if (id === 'hot_air_balloon') g.userData.balloon = balloonParts(g, nightGrade);      // (its balloon bobbing, its pennant: tickDecor)
   if (id === 'clock_tower') g.userData.clock = clockParts(g, nightGrade);      // (its hands at the farm's time, its bell on the hour: tickDecor)
@@ -9492,6 +9494,15 @@ function feteFlags(g, grade) {
   const w = new THREE.Group(), s = part('fete_bunting_flags'); w.add(s); w.position.y = FETE_FLAGS_AT;
   s.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (grade) grade(o.material); } });
   g.add(w); return w;
+}
+// the Clean Sweep trophy's gold stars (decor.glb clean_sweep_star: one for each Clean sweep, up to five, in a row along the
+// top of its plinth's front, as grand.py draws them: 2 Dec 2026)
+function sweepStars(g, grade) {
+  if (!parts.clean_sweep_star) return null;
+  const list = [];
+  for (let k = 0; k < 5; k++) { const st = part('clean_sweep_star'); st.traverse(o => { if (o.isMesh) { o.castShadow = true; if (grade) grade(o.material); } }); st.visible = false; g.add(st); list.push(st); }
+  const S = { list, set(n) { n = Math.max(0, Math.min(5, n | 0)); list.forEach((st, k) => { st.visible = k < n; st.position.set((k - (n - 1) / 2) * 0.085, 0.62, 0.262); st.updateMatrix(); }); wake(300); } };
+  S.set(game && game.data ? game.sweepStars() : 1); return S;
 }
 function flagSway(w, t) { if (w) w.rotation.x = Math.sin(t * 1.25) * (0.035 + 0.025 * Math.max(0, Math.sin(t * 0.21))) + Math.sin(t * 0.53) * 0.012; }
 function swingSway(w, t) { if (w) w.rotation.x = Math.sin(t * 1.7) * (0.07 + 0.05 * Math.max(0, Math.sin(t * 0.23))) + Math.sin(t * 0.61) * 0.025; }
@@ -12389,7 +12400,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), sweepStars: () => { const T = DEC.items.clean_sweep; return T && T.group.userData.stars ? T.group.userData.stars.list.filter(x => x.visible).length : null; }, fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

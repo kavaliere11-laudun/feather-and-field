@@ -1400,7 +1400,12 @@ export class GameUI {
     rows.forEach((x, i) => { const row = el('div', 'gsg-tr' + (x.me ? ' me' : '')); row.append(el('span', 'gsg-tp', String(i + 1)), el('span', 'gsg-tn', x.n), el('span', 'gsg-ts', String(x.s))); tb.append(row); });
     b.append(tb);
     if (r.crown) b.append(el('p', 'gtext gcenter gsg-won', '🏆 ' + this.t('sg_crown_won', { name: (g.bird(r.crown.b) || {}).name || '', c: r.crown.coins.toLocaleString(g.locale()) })));
-    if (r.sweep) b.append(el('p', 'gtext gcenter gsg-won', '🎪 ' + this.t('sg_sweep_won', { c: r.sweep.coins.toLocaleString(g.locale()) })));
+    if (r.sweep) {      // (the Clean sweep: its coins; the first, the trophy for the farm, to put down now; later ones, a new star on it, up to five: 2 Dec 2026)
+      b.append(el('p', 'gtext gcenter gsg-won', '🎪 ' + this.t('sg_sweep_won', { c: r.sweep.coins.toLocaleString(g.locale()) })));
+      if (r.sweep.trophy) b.append(el('p', 'gtext gcenter gsg-won gsg-trophy', this.t('sg_sweep_trophy')));
+      else if (r.sweep.n <= 5) b.append(el('p', 'gtext gcenter gsg-won', this.t('sg_sweep_star', { n: r.sweep.n })));
+      if (r.sweep.put && this.o.putTrophy) { const put = el('button', 'gbtn', '🏆 ' + this.t('fete_put')); put.type = 'button'; put.dataset.trophy = '1'; put.addEventListener('click', () => { this.close(); this.o.putTrophy(); }); b.append(put); }
+    }
     const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.sunok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
   }
   // Best in show's result (as the show's: her medal, her place, what it paid; the sash for a winner; closed: back to the farm)
@@ -1722,7 +1727,7 @@ export class GameUI {
     const g = this.g; if (!g.feteOpen() && !g.keepWon(id)) return;
     const own = g.decorOwned(id), won = g.keepWon(id), card = el('div', 'gcard gpage gdec gdec-keep' + (own ? ' gdec-own' : '')); card.dataset.decor = id;      // (not 'gkeep': the Milestones' little keepsake squares, 29 Nov 2026: the card had been squashed small and grey)
     const pic = this.picOf('decor/' + id + '.webp' + (this.o.bust || ''), false), info = el('div', 'gpage-i');
-    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? this.t(DECOR[id].free ? 'tg_free' : 'fete_kept') : this.t('fete_win_it')));
+    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? (DECOR[id].sweep ? this.t('sw_kept', { n: g.sweepStars() }) : this.t(DECOR[id].free ? 'tg_free' : 'fete_kept')) : this.t(DECOR[id].sweep ? 'sw_win_it' : 'fete_win_it')));
     if (own) { const mv = el('button', 'gbtn galt gsmallbtn gpage-go', this.t('dec_move')); mv.type = 'button'; mv.addEventListener('click', () => h.move(id)); info.append(mv); }
     else if (won) { const go = el('button', 'gbtn gsmallbtn gpage-go', this.t('fete_put')); go.type = 'button'; go.dataset.feteput = id; go.addEventListener('click', () => h.buy(id)); info.append(go); }
     card.append(pic, info); b.append(card);

@@ -1374,4 +1374,100 @@ def training_ground_dec(seed=181, name='training_ground'):
         objs.append(cyl('tgconeband', 0.05, 0.035, (bx + dx, by + dy, 0.12), m=band, verts=14, r2=0.04, bevel=0.0))
     return finish(objs, name)
 
+def clean_sweep_dec(seed=181, name='clean_sweep', stars=1, part=None):
+    """The Sunday games' Clean Sweep trophy (2 Dec 2026, Audrey: "the trophy for the sunday games", picture first): won
+    when three different hens each win one of the three games the same Sunday; put down free on the farm, like the fête
+    bunting. A silver loving cup with two handles and a gold rim, a band of gold laurel round its bowl and three ribbons
+    tied round its stem (red for the hen race, blue for the obstacle course, gold for the track dash), a domed lid with a little gold hen on top, on a green-painted
+    plinth with gold edging; the three games' rosettes on its front, a gold star on its top band for each Clean sweep
+    (stars: how many, up to five), on a square of flagstones with a clipped box ball each side. About 1.5 m tall."""
+    random.seed(seed)
+    import bmesh
+    from village3d import lathe, arc_pts
+    objs = []
+    green = C('cswgreen', '#2f5d45', rough=0.55); gold = C('cswgold', '#e1b23e', rough=0.3, metal=0.75)
+    silver = C('cswsilver', '#d9dee4', rough=0.18, metal=0.9); wood = C('cswwood', '#8a5a34', rough=0.6, var=0.08)
+    stone = [C('cswst%d' % i, h, rough=0.85, var=0.08) for i, h in enumerate(('#c9c1b2', '#bdb4a4', '#d3cbbd'))]
+    box_g = C('cswbox', '#3f7a3c', rough=0.8, var=0.12); pot = C('cswpot', '#b8643e', rough=0.7)
+    ribs = [C('cswrR', '#d9473a', rough=0.5, sheen=0.3), C('cswrB', '#3f7fc4', rough=0.5, sheen=0.3), C('cswrY', '#f2c230', rough=0.5, sheen=0.3)]
+    # flagstones
+    for i in range(3):
+        for j in range(3):
+            objs.append(box('cswflag', (0.38, 0.38, 0.04), ((i - 1) * 0.4, (j - 1) * 0.4, 0.02), (0, 0, random.uniform(-0.03, 0.03)), m=random.choice(stone), bevel=0.01, segs=1))
+    # the plinth: a foot, a body with gold edging, a wooden cap
+    objs.append(box('cswfoot', (0.64, 0.64, 0.12), (0, 0, 0.1), m=green, bevel=0.015, segs=2))
+    objs.append(box('cswbody', (0.5, 0.5, 0.56), (0, 0, 0.44), m=green, bevel=0.012, segs=2))
+    for z in (0.17, 0.71):
+        for (sx, sy, w, d) in ((0, -0.256, 0.52, 0.02), (0, 0.256, 0.52, 0.02), (-0.256, 0, 0.02, 0.52), (0.256, 0, 0.02, 0.52)):
+            objs.append(box('cswtrim', (w, d, 0.025), (sx, sy, z), m=gold, bevel=0.004, segs=1))
+    objs.append(box('cswcap', (0.58, 0.58, 0.06), (0, 0, 0.75), m=wood, bevel=0.012, segs=2))
+    # the three games' rosettes on its front (y -0.25), and the stars on its top band
+    for k, x in enumerate((-0.15, 0.0, 0.15)):
+        c = Vector((x, -0.262, 0.42))
+        for q in range(10):
+            a = q / 10 * math.tau
+            objs.append(box('cswpet', (0.045, 0.01, 0.028), tuple(c + Vector((math.cos(a) * 0.04, 0, math.sin(a) * 0.04))), (0, a, 0), m=ribs[k], bevel=0.005, segs=1))
+        objs.append(cyl('cswros', 0.026, 0.014, tuple(c + Vector((0, -0.008, 0))), (math.pi / 2, 0, 0), m=gold, verts=14))
+        for t in (-1, 1): objs.append(box('cswtail', (0.024, 0.006, 0.11), tuple(c + Vector((t * 0.022, 0.003, -0.09))), (0, t * 0.18, 0), m=ribs[k], bevel=0.003, segs=1))
+    def star(x, y, z, r, m, th=0.012):
+        me = bpy.data.meshes.new('cswstar'); bm = bmesh.new(); vs = []
+        for dy in (-th / 2, th / 2):
+            ring = []
+            for i in range(10):
+                a = math.pi / 2 + i * math.pi / 5; rr = r if i % 2 == 0 else r * 0.45
+                ring.append(bm.verts.new((x + math.cos(a) * rr, y + dy, z + math.sin(a) * rr)))
+            vs.append(ring)
+        bm.faces.new(vs[0]); bm.faces.new(vs[1][::-1])
+        for i in range(10): bm.faces.new((vs[0][i], vs[1][i], vs[1][(i + 1) % 10], vs[0][(i + 1) % 10]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
+        o = link(bpy.data.objects.new('cswstar', me)); setmat(o, m); objs.append(o); return o
+    if part == 'star':      # (for the game: one star alone, at the origin, facing the front; the browser puts as many as Clean sweeps won)
+        for o in objs: bpy.data.objects.remove(o, do_unlink=True)
+        objs = []; star(0, 0, 0, 0.03, gold); return finish(objs, name)
+    for k in range(min(5, stars)): star((k - (min(5, stars) - 1) / 2) * 0.085, -0.262, 0.62, 0.03, gold)
+    # the cup: a foot, a stem, a flaring bowl, a gold rim, two looped handles
+    base = 0.78
+    prof = [(0.0, 0.0), (0.13, 0.0), (0.13, 0.025), (0.1, 0.04), (0.05, 0.07), (0.035, 0.12), (0.035, 0.17), (0.06, 0.2), (0.12, 0.25), (0.16, 0.32), (0.18, 0.4), (0.19, 0.48), (0.185, 0.5)]
+    cup = lathe('cswcup', [(r, base + z) for r, z in prof], silver, verts=32, cap_bottom=True); objs.append(cup)
+    inner = lathe('cswin', [(0.17, base + 0.49), (0.15, base + 0.36), (0.08, base + 0.3), (0.0, base + 0.29)], C('cswinner', '#9aa3ad', rough=0.3, metal=0.8), verts=32); objs.append(inner)
+    objs.append(lathe('cswrim', [(0.18, base + 0.49), (0.198, base + 0.495), (0.2, base + 0.51), (0.18, base + 0.515)], gold, verts=32))
+    objs.append(lathe('cswfootrim', [(0.131, base + 0.0), (0.136, base + 0.012), (0.131, base + 0.025)], gold, verts=32))
+    for sd in (-1, 1):      # (the handles: a smooth loop out from the bowl's side, round and back in lower down: a bent tube)
+        me = bpy.data.meshes.new('cswhandle'); bm = bmesh.new(); rings = []; N = 28; V = 10; R = 0.015
+        for k in range(N + 1):
+            a = -0.42 + k / N * (math.pi + 0.84)      # (both ends well into the bowl's side)
+            c = Vector((sd * (0.165 + 0.095 * math.sin(a)), 0, base + 0.355 + 0.1 * math.cos(a)))
+            tg = Vector((sd * 0.095 * math.cos(a), 0, -0.1 * math.sin(a))).normalized(); nrm = Vector((0, 1, 0)); bn = tg.cross(nrm).normalized()
+            rings.append([bm.verts.new(c + (nrm * math.cos(q / V * math.tau) + bn * math.sin(q / V * math.tau)) * R) for q in range(V)])
+        for A, B in zip(rings, rings[1:]):
+            for q in range(V): bm.faces.new((A[q], A[(q + 1) % V], B[(q + 1) % V], B[q]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
+        for f_ in me.polygons: f_.use_smooth = True
+        o = link(bpy.data.objects.new('cswhandle', me)); setmat(o, silver); objs.append(o)
+    # a band of gold laurel round the bowl
+    for k in range(26):      # (two rows of leaves leaning each way, as a wreath)
+        a = k / 26 * math.tau; r = 0.18; z = base + 0.4 + (0.022 if k % 2 else -0.022)
+        objs.append(sphere('cswleaf', 0.03, (math.cos(a) * r, math.sin(a) * r, z), scale=(0.5, 0.2, 1.0), rot=(0, 0.75 * (1 if k % 2 else -1), a + math.pi / 2), m=gold, seg=8, rings=6))
+    objs.append(lathe('cswband', [(0.181, base + 0.396), (0.185, base + 0.4), (0.181, base + 0.404)], gold, verts=32))
+    # a domed lid with a little gold hen on top
+    objs.append(lathe('cswlid', [(0.2, base + 0.512), (0.19, base + 0.53), (0.15, base + 0.565), (0.08, base + 0.59), (0.035, base + 0.6), (0.0, base + 0.602)], silver, verts=32))
+    objs.append(lathe('cswlidrim', [(0.2, base + 0.508), (0.206, base + 0.515), (0.2, base + 0.522)], gold, verts=32))
+    hz = base + 0.6
+    objs.append(cyl('cswhenfoot', 0.03, 0.02, (0, 0, hz + 0.01), m=gold, verts=14))
+    objs.append(sphere('cswhen', 0.055, (0, 0.005, hz + 0.065), scale=(0.75, 1.15, 0.85), m=gold, seg=16, rings=10))      # (her body, facing the front)
+    objs.append(sphere('cswhenhead', 0.03, (0, -0.05, hz + 0.112), m=gold, seg=12, rings=8))
+    objs.append(box('cswhencomb', (0.01, 0.035, 0.02), (0, -0.045, hz + 0.145), m=C('cswcomb', '#d9473a', rough=0.45), bevel=0.004, segs=1))
+    objs.append(sphere('cswhenbeak', 0.01, (0, -0.076, hz + 0.112), scale=(0.8, 1.6, 0.8), m=gold, seg=8, rings=6))
+    objs.append(sphere('cswhentail', 0.034, (0, 0.058, hz + 0.088), scale=(0.32, 0.55, 1.0), rot=(-1.0, 0, 0), m=gold, seg=10, rings=8))      # (her tail, up and back)
+    # the three ribbons tied round the stem, their ends hanging down over the cup's foot
+    for k, m_ in enumerate(ribs):
+        objs.append(cyl('cswbow', 0.04, 0.014, (0, 0, base + 0.135 + k * 0.016), m=m_, verts=16, bevel=0))
+
+    # a clipped box ball in a pot each side
+    for sd in (-1, 1):
+        objs.append(cyl('cswpot', 0.1, 0.16, (sd * 0.5, -0.22, 0.12), m=pot, verts=16, r2=0.08))
+        objs.append(sphere('cswball', 0.14, (sd * 0.5, -0.22, 0.32), m=box_g, seg=14, rings=10, disp=0.012) if 'disp' in sphere.__code__.co_varnames else sphere('cswball', 0.14, (sd * 0.5, -0.22, 0.32), m=box_g, seg=14, rings=10))
+    return finish(objs, name)
+
+
 GRAND = {'training_ground': training_ground_dec, 'fountain': fountain_dec, 'rose_arbour': rose_arbour_dec, 'dovecote': dovecote_dec, 'tractor': tractor_dec, 'orchard': orchard_dec, 'tree_house': tree_house_dec, 'hot_air_balloon': hot_air_balloon_dec, 'clock_tower': clock_tower_dec, 'topiary_garden': topiary_garden_dec, 'fete_bunting': fete_bunting_dec}
