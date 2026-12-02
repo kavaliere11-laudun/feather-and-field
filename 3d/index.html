@@ -387,6 +387,16 @@
   body.showday .gmom { display: none; }
   .gward { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .gward-i { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 4px; border-radius: 14px; }
   .gward-t.on { box-shadow: inset 0 0 0 2px #7cbf6b; }
+  /* the farmer's jobs (2 Dec 2026): four tiles in a row sideways, two upright; a picture each, its name, how things stand, one button */
+  .gbk-tiles.gfjobs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
+  @media (orientation: portrait) { .gbk-tiles.gfjobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .gfj-t { display: flex; flex-direction: column; align-items: stretch; text-align: center; min-width: 0; }
+  .gfj-i { width: 100%; aspect-ratio: 1.85; object-fit: cover; display: block; border-radius: 12px; margin-bottom: 4px; background: #e9f2df; }
+  .gfj-t.glock .gfj-i { filter: saturate(0.85); opacity: 0.9; }
+  .gfj-t .gbk-tn { margin: 0; line-height: 1.2; }
+  .gfj-l { margin: 2px 0 6px; line-height: 1.25; flex: 1 1 auto; }
+  .gfj-t .gbtn { margin: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; padding-right: 6px; }
+  .gfar-tabs { margin-bottom: 8px; }
   .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
   .gdog-play { display: flex; gap: 8px; flex-wrap: wrap; } .gdog-play .gbtn { flex: 1 1 0; margin: 0; } .gdog-more { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; } .gdog-more .gbtn { flex: 1 1 0; margin: 0; }
   /* the feeder's card on one screen (29 Nov 2026) */
@@ -1234,6 +1244,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796202712"></script>
+<script src="app.js?v=1796238647"></script>
 </body>
 </html>
