@@ -1,7 +1,7 @@
 // The smoothness readout, hidden in Settings (2 Dec 2026): three quick taps on the version line show it in the game; three more hide it
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await b.newContext({ viewport: { width: 874, height: 402 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const ctx = await b.newContext({ viewport: { width: 874, height: 402 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: process.env.LANG === 'fr' ? 'fr-FR' : 'en-GB' });
 ctx.setDefaultTimeout(120000);
 const p = await ctx.newPage(); let fails = 0;
 const ok = (n, c, i) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (i !== undefined ? ' · ' + JSON.stringify(i) : '')); if (!c) fails++; };
@@ -18,11 +18,16 @@ const t0 = Date.now(); const taps3 = () => p.evaluate(() => { const e = document
 await taps3(); const dt = Date.now() - t0;
 const sync = await p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden]) .gver'); const n = document.querySelectorAll('.gver').length; return n; });
 await p.waitForTimeout(400);
+await p.waitForTimeout(2600); await p.screenshot({ path: '/tmp/claude-0/fps_settings' + (process.env.LANG === 'fr' ? '_fr' : '') + '.png' });      // (the readout over the card: top middle, clear of its tabs)
+const over = await p.evaluate(() => { const r = document.getElementById('readout').getBoundingClientRect(), hits = [...document.querySelectorAll('.gsheet:not([hidden]) button, .gsheet:not([hidden]) [role=tab]')].filter(e => { const q = e.getBoundingClientRect(); return q.width && !(q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom); }); return hits.map(e => e.textContent.trim().slice(0, 20)); });
+ok('the readout covers none of the card\'s buttons or tabs', over.length === 0, over);
 ok('three quick taps on the version line: the readout shows', await shown(), await p.evaluate(() => [document.body.className, document.querySelector('.gver') && document.querySelector('.gver').textContent]).then(a => [...a, dt, sync]));
 await p.evaluate(() => window.__farm.gameUI().close()); await p.waitForTimeout(1500);
 await p.screenshot({ path: '/tmp/claude-0/fps_on.png' });
 const txt = await p.evaluate(() => document.getElementById('readout').textContent);
 ok('it reads the frame rate', /fps/i.test(txt), txt);
+await p.waitForTimeout(4500); const rest = await p.evaluate(() => document.getElementById('readout').textContent);
+ok('the farm left alone: it says it is resting (💤)', /💤/.test(rest), rest);
 await p.evaluate(() => window.__farm.gameUI().settings()); await v.scrollIntoViewIfNeeded();
 await taps3(); await p.waitForTimeout(300);
 ok('three more: hidden again', !(await shown()));

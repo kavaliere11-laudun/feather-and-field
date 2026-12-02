@@ -209,7 +209,7 @@
   body.game { --sage: #eef2e4; --ink-2: #5f6f5c; --line: #d9e1c9; --yolk-deep: #c98d0c; --glass-top: rgba(255, 253, 247, 0.93);
               --glass-line: rgba(255, 255, 255, 0.7); --shadow: 0 10px 30px rgba(20, 40, 20, 0.18); --display: 'Fredoka', system-ui, sans-serif; }
   body.game .top, body.game #readout { display: none !important; }
-  body.game.showfps #readout { display: block !important; z-index: 30; bottom: auto; top: calc(env(safe-area-inset-top) + 58px); left: calc(env(safe-area-inset-left) + 12px); transform: none; }      /* (?fps: under the title) */
+  body.game.showfps #readout { display: block !important; z-index: 40; bottom: auto; top: calc(env(safe-area-inset-top) + 4px); left: 50%; transform: translateX(-50%); pointer-events: none; padding: 3px 10px; font-size: 12px; }      /* (?fps: small, top middle, over any card and never on its buttons: 2 Dec 2026, Audrey's picture of it on the Settings tabs) */
   body.game #hint { top: calc(env(safe-area-inset-top) + 62px); }
   /* (7 Nov 2026, Audrey: "the buttons top right corner are too close from the edge of the screen"; "No need to display the
      name of the game"): clear of the phone's rounded corners and its camera on either side (the safe area, and a margin) */

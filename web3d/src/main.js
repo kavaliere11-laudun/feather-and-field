@@ -659,7 +659,7 @@ async function start() {
     retireOldCache();
     loading.querySelector('.msg').textContent = game.t('loading');
     turnSideways();
-    gameUI = new GameUI(game, { version: VERSION, putTrophy: () => buyDecor('clean_sweep'), fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
+    gameUI = new GameUI(game, { version: VERSION, putTrophy: () => buyDecor('clean_sweep'), fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps${meter.rest ? ' 💤' : ''}`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
     // (a new farm: grandma's story, then who's farming, while the farm loads; automated checks skip the story unless ?story)
     if (!game.data) welcome = (!navigator.webdriver || params.has('story') ? gameUI.story() : Promise.resolve()).then(() => gameUI.welcome());
   }
@@ -12238,7 +12238,7 @@ function tintBars(now) {
 }
 let awakeUntil = 0, lastFrame = 0, lastSim = 0, frozen = false, paused = false;
 function wake(ms) { awakeUntil = Math.max(awakeUntil, performance.now() + ms); }
-const meter = { frames: 0, late: 0, since: 0, fps: 0, slow: 0 };
+const meter = { frames: 0, late: 0, since: 0, fps: 0, slow: 0, idle: 0, rest: false };      // (idle: frames drawn with nothing moving: the farm at rest draws 30 a second to spare the battery)
 const readout = document.getElementById('readout');
 let details = params.has('details');
 if (params.has('fps') || details) document.body.classList.add('showfps');      // (?fps: the smoothness readout in the game too, to check it on a phone)
@@ -12330,7 +12330,7 @@ function frame(now) {
   // that were still smooth)
   if (lastFrame && gap < 1000 && gap > 40) meter.late++;
   lastFrame = now;
-  meter.frames++;
+  meter.frames++; if (!busy) meter.idle++;
   if (!meter.since) meter.since = now;
   if (now - meter.since >= 2000) {
     meter.fps = meter.frames * 1000 / (now - meter.since);
@@ -12341,7 +12341,8 @@ function frame(now) {
     // and the sharpness comes back by itself after a smooth while (12 s, then twice as long each time it had to drop again))
     if (sound && sound.decoding && sound.decoding()) meter.slow = 0;
     if (meter.slow) meter.good = 0; else if (meter.frames >= 20 && meter.late <= meter.frames * 0.15) meter.good = (meter.good || 0) + 1;      // (a smooth stretch; one with hardly a frame drawn, the farm at rest, neither counts nor resets)
-    meter.frames = 0; meter.late = 0; meter.since = now;
+    meter.rest = meter.idle > meter.frames * 0.5;      // (the farm at rest: its fewer frames a second are on purpose, not slowness)
+    meter.frames = 0; meter.late = 0; meter.idle = 0; meter.since = now;
     if (meter.slow >= 2 && q < QUALITY.length - 1 && !params.has('q')) { stepDown(); meter.slow = 0; meter.good = 0; }
     else if (q > START_Q && !params.has('q') && meter.good * 2000 >= 12000 * Math.pow(2, Math.min(4, upTries))) { upTries++; meter.good = 0; slowAt = Infinity; wantQ = q - 1; }
     // back up again once the view is clearly lighter than where it got slow (zoomed in), a few times at most
@@ -12374,8 +12375,8 @@ function showReadout() {
   const info = renderer.info.render;
   readout.textContent = details
     ? `${fps} fps · quality ${q + 1} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× · ${Math.round(info.triangles / 1000)}k triangles · ${info.calls} draws · version ${VERSION}`
-    : GAME_MODE ? `${fps} fps` : `${word} · ${fps} fps`;      // (in the game: the number alone, in any language; red when slow)
-  readout.classList.toggle('slow', fps < 18);
+    : GAME_MODE ? `${fps} fps${meter.rest ? ' 💤' : ''}` : `${word} · ${fps} fps`;      // (in the game: the number alone, in any language; red when slow; 💤 at rest: 2 Dec 2026)
+  readout.classList.toggle('slow', fps < 18 && !meter.rest);
 }
 
 document.addEventListener('visibilitychange', () => {
