@@ -5598,7 +5598,7 @@ function openBirdCard(b) {
   const size = Math.min(view.size, 1.35), up = 0.32 * size / PITCH_SIN;      // (upright: her feet a third of the way up the screen, her head under the top bar)
   focusOn(w.x + VIEW_DIR.x / hz * up, w.z + VIEW_DIR.z / hz * up, size);
 }
-function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
+function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'trainres' && ARC_NEXT) { const N = ARC_NEXT; ARC_NEXT = null; arcadeAgain(N.id, N.n); } else if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
 
 // ---- the game's eggs and feed (game.js has the rules; here they're seen). Once a second: the lays that are due. A hen
 // whose time has just come walks in and lays (the egg counts when it's in the straw, gameLaid); one that can't go yet
@@ -8936,6 +8936,16 @@ async function showLoad() { SHOW_LOADING++; try { await loadShow(loadGLB, loadJS
 // couple of commands"; her choice "Side-on hop and duck"): its own country track far off the farm (arcade.js), the view from the
 // side, low, on her; back to the farm as it was after
 const ARCADE_AT = { x: 520, z: 520 };
+// straight into another run from the result's "▶ Level n" (or "↻ Level n"): this run put away, the next begun there and then,
+// the farm's view kept for when she's done (2 Dec 2026, Audrey: "I should have an option for next level")
+var ARC_NEXT = null;
+function arcadeAgain(id, n) {
+  const keep = showFrom, gb = game.bird(id);
+  if (!gb || !SHOWDAY) { ARC_NEXT = null; endShowDay(); return; }
+  if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
+  SHOWDAY.dispose(); SHOWDAY = null; gameUI.skipBtn(false); view.target.y = 0;
+  if (startArcade(id, n)) showFrom = keep; else { showFrom = keep; document.body.classList.remove('showday'); if (farmLife) farmLife.group.visible = true; furDetail(); if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; } }
+}
 function startArcade(id, level = 1, sun = null) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
   if (!sun) { level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1)); while (level > 1 && !game.arcFor(gb, level)) level--; }      // (a level open to her: her ⚡ enough; the Sunday games: her class's level)
@@ -8946,7 +8956,9 @@ function startArcade(id, level = 1, sun = null) {
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
-      const A = game.arcDone(gb, level, r.score), R = paid ? game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met }) : null; gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met, arc: A, practice: !R }); } });
+      const A = game.arcDone(gb, level, r.score), R = paid ? game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met }) : null; gameUI.refresh();
+      const nx = level < 10 && game.arcFor(gb, level + 1) ? level + 1 : level;      // (the next level if it's open to her, else this one again)
+      gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met, arc: A, practice: !R, againLv: nx, again: n => { ARC_NEXT = { id, n }; gameUI.close(); } }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;
@@ -9029,9 +9041,14 @@ function endShowDay() {
   if (!SHOWDAY) return;
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   if (farmLife) farmLife.group.visible = true;
+  const arc = !!SHOWDAY.arcade;
   SHOWDAY.dispose(); SHOWDAY = null; furDetail(); gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
   view.target.y = 0;      // (the arcade run's view was raised a little)
   woodsAside(null); document.body.classList.remove('showday');
+  if (showFrom && arc) {      // (from the arcade's track, far off the farm: straight back where the view was; a glide from there crossed the empty land past the farm's edge: 2 Dec 2026, Audrey: "the camera does something funny before focusing again on the farm")
+    focus = null; setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); view.target.set(showFrom[0], 0, showFrom[1]); view.size = showFrom[2];
+    clampView(); applyGrass(); placeCamera(); furDetail(); showFrom = null;
+  }
   if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; }      // (back to the farm, where the view was, turned as it was)
   wake(300);
 }

@@ -1544,12 +1544,19 @@ export class GameUI {
         L.textContent = A.opened ? '🔓 ' + this.t('ar_unlocked', { n: A.opened }) : A.rate < A.pass ? '🎯 ' + this.t(A.level === 10 ? 'ar_togo10' : 'ar_togo', { n: A.pass - A.rate, m: A.level + 1 }) : A.newBest ? '⭐ ' + this.t('ar_newbest') : this.t('ar_best', { n: A.best });
         if (A.rec) col.append(el('span', 'garc-recl', '🏆 ' + (A.newRec ? this.t('ar_newrec') : this.t('ar_rec', { n: A.rec }) + (A.recName ? ' · ' + A.recName : ''))));      // (the farm's best on this level: 1 Dec 2026)
         b.append(row); }
-      if (r.practice) { b.append(el('p', 'gnote gcenter', this.t('ar_practice'))); const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok); return; }
+      if (r.practice) { b.append(el('p', 'gnote gcenter', this.t('ar_practice'))); b.append(this.trainBtns(r)); return; }
     }
     if (r.medal) b.append(el('p', 'gcenter gtrain-medal', ['', '🥉', '🥈', '🥇'][r.medal] + ' ' + this.t('rn_m' + r.medal) + (r.fresh ? ' · ' + this.t('rn_new') : '') + (r.run === 'arcade' && r.xp ? ' · +' + r.xp + ' XP' : '')));      // (a medal for a run done well: 30 Nov 2026; the arcade's XP with it: a line less)
     const fx = el('p', 'gcenter gtrain-fx'); fx.append(bolts(r.was || 0), el('span', 'gtrain-arrow', '→'), bolts(r.fit || 0)); b.append(fx);
     if (r.xp && !(r.run === 'arcade' && r.medal)) b.append(el('p', 'gnote gcenter', '+' + r.xp + ' XP'));
-    const ok = el('button', 'gbtn', this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); b.append(ok);
+    b.append(this.trainBtns(r));
+  }
+  // Back to the farm; after an arcade run, beside it the next level when it's open to her, else the same one again (2 Dec
+  // 2026, Audrey: "I should have an option for next level"): r.again(n) (main.js arcadeAgain), r.againLv the level
+  trainBtns(r) {
+    const row = el('div', 'gtrain-btns'), ok = el('button', 'gbtn' + (r.again ? ' galt' : ''), this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); row.append(ok);
+    if (r.again && r.againLv) { const nx = r.againLv > ((r.arc && r.arc.level) || r.level || 1); const go = el('button', 'gbtn', (nx ? '▶ ' : '↻ ') + this.t('ar_lv', { n: r.againLv })); go.type = 'button'; go.dataset.arcnext = String(r.againLv); go.addEventListener('click', () => r.again(r.againLv)); row.append(go); }
+    return row;
   }
   raceResult(r = {}) {
     const b = this.open('feterace', '🏁 ' + this.t('fd_race'), true), MEDAL = ['🥇', '🥈', '🥉', '🎀'];

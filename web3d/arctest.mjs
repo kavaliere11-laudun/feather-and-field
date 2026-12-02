@@ -113,7 +113,12 @@ ok('level 1 played through: most cleared, corn, a score out of 100, level 2 unlo
 await shot('5_result');
 const fit5 = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), k = s.querySelector('[data-trainok]'), a = s.getBoundingClientRect(), r = k.getBoundingClientRect(); return { scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }), btn: r.bottom <= a.bottom + 1 && r.bottom <= innerHeight, rec: (s.querySelector('.garc-recl') || {}).textContent || '' }; });
 ok('the result fits, nothing to scroll: her score, what it opens and the farm\'s best beside it, the button in full', !fit5.scroll && fit5.btn && /🏆 /.test(fit5.rec), fit5);
-await close(); await run(1);
+// (2 Dec 2026, Audrey: "I should have an option for next level") beside Back to the farm, "▶ Level 2", side by side in full
+const nb = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), k = s.querySelector('[data-trainok]'), n = s.querySelector('[data-arcnext]'), a = k.getBoundingClientRect(), c = n && n.getBoundingClientRect(); return { ok: k.textContent, next: n && n.textContent, lv: n && n.dataset.arcnext, row: !!c && Math.abs(a.top - c.top) < 2 && c.left > a.right, inCard: !!c && c.right <= s.getBoundingClientRect().right + 1 && c.bottom <= s.getBoundingClientRect().bottom + 1, red: n && !n.classList.contains('galt'), alt: k.classList.contains('galt') }; });
+ok('level 2 opened: "▶ Level 2" beside "Back to the farm", in full, the main colour', nb.lv === '2' && (fr ? /▶ Niveau 2/ : /▶ Level 2/).test(nb.next) && nb.row && nb.inCard && nb.red && nb.alt, nb);
+const vRun = await p.evaluate(() => window.__farm.viewAt());
+await close(); const vNow = await p.evaluate(() => window.__farm.viewAt()); await run(0.4); const vLater = await p.evaluate(() => window.__farm.viewAt()); await run(0.6);
+ok('closed: the view straight back on the farm, no glide across from the track', Math.hypot(vNow[0] - vRun[0], vNow[1] - vRun[1]) > 50 && Math.hypot(vLater[0] - vNow[0], vLater[1] - vNow[1]) < 0.01, { vRun, vNow, vLater });      // (2 Dec 2026, Audrey: "the camera does something funny")
 const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), y: window.__farm.viewAt() }));
 ok('closed: back on the farm', !back.sd && !back.body, back);
 // the same hen again that day: practice (no ⚡); the other runs ✓ today; level 2, no finger at all: bumps, stumbles, never hurt
@@ -138,6 +143,16 @@ for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind =
 const res2 = await sheet(), fit2 = await p.evaluate(id => window.__farm.game().bird(id).fit, hen), m2 = res2 && /(\d+) (?:of|sur) (\d+)/.exec(res2.t), o2 = await p.evaluate(id => window.__farm.game().arcOpen(window.__farm.game().bird(id)), hen);
 ok('no finger at all: she bumps (stumbles, slows, never hurt), few cleared; practice: her fitness the same, "… more to unlock level 3", level 3 still shut', res2 && res2.kind === 'trainres' && bumps >= 4 && m2 && +m2[1] < +m2[2] * 0.5 && fit2 === fit0 && (fr ? /Encore \d+ pour débloquer le niveau 3.*pas de ⚡/ : /\d+ more to unlock level 3.*no ⚡ this time/).test(res2.t) && o2 === 2, { res2, bumps, fit0, fit2, o2 });
 await shot('7_practice');
+// not passed: "↻ Level 2", straight into level 2 again (no stop on the farm between); Skip then: back on the farm where the view was
+const ag = await p.evaluate(() => { const n = document.querySelector('.gsheet:not([hidden]) [data-arcnext]'); return n && [n.dataset.arcnext, n.textContent]; });
+ok('level 3 still shut: "↻ Level 2" to try again', ag && ag[0] === '2' && /↻/.test(ag[1]), ag);
+const vA = await p.evaluate(() => window.__farm.viewAt());
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-arcnext]').click()); await run(0.2);
+const again = await p.evaluate(() => { const S = window.__farm.showDay(); return { on: !!(S && S.arcade), n: S && S.L && S.L.n, body: document.body.classList.contains('showday'), open: window.__farm.gameUI().isOpen }; });
+ok('↻ Level 2: the card closed, level 2 again straight away, still on the track', again.on && again.n === 2 && again.body && !again.open, again);
+await run(3); await p.evaluate(() => document.querySelector('.gskip').click()); await run(2);
+const home = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), v: window.__farm.viewAt() }));
+ok('then Skip: back on the farm, the view where it was before the runs', !home.sd && !home.body && Math.hypot(home.v[0] - vA[0], home.v[1] - vA[1]) > 50, { home, vA });
 await close(); await run(1);
 // her ⚡ opens the higher levels: the farm past level 6, she at ⚡⚡ (45): 1 to 6 hers, 7 and 8 "needs ⚡⚡⚡", 9 and 10 "needs ⚡⚡⚡⚡"; asked for 7, she runs 6
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.arc = { 1: 180, 2: 230, 3: 200, 4: 250, 5: 300, 6: 340 }; g.data.arcLv = { ...b.arc }; g.data.arcWho = { 1: b.id, 2: b.id, 3: b.id, 4: b.id, 5: b.id, 6: b.id }; b.fit = 45; g.save(); }, hen);
