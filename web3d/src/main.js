@@ -6851,7 +6851,7 @@ function startGeeseVisit(stage, play = false) {
 function pondBench(G, F, sp) {
   const nav = navGrid(); let best = null;
   for (const p of BENCHES) {
-    const a = p.deg * DEG, out = [Math.sin(a), Math.cos(a)], seat = [p.pos[0] - out[0] * 0.02, p.pos[2] - out[1] * 0.02];
+    const a = p.deg * DEG, out = [Math.sin(a), Math.cos(a)], seat = [p.pos[0] + out[0] * 0.05, p.pos[2] + out[1] * 0.05];      // (stood a little to the front of the seat, clear of its back)
     const d = Math.hypot(seat[0] - G.pos.x, seat[1] - G.pos.z); if (d > 14 || F.regionAt(seat[0], seat[1]) !== F.regionAt(G.pos.x, G.pos.z)) continue;
     let front = null; for (const k of [0.62, 0.72, 0.85]) { const q = [seat[0] + out[0] * k, seat[1] + out[1] * k]; if (nav.freeAt(q[0], q[1]) && F.pondAt(q[0], q[1])[0] >= 0.25) { front = q; break; } }
     if (!front || !nav.find(sp.meet[0], sp.meet[1], front[0], front[1], true)) continue;

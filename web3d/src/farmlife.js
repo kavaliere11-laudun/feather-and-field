@@ -128,6 +128,14 @@ const STAND = {
   pat: (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; },
 };
 
+// his hat picked up off the grass and put back on (2 Dec 2026, Audrey: "Clipping with … the hat at the end": it had gone
+// straight from the grass to his head, through him): crouched, his hand to it and it into his hand; up, the hand raised
+// beside his head, and from there onto it
+const smo = u => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
+function pickHat() {
+  return [TK.act('pick', 1.0, (W, u, Lf) => { W.pose = 'pet'; W.face = 'neutral'; W.look = [0, -0.5]; Lf.hatGrab(smo((u - 0.3) / 0.5)); }),
+    TK.act('puton', 1.5, (W, u, Lf) => { W.pose = u < 0.25 ? 'turn' : 'stretch'; W.face = 'happy'; W.look = [0, 0.3]; Lf.hatGrab(1, smo(u / 0.85)); if (u > 0.85) Lf.hatHome(smo((u - 0.85) / 0.5)); })];
+}
 // a few handfuls of corn thrown towards V.cornAt (V.scatter) (the geese's visit): the feed pose, a throw each time round
 const HAT_REST = 0.02;                // (the hat lying on the grass: its bone's height above the ground)
 function scatter(V, n) {
@@ -667,7 +675,7 @@ export class FarmLife {
         TK.act('phew', 1.2, W => { W.pose = 'worried'; W.face = 'worried'; }),
         () => TK.path(V.hatAt[0] + V.hatFrom[0] * 0.45, V.hatAt[1] + V.hatFrom[1] * 0.45),
         () => TK.face(Math.atan2(-V.hatFrom[0], -V.hatFrom[1])),
-        TK.act('pick', 1.6, (W, u, Lf) => { W.pose = 'pet'; W.face = 'neutral'; W.look = [0, -0.5]; if (u > 0.45) Lf.hatHome(Math.min(1, (u - 0.45) / 0.9)); }),
+        ...pickHat(),
         () => { self.hatOn(); return null; },
         TK.face('camera'), TK.say('tomorrow'), TK.act('shrug', 2.2, W => { W.pose = 'worried'; W.face = 'happy'; }));
     } else if (V.stage === 1) {
@@ -746,7 +754,7 @@ export class FarmLife {
       Lf.pos.x = this.p0[0] + (to[0] - this.p0[0]) * e; Lf.pos.z = this.p0[1] + (to[1] - this.p0[1]) * e;
       Lf.lift = (up ? B.y * e : B.y * (1 - e)) + 0.22 * 4 * u * (1 - u);
       Lf.heading = this.h0 + Math.atan2(Math.sin(B.out - this.h0), Math.cos(B.out - this.h0)) * e;
-      W.pose = up ? 'panic' : 'turn'; W.face = up ? 'panic' : 'happy';
+      W.pose = up ? 'stretch' : 'turn'; W.face = up ? 'panic' : 'happy';      // (2 Dec 2026, Audrey: "Clipping with the bench": no stride pose up there, a leg went into its back)
       if (u >= 1) { Lf.lift = up ? B.y : 0; return true; }
       return false;
     } });
@@ -763,7 +771,7 @@ export class FarmLife {
       react('chaseback'));
     if (B) {
       L.push(() => flee(B.front), hop(true), TK.say('truce'),
-        TK.act('truce', 4.2, (W, u) => { const k = u % 1.4; W.pose = k < 0.8 ? 'panic' : 'stretch'; W.face = u > 2.6 ? 'happy' : 'worried'; }));
+        TK.act('truce', 4.2, (W, u) => { const k = u % 1.4; W.pose = k < 0.8 ? 'stretch' : 'wave'; W.waving = k >= 0.8; W.face = u > 2.6 ? 'happy' : 'worried'; }));
     } else {
       L.push(() => { const g = V.lead(), a = Math.atan2(self.pos.x - g.x, self.pos.z - g.z), q = V.hatSpot(self, a, 3.0); return flee(q); },
         TK.say('truce'), TK.act('truce', 3.6, (W, u) => { const k = u % 1.4; W.pose = k < 0.8 ? 'panic' : 'stretch'; W.face = u > 2.2 ? 'happy' : 'worried'; }));
@@ -779,7 +787,7 @@ export class FarmLife {
       react('stroke'), TK.say('cuddle'), stroke, TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }),
       () => TK.path(V.hatLand[0] + V.hatFrom[0] * 0.45, V.hatLand[1] + V.hatFrom[1] * 0.45, 'hurry', 14),
       () => TK.face(Math.atan2(V.hatLand[0] - self.pos.x, V.hatLand[1] - self.pos.z)),
-      TK.act('pick', 1.6, (W, u, Lf) => { W.pose = 'pet'; W.face = 'neutral'; W.look = [0, -0.5]; if (u > 0.45) Lf.hatHome(Math.min(1, (u - 0.45) / 0.9)); }),
+      ...pickHat(),
       () => { self.hatOn(); return null; },
       TK.face('camera'), TK.act('wave', 1.8, STAND.wave));
     L.push(V.noGate ? TK.path(V.out[0], V.out[1], 'walk', 20) : TK.walk([V.gin, V.out]), gate(false));
@@ -833,13 +841,19 @@ export class FarmLife {
     this.f.rig.hatWorld = M; this.f.rig.hatHome = 0;
   }
   hatHome(k) { if (this.hat) this.hat.home = k; }
+  hatGrab(k, raise = 0) { if (this.hat) { this.hat.grab = k; this.hat.raise = raise; } }      // (0 on the grass .. 1 picked up in front of him; raise 0 .. 1 up and over to above his head: hatStep)
   hatOn() { this.hat = null; this.f.rig.hatWorld = null; this.f.rig.hatHome = 0; }
   hatStep(dt) {
     const H = this.hat; if (!H) return;
     H.t += dt; const u = Math.min(1, H.t / H.T);
     const p = H.p0.clone().lerp(H.to, u); p.y += 0.75 * 4 * u * (1 - u);                     // (up and over)
     const tumble = new THREE.Quaternion().setFromEuler(new THREE.Euler(H.spin * u * Math.PI * 2.2, 0, 0.6 * Math.sin(u * Math.PI)));
-    const q = H.q0.clone().multiply(tumble).slerp(H.qEnd, u * u);
+    let q = H.q0.clone().multiply(tumble).slerp(H.qEnd, u * u);
+    if (H.grab > 0) {      // (picked up: off the grass to just in front of him at arm's reach; raised up and over, clear of him, to above his head: hatHome from there)
+      const fx = Math.sin(this.heading), fz = Math.cos(this.heading), r = H.raise || 0, out = 0.46 - 0.36 * r * r, up = 0.34 + 1.62 * (1 - (1 - r) * (1 - r));
+      const held = new THREE.Vector3(this.pos.x + fx * out, this.pos.y + up, this.pos.z + fz * out);
+      p.lerp(held, H.grab); q = q.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, this.heading, 0)), H.grab);
+    }
     this.f.rig.hatWorld = new THREE.Matrix4().compose(p, q, H.sc); this.f.rig.hatHome = H.home;
   }
   // where his pail is (its middle, world), as he's posed now
