@@ -91,7 +91,17 @@ export function wantPlay(b) {
 }
 
 // off to play: where she goes first (the pen's frame), and which way she'll face there
-export function startPlay(b, kind) {
+// ---- a new toy, her first go (2 Dec 2026, Audrey's idea for "Watch them play" after an upgrade: "the view focuses on one
+// bird of that coop, who goes straight to the new toy; at first she gets it wrong (e.g. pecks the xylophone's frame, a wrong
+// note, a puzzled look), then works it out and plays it well (a little tune, hearts)"): the xylophone's frame pecked, no
+// note, a puzzled look, then the bars, a little tune up the scale; the swing: up, a wobble, wings flapping, off she slips,
+// a puzzled look, up again and away she swings; the sand: pecked at as if it were food, a puzzled look, then in for a
+// bath; the cabbage: one peck, away it swings and back it comes at her, a startled hop back, then she pecks away at it.
+// Hearts when she's done.
+const LEARN = ['xylo', 'swing', 'dust', 'cabbage'];
+function overHead(b, glyph, col, dx = 0) { const q = b.root.position.clone(); q.y += b.kind === 'rooster' ? 0.66 : 0.52; q.x += dx; note(b, q, col, glyph, true); }
+function learnt(b) { overHead(b, '♥', '#e8556d', -0.1); overHead(b, '♥', '#ff7a93', 0.1); }
+export function startPlay(b, kind, opts = {}) {      // (opts.learn: her first go at a new toy, getting it wrong before she works it out: 2 Dec 2026)
   const T = b.plot.toys, P = T && T.P, j = b.r() - 0.5, AP = b.plot.apple;
   let C;                                             // where she might go first ({ spot, face, bath }), in order
   if (kind === 'apple') { const S = AP && AP.pick(b); if (!S) return false; C = [{ spot: AP.S.inAt, face: AP.S.outA, slot: S }]; }      // (to the side fence, facing out: the apple she's after)
@@ -160,7 +170,7 @@ export function startPlay(b, kind) {
     const route = reach(c.spot);
     if (!route) continue;
     (kind === 'apple' ? AP : T[kind]).by = b;
-    b.play = { kind, phase: 'walk', t: 0, all: 0, route, spot: c.spot, face: c.face, stuck: 0, bath: c.bath, slot: c.slot, to: c.to };
+    b.play = { kind, phase: 'walk', t: 0, all: 0, route, spot: c.spot, face: c.face, stuck: 0, bath: c.bath, slot: c.slot, to: c.to, learn: !!opts.learn && LEARN.includes(kind) };
     b.act = null; b.route = null; b.then = null; b.wait = 0; b.eatAt = null;
     return true;
   }
@@ -347,7 +357,25 @@ function swingStep(b, P, T, Q, o, next, dt) {
   if (P.phase === 'up') {
     const to = onPerch(S, Q, tmpV).clone(); to.x += (P.spot[0] - Q.at[0]) * 0.5;
     o.flap = P.t > 0.25 && P.t < 0.75 ? 1 : 0;
-    if (hop(b, P, P.from, to, 0.95, 0.06, dt)) { S.v += 0.9; next('turn', { amp: 0.26 + b.r() * 0.12, ride: 7 + b.r() * 8, dx: to.x - Q.at[0] }); }
+    if (hop(b, P, P.from, to, 0.95, 0.06, dt)) { S.v += 0.9; if (P.learn && !P.learnt) next('wobble', { dx: to.x - Q.at[0] }); else next('turn', { amp: 0.26 + b.r() * 0.12, ride: 7 + b.r() * 8, dx: to.x - Q.at[0] }); }
+    return o;
+  }
+  if (P.phase === 'wobble') {                        // (her first go: the seat swings under her, she totters, wings flapping, and off she slips)
+    onPerch(S, Q, tmpV); p.set(Q.at[0] + P.dx, tmpV.y, tmpV.z); b.shadowY = 0.0;
+    S.v += Math.sin(P.t * 9) * dt * 2.2;
+    b.visual.rotation.z = 0.42 * Math.sin(P.t * 13) * Math.min(1, P.t * 2); o.flap = 1; o.sit = 0.3;
+    if (P.t > 1.5) { b.visual.rotation.z = 0; P.land = new THREE.Vector3(P.spot[0], 0.015, P.spot[1] + 0.08); next('slip'); }
+    return o;
+  }
+  if (P.phase === 'slip') {
+    o.flap = P.t < 0.6 ? 1 : 0;
+    if (hop(b, P, P.from, P.land, 0.7, 0.02, dt)) next('puzzle');
+    return o;
+  }
+  if (P.phase === 'puzzle') {                        // (a ruffle, a puzzled look up at it; up again)
+    o.ruffle = P.t < 0.6 ? 1 : 0; o.up = P.t > 0.6 ? 0.7 : 0;
+    if (P.t > 0.7 && !P.q) { P.q = true; overHead(b, '?', '#5b4a36'); }
+    if (P.t > 2.0) { P.learnt = true; const r = b.turnTo(P.face, dt); if (r.done || P.t > 2.6) next('up'); }
     return o;
   }
   if (P.phase === 'turn' || P.phase === 'ride') {
@@ -361,7 +389,7 @@ function swingStep(b, P, T, Q, o, next, dt) {
   if (P.phase === 'down') {
     if (!P.land) P.land = new THREE.Vector3(P.spot[0], 0.015, P.spot[1] + 0.06);
     o.flap = P.t > 0.2 && P.t < 0.7 ? 0.8 : 0;
-    if (hop(b, P, P.from, P.land, 0.9, 0.05, dt)) endPlay(b);
+    if (hop(b, P, P.from, P.land, 0.9, 0.05, dt)) { if (P.learnt) learnt(b); endPlay(b); }
     return o;
   }
   return o;
@@ -369,6 +397,12 @@ function swingStep(b, P, T, Q, o, next, dt) {
 
 function dustStep(b, P, T, Q, o, next, dt) {
   const p = b.root.position, c = new THREE.Vector3(P.bath[0], Q.y, P.bath[1]);
+  if (P.phase === 'in' && P.learn && !P.learnt) {      // (her first go: from outside it, a few pecks at the sand as if it were food, a puzzled look)
+    P.lt = (P.lt || 0) + dt; P.t = 0; P.from = p.clone();
+    if (P.lt < 1.8) { const v = P.lt % 0.6; o.peck = v > 0.25 && v < 0.45 ? 1.2 : 0.3; if (v > 0.35 && !P.hit) { P.hit = true; dustPuff(b, 0.08, 0.05, 0.5); } if (v < 0.25) P.hit = false; return o; }
+    if (P.lt < 3.0) { o.up = 0.6; if (!P.q) { P.q = true; overHead(b, '?', '#5b4a36'); } return o; }
+    P.learnt = true; return o;
+  }
   if (P.phase === 'in') {
     o.flap = P.t > 0.25 && P.t < 0.6 ? 0.6 : 0;
     if (hop(b, P, P.from, c, 0.8, 0.07, dt)) next('bathe', { left: 8 + b.r() * 5, wr: 0, rest: 0.6 });
@@ -400,7 +434,7 @@ function dustStep(b, P, T, Q, o, next, dt) {
   if (P.phase === 'shake') {                         // a big shake: the dust flies off her
     o.ruffle = Math.sin(Math.min(1, P.t / 0.9) * Math.PI);
     if (P.t > 0.15 && !P.shook) { P.shook = true; for (let k = 0; k < 12; k++) dustPuff(b, 0.22, 0.13, 1.6); }
-    if (P.t > 1.0) endPlay(b);
+    if (P.t > 1.0) { if (P.learnt) learnt(b); endPlay(b); }
   }
   return o;
 }
@@ -408,6 +442,15 @@ function dustStep(b, P, T, Q, o, next, dt) {
 function cabbageStep(b, P, T, Q, o, next, dt) {
   const C = T.cabbage;
   b.turnTo(Math.PI, dt);
+  if (P.learn && !P.learnt) {                        // (her first go: one big peck, away it swings and spins: a startled hop back, well clear of it; a puzzled look; up to it again)
+    P.lt = (P.lt || 0) + dt; const p = b.root.position;
+    if (P.lt < 0.5) { o.peck = P.lt > 0.25 ? 0.62 : 0.15; if (P.lt > 0.42 && !P.hit) { P.hit = true; C.vx += 2.0; C.vs += 4; } return o; }
+    if (P.lt < 1.1) { if (!P.back) { P.back = true; P.from = p.clone(); P.t = 0; P.to = new THREE.Vector3(p.x, 0.015, p.z + 0.26); overHead(b, '!', '#d9473a'); } o.flap = 1; hop(b, P, P.from, P.to, 0.6, 0.08, dt); return o; }
+    if (P.lt < 2.6) { o.up = 0.7; if (P.lt > 1.4 && !P.q) { P.q = true; overHead(b, '?', '#5b4a36'); } return o; }
+    const r = b.stepToward(P.spot[0], P.spot[1], dt, 0.6, false); o.walking = r.walking;
+    if (!(r.arrived || Math.hypot(P.spot[0] - p.x, P.spot[1] - p.z) < 0.03 || P.lt > 4.5)) return o;
+    P.learnt = true; P.hit = false; P.pk = 0; P.left = Math.max(P.left, 4);
+  }
   P.pk += dt; const u = P.pk % 0.7;
   o.peck = u > 0.3 && u < 0.55 ? 0.62 : 0.15;
   if (u > 0.42 && !P.hit) {                          // her beak meets it: away it swings, round it spins
@@ -415,7 +458,7 @@ function cabbageStep(b, P, T, Q, o, next, dt) {
   }
   if (u < 0.3) P.hit = false;
   P.left -= dt;
-  if (P.left <= 0 && u < 0.3) endPlay(b);
+  if (P.left <= 0 && u < 0.3) { if (P.learnt) learnt(b); endPlay(b); }
   return o;
 }
 
@@ -924,16 +967,30 @@ function stepPrints(plot, R, T, dt) {
 const XYLO = ['#e2453c', '#ff8c42', '#f4c430', '#5bb04a', '#3d7fd1', '#9b6bd1'];
 function xyloStep(b, P, T, Q, o, next, dt) {
   b.turnTo(-Math.PI / 2, dt);
+  if (P.learn && !P.learnt) {                        // (her first go: a peck at the wooden frame, a dull knock; one at a bar, a wrong note that droops; a puzzled look)
+    P.lt = (P.lt || 0) + dt;
+    if (P.lt < 1.6) {
+      const v = P.lt % 0.8, first = P.lt < 0.8; o.peck = v > 0.3 && v < 0.52 ? (first ? 0.45 : 0.9) : 0.15;
+      if (v > 0.42 && !P.hit) {
+        P.hit = true; const z = b.root.position.z;
+        if (first) { const q = new THREE.Vector3(Q.at[0] + 0.08, 0.12, z); for (let k = 0; k < 3; k++) { const n = note(b, q, '#9c8466', '*'); if (n) { n.drift = [(Math.random() - 0.5) * 0.3, 0.42, (Math.random() - 0.5) * 0.3]; n.size = 0.11; } } }      // (little sparks of a knock, up past her head where they're seen)
+        else sadNote(b, new THREE.Vector3(Q.at[0] - 0.04, 0.5, z));      // (up where it's seen, and down it droops)
+      }
+      if (v < 0.3) P.hit = false; return o;
+    }
+    if (P.lt < 3.0) { o.up = 0.75; if (!P.q) { P.q = true; overHead(b, '?', '#5b4a36'); } return o; }
+    P.learnt = true; P.pk = 0; P.tn = 0; P.left = Math.max(P.left, 4.6); P.hit = false;
+  }
   P.pk += dt; const u = P.pk % 0.55;
   o.peck = u > 0.22 && u < 0.42 ? 0.9 : 0.2;
   if (u > 0.34 && !P.hit) {                          // a note from the bar under her beak
     P.hit = true;
-    const p = b.root.position, k = Math.max(0, Math.min(5, Q.bars.reduce((bi, z, i) => Math.abs(Q.at[1] + z - p.z) < Math.abs(Q.at[1] + Q.bars[bi] - p.z) ? i : bi, 0) + Math.round((b.r() - 0.5) * 2.2)));
+    const p = b.root.position, k = P.learnt ? (P.tn++ % 6) : Math.max(0, Math.min(5, Q.bars.reduce((bi, z, i) => Math.abs(Q.at[1] + z - p.z) < Math.abs(Q.at[1] + Q.bars[bi] - p.z) ? i : bi, 0) + Math.round((b.r() - 0.5) * 2.2)));      // (learnt: a little tune up the scale)
     note(b, new THREE.Vector3(Q.at[0] + 0.02, 0.16, Q.at[1] + Q.bars[k]), XYLO[k]);
   }
   if (u < 0.22) P.hit = false;
   P.left -= dt;
-  if (P.left <= 0 && u < 0.22) endPlay(b);
+  if (P.left <= 0 && u < 0.22) { if (P.learnt) learnt(b); endPlay(b); }
   return o;
 }
 
@@ -943,7 +1000,8 @@ function fx(mat, at, life, size, grow, drift) {
   if (!SCENE) return;
   let n = FX.find(x => x.life <= 0 && x.mat === mat);
   if (!n) { if (FX.length > 120) return; n = { sprite: new THREE.Sprite(mat.clone()), mat, life: 0 }; n.sprite.renderOrder = 3; SCENE.add(n.sprite); FX.push(n); }
-  n.sprite.position.copy(at); n.size = size; n.grow = grow; n.life = n.full = life; n.drift = drift; n.sprite.visible = true; n.sprite.scale.setScalar(size);
+  n.sprite.position.copy(at); n.size = size; n.grow = grow; n.life = n.full = life; n.drift = drift; n.sprite.visible = true; n.sprite.scale.setScalar(size); n.sprite.material.rotation = 0;
+  return n;
 }
 function dustPuff(b, spread, size, lift = 1) {      // (lift: how far and high it's kicked)
   if (!dustMat) {
@@ -970,15 +1028,20 @@ function puffAt(plot, local) {                       // a puff of steam from the
   const w = local.clone(); plot.frame.localToWorld(w);
   fx(steamMat, w, 1.1, 0.07, 1.8, [0, 0.22, 0]);
 }
-function note(b, local, col, glyph = '♪') {       // (a note floating up from a bar; a star round a dizzy head)
+function sadNote(b, local) {      // (a wrong note: grey, crooked, drooping instead of floating up)
+  const n = note(b, local, '#9a9187', '♪', false);
+  if (n) { n.drift = [-0.02, -0.07, 0]; n.life = n.full = 1.4; n.size = 0.19; n.grow = 0; n.sprite.material.rotation = 0.55; }
+}
+function note(b, local, col, glyph = '♪', big = false) {       // (a note floating up from a bar; a star round a dizzy head)
   const key = col + glyph;
   if (!noteMats[key]) {
     noteMats[key] = new THREE.SpriteMaterial({ map: fxTex(64, c => { c.font = 'bold 56px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = '#fffaf0'; c.strokeText(glyph, 32, 34); c.fillStyle = col; c.fillText(glyph, 32, 34); }), transparent: true, depthWrite: false });
     noteMats[key].userData.noGrade = true;
   }
   const w = local.clone(); b.plot.frame.localToWorld(w);
-  if (glyph === '♪') fx(noteMats[key], w, 1.6, 0.15, 0.25, [(Math.random() - 0.5) * 0.1, 0.32, (Math.random() - 0.5) * 0.1]);
-  else fx(noteMats[key], w, 0.8, 0.09, 0.2, [0, 0.1, 0]);
+  if (big) return fx(noteMats[key], w, 1.7, 0.26, 0.2, [0, 0.12, 0]);      // (a '?' or a heart over her head, big enough to see from afar)
+  else if (glyph === '♪') return fx(noteMats[key], w, 1.6, 0.15, 0.25, [(Math.random() - 0.5) * 0.1, 0.32, (Math.random() - 0.5) * 0.1]);
+  else return fx(noteMats[key], w, 0.8, 0.09, 0.2, [0, 0.1, 0]);
 }
 export function tickPlayFx(dt) {
   for (const n of FX) {

@@ -121,6 +121,17 @@ for (let t = 1; t <= 4; t++) {
     ok(`${look}: Watch them play: a bird picked at the tap${t === 4 ? ' (all busy elsewhere: one called over)' : ''}, the view in close on her`, !!w.watched && w.watched.kind === (t === 3 ? 'swing' : 'xylo') && w.size <= 1.61 && w.size <= size0, { w, size0 });
     const pl = await p.evaluate(() => { const f = window.__farm, P = f.coopPlots().find(q => q.gc && q.gc.id === f.game().data.coops[0].id); return { open: f.gameUI().isOpen, kinds: P.birds.filter(b => b.play).map(b => b.play.kind) }; });
     ok(`${look}: Watch them play: the card closed, a bird off to the ${t === 3 ? 'swing' : 'xylophone'}`, !pl.open && pl.kinds.includes(t === 3 ? 'swing' : 'xylo'), pl);
+    // (2 Dec 2026, Audrey: "the view focuses on one bird of that coop, who goes straight to the new toy; at first she gets it
+    // wrong ... then works it out and plays it well"): a hen if there is one; her first go: wrong, then right, then done
+    const seen = { learn: false, learnt: false, kind: null, phases: [] };
+    for (let i = 0; i < 40; i++) {
+      const q = await p.evaluate(gid => { const f = window.__farm, P = f.coopPlots().find(q => q.gc && q.gc.id === f.game().data.coops[0].id), b = P.birds.find(x => x.gid === gid); return b && { kind: b.kind, play: b.play && { learn: b.play.learn, learnt: !!b.play.learnt, ph: b.play.phase } }; }, w.watched.gid);
+      if (!q) break; seen.kind = q.kind;
+      if (q.play) { seen.learn = seen.learn || q.play.learn; seen.learnt = seen.learnt || q.play.learnt; if (seen.phases[seen.phases.length - 1] !== q.play.ph) seen.phases.push(q.play.ph); }
+      else if (i > 3) break;
+      await run(0.5);
+    }
+    ok(`${look}: Watch them play: a hen, her first go: she gets it wrong, works it out, plays it well, done`, seen.kind === 'hen' && seen.learn && seen.learnt && (t === 4 || seen.phases.includes('wobble')), seen);
   }
   s = await state();
   const bd = await birds();

@@ -4904,14 +4904,19 @@ function separate(flock, dt) {
     const off = b => (b.laying && b.laying.inside) || b.roost || b.asleep || (b.cuddle && b.cuddle.carry) || (b.leaving && (b.leaving.phase === 'exit' || b.leaving.phase === 'fade'));      // on a scripted walk, in bed, in his arms, or out of the gate
     if (off(flock[i]) || off(flock[j])) continue;
     const a = flock[i].root.position, b = flock[j].root.position;
-    const min = flock[i].kind === 'chick' || flock[j].kind === 'chick' ? CHICK_BODY : BODY;
+    const learner = q => q.play && q.play.learn && q.play.phase !== 'walk';
+    const min = learner(flock[i]) !== learner(flock[j]) ? Math.max(BODY, 0.62) : flock[i].kind === 'chick' || flock[j].kind === 'chick' ? CHICK_BODY : BODY;      // (room round her while she works it out)
     let dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
     if (d >= min) continue;
     if (d < 1e-4) { dx = 1; dz = 0; d = 1; } else { dx /= d; dz /= d; }
     const push = Math.min((min - Math.min(d, min)) * 0.5, SEP_SPEED * dt);
     const ax = a.x - dx * push, az = a.z - dz * push, bx = b.x + dx * push, bz = b.z + dz * push;
-    const lead = q => q.cuddle && !q.cuddle.greet && !q.cuddle.done;      // (the hen on her way up to him for a cuddle: the others make way)
-    if (lead(flock[i]) !== lead(flock[j])) { const o = lead(flock[i]) ? b : a, sg = lead(flock[i]) ? 1 : -1; o.x += dx * push * 2 * sg; o.z += dz * push * 2 * sg; continue; }
+    const lead = q => (q.cuddle && !q.cuddle.greet && !q.cuddle.done) || (q.play && q.play.learn && q.play.phase !== 'walk');      // (the hen on her way up to him for a cuddle, or at her first go at a new toy (watched): the others make way)
+    if (lead(flock[i]) !== lead(flock[j])) {      // (only where the one making way is free to go: never into a fence or the coop)
+      const ob = lead(flock[i]) ? flock[j] : flock[i], o = ob.root.position, sg = lead(flock[i]) ? 1 : -1, nx = o.x + dx * push * 2 * sg, nz = o.z + dz * push * 2 * sg;
+      if (ob.free(nx, nz)) { o.x = nx; o.z = nz; }
+      continue;
+    }
     const aFree = flock[i].free(ax, az) && flock[i].trainClear(ax, az, flock[i].trainY, false, flock[i].root.rotation.y), bFree = flock[j].free(bx, bz) && flock[j].trainClear(bx, bz, flock[j].trainY, false, flock[j].root.rotation.y);      // (the peacock: not where his train would go through something)
     if (aFree) { a.x = ax; a.z = az; } else if (bFree) { b.x += dx * push; b.z += dz * push; }
     if (bFree) { b.x = bx; b.z = bz; } else if (aFree) { a.x -= dx * push; a.z -= dz * push; }
@@ -8073,7 +8078,7 @@ function watchPlay(p, fresh, kind) {
   gameUI.close();
   const T = p.toys, kinds = [...new Set([kind, ...fresh, ...WATCH_TOYS])].filter(k => k && k !== 'ball' && T && T[k]);
   const ok = b => b.kind !== 'chick' && !b.train && !b.asleep && !b.mum && !b.cuddle && !b.called && !b.laying && !b.stay && !b.flight && !b.leaving && b.root.visible && !b.nightNow(0.6);
-  const birds = p.birds.filter(ok).sort((a, b) => !!a.play - !!b.play);      // (free ones first)
+  const birds = p.birds.filter(ok).sort((a, b) => !!a.play - !!b.play || (a.kind === 'rooster') - (b.kind === 'rooster'));      // (free ones first, a hen before the rooster: her moment, 2 Dec 2026)
   let got = null;
   if (!nightAt(p) && !p.farmer) for (const k of kinds) {
     const by = T[k].by;
@@ -8081,7 +8086,7 @@ function watchPlay(p, fresh, kind) {
     if (by) continue;
     for (const b of birds) {
       if (b.play) endPlay(b, true);
-      if (startPlay(b, k)) { b.wait = 0; got = b; break; }
+      if (startPlay(b, k, { learn: fresh.includes(k) })) { b.wait = 0; got = b; break; }      // (a new toy: her first go, getting it wrong before she works it out: play.js LEARN)
     }
     if (got) break;
   }
@@ -12410,7 +12415,7 @@ window.__farm = {
   age: () => age && { band: age.band(), st: age.st, api: age.api },
   account: () => account && { on: account.on, user: account.user, status: account.status, savedAt: account.savedAt, st: account.st, info: account.info, nudge: account.nudgeDue() },
   get birds() { return plots[0] ? plots[0].birds : []; }, allBirds, plots, view, renderer, scene, camera, quality: () => q, meter,
-  watched: () => WATCHED.last,
+  watched: () => WATCHED.last, watchPlay: (i, fresh, kind) => watchPlay(gamePlots()[i], fresh, kind),
   sharp: (n) => { renderer.setPixelRatio(n); aimShadows(true); resize(); },      // (the store's pictures: the phone's full 3x, the game itself keeps to 2x)
   setQuality: (n) => { n = Math.max(0, Math.min(QUALITY.length - 1, n)); if (n > q) slowAt = view.size; wantQ = null; setQuality(n); },      // (tests; it used to wait on stepDown, which only asks for the next frame: it never returned)
   groom: { start: (id, bid) => groomFor(id, bid), now: () => GROOMING, portrait: (bid, url) => { const c = birdPortrait(typeof bid === 'object' ? bid : game.bird(bid)); return c ? (url ? { url: c.toDataURL('image/png'), head: c.head || null } : [c.width, c.height]) : null; } },      // (tests: the grooming game)
