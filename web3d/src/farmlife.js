@@ -40,6 +40,7 @@ export const FARMER_TEXT = register('say', {
   found: ['There you are!', 'Te voilà, toi !'], homego: ['Home you go!', 'Allez, à la maison !'],      // (a hen out, brought home: main.js farm moments)
   caught: ['Caught you, little thief!', 'Je te tiens, petite voleuse !'], chase: ['Come back here!', 'Reviens ici !'],      // (the orchard's apple thief, chased and caught: 24 Nov 2026)
   visit: ['Here you are!', 'Et voilà !'],
+  gotcha: ['I’m going to catch you!', 'Je vais vous attraper !'], uhoh: ['Uh-oh!', 'Oh oh…'], truce: ['Truce! Truce!', 'Pouce ! Pouce !'], friends: ['Friends again?', 'On fait la paix ?'],      // (playing chase with the geese, 2 Dec 2026)
   follow: ['Follow me!', 'Suis-moi !'], hop: ['Up you come!', 'Hop, dans mes bras !'], come: ['Come here!', 'Viens ici !'], clever: ['Clever bird!', 'Bravo !'],      // (tricks with trust, 28 Nov 2026)      // (a visitor at the stall, given what she'd like: main.js farm moments)
   fishgot: ['Got one!', 'Attrapé !'], fishnew: ['A new fish!', 'Un nouveau poisson !'], fishbig: ['What a beauty!', 'Quelle beauté !'],      // (fishing: fishing.js)
   role: { m: ['farmer', 'fermier'], f: ['farmer', 'fermière'] },
@@ -708,6 +709,87 @@ export class FarmLife {
     if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
     return true;
   }
+  // ---- playing chase with the geese (2 Dec 2026, Audrey: "clicking on the farmer should offer to go and play with the dog
+  // or the geese (this one needs to be funny)", her "Chase turned round": he chases them playfully round the pond, they turn
+  // and chase him back honking, his hat flies off, and he hops onto the bench until they make up with hearts). Friends
+  // only (main.js startGeesePlay: V as a visit's, with V.bench { front [x, z], seat [x, z], out (the way it faces), y (its
+  // seat's height) } or none (then he stands his ground, arms up), V.hatSpot(Lf) where his hat lands, V.up() he's up on it).
+  // In by their gate as a visit; they come to meet him; "I'm going to catch you!" and off they scamper, him after them
+  // arms out, laughing; round they turn with a great honk, "Uh-oh!", and they come after him: off he runs for the bench,
+  // his hat knocked off; up he hops ("Truce! Truce!") while they honk round it; "Friends again?": down he hops, a crouch,
+  // necks stretched up to his hand, hearts; his hat back on, a wave, out by the gate. Named 'pen'; never left without his hat
+  playGeese(V) {
+    if (this.home || this.running) return false;
+    const self = this, B = V.bench;
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - V.out[0], Lf.pos.z - V.out[1]) > 0.8) { seq.aborted = true; V.done(false); } return true; } };
+    const gate = on => () => { if (on) { self.pen = V; V.enter(); } else if (self.pen === V) { V.leave(); self.pen = null; } return null; };
+    const wait = (test, tmax, set) => ({ name: 'wait', t: 0, run(Lf, dt) { this.t += dt; set(Lf.want, this.t, Lf, dt); return test(Lf) || this.t > tmax; } });
+    const watch = (W, u, Lf, dt) => { const g = V.lead(); if (g) Lf.turnTo(Math.atan2(g.x - Lf.pos.x, g.z - Lf.pos.z), dt, 2.5); };
+    const react = k => () => { V.react(k); return null; };
+    const ease = u => u * u * (3 - 2 * u);
+    // (after the lead goose, a metre behind her, arms out, grinning: as long as they run)
+    const chase = { name: 'chase', t: 0, run(Lf, dt) {
+      this.t += dt; const g = V.lead(), W = Lf.want; W.pose = 'grab'; W.face = 'happy';
+      const dx = g.x - Lf.pos.x, dz = g.z - Lf.pos.z, d = Math.hypot(dx, dz) || 1;
+      if (d > 1.15) Lf.moveTo(g.x - dx / d * 1.0, g.z - dz / d * 1.0, dt, d > 2.2 ? 'run' : 'hurry', true); else Lf.turnTo(Math.atan2(dx, dz), dt, 3);
+      return this.t > 4.8;
+    } };
+    // (off at a run, arms flung up, his hat knocked off a moment in)
+    const flee = to => { const P = TK.path(to[0], to[1], 'run', 14); let flew = false, t = 0;
+      return { name: 'flee', run(Lf, dt) { t += dt; const r = P.run(Lf, dt), W = Lf.want; W.pose = 'panic'; W.face = 'panic'; W.lookAbout = false;
+        if (!flew && (t > 1.7 || (r && t > 0.4))) { flew = true; Lf.hatFly(V.hatSpot(Lf)); } return r || t > 14; } }; };      // (his hat off near the end of his run, landing a little behind him)
+    // (a hop up onto the bench's seat, or down off it to the grass in front: an arc, his heading round to face out)
+    const hop = up => ({ name: up ? 'hopup' : 'hopdown', t: 0, run(Lf, dt) {
+      this.t += dt; const u = Math.min(1, this.t / 0.6), e = ease(u), W = Lf.want;
+      if (!this.p0) { this.p0 = [Lf.pos.x, Lf.pos.z]; this.h0 = Lf.heading; }
+      const to = up ? B.seat : B.front;
+      Lf.pos.x = this.p0[0] + (to[0] - this.p0[0]) * e; Lf.pos.z = this.p0[1] + (to[1] - this.p0[1]) * e;
+      Lf.lift = (up ? B.y * e : B.y * (1 - e)) + 0.22 * 4 * u * (1 - u);
+      Lf.heading = this.h0 + Math.atan2(Math.sin(B.out - this.h0), Math.cos(B.out - this.h0)) * e;
+      W.pose = up ? 'panic' : 'turn'; W.face = up ? 'panic' : 'happy';
+      if (u >= 1) { Lf.lift = up ? B.y : 0; return true; }
+      return false;
+    } });
+    const L = [TK.path(V.out[0], V.out[1], 'hurry'), there, TK.face(V.toIn), gate(true), TK.act('open', 0.7, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.2]; })];
+    L.push(react('friends'), TK.walk(V.noGate ? [V.meet] : [V.gin, V.meet]),
+      // (they come out of the water to meet him; not up to him in a few seconds: over to them, to within a couple of metres)
+      wait(() => V.close() < 2.2 && V.ashore(), 9, (W, u, Lf, dt) => { W.pose = 'turn'; W.face = 'happy'; watch(W, u, Lf, dt); }),
+      () => { if (V.close() < 2.4 || !V.nearSpot) return null; const q = V.nearSpot(); return q ? TK.path(q[0], q[1], 'walk', 12) : null; },
+      wait(() => V.ashore(), 8, (W, u, Lf, dt) => { W.pose = 'turn'; W.face = 'happy'; watch(W, u, Lf, dt); }),
+      TK.say('gotcha'), TK.act('ready', 1.1, (W, u) => { W.pose = 'clap'; W.face = 'happy'; }),
+      react('flee'), chase,
+      react('turn'), TK.act('stop', 0.5, (W, u, Lf) => { W.pose = 'turn'; W.face = 'neutral'; watch(W, u, Lf, 1 / 30); }),
+      TK.say('uhoh'), TK.act('uhoh', 1.3, (W, u, Lf) => { W.pose = 'worried'; W.face = 'worried'; watch(W, u, Lf, 1 / 30); }),
+      react('chaseback'));
+    if (B) {
+      L.push(() => flee(B.front), hop(true), TK.say('truce'),
+        TK.act('truce', 4.2, (W, u) => { const k = u % 1.4; W.pose = k < 0.8 ? 'panic' : 'stretch'; W.face = u > 2.6 ? 'happy' : 'worried'; }));
+    } else {
+      L.push(() => { const g = V.lead(), a = Math.atan2(self.pos.x - g.x, self.pos.z - g.z), q = V.hatSpot(self, a, 3.0); return flee(q); },
+        TK.say('truce'), TK.act('truce', 3.6, (W, u) => { const k = u % 1.4; W.pose = k < 0.8 ? 'panic' : 'stretch'; W.face = u > 2.2 ? 'happy' : 'worried'; }));
+    }
+    // (making up: they come to the front of him, necks up; he comes down to them, a crouch, a stroke, hearts)
+    let heart = 0.4;
+    const stroke = { name: 'stroke', t: 0, run(Lf, dt) { this.t += dt; const W = Lf.want; W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; W.low = 0.5; watch(W, this.t, Lf, dt); if (this.t > heart) { heart += 0.6; V.heart(); } return this.t >= 4.8; } };
+    L.push(() => { V.makeUp(self); return null; }, react('friends'), TK.say('friends'),
+      wait(() => V.ready() || V.close() < 1.6, 5, (W, u, Lf, dt) => { W.pose = 'turn'; W.face = 'happy'; watch(W, u, Lf, dt); }),
+      ...(B ? [hop(false)] : []),
+      TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; }),
+      wait(() => V.ready() || V.close() < 1.15, 6, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); }),
+      react('stroke'), TK.say('cuddle'), stroke, TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }),
+      () => TK.path(V.hatLand[0] + V.hatFrom[0] * 0.45, V.hatLand[1] + V.hatFrom[1] * 0.45, 'hurry', 14),
+      () => TK.face(Math.atan2(V.hatLand[0] - self.pos.x, V.hatLand[1] - self.pos.z)),
+      TK.act('pick', 1.6, (W, u, Lf) => { W.pose = 'pet'; W.face = 'neutral'; W.look = [0, -0.5]; if (u > 0.45) Lf.hatHome(Math.min(1, (u - 0.45) / 0.9)); }),
+      () => { self.hatOn(); return null; },
+      TK.face('camera'), TK.act('wave', 1.8, STAND.wave));
+    L.push(V.noGate ? TK.path(V.out[0], V.out[1], 'walk', 20) : TK.walk([V.gin, V.out]), gate(false));
+    L.push(() => { V.done(true); return null; });
+    const seq = TK.seq('pen', L), run = seq.run.bind(seq);
+    seq.run = (Lf, dt) => { const r = seq.aborted || run(Lf, dt); if (r) { self.lift = 0; if (self.hat) self.hatOn(); } return r; };      // (never left up there, nor without his hat)
+    seq.visit = V; seq.job = { kind: 'geese' };
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    return true;
+  }
   // ---- fishing (release 5; main.js startFishing, fishing.js): he hurries to F.start (outside the dock's gate while its
   // field is wild meadow, else the end of the dock on the bank), through the gate (F.gate: opened as he goes in, shut
   // behind him on his way out) and out along the dock (F.inPts: as into a pen, the water either side), turns to the water,
@@ -857,6 +939,7 @@ export class FarmLife {
     f.want = A;
     f.root.rotation.y = this.heading;
     if (this.o.groundY) this.pos.y = this.o.groundY(this.pos.x, this.pos.z);
+    if (this.lift) this.pos.y += this.lift;            // (up on something: the bench, playing chase with the geese)
     this.hatStep(dt);
     f.update(dt);
     if (this.pen) this.pen.at(this.pos, W.props.pail ? this.pailAt() : null);

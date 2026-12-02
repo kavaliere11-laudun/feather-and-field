@@ -624,7 +624,7 @@ function solid(name) {
 }
 
 // ------------------------------------------------------------------ the village
-let V = null, PEN = null, PEN0 = null, COOPS = null;     // the village plan, and the inside of a pen (from the single farm: yard, obstacles, nest, feeder)
+let V = null, PEN = null, PEN0 = null, COOPS = null, BENCHES = [];      // (BENCHES: the village's benches, to hop up on playing chase with the geese)     // the village plan, and the inside of a pen (from the single farm: yard, obstacles, nest, feeder)
 const plots = [];
 const allBirds = [];
 const grassTiles = [];
@@ -678,6 +678,7 @@ async function start() {
     V.paths = V.paths.filter(l => l.length > 3);
     VILLAGE_VEG = V.props.filter(p => p.model === 'veg_patch').map(p => [p.pos[0], p.pos[2]]);      // (where the vegetable garden goes first)
     V.props = V.props.filter(p => p.model !== 'wheat_field' && p.model !== 'veg_patch');      // (the village's wheat field and vegetable patch: the farm has its own, on its land)
+    BENCHES = V.props.filter(p => p.model === 'bench');
     fillPlotGaps();
     edgeTufts();
     const near = (x, z) => V.paths.some(l => { for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], dx = b[0] - a[0], dz = b[2] - a[2], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / L)); if (Math.hypot(x - a[0] - dx * t, z - a[2] - dz * t) < V.pathHalf + 0.6) return true; } return false; });
@@ -6782,10 +6783,25 @@ function geeseVisit() {
   else if (!r.happy && geeseFlock) for (const g of geeseFlock.geese) spawnHeart(new THREE.Vector3(g.pos.x, 0.5, g.pos.z));
   return r;
 }
+// playing chase with the geese from the farmer's card (2 Dec 2026): friends only, by day; their cuddle counted if it's due
+function geesePlay() {
+  const T = game.geeseTrust(); if (!T || T.level < 3) return geeseVisit();
+  gameUI.close();
+  if (farmerAsleep()) { hint(game.t('fj_night_cuddle', { farmer: farmerName() })); return null; }
+  const busyNow = !!farmerJob() || JOBQ.length > 0;
+  if (busyNow || !farmLife || farmLife.home || farmLife.running) { hint(game.t('up_busy', { farmer: farmerName() })); return null; }
+  const r = game.visitGeese();
+  if (!startGeeseVisit(3, true)) { hint(game.t('up_busy', { farmer: farmerName() })); return r; }
+  hint(game.t('fj_geese_play_h', { farmer: farmerName() }) + (r && r.xp ? ' +' + r.xp + ' XP' : ''));
+  if (r && r.xp) { gameUI.refresh(); gameUI.bumpCoins(); }
+  if (r && r.done) jobsDone(r.done);
+  if (geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.4 : 4.0)); }
+  return r;
+}
 // the friends' geese are braver guards (quicker after Rusty: nightvisit.js alarm, geese.js watchFor)
 function braveGuards() { if (geeseFlock && GAME_MODE && game.data) { const T = game.geeseTrust(); geeseFlock.brave = !!(T && T.level === 3); } }
 // the farmer's way in: by the gate on their side of the pond (or, the pond's fields bought, straight over to them)
-function startGeeseVisit(stage) {
+function startGeeseVisit(stage, play = false) {
   const F = geeseFlock;
   if (!farmLife || farmLife.home || farmLife.running || farmerAsleep() || !F || !F.geese.length || F.guarding || GVISIT) return false;
   const G = F.geese[0], reg = F.regionAt(G.pos.x, G.pos.z);
@@ -6810,9 +6826,38 @@ function startGeeseVisit(stage) {
     corn: () => cornLanded(V.cornAt) ? V.cornAt : null,
     heart() { const a = G.pos, b = farmLife.pos; spawnHeart(new THREE.Vector3(a.x * 0.6 + b.x * 0.4, 0.78, a.z * 0.6 + b.z * 0.4)); },
     done() { if (F.visitV === V) F.endVisit(); if (gate) gate.want = 0; if (GVISIT === V) GVISIT = null; } });
-  if (!farmLife.visitGeese(V)) return false;
+  if (play) {      // (playing chase, 2 Dec 2026: farmlife.js playGeese; the bench nearest them on their side to hop up on, his hat's landing, up or not)
+    V.bench = pondBench(G, F, sp); V.up = () => (farmLife.lift || 0) > 0.2; V.ashore = () => F.geese.every(g => g.wet < 0.3);
+    V.hatSpot = (Lf, a, r) => {
+      const h = a === undefined ? Lf.heading + Math.PI : a, R = r || 1.2;
+      for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.4, -1.4]) { const q = [Lf.pos.x + Math.sin(h + da) * R, Lf.pos.z + Math.cos(h + da) * R]; if (nav.freeAt(q[0], q[1]) && F.pondAt(q[0], q[1])[0] >= 0.4) { if (a === undefined) { V.hatLand = q; const l = Math.hypot(Lf.pos.x - q[0], Lf.pos.z - q[1]) || 1; V.hatFrom = [(Lf.pos.x - q[0]) / l, (Lf.pos.z - q[1]) / l]; } return q; } }
+      if (a === undefined) { V.hatLand = [Lf.pos.x, Lf.pos.z]; V.hatFrom = [Math.sin(Lf.heading), Math.cos(Lf.heading)]; }
+      return [Lf.pos.x, Lf.pos.z];
+    };
+    V.makeUp = Lf => {      // (they come to the front of him, on the bench or where he stands)
+      const B = V.bench, g = G.pos;
+      if (B) { const q = [B.front[0] + Math.sin(B.out) * 0.95, B.front[1] + Math.cos(B.out) * 0.95]; V.front = nav.freeAt(q[0], q[1]) && F.pondAt(q[0], q[1])[0] >= 0.3 ? q : [B.front[0] + Math.sin(B.out) * 0.6, B.front[1] + Math.cos(B.out) * 0.6]; }
+      else { const l = Math.hypot(g.x - Lf.pos.x, g.z - Lf.pos.z) || 1; V.front = [Lf.pos.x + (g.x - Lf.pos.x) / l * 0.95, Lf.pos.z + (g.z - Lf.pos.z) / l * 0.95]; }
+      V.settled = false;
+    };
+    if (!farmLife.playGeese(V)) return false;
+  } else if (!farmLife.visitGeese(V)) return false;
   GVISIT = V; wake(1500);
   return true;
+}
+// the bench to hop up on, playing chase with the geese: the nearest on their side of the water, a few metres from them,
+// reachable from where he meets them; { front (where he stands before the hop), seat (its middle), out (the way it faces),
+// y (the seat's top) } (2 Dec 2026)
+function pondBench(G, F, sp) {
+  const nav = navGrid(); let best = null;
+  for (const p of BENCHES) {
+    const a = p.deg * DEG, out = [Math.sin(a), Math.cos(a)], seat = [p.pos[0] - out[0] * 0.02, p.pos[2] - out[1] * 0.02];
+    const d = Math.hypot(seat[0] - G.pos.x, seat[1] - G.pos.z); if (d > 14 || F.regionAt(seat[0], seat[1]) !== F.regionAt(G.pos.x, G.pos.z)) continue;
+    let front = null; for (const k of [0.62, 0.72, 0.85]) { const q = [seat[0] + out[0] * k, seat[1] + out[1] * k]; if (nav.freeAt(q[0], q[1]) && F.pondAt(q[0], q[1])[0] >= 0.25) { front = q; break; } }
+    if (!front || !nav.find(sp.meet[0], sp.meet[1], front[0], front[1], true)) continue;
+    if (!best || d < best.d) best = { d, front, seat, out: Math.atan2(out[0], out[1]), y: 0.444 * (p.s || 1) };
+  }
+  return best;
 }
 // (the pond's field bought: no fence, no gate; the farmer comes over the grass to them, from the farm's side)
 function openSpots(G) {
@@ -9595,7 +9640,8 @@ function farmerCard() {
     geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy } : null, geeseLv: ANIMALS.geese.level,
     cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(),
     dogPlay: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running || !D) { hint(game.t('up_busy', { farmer: farmerName() })); return; } if (dogFetch(farmLife, true)) { const p = D.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0)); } else hint(game.t('up_busy', { farmer: farmerName() })); },
-    geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } } };
+    geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } },
+    geesePlay: () => geesePlay() };
   gameUI.farmerCard({ jobs, wear: async id => { if (!game.wearOutfit(id)) return; await dressFarmer(); gameUI.close(); hint(game.t('out_worn', { farmer: game.farmerName(), name: game.outfitName(id) })); showOffOutfit(false); },
     buyOutfit: id => buyOutfit(id) });
 }

@@ -98,6 +98,19 @@ await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="
 const gv = await p.evaluate(() => !!window.__farm.geeseTrust.V());
 ok('Visit: the farmer off to the geese', gv, gv);
 await run(30);
+// friends with the geese: a game of chase (2 Dec 2026, her "Chase turned round")
+for (let i = 0; i < 40; i++) { const busy = await p.evaluate(() => { const L = window.__farm.farmLife(); return !L || L.home || !!(L.task && /^(pen|dogplay|pat)/.test(L.task.name)) || !!window.__farm.geeseTrust.V(); }); if (!busy) break; await run(1); }
+await p.evaluate(() => { const g = window.__farm.game(); g.data.animals.geese.trust = 30; g.save(); });
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('friends with the geese: "Play with the geese", a game of chase, Play', (fr ? /Jouer avec les oies/ : /Play with the geese/).test(tile(c, 'geese').name) && (fr ? /partie de chat/ : /game of chase/).test(tile(c, 'geese').line) && (fr ? /Jouer/ : /Play/).test(tile(c, 'geese').btn), tile(c, 'geese'));
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="geese"] button').click()); await run(0.3);
+const gp = await p.evaluate(() => { const V = window.__farm.geeseTrust.V(), L = window.__farm.farmLife(); return { V: !!V, bench: !!(V && V.bench), play: !!(V && V.up), hint: document.getElementById('hint').textContent }; });
+ok('Play: off he goes to play chase with them, said', gp.V && gp.play && (fr ? /jouer au chat avec les oies/ : /play chase with the geese/).test(gp.hint), gp);
+const seen = new Set(); let upSeen = false;
+for (let i = 0; i < 120; i++) { const q = await p.evaluate(() => { const V = window.__farm.geeseTrust.V(), L = window.__farm.farmLife(); return { ph: V ? V.phase : null, up: (L.lift || 0) > 0.2 }; }); if (q.ph) seen.add(q.ph); if (q.up) upSeen = true; if (!q.ph && i > 5 && seen.size) break; await run(1); }
+const end = await p.evaluate(() => { const L = window.__farm.farmLife(); return { V: !!window.__farm.geeseTrust.V(), lift: L.lift || 0, hat: !L.hat, task: L.task ? L.task.name : null }; });
+ok('…they run off, turn round and chase him back, then make up with a stroke' + (gp.bench ? '; up on the bench a while' : ''), ['flee', 'turn', 'chaseback', 'friends', 'stroke'].every(k => seen.has(k)) && (!gp.bench || upSeen), { seen: [...seen], upSeen });
+ok('…over: back on the ground, his hat on, the visit done', !end.V && end.lift === 0 && end.hat, end);
 // at night
 await p.evaluate(() => window.__farm.setHour(23)); await run(3);
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();

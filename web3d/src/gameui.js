@@ -2049,8 +2049,8 @@ export class GameUI {
     else {
       const hearts = '♥'.repeat(G.level) + '♡'.repeat(3 - G.level), name = this.t('fj_geese0');
       if (J.night) tile('geese', 'jobs/geese.webp', name, '💤 ' + this.t('fj_night'));
-      else if (G.level === 3 && G.happy) tile('geese', 'jobs/geese.webp', name, '♥ ' + this.t('geese_happy', { when: g.howLong(G.happyFor) }));
-      else tile('geese', 'jobs/geese.webp', name, hearts + ' ' + this.t('geese_lv' + G.level), go(G.level === 3 ? '♥ ' + this.t('fj_hug') : '👋 ' + this.t('fj_visit'), J.geeseGo));
+      else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), '🪿 ' + this.t('fj_geese_l'), go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
+      else tile('geese', 'jobs/geese.webp', name, hearts + ' ' + this.t('geese_lv' + G.level), go('👋 ' + this.t('fj_visit'), J.geeseGo));
     }
     return wrap;
   }

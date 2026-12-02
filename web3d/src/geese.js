@@ -567,6 +567,10 @@ export const ACT = {
   sheepish(g, u) { const A = g.A; A.grazeGoal = 0.25; A.tiltGoal = 0.38; A.lookYawGoal = -0.5; A.wagGoal = 0.35; },
   // woken by the fox: up on her feet, neck stretched tall, honking the alarm over and over, wings lifted
   alarm(g, u) { const A = g.A; A.upGoal = 1; A.honkGoal = u > 0.4 ? 1 : 0.3; A.jawGoal = u > 0.4 && Math.sin(u * 13) > 0 ? 1 : 0.1; A.wingLiftGoal = 0.9; A.tailUpGoal = 0.8; A.wagGoal = 0.3; },
+  // (2 Dec 2026, the farmer playing chase with them) running off from him for fun: neck up, wings half open and beating, a
+  // honk now and then, the tail up and waggling
+  scamper(g, u) { const A = g.A, c = (u + g.seed) % 1.6; A.upGoal = 0.75; A.wingsGoal = 0.55; A.flapGoal = 0.45; A.tailUpGoal = 0.8; A.wagGoal = 0.7;
+    if (c < 0.6) { A.honkGoal = 0.85; A.jawGoal = Math.sin(c * 16) > 0 ? 1 : 0.1; } },
   // charging: neck stretched out low, wings out and beating, bill open, hissing
   charge(g, u) { const A = g.A; A.lowGoal = 0.85; A.wingsGoal = 1; A.cloakGoal = 0.45; A.flapGoal = 0.4; A.jawGoal = 0.8 + 0.2 * Math.sin(u * 9); A.tailUpGoal = 0.6; },
   // super proud (after seeing the fox off): chest out, head held high, bill in the air, wings a little puffed out, the tail
@@ -1417,6 +1421,39 @@ export class GeeseFlock extends PondBirds {
           if (V.phase === 'curious' && !this.looked && this.eat > 3.5) { this.looked = true; to('look'); }
           return false;
         }
+        // ---- playing chase with the farmer (2 Dec 2026, Audrey: "play with the geese (this one needs to be funny)", her
+        // "Chase turned round"): off they run from him, honking, wings flapping, the way that's clear of him; then they turn
+        // round (a great honk, wings flung wide) and come after him, round his feet, or round the bench he's hopped up on
+        case 'flee': {
+          if (this.stage === 'go') { to('run'); this.away = null; this.pick = 0; }
+          if (!this.away || (this.pick -= dt) <= 0 || Math.hypot(this.away[0] - g.pos.x, this.away[1] - g.pos.z) < 0.4) {
+            this.pick = 1.1;
+            const ax = g.pos.x - fx, az = g.pos.z - fz, l = Math.hypot(ax, az) || 1, h0 = Math.atan2(ax / l, az / l);
+            this.away = null;
+            // (on the grass, their side of the water, the way there clear: its middle and its end free; from the bank's edge,
+            // where the walking grid's never free, a straight line test would always fail)
+            for (const r of [2.4, 1.7]) { for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2]) {
+              const h = h0 + da, q = [g.pos.x + Math.sin(h) * r, g.pos.z + Math.cos(h) * r], m = [g.pos.x + Math.sin(h) * r / 2, g.pos.z + Math.cos(h) * r / 2];
+              if (free(q) && free(m) && self.pondAt(q[0], q[1])[0] >= 0.6 && self.pondAt(m[0], m[1])[0] >= 0.3 && self.regionAt(q[0], q[1]) === self.regionAt(g.pos.x, g.pos.z)) { this.away = q; break; }
+            } if (this.away) break; }
+          }
+          if (this.away && d < 4.5) g.moveTo(this.away[0], this.away[1], dt, 'run', true); else g.turnTo(toF + Math.PI, dt, 3);
+          act('scamper'); ACT.scamper(g, g.actT);
+          return false;
+        }
+        case 'turn': {                                     // (round they turn: a great honk, wings flung wide)
+          g.turnTo(toF, dt, 4); act('tada'); ACT.tada(g, this.st);
+          return false;
+        }
+        case 'chaseback': {                                // (after him, a step off him; him up on the bench: round and round below it)
+          const up = V.up && V.up();
+          let t;
+          if (up) { this.ring = (this.ring ?? Math.atan2(g.pos.x - fx, g.pos.z - fz)) + dt * 0.9; t = [fx + Math.sin(this.ring) * 1.0, fz + Math.cos(this.ring) * 1.0]; if (!free(t)) { this.ring += 0.8; t = near(fx, fz, 1.1); } }
+          else { t = near(fx, fz, 1.0); if (!free(t)) t = [g.pos.x, g.pos.z]; }
+          if (Math.hypot(t[0] - g.pos.x, t[1] - g.pos.z) > 0.12 && (up || d > 0.95)) g.moveTo(t[0], t[1], dt, up ? 'hurry' : 'charge', true); else g.turnTo(toF, dt, 3);
+          if (up && Math.sin(this.st * 2.1) > 0.4) { act('honk'); g.turnTo(toF, dt, 4); ACT.honk(g, (this.st * 1.3) % 2.2); } else { act('charge'); ACT.charge(g, this.st); }
+          return false;
+        }
         case 'friends': case 'stroke': {
           const f = V.front;
           if (this.stage === 'go') { if (go(f[0], f[1], 'hurry', 0.12)) to('wait'); else { g.A.wagGoal = 0.6; } return false; }
@@ -1436,7 +1473,7 @@ export class GeeseFlock extends PondBirds {
   visitMate(h, G, V, dt, T, d, toF, act) {
     const Gt = G.task && G.task.name === 'visit' ? G.task : null;
     if (!Gt) return true;
-    if (V.phase === 'charge' && Gt.stage === 'charge') {     // (charging at him too, beside her)
+    if ((V.phase === 'charge' && Gt.stage === 'charge') || V.phase === 'chaseback') {     // (charging at him too, beside her; the chase back on a play, 2 Dec 2026)
       const fx = V.farmer().x, fz = V.farmer().z, l = d || 1, side = ((h.pos.x - G.pos.x) * Math.cos(toF) - (h.pos.z - G.pos.z) * Math.sin(toF)) >= 0 ? 1 : -1;
       let t = [fx - (fx - h.pos.x) / l * 0.8 + Math.cos(toF) * side * 0.5, fz - (fz - h.pos.z) / l * 0.8 - Math.sin(toF) * side * 0.5];
       if (this.nav && !this.nav.freeAt(t[0], t[1])) t = [h.pos.x, h.pos.z];
@@ -1462,7 +1499,7 @@ export class GeeseFlock extends PondBirds {
     if (Gt.stage === 'eat' || a === 'graze') { act('graze'); h.turnTo(G.heading, dt, 2); ACT.graze(h, u + 1.3); return false; }
     h.turnTo(toF, dt, 2.2);
     if (a === 'hiss') { act('hiss'); ACT.hiss(h, u); return false; }
-    if (a === 'honk' || a === 'tada') { act(a); ACT[a](h, u); return false; }
+    if (a === 'honk' || a === 'tada' || a === 'scamper') { act(a); ACT[a](h, u); return false; }
     act('look'); const A = h.A, B = G.A; A.upGoal = B.upGoal; A.squintGoal = B.squintGoal; A.lookPitchGoal = B.lookPitchGoal; A.tiltGoal = -B.tiltGoal; A.wagGoal = B.wagGoal; A.tailUpGoal = B.tailUpGoal;
     return false;
   }

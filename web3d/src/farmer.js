@@ -155,6 +155,8 @@ export const POSES = {
   judge_look: { chest: [0, 30, 0], head: [0, -22, 0], hipL: [0, -10, 0], hipR: [0, -10, 0], kneeL: 14, kneeR: 14, root_z: -0.015, shL: [16, 40, -70], elL: [0, -75, 0], shR: [-16, 40, 70], elR: [0, -75, 0], hand: ['relax', 'relax'] },
   judge_write: { head: [0, 14, 0], chest: [0, 6, 0], shL: [0, -15, -40], elL: [0, -100, 0], wrL: [0, 0, 90], shR: [-8, -35, 30], elR: [0, -90, 0], wrR: [0, 30, 0], hand: ['hold', 'hold'] },
   judge_pin: { chest: [0, 10, 0], head: [0, 4, 0], shR: [-6, -82, 0], elR: -10, wrR: [0, -8, 0], shL: [10, -4, 0], elL: -14, hand: ['relax', 'hold'], hipR: [0, -14, 0], kneeR: 8 },
+  // (3D only) playing chase with the geese (2 Dec 2026): both arms out in front, hands open, leaning in after them
+  grab: { chest: [0, 12, 0], head: [0, -10, 0], shL: [12, -78, 0], elL: -18, shR: [-12, -78, 0], elR: -18, wrL: [0, 10, 0], wrR: [0, 10, 0], hand: ['open', 'open'] },
   clap: { head: [0, -8, 0], chest: [0, -3, 0], shL: [-8, -44, -30], elL: [0, -80, 0], shR: [8, -44, 30], elR: [0, -80, 0], hand: ['open', 'open'] },
   judge_carry: { shL: [0, -15, -40], elL: [0, -100, 0], wrL: [-90, 0, 90], hand: ['hold', 'relax'] },
   // (3D only) a villager's basket over her left forearm, the elbow bent, the hand relaxed (farmer.py's 'basket'; Mrs Potts)
