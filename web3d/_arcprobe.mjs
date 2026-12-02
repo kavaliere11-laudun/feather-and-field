@@ -69,6 +69,7 @@ for (let f = 0; f < 70 * 30; f++) {
   if (!names0 && st.t > 0) names0 = await p.evaluate(() => window.__farm.glInfo(false, true));
   if (shotN < 2 && st.t >= [3, 30][shotN]) { await p.screenshot({ path: `${OUT}/probe_${shotN}.png` }); shotN++; }
   if (st.ph === 'end' && (await p.evaluate(() => window.__farm.gameUI().kind === 'trainres'))) break;
+  if (process.env.STOP && st.t > +process.env.STOP) break;
 }
 fs.writeFileSync(`${OUT}/probe.json`, JSON.stringify(rows));
 const R = rows.filter(r => r.t > 0 && r.k % 3 === 0), med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];

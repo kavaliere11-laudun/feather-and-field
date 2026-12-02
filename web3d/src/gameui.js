@@ -1147,12 +1147,12 @@ export class GameUI {
   coinLabel(price) { return price.toLocaleString(this.g.locale()); }
   // a coin price on a button (23 Nov 2026, Audrey: "Review the CTA they do take a lot of space maybe we need to get rid of
   // the progression bar CTA"): the game's own gold coin and the price, nothing else; short of coins, a quiet button
-  // (29 Nov 2026, Audrey: "The colour of the CTa when I don't have enough money is confusing"; her choice "Grey, says what's
-  // missing": short of coins, the price with a padlock and, under it, how many more are needed)
+  // (29 Nov 2026, Audrey: "The colour of the CTa when I don't have enough money is confusing"; her choice "Grey": short of coins,
+  // a quiet grey button. 2 Dec 2026, of the shop's seasonal coops: "Text out of the CTa plus no need to say how much left to go":
+  // no padlock and no "n more" under it any more, the coin and the price only, on one line, always inside the button)
   coinFill(btn, price) {
     const r = el('span', 'gcoin-r'); r.append(el('span', 'gcoin gcoin-s'), document.createTextNode(this.coinLabel(price)));
     btn.replaceChildren(r); btn.classList.add('gcoinbtn'); this.short(btn, price);
-    if (btn.classList.contains('gshort')) { r.prepend(el('span', 'gshort-lock', '🔒')); btn.append(el('span', 'gshort-n', this.t('coins_more', { n: (price - Math.max(0, this.g.data.coins)).toLocaleString(this.g.locale()) }))); }
     return btn;
   }
   picOf(src, dark) {

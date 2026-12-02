@@ -110,7 +110,8 @@ const payId = k => k === 'trios' ? TRIO_ALL : k === 'shelves' ? SHELVES : k.star
 const payUI = store && store.on ? {
   price: k => store.priceOf(payId(k)),
   buy: (k, done) => { if (store.busy) return; hint(game.t('pay_busy')); store.buy(payId(k)).then(st => { payEnd(); if (st === 'bought') { if (done) done(); gameUI.refresh(); } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); }); },
-  restore: () => payRestore(), reload: () => store.load(), diag: () => store.diag || null,
+  restore: () => payRestore(),
+  glFinish: () => renderer.getContext().finish(),      // (the arcade's smoothness: a frame's whole work, timed in tests) reload: () => store.load(), diag: () => store.diag || null,
 } : null;
 // free coins for a short video, in the app (ads.js, 24 Nov 2026): the coins said and flown to the purse once given
 const ads = GAME_MODE && !params.has('poster') ? new Ads(game, { age, done: n => { if (!gameUI) return; gameUI.refresh(); gameUI.bumpCoins(); hint(game.t('free_done', { n })); gameUI.coinFly(); } }) : null;
@@ -8879,7 +8880,7 @@ function startArcade(id, level = 1, sun = null) {
   if (!sun) { level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1)); while (level > 1 && !game.arcFor(gb, level)) level--; }      // (a level open to her: her ⚡ enough; the Sunday games: her class's level)
   const paid = !sun && game.canTrain(gb);      // (her ⚡ and medal only from her first run of the day; after it, practice)
   holdBird(null); henOff();
-  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { renderer.compile(g, camera, scene); } catch (e) { /* */ } }, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
+  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
     runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) },
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
@@ -12289,9 +12290,10 @@ document.addEventListener('visibilitychange', () => {
 
 window.__separate = (dt) => { for (const p of plots) if (p.birds.length) separate(p.birds, dt); };
 window.__farm = {
-  restore: () => payRestore(),      // (Restore purchases, as Settings does: storetest)
+  restore: () => payRestore(),
+  glFinish: () => renderer.getContext().finish(),      // (the arcade's smoothness: a frame's whole work, timed in tests)      // (Restore purchases, as Settings does: storetest)
   dressFx: () => DRS.p ? { t: +DRS.t.toFixed(2), on: DRS.on, pcs: DRS.pcs.map(P => [P.kind, P.piv.visible, P.kind === 'lights' && P.mesh ? P.mesh.geometry.drawRange.count : 0]), sparks: DRS.sparks.length } : { sparks: DRS.sparks.length },      // (the dress put on: 1 Dec 2026)
-  glInfo: (reset, names) => { if (reset) { renderer.info.autoReset = false; renderer.info.reset(); return null; } if (names) return renderer.info.programs.map(p => p.name + ' ' + p.cacheKey.length); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: renderer.info.programs.length }; },      // (the arcade's smoothness, 1 Dec 2026: draw calls and the like)
+  glInfo: (reset, names) => { if (reset) { renderer.info.autoReset = false; renderer.info.reset(); return null; } if (names) return renderer.info.programs.map(p => p.name + ' ' + p.cacheKey.length + ' ' + p.cacheKey.replace(/\s+/g, ' ').slice(0, 220)); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: renderer.info.programs.length }; },      // (the arcade's smoothness, 1 Dec 2026: draw calls and the like)
   decorModel: id => decorModel(id),      // (decorpics.mjs: a decoration the test village hasn't, made for its picture)
   // (the card audit: the label's longest words, and the label placed as the game places it, over a spot on the screen)
   labelWords: () => { const lots = [{ name: 'Marguerite' }, { name: 'Clementine' }, { name: 'Bartholomew' }, { name: 'Wilhelmina' }];
