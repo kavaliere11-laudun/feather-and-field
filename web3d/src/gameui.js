@@ -2646,7 +2646,8 @@ export class GameUI {
     });
     b.append(fresh);
     b = group(sec.about, 'gset-info', 'ℹ️', '');
-    if (this.o.version) b.append(el('p', 'gnote gver', this.t('settings_version', { v: this.o.version })));
+    if (this.o.version) { const v = el('p', 'gnote gver', this.t('settings_version', { v: this.o.version })); let taps = 0, at = 0;      // (three quick taps on it: the smoothness readout, to check the frame rate on a phone: 2 Dec 2026)
+      v.addEventListener('click', () => { const t = performance.now(); taps = t - at < 600 ? taps + 1 : 1; at = t; if (taps >= 3 && this.o.fps) { taps = 0; this.o.fps(); } }); b.append(v); }
     if (this.o.picDiag) { const pd = el('p', 'gnote gsound-diag gpic-diag', this.o.picDiag()); b.append(pd); }      // (how sharp the picture is drawn just now, and how smoothly: for telling Claude, 13 Nov 2026)
     const links = el('p', 'gnote glinks'); links.append(this.privacyLink(), document.createTextNode(' · '), this.licencesLink());
     b.prepend(links); b.append(this.credits());

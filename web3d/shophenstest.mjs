@@ -8,7 +8,7 @@
 // Chickens tab. The shop rethought (23 Nov 2026, Audrey: "Everything is a bit bulky in this popup can you rethink it for
 // better navigation. Also we need to add the coops"): sideways, the shelves down the left (all in sight, the coins at their
 // top) and the things beside them as tiles, three a row; a tile's words only when its picture is tapped. A Coops shelf:
-// the season's buildings only (all nine, her breed's first; its coins with the game's gold coin and Apple's price side by
+// the season's buildings only (all of them, thirteen since 1 Dec 2026, her breed's first; its coins with the game's gold coin and Apple's price side by
 // side, quiet when short of coins; the breeds to come locked); a building's picture: its own page, the building in 3D turned
 // by a finger (never by itself), its words, its buttons; back; bought there: theirs and moved into, the shop closed. No page
 // errors. Pictures in OUT.
@@ -104,7 +104,7 @@ const sd = await p.evaluate(() => { const S = document.querySelector('.gsheet:no
 ok('no Seasons shelf: the Christmas dress on the Decorations shelf, after the decorations; the coops\' shelf "Seasonal coops"', !sd.tabs.includes('seasons') && sd.dress > sd.lastDecor && sd.lastDecor >= 0 && (fr ? /Poulaillers de saison/ : /Seasonal coops/).test(sd.coops), sd);
 await openTab('coops');
 const ban = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), b = S.querySelector('.gcoops-ban'); return { t: b ? b.innerText : '', ribbons: [...S.querySelectorAll('.gshopcoop .gcoop-ribbon')].map(r => r.textContent) }; });
-ok('…its banner: the winter collection, what seasonal coops are, until when; each building\'s picture says "❄️ Winter"', (fr ? /collection d’hiver/ : /winter collection/).test(ban.t) && /📅/.test(ban.t)      /* (the banner one slim line since 27 Nov 2026) */ && ban.ribbons.length === 9 && ban.ribbons.every(r => (fr ? /Hiver/ : /Winter/).test(r)), ban);
+ok('…its banner: the winter collection, what seasonal coops are, until when; each building\'s picture says "❄️ Winter"', (fr ? /collection d’hiver/ : /winter collection/).test(ban.t) && /📅/.test(ban.t)      /* (the banner one slim line since 27 Nov 2026) */ && ban.ribbons.length === 13 && ban.ribbons.every(r => (fr ? /Hiver/ : /Winter/).test(r)), ban);
 await shot('3c_seasonal');
 // every thing with its 3D page (23 Nov 2026, Audrey: "Offer it for all items ... For the chickens if you can try to make them
 // alive in the 360 preview, moves needs to be subtle and natural please. We should have the same preview in big when you click
@@ -150,11 +150,11 @@ const cp = await p.evaluate(() => { const g = window.__farm.game(), S = document
   const tiles = [...S.querySelectorAll('.gshopcoop')].map(c => ({ key: c.dataset.coop, img: !!c.querySelector('.gpic img'), badge: (c.querySelector('.gpic .gprev-badge') || {}).textContent || '', lock: (c.querySelector('.glock-lv') || {}).textContent || '', btns: [...c.querySelectorAll('button.gbtn')].map(b => ({ go: b.dataset.themego, t: b.textContent, coin: !!b.querySelector('.gcoin'), off: b.disabled, quiet: b.classList.contains('gshort') })) }));
   return { tiles, season: g.themesFor(rir)[0].season, ups: S.querySelectorAll('[data-up]').length, tab: (S.querySelector('.gchip[data-tab="coops"]') || {}).textContent || '', bar: [...S.querySelectorAll('.gshop-main .gbtn')].some(b => /\//.test(b.textContent)) }; });
 const mine = cp.tiles[0] || {}, others = cp.tiles.slice(1);
-ok('a Coops shelf (❄️ in winter): only the season\'s buildings, all nine, her own breed\'s first; no next looks there', /🏠|❄️/.test(cp.tab) && cp.tiles.length === 9 && mine.key === 'winter_rir' && cp.tiles.every(t => t.img && /^winter_/.test(t.key)) && cp.ups === 0, cp.tiles.map(t => t.key));
-if (cp.season) ok('…hers: its price with the game\'s gold coin and Apple\'s price side by side; not enough coins: quiet, a padlock, its price and how many more (29 Nov 2026)', mine.btns.length === 2 && mine.btns[0].go === 'buy' && mine.btns[0].coin && /^🔒15\D?000/.test(mine.btns[0].t) && (fr ? /encore/ : /more/).test(mine.btns[0].t) && mine.btns[0].off && mine.btns[0].quiet && mine.btns[1].go === 'pay' && mine.btns[1].t === '£0.99' && !cp.bar, mine);
+ok('a Coops shelf (❄️ in winter): only the season\'s buildings, all thirteen, her own breed\'s first; no next looks there', /🏠|❄️/.test(cp.tab) && cp.tiles.length === 13 && mine.key === 'winter_rir' && cp.tiles.every(t => t.img && /^winter_/.test(t.key)) && cp.ups === 0, cp.tiles.map(t => t.key));
+if (cp.season) ok('…hers: its price with the game\'s gold coin and Apple\'s price side by side; not enough coins: quiet, the coin and its price only, no padlock, no "n more" (2 Dec 2026)', mine.btns.length === 2 && mine.btns[0].go === 'buy' && mine.btns[0].coin && /^15\D?000$/.test(mine.btns[0].t) && mine.btns[0].off && mine.btns[0].quiet && mine.btns[1].go === 'pay' && mine.btns[1].t === '£0.99' && !cp.bar, mine);
 else ok('…out of season: when it\'s back, no button', mine.btns.length === 0 && /📅/.test(mine.lock), mine);
 ok('each says its 360° view is there: "360° view" on its picture', cp.tiles.every(t => /360°/.test(t.badge) && (fr ? /Vue/ : /view/).test(t.badge)), cp.tiles.map(t => t.badge));
-ok('…the breeds still to come: in colour, "🔒" and why, no button', others.length === 8 && others.every(t => /🔒/.test(t.lock) && !t.btns.length), others.map(t => [t.key, t.lock]));
+ok('…the breeds still to come: in colour, "🔒" and why, no button', others.length === 12 && others.every(t => /🔒/.test(t.lock) && !t.btns.length), others.map(t => [t.key, t.lock]));
 await shot('5_coops');
 // its own page: the building in 3D, turned round by a finger; its words; its buttons
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gshopcoop[data-coop="winter_rir"] .gcard-t').click());      // (the whole tile opens it, its name too)
@@ -175,7 +175,7 @@ await p.evaluate(() => window.__farm.gameUI().preview.turn(400)); await shot('7_
 // back to the shelf: the 3D let go
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gshop-back').click()); await p.waitForTimeout(400);
 const bk = await p.evaluate(() => ({ pv: !!window.__farm.gameUI().preview, tiles: document.querySelectorAll('.gsheet:not([hidden]) .gshopcoop').length, cv: document.querySelectorAll('canvas.gprev-cv').length }));
-ok('‹ Coops: back to the shelf, its 3D let go', !bk.pv && bk.tiles === 9 && bk.cv === 0, bk);
+ok('‹ Coops: back to the shelf, its 3D let go', !bk.pv && bk.tiles === 13 && bk.cv === 0, bk);
 // bought from its page with coins: theirs, they move in there and then, the shop closed
 if (cp.season) {
   await p.evaluate(() => { const g = window.__farm.game(); g.data.coins = 20000; g.save(); }); await openTab('coops');

@@ -51,7 +51,7 @@ let sh = await sheet();
 ok('the shop: a Seasons shelf with the Christmas dress, 1,500 coins; not enough coins: its price alone, the button off', sh && sh.kind === 'shop' && (fr ? /Saisons/ : /Seasons/).test(sh.text) && (fr ? /Parure de Noël/ : /Christmas dress/).test(sh.dress) && /1\D?500/.test(sh.dress) && sh.dis === true && /^1\D?500$/.test(sh.btn), sh);      // (23 Nov 2026: a coin button short of coins, its price alone, quiet)
 await p.evaluate(() => { const g = window.__farm.game(); g.data.coins = 5000; g.save(); window.__farm.shopSheet('seasons'); }); await run(0.2);
 sh = await sheet();
-ok('coins enough: Buy · 1,500', sh && sh.dis === false && (fr ? /Acheter/ : /Buy/).test(sh.btn), sh);
+ok('coins enough: the coin and 1,500, the button on', sh && sh.dis === false && /^1\D?500$/.test(sh.btn), sh);
 let s0 = await state();
 await p.tap('.gdress .gbtn'); await run(0.3);
 let s = await state(), hintT = await p.evaluate(() => document.getElementById('hint').textContent);

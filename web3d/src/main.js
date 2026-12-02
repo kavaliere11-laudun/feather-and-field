@@ -458,7 +458,9 @@ window.addEventListener('orientationchange', () => { resize(); setTimeout(resize
 if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
 // how much fur and fluff to draw: from how big birds are on screen, and the quality level
-function furDetail() { setFurDetail(renderer.getPixelRatio() * (canvas.clientHeight || window.innerHeight) / (2 * view.size), QUALITY[q].fur); }
+// (2 Dec 2026, Audrey: "Arcade race level 3 the frame rate is a not smooth": in the arcade, her feathers as fine as ever but half the
+// layers: seen side on that close they were the heaviest thing to draw, every layer over the last)
+function furDetail() { setFurDetail(renderer.getPixelRatio() * (canvas.clientHeight || window.innerHeight) / (2 * view.size), SHOWDAY && SHOWDAY.arcade ? Math.min(0.5, QUALITY[q].fur) : QUALITY[q].fur); }
 
 // ------------------------------------------------------------------ colours: a touch richer, like the Unity farm's grading
 const SAT = 1.15;
@@ -657,7 +659,7 @@ async function start() {
     retireOldCache();
     loading.querySelector('.msg').textContent = game.t('loading');
     turnSideways();
-    gameUI = new GameUI(game, { version: VERSION, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
+    gameUI = new GameUI(game, { version: VERSION, fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
     // (a new farm: grandma's story, then who's farming, while the farm loads; automated checks skip the story unless ?story)
     if (!game.data) welcome = (!navigator.webdriver || params.has('story') ? gameUI.story() : Promise.resolve()).then(() => gameUI.welcome());
   }
@@ -8968,7 +8970,7 @@ function endShowDay() {
   if (!SHOWDAY) return;
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   if (farmLife) farmLife.group.visible = true;
-  SHOWDAY.dispose(); SHOWDAY = null; gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
+  SHOWDAY.dispose(); SHOWDAY = null; furDetail(); gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
   view.target.y = 0;      // (the arcade run's view was raised a little)
   woodsAside(null); document.body.classList.remove('showday');
   if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; }      // (back to the farm, where the view was, turned as it was)
@@ -12276,7 +12278,7 @@ function showReadout() {
   const info = renderer.info.render;
   readout.textContent = details
     ? `${fps} fps · quality ${q + 1} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× · ${Math.round(info.triangles / 1000)}k triangles · ${info.calls} draws · version ${VERSION}`
-    : `${word} · ${fps} fps`;
+    : GAME_MODE ? `${fps} fps` : `${word} · ${fps} fps`;      // (in the game: the number alone, in any language; red when slow)
   readout.classList.toggle('slow', fps < 18);
 }
 
