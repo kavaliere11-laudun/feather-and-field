@@ -30,7 +30,7 @@ import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded
 import { FarmLife } from './farmlife.js';
 import { Corn } from './penvisit.js';
 import { DecorLife, Butterflies, balloonSway, GreenTomatoes } from './decorlife.js';
-import { checkFarm, GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
+import { checkFarm, FARM_JOBS, GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
 import { GameUI } from './gameui.js';
 import { Account } from './account.js';
 import { Notes } from './notify.js';
@@ -2955,6 +2955,8 @@ function dogFetch(L, now) {
     const x = d.pos.x + Math.sin(cam + t) * 1.3, z = d.pos.z + Math.cos(cam + t) * 1.3;
     if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2))) { at = [x, z]; break; }
   }
+  // (2 Dec 2026: him in his kennel or tucked by it, no clear line out of it: a free spot a little further off, he comes out to it)
+  if (!at && nav) for (const r of [1.8, 2.4, 3.0]) { for (const t of [1.25, -1.25, 0.6, -0.6, 0, 1.9, -1.9, Math.PI]) { const x = d.pos.x + Math.sin(cam + t) * r, z = d.pos.z + Math.cos(cam + t) * r; if (nav.freeAt(x, z)) { at = [x, z]; break; } } if (at) break; }
   if (!at) return null;
   const st = { over: false, given: false };
   const throwTo = Lf => {      // (out over clear grass, about 3 m: the way he's facing first, then round)
@@ -5456,23 +5458,29 @@ function duckVisitOk(b) {
 // in and crouches, one hen comes into his arms and the others hurry over and gather round his feet (gatherRound), a
 // heart over each of them while he hugs (penSpec heart). He can't come (busy, in bed, no way in): hearts over them all
 const CUDDLE_ALL = [];      // (kept empty: the tests' cuddleQueue)
-function cuddleAll(coopId) {
-  if (DAY.hour >= 21.8 || DAY.hour < 6.3) { hint(game.t('cuddle_night', { farmer: farmerName() })); return 0; }      // (by day with the farmer indoors a moment: hearts where they are)
-  const due = game.birdsIn(coopId).filter(b => !(game.happyLeft(b) > 0));
+function cuddleAll(coopId) { return cuddleCoops([coopId], false); }
+// (2 Dec 2026, Audrey: "add a cuddle all after a certain number of chickens… Click on the farmer and select go to cuddle them
+// all"; her "from 5 coops"): every coop at once from the farmer's card: each bird not cuddled lately counted, the farmer's
+// group hug at the coop with birds due nearest the middle of the view, hearts over all the others where they are
+function cuddleCoops(ids, all) {
+  if (DAY.hour >= 21.8 || DAY.hour < 6.3) { hint(game.t(all ? 'fj_night_cuddle' : 'cuddle_night', { farmer: farmerName() })); return 0; }      // (by day with the farmer indoors a moment: hearts where they are)
+  const per = ids.map(id => [id, game.birdsIn(id).filter(b => !(game.happyLeft(b) > 0))]).filter(x => x[1].length), due = per.flatMap(x => x[1]);
   gameUI.close();
-  if (!due.length) { hint(game.t('cuddle_all_none')); return 0; }
+  if (!due.length) { hint(game.t(all ? 'fj_cuddle_none_h' : 'cuddle_all_none')); return 0; }
   const busyNow = !!farmerJob() || JOBQ.length > 0, done = []; let xp = 0, ups = [];
   for (const gb of due) { const r = game.cuddle(gb.id); if (!r || r.happy) continue; xp += r.xp || 0; if (r.up) ups.push([gb, r]); if (r.done) done.push(...[].concat(r.done)); }
-  const plot = gamePlots().find(q => q.gc && q.gc.id === coopId), birds = due.map(gb => birdOf(gb.id)).filter(Boolean);
-  let went = false;
-  if (plot && !busyNow && farmLife && !farmLife.home && !farmLife.running) {
+  const t = view.target, plotOf = id => gamePlots().find(q => q.gc && q.gc.id === id);
+  const order = per.map(x => [plotOf(x[0]), x[1]]).filter(x => x[0]).sort((a, b) => Math.hypot(a[0].centre.x - t.x, a[0].centre.z - t.z) - Math.hypot(b[0].centre.x - t.x, b[0].centre.z - t.z));
+  let went = false, wentId = null;
+  if (order.length && !busyNow && farmLife && !farmLife.home && !farmLife.running) {
+    const [plot, list] = order[0], birds = list.map(gb => birdOf(gb.id)).filter(Boolean);
     const first = birds.find(b => b.isGoose ? duckVisitOk(b) : !b.train && !b.busy() && !b.nightNow(0.3)) || birds.find(b => b.isGoose ? duckVisitOk(b) : !b.busy() && !b.nightNow(0.3));
     const P = first ? penSpec(plot) : null;
-    if (P) { plot.hugAll = true; went = farmLife.visitPen(P, 'cuddle', first); if (!went) plot.hugAll = false; }
+    if (P) { plot.hugAll = true; went = farmLife.visitPen(P, 'cuddle', first); if (!went) plot.hugAll = false; else wentId = plot.gc.id; }
   }
-  if (!went) for (const b of birds) { if (b.isGoose && b.pen) b.pen.cuddled(b); heartsOver(b); }
+  for (const [plot, list] of order) if (plot.gc.id !== wentId) for (const gb of list) { const b = birdOf(gb.id); if (!b) continue; if (b.isGoose && b.pen) b.pen.cuddled(b); heartsOver(b); }
   const upT = ups.length ? ' · ' + game.t('trust_up' + ups[0][1].up, { name: ups[0][0].name, farmer: farmerName(), xp: ups[0][1].xp }) : '';
-  hint(game.t(went ? 'cuddle_all_go' : 'cuddle_all_done', { farmer: farmerName(), xp }) + upT); wake(1500);
+  hint((all ? game.t(went ? 'fj_cuddle_went' : 'fj_cuddle_done', { farmer: farmerName(), xp, n: due.length }) : game.t(went ? 'cuddle_all_go' : 'cuddle_all_done', { farmer: farmerName(), xp })) + upT); wake(1500);
   if (xp) { gameUI.refresh(); gameUI.bumpCoins(); }
   if (done.length) jobsDone(done);
   return due.length;
@@ -9580,7 +9588,15 @@ function showOffOutfit(bought) {
 // tapping the farmer: his outfits (Wear: on him, shown off; one not bought: bought there)
 function farmerCard() {
   holdBird(null); henOff();
-  gameUI.farmerCard({ wear: async id => { if (!game.wearOutfit(id)) return; await dressFarmer(); gameUI.close(); hint(game.t('out_worn', { farmer: game.farmerName(), name: game.outfitName(id) })); showOffOutfit(false); },
+  // (2 Dec 2026, Audrey's farmer card: "Jobs first, wardrobe tab"): what he can do for the whole farm, and with Biscuit and the geese
+  const night = farmerAsleep() || DAY.hour >= 21.8 || DAY.hour < 6.3, D = farmDog, T = game.geeseTrust ? game.geeseTrust() : null;
+  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(),
+    dog: game.animalOwned('dog') && D ? { name: dogName, asleep: !!(D.asleep || D.bedtime) } : null, dogLv: ANIMALS.dog.level,
+    geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy } : null, geeseLv: ANIMALS.geese.level,
+    cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(),
+    dogPlay: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running || !D) { hint(game.t('up_busy', { farmer: farmerName() })); return; } if (dogFetch(farmLife, true)) { const p = D.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0)); } else hint(game.t('up_busy', { farmer: farmerName() })); },
+    geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } } };
+  gameUI.farmerCard({ jobs, wear: async id => { if (!game.wearOutfit(id)) return; await dressFarmer(); gameUI.close(); hint(game.t('out_worn', { farmer: game.farmerName(), name: game.outfitName(id) })); showOffOutfit(false); },
     buyOutfit: id => buyOutfit(id) });
 }
 async function wearOutfit(id) {
@@ -11558,6 +11574,24 @@ function fillFeeder(plot) {
   hint(game.t(q.scraps ? 'filled_scraps' : q.cost ? 'filled' : 'filled_g', { c: q.cost }));
   return q;
 }
+// every feeder at once from the farmer's card (2 Dec 2026, Audrey: "select go to cuddle them all or feed them all"; from 5
+// coops): the farmer takes the feed to the one nearest the middle of the view (as a feeder's own Fill), the others filled
+// there and then; the wheat field's grain first, then coins, coop by coop as one by one would (game.js fillFeeder)
+function fillAll() {
+  const t = view.target, list = gamePlots().filter(p => { const q = game.fillQuote(p.gc); return game.birdsIn(p.gc.id).length && !q.full; })
+    .sort((a, b) => Math.hypot(a.centre.x - t.x, a.centre.z - t.z) - Math.hypot(b.centre.x - t.x, b.centre.z - t.z));
+  gameUI.close();
+  if (!list.length) { hint(game.t('fj_feed_none_h')); return null; }
+  let cost = 0, n = 0;
+  const q0 = fillFeeder(list[0]); if (q0) { n++; cost += q0.cost || 0; }
+  for (const plot of list.slice(1)) {
+    const q = game.fillFeeder(plot.gc.id); if (!q || q.full || q.broke) continue;
+    n++; cost += q.cost || 0; setFeed(plot, q.level); if (q.done) jobsDone(q.done);
+  }
+  bubbleText(Date.now()); gameUI.refresh(); gameUI.bumpCoins();
+  if (n > 1) hint(game.t(cost ? 'fj_feed_done' : 'fj_feed_done_g', { farmer: farmerName(), n, c: cost }));      // (one: the feeder's own word, said already)
+  return { n, cost };
+}
 let focus = null;
 function focusOn(x, z, size) { focus = { fx: view.target.x, fz: view.target.z, tx: x, tz: z, s0: view.size, s1: size, t: 0 }; wake(1000); }
 function tickFocus(dt) {
@@ -12309,7 +12343,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

@@ -1,0 +1,107 @@
+// (2 Dec 2026, Audrey: "add a cuddle all after a certain number of chickens or a certain level. Click on the farmer and select go
+// to cuddle them all or feed them all… clicking on the farmer should offer to go and play with the dog or the geese"; her
+// choices "Jobs first, wardrobe tab" and "from 5 coops"): the farmer's card, sideways. node farmjobstest.mjs (LANG=fr)
+// Four coops: Jobs first (and an Outfits tab with his outfits); Cuddle everyone and Fill every feeder locked, saying from 5
+// coops and how many she has; the dog and the geese locked with their levels; no button that can't do anything. Five
+// coops: "n waiting for a cuddle" and its button: every bird cuddled at once, the tile then "Everyone's had a cuddle"; the
+// feeders emptied: "n feeders to fill", the coin and the price it says, every feeder full after, exactly that many coins
+// taken; the dog and the geese: Play (a game of fetch starts), the geese's visit; at night: "In the morning", no buttons.
+// Every tile whole on the screen, nothing to scroll. No page errors.
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const fr = process.env.LANG === 'fr', W = +(process.env.W || 874), H = +(process.env.H || 402);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, locale: fr ? 'fr-FR' : 'en-GB', timezoneId: 'Europe/London', deviceScaleFactor: 2 });
+ctx.setDefaultTimeout(180000); ctx.setDefaultNavigationTimeout(180000);
+const T0 = new Date('2026-06-05T10:30:00+01:00').getTime();
+await ctx.addInitScript(t0 => { window.__T = t0; Date.now = () => window.__T; }, T0);
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
+let fails = 0;
+const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' · ' + JSON.stringify(info) : '')); if (!cond) fails++; };
+const run = s => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } f.draw(); }, s);
+const close = () => p.evaluate(() => window.__farm.gameUI().close());
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=10:30`, { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('.gsheet:not([hidden])');
+await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
+await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 20); f.gameTick(window.__T); f.draw(); });
+await run(0.5);
+await p.evaluate(lang => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.fishBag().gift = true; g.data.xp = f.xpFor(9) + 5; g.data.lvSeen = g.level; for (let i = 0; i < 6; i++) { g.data.coins = 300000; f.buyLand(); for (let k = 0; k < 120; k++) { window.__T += 33; f.step(1 / 30, 1); f.gameTick(window.__T, false); } } g.data.coins = 50000; g.save(); }, fr ? 'fr' : 'en');
+await run(2); await close();
+for (const br of ['orp', 'sil', 'aya']) { await p.evaluate(b => { const f = window.__farm; f.place(b); f.move.place(); }, br); await run(1.5); await close(); }
+const card = () => p.evaluate(() => {
+  const S = document.querySelector('.gsheet:not([hidden])'); if (!S) return null;
+  const tiles = [...S.querySelectorAll('.gfj-t')].map(t => { const r = t.getBoundingClientRect(), bt = t.querySelector('button');
+    return { k: t.dataset.job, name: t.querySelector('.gbk-tn').textContent, line: t.querySelector('.gfj-l').textContent, lock: t.classList.contains('glock'), btn: bt ? bt.textContent : null, coin: !!(bt && bt.querySelector('.gcoin')), whole: r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5, vis: !t.closest('[hidden]'),
+      cut: bt ? bt.scrollWidth > bt.clientWidth + 1 : false }; });
+  const tabs = [...S.querySelectorAll('.gfar-tabs .gchip')].map(c => ({ k: c.dataset.tab, on: c.classList.contains('on'), t: c.textContent }));
+  const sc = S.querySelector('.gsheet-b') || S; return { kind: window.__farm.gameUI().kind, title: (S.querySelector('h2, .gsheet-t') || {}).textContent || '', tabs, tiles, ward: S.querySelectorAll('.gward-t').length, wardShown: !!S.querySelector('[data-pane="wear"]:not([hidden]) .gward-t'), scroll: sc.scrollHeight > sc.clientHeight + 2 }; });
+const tile = (c, k) => c.tiles.find(t => t.k === k) || {};
+// four coops
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
+let c = await card();
+ok('the farmer tapped: his card, the Jobs tab first, an Outfits tab beside it', c && c.kind === 'farmer' && c.tabs.length === 2 && c.tabs[0].k === 'jobs' && c.tabs[0].on && c.tabs[1].k === 'wear' && (fr ? /Tâches/ : /Jobs/).test(c.tabs[0].t) && (fr ? /Tenues/ : /Outfits/).test(c.tabs[1].t), c && c.tabs);
+ok('four tiles: cuddle everyone, fill every feeder, the dog, the geese; each whole on the screen, nothing to scroll', c.tiles.length === 4 && c.tiles.every(t => t.whole && t.vis && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]).concat([c.scroll]));
+ok('four coops: Cuddle everyone and Fill every feeder locked, "from 5 coops", how many she has, no button', ['cuddle', 'feed'].every(k => tile(c, k).lock && !tile(c, k).btn && (fr ? /Dès 5 poulaillers · vous en avez 4/ : /From 5 coops · you have 4/).test(tile(c, k).line)), [tile(c, 'cuddle').line, tile(c, 'feed').line]);
+ok('the dog and the geese not on the farm yet: locked, with the level each comes at', tile(c, 'dog').lock && !tile(c, 'dog').btn && /10/.test(tile(c, 'dog').line) && tile(c, 'geese').lock && /5/.test(tile(c, 'geese').line), [tile(c, 'dog').line, tile(c, 'geese').line]);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gfar-tabs [data-tab="wear"]').click()); await run(0.2);
+c = await card();
+ok('Outfits: his outfits there as before', c.wardShown && c.ward >= 5, { n: c.ward });
+await close();
+// five coops
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = f.xpFor(12) + 5; g.data.lvSeen = g.level; g.data.coins = 50000; g.save(); f.place('call'); f.move.place(); }); await run(1.5); await close();
+const st = () => p.evaluate(() => { const g = window.__farm.game(); return { coops: g.data.coops.length, due: g.cuddleDue().length, birds: g.data.coops.reduce((a, c) => a + g.birdsIn(c.id).length, 0), coins: g.data.coins, grain: g.data.grain || 0, q: g.feedAllQuote(), full: g.data.coops.filter(c => g.birdsIn(c.id).length).every(c => g.fillQuote(c).full) }; });
+let s = await st();
+await p.evaluate(() => { window.__farm.gameUI().farmerTab = null; window.__farm.farmerCard(); }); await run(0.3);
+c = await card();
+ok('five coops: "n waiting for a cuddle" and its button', s.coops === 5 && s.due > 0 && !tile(c, 'cuddle').lock && new RegExp(s.due + (fr ? ' attendent un câlin' : ' waiting for a cuddle')).test(tile(c, 'cuddle').line) && (fr ? /Câliner tout le monde/ : /Cuddle them all/).test(tile(c, 'cuddle').btn), { s, t: tile(c, 'cuddle') });
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="cuddle"] button').click()); await run(0.5);
+const s2 = await st(), h = await p.evaluate(() => document.getElementById('hint').textContent);
+ok('…tapped: every bird on the farm cuddled at once, said', s2.due === 0 && new RegExp(String(s.due)).test(h) && /♥/.test(h), { due: s2.due, h });
+await run(3);
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('…the tile then: everyone has had a cuddle, no button', !tile(c, 'cuddle').btn && (fr ? /Tous câlinés/ : /All cuddled/).test(tile(c, 'cuddle').line), tile(c, 'cuddle'));
+await close();
+// the feeders
+await p.evaluate(() => { const g = window.__farm.game(); for (const c of g.data.coops) { c.feed = 0; c.fedAt = Date.now(); } g.data.grain = 0; g.save(); }); await run(0.2);
+s = await st();
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+const fmt = n => n.toLocaleString(fr ? 'fr-FR' : 'en-GB');
+ok('feeders empty: "n feeders to fill", the coin and what it costs on its button', s.q.n >= 5 && new RegExp(s.q.n + (fr ? ' mangeoires à remplir' : ' feeders to fill')).test(tile(c, 'feed').line) && tile(c, 'feed').coin && tile(c, 'feed').btn.replace(/\s/g, '') === fmt(s.q.cost).replace(/\s/g, ''), { q: s.q, t: tile(c, 'feed') });
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="feed"] button').click()); await run(0.5);
+const s3 = await st(), h3 = await p.evaluate(() => document.getElementById('hint').textContent);
+ok('…tapped: every feeder full, exactly that many coins taken, said', s3.full && s.coins - s3.coins === s.q.cost && new RegExp(String(s.q.n)).test(h3), { before: s.coins, after: s3.coins, cost: s.q.cost, h3 });
+await run(2);
+// the dog and the geese
+await p.evaluate(() => window.__farm.animal.buy('dog')); await run(1);
+let m = await p.evaluate(() => window.__farm.deco.state());
+if (!m.ok) { const sp = await p.evaluate(() => { const f = window.__farm; return f.deco.free('kennel', f.view.target.x, f.view.target.z); }); if (sp) { await p.evaluate(sp => window.__farm.deco.to(sp.x, sp.z), sp); await run(0.3); } }
+await p.tap('.gmove-go'); await run(1.6);
+await p.waitForFunction(() => !document.getElementById('dogname').hidden, null, { timeout: 8000 }).catch(() => {});
+if (await p.evaluate(() => !document.getElementById('dogname').hidden)) { await p.tap('#dogname-save'); await run(0.4); }
+await close();
+await p.evaluate(() => { const f = window.__farm; f.animal.buy('geese'); }); await run(1); await close(); await run(25);
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('the dog on the farm: "Play with Biscuit", a game of fetch, Play', !tile(c, 'dog').lock && /Biscuit/.test(tile(c, 'dog').name) && (fr ? /Jouer/ : /Play/).test(tile(c, 'dog').btn), tile(c, 'dog'));
+ok('the geese: their trust and Visit', !tile(c, 'geese').lock && /♡/.test(tile(c, 'geese').line) && (fr ? /Visiter/ : /Visit/).test(tile(c, 'geese').btn), tile(c, 'geese'));
+await p.screenshot({ path: '/tmp/claude-0/farmjobs_day' + (fr ? '_fr' : '') + '.png' });
+ok('…still four tiles whole, nothing to scroll', c.tiles.length === 4 && c.tiles.every(t => t.whole && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]));
+await close();
+for (let i = 0; i < 40; i++) { const busy = await p.evaluate(() => { const L = window.__farm.farmLife(); return !L || L.home || !!(L.task && /^(pen|dogplay|pat)/.test(L.task.name)); }); if (!busy) break; await run(1); }
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="dog"] button').click()); await run(0.5);
+const fetching = await p.evaluate(() => { const L = window.__farm.farmLife(), D = window.__farm.dog(); return L ? [L.task && L.task.name, L.pending && L.pending.name, document.getElementById('hint').textContent, D && D.asleep, D && D.group.visible, D && D.guard, D && D.bedtime, L.running, L.home, D && [+D.dog.pos.x.toFixed(1), +D.dog.pos.z.toFixed(1)]] : null; });
+ok('Play: the farmer off for a game of fetch (now, or straight after what he is doing)', fetching && fetching.includes('dogplay'), fetching);
+await run(40);
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="geese"] button').click()); await run(0.5);
+const gv = await p.evaluate(() => !!window.__farm.geeseTrust.V());
+ok('Visit: the farmer off to the geese', gv, gv);
+await run(30);
+// at night
+await p.evaluate(() => window.__farm.setHour(23)); await run(3);
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('at night: "In the morning" on the jobs, no buttons', ['cuddle', 'geese'].every(k => !tile(c, k).btn && (fr ? /Demain matin/ : /In the morning/).test(tile(c, k).line)) && !tile(c, 'dog').btn, c.tiles.map(t => [t.k, t.line, t.btn]));
+await p.screenshot({ path: '/tmp/claude-0/farmjobs_night' + (fr ? '_fr' : '') + '.png' });
+ok('no page errors', errs.length === 0, errs.slice(0, 3));
+await b.close(); process.exit(fails ? 1 : 0);

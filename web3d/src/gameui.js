@@ -227,7 +227,7 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'sunenter' || kind === 'feteday');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -1981,8 +1981,22 @@ export class GameUI {
   // ✓ Wearing; one not bought: its price (h.buyOutfit), or the level it comes at
   farmerCard(h = {}) {
     const g = this.g, look = g.data.farmer.look === 'f' ? 'f' : 'm', fmt = n => n.toLocaleString(g.locale());
-    const b = this.open('farmer', '🧑‍🌾 ' + this.t('wardrobe_t', { farmer: g.farmerName() }));
+    // (2 Dec 2026, Audrey: "Click on the farmer and select go to cuddle them all or feed them all… clicking on the farmer
+    // should offer to go and play with the dog or the geese"; her "Jobs first, wardrobe tab"): his card in two tabs, Jobs first
+    const J = h.jobs, b = this.open('farmer', '🧑‍🌾 ' + g.farmerName());
     this.bird = null;
+    const tabs = el('div', 'gbooktabs gbird-tabs gfar-tabs'), panes = el('div', 'gbird-panes'), P = {};
+    const T = [...(J ? [['jobs', '✅ ' + this.t('fj_tab')]] : []), ['wear', '👒 ' + this.t('fj_tab_wear')]];
+    const cur = T.some(x => x[0] === this.farmerTab) ? this.farmerTab : T[0][0];
+    for (const [k, label] of T) {
+      const sp = label.indexOf(' '), t = el('button', 'gchip' + (k === cur ? ' on' : '')); t.append(el('span', 'gbt-i', label.slice(0, sp)), el('span', 'gbt-t', label.slice(sp))); t.setAttribute('aria-label', label.slice(sp + 1)); t.type = 'button'; t.dataset.tab = k;
+      const pn = el('div', 'gbird-pane'); pn.dataset.pane = k; pn.hidden = k !== cur; panes.append(pn); P[k] = pn;
+      t.addEventListener('click', () => { this.farmerTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; });
+      tabs.append(t);
+    }
+    if (T.length > 1) b.append(tabs);
+    b.append(panes);
+    if (J) P.jobs.append(this.farmJobs(J, fmt));
     const tiles = el('div', 'gbk-tiles gward');
     const ids = Object.keys(OUTFITS).sort((a, c) => (g.outfitOwned(c) ? 1 : 0) - (g.outfitOwned(a) ? 1 : 0));      // (his own first)
     for (const id of ids) {
@@ -1996,7 +2010,49 @@ export class GameUI {
       else { const go = this.coinFill(el('button', 'gbtn gsmallbtn' + (broke ? ' galt' : '')), O.price); go.type = 'button'; go.disabled = broke; go.dataset.buyout = id; go.setAttribute('aria-label', this.t('out_buy', { c: fmt(O.price) })); go.addEventListener('click', () => { if (!go.disabled && h.buyOutfit) h.buyOutfit(id); }); t.append(go); }
       tiles.append(t);
     }
-    b.append(tiles);
+    P.wear.append(tiles);
+  }
+  // the farmer's jobs (2 Dec 2026): a tile each, its picture, what it is, how things stand, one button (none when there's
+  // nothing to do: no button that can't do anything). Cuddle everyone and Fill every feeder from five coops (before: 🔒 and
+  // how many coops); Biscuit's fetch and the geese once they're on the farm (before: the level they come at)
+  farmJobs(J, fmt) {
+    const g = this.g, wrap = el('div', 'gbk-tiles gfjobs');
+    const tile = (k, pic, name, line, btn, lock) => {
+      const t = el('div', 'gbk-tile gfj-t' + (lock ? ' glock' : '')); t.dataset.job = k;
+      const im = el('img', 'gfj-i'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || '');
+      t.append(im, el('p', 'gbk-tn', name), el('p', 'gnote gfj-l' + (lock ? ' glock-lv' : ''), line)); if (btn) t.append(btn);
+      wrap.append(t); return t;
+    };
+    const go = (label, f) => { const x = el('button', 'gbtn gsmallbtn', label); x.type = 'button'; x.addEventListener('click', () => { if (!x.disabled) f(); }); return x; };
+    const lock = '🔒 ' + this.t('fj_lock', { n: J.need, have: J.have });
+    // cuddle everyone
+    if (!J.open) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), lock, null, true);
+    else if (J.night) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '💤 ' + this.t('fj_night'));
+    else if (!J.due) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '♥ ' + this.t('fj_cuddle_none'));
+    else tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '♥ ' + this.t(J.due === 1 ? 'fj_cuddle_n1' : 'fj_cuddle_n', { n: J.due }), go('♥ ' + this.t('fj_cuddle_go'), J.cuddleAll));
+    // fill every feeder: its coins (the coin and the price), or the wheat field's grain alone, or as far as the coins go
+    const F = J.feed;
+    if (!J.open) tile('feed', 'jobs/feed.webp', this.t('fj_feed'), lock, null, true);
+    else if (!F.n) tile('feed', 'jobs/feed.webp', this.t('fj_feed'), '🌾 ' + this.t('fj_feed_none'));
+    else {
+      const btn = F.cost && !F.short ? this.coinFill(go('', J.feedAll), F.cost) : go('🌾 ' + this.t(F.short ? 'fj_feed_some' : 'fj_feed_go'), J.feedAll);
+      if (F.cost && !F.short) { btn.classList.remove('gshort'); btn.setAttribute('aria-label', this.t('fj_feed') + ' · ' + fmt(F.cost)); }
+      tile('feed', 'jobs/feed.webp', this.t('fj_feed'), '🌾 ' + this.t(F.n === 1 ? 'fj_feed_n1' : 'fj_feed_n', { n: F.n }), btn);
+    }
+    // a game of fetch with Biscuit
+    if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🔒 ' + this.t('dec_level', { n: J.dogLv }), null, true);
+    else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
+    else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '🎾 ' + this.t('fj_dog_l'), go('🎾 ' + this.t('fj_play'), J.dogPlay));
+    // the geese: a visit (as their own card's), a cuddle once they're friends
+    const G = J.geese;
+    if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), '🔒 ' + this.t('dec_level', { n: J.geeseLv }), null, true);
+    else {
+      const hearts = '♥'.repeat(G.level) + '♡'.repeat(3 - G.level), name = this.t('fj_geese0');
+      if (J.night) tile('geese', 'jobs/geese.webp', name, '💤 ' + this.t('fj_night'));
+      else if (G.level === 3 && G.happy) tile('geese', 'jobs/geese.webp', name, '♥ ' + this.t('geese_happy', { when: g.howLong(G.happyFor) }));
+      else tile('geese', 'jobs/geese.webp', name, hearts + ' ' + this.t('geese_lv' + G.level), go(G.level === 3 ? '♥ ' + this.t('fj_hug') : '👋 ' + this.t('fj_visit'), J.geeseGo));
+    }
+    return wrap;
   }
   // the first new outfit: how to change any time (tap the farmer)
   outfitTipCard() {

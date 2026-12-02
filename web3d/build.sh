@@ -21,6 +21,7 @@ rm -rf dist/fonts && cp -r fonts dist/fonts          # (the replay's title cards
 cp welcome.jpg welcome-tall.jpg dist/                # (the game's welcome pictures, wide and tall: painted, 6 Nov 2026; gameui.js HEROES)
 rm -rf dist/book && cp -r book dist/book             # (the Breed Book's pictures, one a breed: rendered by bookpics.mjs)
 rm -rf dist/runs && cp -r runs dist/runs             # (the training runs' pictures, for the run picker: 30 Nov 2026, from _runpics.mjs)
+rm -rf dist/jobs && cp -r jobs dist/jobs             # (the farmer's jobs' pictures, on his card: 2 Dec 2026, from _jobpics.mjs)
 rm -rf dist/intro && cp -r intro dist/intro          # (the onboarding pictures, 1-4 and 3-fr: main.js ?intro, rendered by intropics.mjs)
 rm -rf dist/outfits && cp -r outfits dist/outfits        # (the shop's pictures of the farmer's outfits: the 2D game's own, game2/img/farmer)
 rm -rf dist/themes && cp -r themes dist/themes      # (the themed buildings' pictures on a coop's card, 16 Nov 2026: themes/<theme>_<breed>.webp)
