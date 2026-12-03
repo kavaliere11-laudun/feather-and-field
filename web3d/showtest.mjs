@@ -33,7 +33,8 @@ const dot = () => p.evaluate(() => !document.querySelector('.gshows .gdot').hidd
 const later = h => p.evaluate(h => { window.__T += h * 3600e3; sessionStorage.setItem('__T', window.__T); }, h);
 const T = { title: fr ? /Concours/ : /Shows/, village: fr ? /Concours d(e |’)[A-Z]/ : /[A-Z][a-z]+.* Village Show/, any: fr ? /Toutes les races/ : /Any breed can enter/,
   when: fr ? /Résultats à 7 h, dans/ : /Results at 7:00, in/, prizes: fr ? /Prix : 1er 40 · 2e 20 · 3e 10 pièces/ : /Prizes: 1st 40 · 2nd 20 · 3rd 10 coins/,
-  chance: fr ? /chances de cocarde : (faibles|moyennes|bonnes|excellentes) \(\d+\u202f%\)/ : /chance of a rosette: (slim|fair|good|great) \(\d+%\)/, enter: fr ? /^Inscrire .+ · 10$/ : /^Enter .+ · 10$/,
+  chance: fr ? /🎀 \d+ ?%/ : /🎀 \d+%/, enter: fr ? /^Inscrire · 10$/ : /^Enter · 10$/, enter30: fr ? /^Inscrire · 30$/ : /^Enter · 30$/, vtier: /^Village [A-Z]/,
+  how: fr ? /Le juge regarde ses étoiles.*Résultats le lendemain.*champion/s : /The judge looks at its stars.*Results the next morning at 7:00.*champion/s,
   lock4: fr ? /À partir du niveau 5/ : /From level 5/, lock9: fr ? /À partir du niveau 11/ : /From level 11/, entered: fr ? /est inscrite? au Concours d(e |’)/ : /is entered in the .+ Village Show!/,
   isIn: fr ? /est inscrite? : résultats à 7 h/ : /is entered: results at 7:00/, cardIn: fr ? /Au Concours d(e |’).+ : résultats à 7 h/ : /In the .+ Village Show: results at 7:00/,
   results: fr ? /Résultats des concours/ : /Show results/, placed: fr ? /prend la 1re place au Concours d(e |’)/ : /came 1st in the .+ Village Show!/, ros: fr ? /Cocardes/i : /Rosettes/i, tab: fr ? /Concours/ : /Shows/,      // (her card's Shows tab since 29 Nov 2026)
@@ -46,10 +47,18 @@ await load();
 ok('a fresh farm: the rosette up top with a red dot (a show is open today)', await dot() && (await p.evaluate(() => !!document.querySelector('.gbar .gshows'))), await dot());
 await p.tap('.gshows'); await run(0.3);
 let t = await sheet();
+// (3 Dec 2026, Audrey: "the popup less wordy", her "Yes, put it in"): the three shows side by side, a tile each; the rules behind "?"
 const btn = await p.evaluate(() => { const x = document.querySelector('.gshow .gbtn'); const r = x.getBoundingClientRect(); return { t: x.textContent, top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; });
-ok('Shows: the Village show (its name, any breed, results at 7:00, the prizes), the best bird and her chance, "Enter … · 10" on screen; the County and National locked; how shows work',
-  (await kind()) === 'shows' && T.village.test(t) && T.any.test(t) && T.when.test(t) && T.prizes.test(t) && T.chance.test(t) && T.enter.test(btn.t) && btn.bottom <= H && btn.top > 0 && T.lock4.test(t) && T.lock9.test(t), { t: t.slice(300, 1200), btn, v: T.village.test(t), a: T.any.test(t), w: T.when.test(t), pr: T.prizes.test(t), ch: T.chance.test(t), en: T.enter.test(btn.t) });
+const tiles = await p.evaluate(() => [...document.querySelectorAll('.gsheet .gsh')].map(c => { const r = c.getBoundingClientRect(); return { k: c.dataset.show[0], t: c.innerText.replace(/\s+/g, ' '), top: Math.round(r.top), bottom: Math.round(r.bottom) }; }));
+const vt = (tiles.find(x => x.k === 'v') || {}).t || '';
+ok('Shows: three tiles side by side, whole on screen; the Village (its town, ⏰, 🥇 40 🥈 20 🥉 10, the best bird and 🎀 her chance, "Enter · 10"); the County and National locked',
+  (await kind()) === 'shows' && tiles.length === 3 && tiles.every(x => x.top === tiles[0].top && x.bottom <= H) && T.vtier.test(vt) && /⏰/.test(vt) && /🥇 40 🥈 20 🥉 10/.test(vt) && T.chance.test(vt) && T.enter.test(btn.t) && btn.bottom <= H && btn.top > 0 && T.lock4.test(t) && T.lock9.test(t), { tiles, btn, lk: [T.lock4.test(t), T.lock9.test(t)], vt: [T.vtier.test(vt), /🥇 40 🥈 20 🥉 10/.test(vt), T.chance.test(vt)] });
 ok('looked at: the dot gone', !(await dot()));
+await p.tap('.gsheet [data-showhow]'); await run(0.3);
+let how = await sheet();
+ok('"?": how shows work (the judge, the results at 7:00, champions); "?" again: the shows', T.how.test(how) && !(await p.evaluate(() => !!document.querySelector('.gsheet .gsh'))), how.slice(0, 200));
+await p.tap('.gsheet [data-showhow]'); await run(0.3);
+ok('…back to the three shows', (await p.evaluate(() => document.querySelectorAll('.gsheet .gsh').length)) === 3);
 await shot('1_sheet');
 // entering the best bird
 const best = await p.evaluate(() => { const g = window.__farm.game(), s = g.openShows()[0], x = g.showBirds(s)[0]; return { id: x.b.id, name: x.b.name, s: s.id }; });
@@ -58,7 +67,7 @@ await p.tap('.gshow .gbtn'); await run(0.3);
 await p.tap('.groom [data-groom=skip]'); await run(0.3);      // (17 Nov 2026: "Enter" opens the grooming game (groomtest.mjs); here she goes as she is)
 t = await sheet();
 let st = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, in: g.data.shows.in, hint: document.getElementById('hint').textContent }; });
-ok('entered: the fee paid, a word, the sheet says she\'s in', st.coins === c0 - 10 && st.in.length === 1 && st.in[0].bird === best.id && T.entered.test(st.hint) && T.isIn.test(t) && !(await p.evaluate(() => !!document.querySelector('.gshow .gbtn'))), { st, t: t.slice(0, 300) });
+ok('entered: the fee paid, a word, her tile says she\'s in (✓ her name)', st.coins === c0 - 10 && st.in.length === 1 && st.in[0].bird === best.id && T.entered.test(st.hint) && t.includes('✓ ' + best.name) && !(await p.evaluate(() => !!document.querySelector('.gshow[data-show^="v"] .gbtn'))), { st, t: t.slice(0, 300) });
 await shot('2_entered');
 const second = await p.evaluate(s => { const g = window.__farm.game(), o = g.data.birds.find(b => !g.showOf(b.id)); return { why: g.canEnter(o, g.openShows().find(x => x.id === s)), r: !!g.enterShow(s, o.id) }; }, best.s);
 ok('no second bird in the same show', second.why === 'done' && !second.r, second);
@@ -99,8 +108,8 @@ await p.evaluate(() => window.__farm.gameUI().close()); await run(0.5);
 await p.evaluate(() => { const g = window.__farm.game(); g.data.coins = 20; g.save(); window.__farm.showsSheet(); }); await run(0.3);
 t = await sheet();
 const county = await p.evaluate(() => { const g = window.__farm.game(), s = g.openShows().find(x => x.tier === 'c'); return { locked: s.locked, breed: s.breed, list: g.showBirds(s).length }; });
-const cbtn = await p.evaluate(() => { const c = [...document.querySelectorAll('.gshow')].find(x => x.dataset.show[0] === 'c'); const b = c && c.querySelector('.gbtn'); return b ? { t: b.textContent, dis: b.disabled } : null; });
-ok('the County show open; not enough coins: its button says so', !county.locked && (county.list === 0 || (cbtn && cbtn.dis && T.broke.test(cbtn.t))), { county, cbtn });
+const cbtn = await p.evaluate(() => { const c = [...document.querySelectorAll('.gshow')].find(x => x.dataset.show[0] === 'c'); const b = c && c.querySelector('.gbtn'); return b ? { t: b.textContent, dis: b.disabled, short: b.classList.contains('gshort') } : null; });
+ok('the County show open; not enough coins: its button quiet and grey ("Enter · 30")', !county.locked && (county.list === 0 || (cbtn && cbtn.dis && cbtn.short && T.enter30.test(cbtn.t))), { county, cbtn });
 await shot('7_county');
 await p.evaluate(() => window.__farm.gameUI().close());
 // a save changed outside the game

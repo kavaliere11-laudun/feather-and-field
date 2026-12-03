@@ -1409,7 +1409,7 @@ def float_info():
 
 
 FLOAT_PATH = {}                                                  # per look with its own way in: the ducks' way (points, glTF axes)
-FLOAT_POND = {0: dict(pond=(0.0, -0.17, 0.92, 0.68)), 3: dict(pond=(0.0, -0.17, 1.2, 0.7)), 4: dict(pond=(0.0, -0.02, 1.58, 0.85))}
+FLOAT_POND = {0: dict(pond=(0.0, -0.17, 0.92, 0.68)), 3: dict(pond=(0.0, -0.17, 1.2, 0.7)), 4: dict(pond=(0.0, -0.45, 2.0, 1.28))}      # (the Deluxe's: about twice the water since 3 Dec 2026, Audrey: "Retouch the house of the duck, water should take more room", her choice "A: about twice the water"; its bridge to the new front edge)
 WINTER_POND = (0.0, -0.02, 1.58, 0.85)                                  # (the Ice-Fishing Hut's open water: the Deluxe's as it was till 3 Dec 2026)
 if os.environ.get('POND4'): FLOAT_POND[4] = dict(pond=tuple(float(v) for v in os.environ['POND4'].split(',')))      # (trying sizes: shown to Audrey first)      # (the Rustic's smaller, the Cosy's wider (room for the ball), the Deluxe's much wider: its front where the gangplank lands)
 

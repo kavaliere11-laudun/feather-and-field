@@ -227,7 +227,7 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -1100,39 +1100,54 @@ export class GameUI {
   // ---- Shows (release 1 step 9): today's shows (the Village, then from level 4 the County and from 9 the National), who may
   // enter, when the results come, the prizes; your best bird for each with her chance of a rosette and "Enter Clover · 10"
   // (h.enter(id, bird)), or the others to choose from; a bird entered: when her results come; how shows work
+  // the shows (3 Dec 2026, Audrey: "Make the show progression harder and the popup less wordy"): the three side by side, each a
+  // tile: its rosette and level (Village, County, National) and its place, when it's judged (⏰), who may enter, the prizes
+  // (🥇 🥈 🥉), your best bird for it (her picture, her name, her chance of a rosette: 🎀 n%; a tap: the next of your birds), Enter
+  // and the fee; locked: its level; entered: ✓ her name. How shows work behind the "?" by the title. `more`: kept for old calls
   showsSheet(h = {}, more = null) {
     const g = this.g, now = Date.now(), b = this.open('shows', this.t('shows_title'));
-    this.bird = null;
-    const how = () => { const c = el('div', 'gcard ghow'); for (const k of ['shows_how1', 'shows_how2', 'shows_how3']) c.append(el('p', 'gnote', this.t(k))); return c; };
-    for (const s of g.openShows(now)) {
-      const T = SHOWS[s.tier], c = el('div', 'gcard gshow' + (s.locked ? ' gpage-no' : '')), hd = el('div', 'gcard-h'), ic = el('span', 'gros-i gros-big');
-      ic.innerHTML = rosette(1, s.tier !== 'v'); c.dataset.show = s.id;
-      hd.append(ic, el('span', 'gcard-t', g.showName(s.id)));
-      c.append(hd);
-      if (s.locked) { c.append(el('p', 'gnote', this.t('show_locked', { n: s.level }))); b.append(c); continue; }
-      const when = g.howLong(Math.max(60e3, s.judged - now));
-      c.append(el('p', 'gnote', (s.breed ? this.t('show_only', { breed: g.kindName(s.breed) }) : this.t('show_any')) + ' · ' + this.t('show_when', { when })));
-      c.append(el('p', 'gnote', this.t('show_prizes', { a: T.prize[0], b: T.prize[1], c: T.prize[2] })));
-      const ent = g.shows().in.find(e => e.id === s.id);
-      if (ent) { const eb = g.bird(ent.bird); c.append(el('p', 'gtext gfound', this.t('show_in', { name: eb ? eb.name : '', when }, eb && eb.sex === 'h'))); b.append(c); continue; }
-      const list = g.showBirds(s);
-      if (!list.length) { c.append(el('p', 'gnote', s.breed && !g.data.birds.some(x => g.baseOf(x.breed) === s.breed) ? this.t('show_none_breed', { breed: g.kindName(s.breed) }) : this.t('show_none_busy'))); b.append(c); continue; }
-      const broke = g.data.coins < T.fee;
-      const line = x => el('p', 'gtext gchance', this.t('show_chance', { name: x.b.name, word: this.t('chance' + x.ch.word), p: Math.round(x.ch.rosette * 100) }));
-      const enterBtn = (x, small) => {
-        const go = el('button', 'gbtn' + (small ? ' gsmallbtn' : '') + (broke ? ' galt' : ''), broke ? this.t('show_broke', { fee: T.fee }) : small ? this.t('show_pick') : this.t('show_enter', { name: x.b.name, fee: T.fee }));
-        go.type = 'button'; go.disabled = broke; go.addEventListener('click', () => { if (!go.disabled && h.enter) h.enter(s.id, x.b.id); });
-        return go;
-      };
-      c.append(line(list[0]), enterBtn(list[0], false));
-      if (list.length > 1) {
-        if (more === s.id) for (const x of list.slice(1)) { const row = el('div', 'gshowrow'); row.append(line(x)); if (!broke) row.append(enterBtn(x, true)); c.append(row); }
-        else { const o = el('button', 'glink', this.t('show_other')); o.type = 'button'; o.addEventListener('click', () => this.showsSheet(h, s.id)); c.append(o); }
-      }
-      b.append(c);
+    this.bird = null; this.showAt = this.showAt || {};
+    const q = el('button', 'gsh-q', '?'); q.type = 'button'; q.dataset.showhow = '1'; q.setAttribute('aria-label', '?');
+    q.classList.toggle('on', !!this.showHow);
+    q.addEventListener('click', () => { this.showHow = !this.showHow; this.showsSheet(h); });
+    this.title.append(q);
+    if (this.showHow) {                                // (how shows work: a tap on "?" again, back to the shows)
+      const c = el('div', 'gcard ghow gsh-how'); for (const k of ['shows_how1', 'shows_how2', 'shows_how3']) c.append(el('p', 'gnote', this.t(k)));
+      b.append(c); return;
     }
-    b.append(how());                                   // (how shows work: under the shows, so the first one's button is in sight)
-    if (more) { const card = b.querySelector('[data-show="' + more + '"]'); if (card) card.scrollIntoView({ block: 'nearest' }); }
+    const row = el('div', 'gsh-row'), MED = ['🥇', '🥈', '🥉'];
+    for (const s of g.openShows(now)) {
+      const T = SHOWS[s.tier], c = el('div', 'gsh gshow' + (s.locked ? ' off' : '')); c.dataset.show = s.id;
+      const top = el('div', 'gsh-top'), ic = el('span', 'gros-i gsh-ros'); ic.innerHTML = rosette(1, s.tier !== 'v');
+      const nm = el('div', 'gsh-nm'); nm.append(el('b', 'gsh-tier', this.t('tier_' + s.tier)), el('span', 'gsh-place', g.showPlace(s.id) || '\u00a0'));
+      top.append(ic, nm); c.append(top);
+      if (s.locked) { c.append(el('p', 'gsh-lock', '🔒 ' + this.t('show_locked', { n: s.level }))); row.append(c); continue; }
+      const when = g.howLong(Math.max(60e3, s.judged - now)), chips = el('div', 'gsh-chips');
+      chips.append(el('span', 'gsh-chip', '⏰ ' + when));
+      if (s.breed) chips.append(el('span', 'gsh-chip gsh-only', this.t('show_only', { breed: g.kindName(s.breed) })));
+      c.append(chips);
+      const pz = el('div', 'gsh-prize'); T.prize.forEach((v, k) => { const x = el('span', 'gsh-p'); x.append(MED[k] + ' ' + v.toLocaleString(g.locale())); pz.append(x); }); pz.append(el('span', 'gcoin gcoin-s'));
+      c.append(pz);
+      const ent = g.shows().in.find(e => e.id === s.id);
+      if (ent) {
+        const eb = g.bird(ent.bird), who = el('div', 'gsh-bird gsh-in'); if (eb) who.append(this.henPic(eb.breed));
+        who.append(el('span', 'gsh-bn', '✓ ' + (eb ? eb.name : ''))); c.append(who); row.append(c); continue;
+      }
+      const list = g.showBirds(s);
+      if (!list.length) { c.append(el('p', 'gnote gsh-none', s.breed && !g.data.birds.some(x => g.baseOf(x.breed) === s.breed) ? this.t('show_none_breed', { breed: g.kindName(s.breed) }) : this.t('show_none_busy'))); row.append(c); continue; }
+      const k = Math.min(list.length - 1, this.showAt[s.id] || 0), x = list[k], broke = g.data.coins < T.fee;
+      const who = el(list.length > 1 ? 'button' : 'div', 'gsh-bird'); who.dataset.showbird = x.b.id;
+      const p = Math.round(x.ch.rosette * 100), pc = el('span', 'gsh-ch gsh-w' + x.ch.word, '🎀 ' + p + (g.lang === 'fr' ? ' %' : '%'));
+      const bn = el('span', 'gsh-bt'); bn.append(el('span', 'gsh-bn', x.b.name), pc);
+      who.append(this.henPic(x.b.breed), bn);
+      if (list.length > 1) { who.type = 'button'; who.append(el('span', 'gsh-sw', '⇄')); who.addEventListener('click', () => { this.showAt[s.id] = (k + 1) % list.length; this.showsSheet(h); }); }
+      c.append(who);
+      const go = el('button', 'gbtn gsh-go'); go.type = 'button'; go.dataset.showgo = s.id;
+      const r = el('span', 'gcoin-r'); r.append(this.t('show_pick') + ' · ', el('span', 'gcoin gcoin-s'), document.createTextNode(T.fee.toLocaleString(g.locale()))); go.append(r);
+      if (broke) { go.classList.add('gshort'); go.disabled = true; } else go.addEventListener('click', () => { if (h.enter) h.enter(s.id, x.b.id); });
+      c.append(go); row.append(c);
+    }
+    b.append(row);
   }
   // ---- Today's jobs (release 1 step 9c): each job, how far along it is, its reward; done: "Collect" (h.claim(i))
   // a card's picture; dark: not yours yet (a level to come): its shape alone, drawn with a mask (the darkened picture, a

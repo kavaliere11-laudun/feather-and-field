@@ -7478,12 +7478,16 @@ function wildSpots(F) {
   const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
   const want = { thing: F.area > 110 ? 2 : 1, bramble: Math.round(F.area / 16), scrub: Math.round(F.area / 75), nettle: Math.round(F.area / 13), parsley: Math.round(F.area / 18), thistle: Math.round(F.area / 22) };
   const things = ['fence', 'log', 'barrow', 'stones'];
+  // (none where the farmer stands at a gate of this field, nor on his way in: 3 Dec 2026, the farmer crouched with the geese
+  // in the middle of a little bush)
+  const spots = allGates().filter(G => G.field === F.id && G.gin).flatMap(G => [G.gin, G.meet, G.front].filter(Boolean).flatMap((q, i, A) => i ? [q, [(q[0] + A[i - 1][0]) / 2, (q[1] + A[i - 1][1]) / 2]] : [q]));
   for (const kind of ['thing', 'bramble', 'scrub', 'nettle', 'parsley', 'thistle']) {
     for (let k = 0, tries = 0; k < want[kind] && tries < 300; tries++) {
       const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), m = kind === 'thing' ? 1.4 : kind === 'bramble' || kind === 'scrub' ? 1.0 : 0.6;
       if (fieldAt(x, z) !== F.id || !nav.freeAt(x, z) || !clear(x, z, m)) continue;
       if (V.trees.some(t => Math.hypot(t.pos[0] - x, t.pos[2] - z) < 1.1)) continue;
       const big = kind === 'thing' || kind === 'bramble' || kind === 'scrub';
+      if (spots.some(q => Math.hypot(q[0] - x, q[1] - z) < (big ? 0.95 : 0.6))) continue;
       if (out.some(o => Math.hypot(o.x - x, o.z - z) < (kind === 'thing' || o.kind === 'thing' ? 1.5 : big || o.big ? 0.95 : 0.5))) continue;
       out.push({ kind: kind === 'thing' ? things[(F.id + k * 3) % 4] : kind, x, z, yaw: r() * 6.28, s: (kind === 'bramble' ? 1.15 : kind === 'nettle' || kind === 'thistle' ? 1.3 : kind === 'scrub' ? 0.7 : 1.05) * (0.85 + r() * 0.35), big });
       k++;

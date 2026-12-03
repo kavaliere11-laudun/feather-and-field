@@ -56,7 +56,7 @@ const look = () => p.evaluate(() => { const f = window.__farm, a = f.land().at; 
 await look(); await run(0.1); s = await state();
 const sign = await p.evaluate(() => window.__farm.saleSign().length);
 ok('the next field in order to restore: its sign (and stakes), and its bubble over it in view', s.sale === 1 && sign >= 3 && /(To restore|À restaurer) · 100/.test(s.bub || ''), { s, sign });
-await p.tap('.gsheet .gx');
+await p.tap('.gsheet .gx:not(.gbackbtn)');
 await run(0.5);
 s = await state();
 ok('the card closed: seen, not shown again', !s.card && s.lvSeen === 2, s);

@@ -1091,6 +1091,11 @@ export const SHOWS = {
   n: { level: 11, fee: 100, prize: [300, 150, 75], xp: [35, 18, 9], rivals: 9, mean: 80, sd: 6 },
 };
 export const SHOW_TIERS = ['v', 'c', 'n'];
+// the rivals stronger from the shows opening 4 Dec 2026 (Audrey, 3 Dec: "Make the show progression harder", her choice "Stronger
+// rivals"): a new hen rarely places at the Village, the County wants about three stars, the National four or five and a best
+// friend (the best birds win it about six times in ten); a show already open keeps the rivals it opened with
+export const SHOW_HARD = { from: '20261204', mean: { v: 60, c: 76, n: 90 } };
+const showMean = id => (id.slice(1) >= SHOW_HARD.from ? SHOW_HARD.mean[id[0]] : SHOWS[id[0]].mean);
 // (the prizes and XP before the balance of 26 Oct (release 1 step 11): a result saved then keeps what it said, unflagged)
 const SHOWS_25OCT = { v: { prize: [60, 30, 15], xp: [12, 6, 3] }, c: { prize: [250, 120, 60], xp: [40, 20, 10] }, n: { prize: [1000, 500, 250], xp: [100, 50, 25] } };
 const SHOW_LUCK = 10, XP_SHOW = 2, TZ_SLACK = 14 * 3600e3;                     // (the luck of the day either way; a little XP just for taking part)
@@ -1115,7 +1120,8 @@ function showBreed(id, level) {
 // the day's other entries (the same for everyone): each a score round the show's middle
 function rivalScores(id) {
   const T = SHOWS[id[0]];
-  return Array.from({ length: T.rivals }, (_, i) => { const u1 = Math.max(1e-6, hash01(id + '|r' + i + 'a')), u2 = hash01(id + '|r' + i + 'b'); return T.mean + T.sd * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); });
+  const M = showMean(id);
+  return Array.from({ length: T.rivals }, (_, i) => { const u1 = Math.max(1e-6, hash01(id + '|r' + i + 'a')), u2 = hash01(id + '|r' + i + 'b'); return M + T.sd * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); });
 }
 const normCdf = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
 
@@ -2372,16 +2378,17 @@ export class Game {
     const town = TOWNS[Math.floor(hash01(id + '|town') * TOWNS.length)];
     return k === 'v' ? this.t(this.lang === 'fr' && /^[AEIOU]/.test(town) ? 'show_v2' : 'show_v', { town }) : k === 'c' ? this.t('show_c', { county: COUNTIES[Math.floor(hash01(id + '|county') * COUNTIES.length)] }) : this.t('show_n');
   }
+  showPlace(id) { const k = id[0]; return k === 'v' ? TOWNS[Math.floor(hash01(id + '|town') * TOWNS.length)] : k === 'c' ? COUNTIES[Math.floor(hash01(id + '|county') * COUNTIES.length)] : '';  }      // (the town or county a show is at: the Shows card's tile, 3 Dec 2026)
   place(n, sexF = false) { return ordinal(this.lang, n, sexF); }
   // (17 Nov 2026, the grooming game: groom, 0 to 100, how well she was got ready: a few points more in the judge's eyes)
   showScore(b, id, groom = 0) { const s = 50 + 9 * Math.min(MAX_STARS, this.expOf(b, showJudged(id)) / 100) + 2 * this.trustLevel(b) + GROOM.pts * Math.max(0, Math.min(100, groom || 0)) / 100; return b.pers === 'diva' ? s * 1.08 : s; }
   showLuck(id, birdId) { return (hash01(id + '|' + birdId + '|luck') * 2 - 1) * SHOW_LUCK; }
   // her chance of a rosette (and of 1st), over the luck of the day: each of the others beats her with the chance their spread gives
   showChance(b, id, groom = 0) {
-    const T = SHOWS[id[0]], S = this.showScore(b, id, groom), n = T.rivals; let ros = 0, win = 0;
+    const T = SHOWS[id[0]], S = this.showScore(b, id, groom), n = T.rivals, M = showMean(id); let ros = 0, win = 0;
     const C = (k) => { let c = 1; for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1); return c; };
     for (let i = 0; i <= 40; i++) {
-      const L = (i / 20 - 1) * SHOW_LUCK, p = 1 - normCdf((S + L - T.mean) / T.sd), q = 1 - p;
+      const L = (i / 20 - 1) * SHOW_LUCK, p = 1 - normCdf((S + L - M) / T.sd), q = 1 - p;
       let r = 0; for (let k = 0; k <= 2; k++) r += C(k) * Math.pow(p, k) * Math.pow(q, n - k);
       ros += r / 41; win += Math.pow(q, n) / 41;
     }
