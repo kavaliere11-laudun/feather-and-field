@@ -6736,8 +6736,8 @@ function tickGates(dt) {
 const CORN = { list: [], mesh: null };
 function cornMesh() {
   if (!CORN.mesh) {
-    const geo = new THREE.SphereGeometry(0.013, 6, 4); geo.scale(1, 0.7, 1.35);
-    const mat = new THREE.MeshLambertMaterial({ color: '#e8b52f' }); nightGrade(mat);
+    const geo = new THREE.SphereGeometry(0.017, 6, 4); geo.scale(1, 0.7, 1.35);      // (a little bigger, to be seen in the grass: 3 Dec 2026)
+    const mat = new THREE.MeshLambertMaterial({ color: '#f5c02a', emissive: '#4a3300' }); nightGrade(mat);
     CORN.mesh = new THREE.InstancedMesh(geo, mat, 90); CORN.mesh.count = 0; CORN.mesh.frustumCulled = false; scene.add(CORN.mesh);
   }
   return CORN.mesh;
@@ -6753,7 +6753,7 @@ function cornThrow(from, to) {
 function cornLanded(at) { return CORN.list.some(c => c.landed && Math.hypot(c.p.x - at[0], c.p.z - at[1]) < 0.6); }
 function tickCorn(dt) {
   if (!CORN.list.length && !(CORN.mesh && CORN.mesh.count)) return;
-  for (const g of geeseFlock ? geeseFlock.geese : []) if (g.act === 'graze') {             // (pecked up: the bill just ahead of her)
+  for (const g of geeseFlock && !GVISIT ? geeseFlock.geese : []) if (g.act === 'graze') {             // (pecked up: the bill just ahead of her; on a visit, grain by grain instead: geese.js eatCorn)
     const bx = g.pos.x + Math.sin(g.heading) * 0.3, bz = g.pos.z + Math.cos(g.heading) * 0.3;
     for (const c of CORN.list) if (c.landed && Math.hypot(c.p.x - bx, c.p.z - bz) < 0.22 && Math.random() < dt * 2.2) c.life = 0;
   }
@@ -6829,6 +6829,8 @@ function startGeeseVisit(stage, play = false) {
     react(k) { V.phase = k; if (F.visitV !== V) F.visit(V); wake(1500); },
     scatter(from) { cornThrow(from, V.cornAt); },
     corn: () => cornLanded(V.cornAt) ? V.cornAt : null,
+    grains: () => CORN.list.filter(c => c.landed && c.life > 0 && Math.hypot(c.p.x - V.cornAt[0], c.p.z - V.cornAt[1]) < 0.7),      // (the corn there, grain by grain: geese.js eatCorn, 3 Dec 2026)
+    peck(c) { for (const q of CORN.list) if (q === c || (q.landed && Math.hypot(q.p.x - c.p.x, q.p.z - c.p.z) < 0.055)) q.life = 0; V.pecks = (V.pecks || 0) + 1; wake(300); },      // (a beakful: that grain and any right by it)
     heart() { const a = G.pos, b = farmLife.pos; spawnHeart(new THREE.Vector3(a.x * 0.6 + b.x * 0.4, 0.78, a.z * 0.6 + b.z * 0.4)); },
     done() { if (F.visitV === V) F.endVisit(); if (gate) gate.want = 0; if (GVISIT === V) GVISIT = null; } });
   if (play) {      // (playing chase, 2 Dec 2026: farmlife.js playGeese; the bench nearest them on their side to hop up on, his hat's landing, up or not)
@@ -8960,7 +8962,7 @@ function startArcade(id, level = 1, sun = null) {
   if (!sun) level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1));      // (a level open to her: up to her Dash level; the Sunday games: her class's level)
   const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb));      // (her energy as she sets off: 3 Dec 2026)
   holdBird(null); henOff();
-  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
+  SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: sun ? 0 : game.arcRated(level, gb),      /* (her best on this level to beat, 3 Dec 2026; was the pass mark) */ perfect: FETE.arcade.perfect[level - 1],
     runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired,
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
@@ -9687,7 +9689,7 @@ function farmerCard() {
     geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } },
     geesePlay: () => geesePlay() };
   gameUI.farmerCard({ jobs, wear: async id => { if (!game.wearOutfit(id)) return; await dressFarmer(); gameUI.close(); hint(game.t('out_worn', { farmer: game.farmerName(), name: game.outfitName(id) })); showOffOutfit(false); },
-    buyOutfit: id => buyOutfit(id) });
+    buyOutfit: id => buyOutfit(id), find: () => { gameUI.close(); findFarmer(); } });
 }
 async function wearOutfit(id) {
   if (!game.wearOutfit(id)) return false;
@@ -11729,14 +11731,20 @@ function goodnightRound() {
   return r;
 }
 function nightBtn() { /* (the bubble's: placeBubbles) */ }
+function findFarmer() {
+  if (!farmLife || SHOWDAY || inside.open) return;
+  const home = farmLife.home, at = home ? farmLife.o.door : [farmLife.pos.x, farmLife.pos.z];
+  focusOn(at[0], at[1], Math.min(view.size, 5)); if (home) hint(game.t('find_home', { farmer: farmerName() }));
+}
 function findFarmerBtn() {
   if (FIND_BTN || !GAME_MODE) return;
   const b = FIND_BTN = document.createElement('button'); b.type = 'button'; b.id = 'findfarmer'; b.className = 'gicon'; b.textContent = '🧑‍🌾';
+  // (3 Dec 2026, Audrey: "When I click on the farmer button it should open the panel instead on focusing on the farmer. Inside of the
+  // panel add a button find the farmer"): his card; its "Find <him>" brings the view to him (findFarmer)
   b.addEventListener('click', () => {
     if (!farmLife || SHOWDAY || inside.open) return;
-    b.setAttribute('aria-label', game.t('find_farmer', { farmer: farmerName() }));
-    const home = farmLife.home, at = home ? farmLife.o.door : [farmLife.pos.x, farmLife.pos.z];
-    focusOn(at[0], at[1], Math.min(view.size, 5)); if (home) hint(game.t('find_home', { farmer: farmerName() }));
+    b.setAttribute('aria-label', farmerName());
+    farmerCard();
   });
   document.body.append(b);
 }

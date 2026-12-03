@@ -47,6 +47,23 @@ def prism_gable(x, z0, z1, half, thick, m, name='gable'):
     return o
 
 
+def pent_gable(x, z0, zs, z1, half, thick, m, name='gable'):
+    """A gable end at x (ridge along x) that reaches right up under a thick roof: 2*half wide at z0, straight up to zs at its
+    sides, then to its apex at z1 (3 Dec 2026: the thatched cottage's gables had left a wedge of sky (and grass) under the thatch,
+    seen from the side: Audrey, "we can see the grass")."""
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    P = [(-half, z0), (half, z0), (half, zs), (0, z1), (-half, zs)]
+    vs = [[bm.verts.new((x + dx, y, z)) for (y, z) in P] for dx in (-thick / 2, thick / 2)]
+    bm.faces.new(vs[0]); bm.faces.new(vs[1][::-1])
+    for i in range(5):
+        j = (i + 1) % 5
+        bm.faces.new((vs[0][i], vs[1][i], vs[1][j], vs[0][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(me); bm.free()
+    o = link(bpy.data.objects.new(name, me)); setmat(o, m)
+    return o
+
+
 def pop_door(objs, z0, trim, ramp_m, slat_m, length=None, steps=None):
     """The hens' little door at x=-0.31 on the front, and a ramp (or steps) down to the yard."""
     pop_trim(objs, z0, trim, D2)                  # a real opening: nest_window cuts it and lines the passage behind
@@ -158,7 +175,8 @@ def thatched(seed=5, eave=0.9, peak=1.5, name='house_orp'):
             if abs(x - WX) < WIN_W / 2 + 0.08 and z + 0.04 > NF + 0.04: continue
             objs.append(box('brick', (0.125, 0.02, 0.075), (x, -D2 - 0.045, z), m=brick, bevel=0.008, segs=1, jitter=0.002))
     walls = box('walls', (2 * W2, 2 * D2, EAVE - FL), (0, 0, (EAVE + FL) / 2), m=cream, bevel=0.015, segs=2); objs.append(walls)
-    for sx in (-1, 1): objs.append(prism_gable(sx * W2, EAVE - 0.01, PEAK - 0.08, D2, 0.03, cream))
+    zr = lambda y: PEAK - (PEAK - EAVE + 0.1) * y / (D2 + 0.22)      # (the thatch's underside over y: the gable reaches it)
+    for sx in (-1, 1): objs.append(pent_gable(sx * W2, EAVE - 0.01, zr(D2) - 0.03, PEAK - 0.03, D2, 0.03, cream))
     # timber frame on the front and the +x side
     for x in (-W2 + 0.02, 0.225, W2 - 0.02):
         objs.append(plank('post', (x, -D2 - 0.015, FL + 0.01), (x, -D2 - 0.015, EAVE - 0.01), 0.05, 0.03, (0, -1, 0), oak, jitter=0.4))
@@ -1391,7 +1409,9 @@ def float_info():
 
 
 FLOAT_PATH = {}                                                  # per look with its own way in: the ducks' way (points, glTF axes)
-FLOAT_POND = {0: dict(pond=(0.0, -0.17, 0.92, 0.68)), 3: dict(pond=(0.0, -0.17, 1.2, 0.7)), 4: dict(pond=(0.0, -0.02, 1.58, 0.85))}      # (the Rustic's smaller, the Cosy's wider (room for the ball), the Deluxe's much wider: its front where the gangplank lands)
+FLOAT_POND = {0: dict(pond=(0.0, -0.17, 0.92, 0.68)), 3: dict(pond=(0.0, -0.17, 1.2, 0.7)), 4: dict(pond=(0.0, -0.02, 1.58, 0.85))}
+WINTER_POND = (0.0, -0.02, 1.58, 0.85)                                  # (the Ice-Fishing Hut's open water: the Deluxe's as it was till 3 Dec 2026)
+if os.environ.get('POND4'): FLOAT_POND[4] = dict(pond=tuple(float(v) for v in os.environ['POND4'].split(',')))      # (trying sizes: shown to Audrey first)      # (the Rustic's smaller, the Cosy's wider (room for the ball), the Deluxe's much wider: its front where the gangplank lands)
 
 
 def pond_pts(F, wob=0.05, n=40, out=0.0):
@@ -1428,7 +1448,7 @@ def pond(objs, F, P, seed=3, look=2, name='house_call'):
     cx, cy, a, b = F['pond']
     greys = [C('pstone%d' % i, h, rough=0.9, var=0.08) for i, h in enumerate(('#a7a299', '#8f8b84', '#b9b3a8', '#9a958c'))]
     if look == 4: greys = [C('pcobble%d' % i, h, rough=0.7, var=0.05) for i, h in enumerate(('#efe9dc', '#e3dccc', '#f4efe4', '#d9d1c0'))]
-    ring = pond_pts(F, n=46 if look < 4 else 60, out=0.03)
+    ring = pond_pts(F, n=46 if look < 4 else int(60 * (a + b) / 2.43), out=0.03)
     for i, (x, y) in enumerate(ring):
         if y < cy - b * 0.7 and abs(x + 0.31) < 0.16: continue                   # (the gangplank's foot on the bank: a gap)
         if look == 0 and i % 3: continue                                         # (the Rustic's: a stone here and there)
@@ -1457,7 +1477,7 @@ def pond(objs, F, P, seed=3, look=2, name='house_call'):
         white = C('lilywhite', '#fbf6ee', rough=0.6); n_ = 0
         if WINTER == 'call': pad = C('ip_ice', '#bfe2f4', rough=0.22, spec=0.7, coat=0.4, var=0.03)      # (the winter fishing hut's: bits of ice afloat, no lilies)
         for kk in range(400):
-            if n_ >= 34: break
+            if n_ >= int(34 * a * b / (1.58 * 0.85)): break
             u, v = random.uniform(-1, 1), random.uniform(-1, 1)
             if u * u + v * v > 0.72: continue
             x, y = cx + a * u, cy + b * v
@@ -1831,8 +1851,9 @@ def floating(seed=17, name='house_call', look=2, F=None):
     rampw = C('wood', '#a7744a', rough=0.75, var=0.13, grain=0.38, grain_scale=G) if t else C('fdeck_0', P['deck'], rough=0.8, var=0.12, grain=0.35, grain_scale=G)
     if t == 4:                                            # (the Deluxe: Monet's bridge from the door to the bank, in its place)
         pop_trim(objs, FL, trim, D2)
-        foot = -(D2 + 0.05 + F['ramp']) * k
-        monet_bridge(pobjs, -0.31 * k, -(D2 + 0.03) * k, (FL + 0.012) * k, foot, 0.03, name)
+        foot = F['pond'][1] - F['pond'][3] - 0.109           # (just past the pond's front edge: 3 Dec 2026, the water to take more room, the bridge longer)
+        span = -(D2 + 0.03) * k - foot
+        monet_bridge(pobjs, -0.31 * k, -(D2 + 0.03) * k, (FL + 0.012) * k, foot, 0.03, name, rise=0.12 * max(1.0, span / 0.64) ** 0.5, n=max(18, int(round(18 * span / 0.64 / 6)) * 6))
     else: pop_door(objs, FL, trim, rampw, C('darkwood', '#6d4a31', rough=0.8), length=F['ramp'])
     straw_bits(objs, (-0.31, -D2 - 0.04, FL + 0.01), 0.08, 14, 0.0)
     if t >= 2:
@@ -2582,12 +2603,12 @@ def winter_hut(name='theme_winter_call'):
     was = FLOAT_LOOK[4]
     FLOAT_LOOK[4] = dict(was, wall='#b8372f', wall2='#a32f28', trim='#fbf7ee', roof='#3a4a54', ridge='#2c3a44', door='#fbf7ee', flag='#f6c945', water='#5aa9c8', water2='#4796b8')
     WINTER = 'call'
-    try: root = floating(name=name, look=4)
+    try: root = floating(name=name, look=4, F=dict(pond=WINTER_POND))
     finally: FLOAT_LOOK[4] = was; WINTER = False
     if 'deluxe_call' in FLOAT_PATH and name not in FLOAT_PATH: FLOAT_PATH[name] = FLOAT_PATH['deluxe_call']
     objs = []; rnd = random.Random(91); k = FLOAT['k'] if 'k' in FLOAT else 0.72
     snow = C('wc_snow', '#f6fafe', rough=0.55, var=0.012, sss=0.2); ice = C('ip_ice', '#bfe2f4', rough=0.22, spec=0.7, coat=0.4, var=0.03)
-    cx, cy, pa, pb = dict(FLOAT, **FLOAT_POND[4])['pond']
+    cx, cy, pa, pb = WINTER_POND
     for i in range(22):                                     # plates of ice round the pond's edge, snow on some
         a = i / 22 * math.tau + rnd.uniform(-0.08, 0.08); rr = rnd.uniform(0.8, 0.9); sz = rnd.uniform(0.15, 0.26)
         if abs(math.sin(a) + 1) < 0.25 and abs(math.cos(a)) < 0.45: continue      # (not across the bridge's landing at the front)

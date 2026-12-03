@@ -14190,13 +14190,13 @@
    "prims": 2
   },
   "cosy_orp": {
-   "tris": 18110,
-   "verts": 10541,
+   "tris": 18126,
+   "verts": 10565,
    "prims": 5
   },
   "deluxe_orp": {
-   "tris": 16360,
-   "verts": 9762,
+   "tris": 16376,
+   "verts": 9786,
    "prims": 5
   },
   "pen_t0_orp": {
@@ -14480,8 +14480,8 @@
    "prims": 4
   },
   "house_orp": {
-   "tris": 11980,
-   "verts": 7042,
+   "tris": 11996,
+   "verts": 7066,
    "prims": 4
   },
   "house_leg": {

@@ -1375,7 +1375,8 @@ export class GameUI {
     };
     for (const bd of hens) {
       const inIt = g.sunEntered(bd.id, game), t = el(inIt ? 'div' : 'button', 'gsg-hen' + (inIt ? ' off' : '')); t.dataset.sghen = bd.id;
-      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', '🏃 ' + g.skillLv(bd, 'd') + ' · 🚧 ' + g.skillLv(bd, 'c') + ' · 🔋 ' + g.energy(bd) + '% · ' + this.t('trust_lv' + g.trustLevel(bd))), this.formEl(bd));      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
+      const lvT = game === 'race' ? '🏃 ' + g.skillLv(bd, 'd') + ' 🚧 ' + g.skillLv(bd, 'c') : game === 'dash' ? '🏃 ' + g.skillLv(bd, 'd') : '🚧 ' + g.skillLv(bd, 'c'), fm = this.formEl(bd), fn = fm.querySelector('.gform-n'); if (fn) fn.append(' · 🔋 ' + g.energy(bd) + '%');      // (her level in this game, her love; her energy by her form: 3 Dec 2026)
+      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', lvT + ' · ' + this.t('trust_lv' + g.trustLevel(bd))), fm);      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
       t.append(this.henPic(bd.breed), info);
       if (!inIt) { t.type = 'button'; t.addEventListener('click', () => { pick = bd; cls = 'v'; draw(); }); }
       left.append(t);
@@ -2032,7 +2033,8 @@ export class GameUI {
       t.addEventListener('click', () => { this.farmerTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; });
       tabs.append(t);
     }
-    if (T.length > 1) b.append(tabs);
+    if (h.find) { const f = el('button', 'gchip gfar-find', '📍 ' + this.t('find_farmer', { farmer: g.farmerName() })); f.type = 'button'; f.dataset.findfarmer = '1'; f.addEventListener('click', () => h.find()); tabs.append(f); }      // (3 Dec 2026: the corner button opens this card; Find him from here)
+    if (T.length > 1 || h.find) b.append(tabs);
     b.append(panes);
     if (J) P.jobs.append(this.farmJobs(J, fmt));
     const tiles = el('div', 'gbk-tiles gward');

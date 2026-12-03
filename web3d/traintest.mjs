@@ -2,7 +2,7 @@
 // the farmer … a training playground … the gamer has to play the chicken to jump"; her choices: on the show field, tap as
 // she reaches a hurdle, 3 laps a day each, Friendly to race; the picture "Yes, as drawn"): node traintest.mjs [OUT] (LANG=fr;
 // W, H). A hen not Friendly yet: her card says so, no Train; not among the runners ("No hen is Friendly enough" when none
-// is). Friendly: her card's Race training (fitness as bolts, "Ready for a run today", Train her); her first session: How
+// is). (3 Dec 2026: her two levels and energy in place of fitness.) Friendly: her card's Race training (her levels, Train her); her first session: How
 // training works, then the circuit on the show field ("Get ready…", "Tap as the ring turns green!"), a ring closing round
 // each hurdle ahead, green at the right moment; taps on green: clean jumps (high), early: scrambled (lower); her three laps;
 // the result (clean jumps of 12, fitness bolts before and after, the XP); back to the farm. Trained today: again tomorrow;
@@ -42,9 +42,9 @@ ok('none Friendly: the runner picker says so, no runners', s && s.kind === 'runn
 await close();
 await p.evaluate(id => { const g = window.__farm.game(); g.bird(id).trust = 3; g.save(); }, hen.id);      // (Friendly)
 c = await card();
-ok('Friendly: her fitness (no bolts yet), "3 laps left today", Train her', c && c.btn && c.bolts === 0 && (fr ? /Prête pour un parcours/ : /Ready for a run today/).test(c.t), c);
+ok('Friendly: her two levels (1 and 1), her energy 100%, "her first run of the day in each counts", Train her', c && c.btn && (fr ? /Niveau 1.*Niveau 1.*100\s?%/ : /Level 1.*Level 1.*100%/).test(c.t) && (fr ? /compte pour son niveau/ : /counts towards her level/).test(c.t), c);      // (3 Dec 2026)
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtrain').scrollIntoView({ block: 'center' })); await shot('1_card');
-await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
+await p.evaluate(() => document.querySelector('[data-train]').click()); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); }); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-level="1"]'); if (r) r.click(); }); await run(0.2);      // (3 Dec 2026: the obstacle course, its level 1: the hurdle dash)
 s = await sheet();
 ok('her first session: "How training works" first (three lines), then Let\'s train!', s && s.kind === 'trainhelp' && (fr ? /cercle se resserre/ : /ring closes round/).test(s.t), s);
 await shot('2_help');
@@ -75,27 +75,27 @@ ok('a ring round each hurdle as she comes up to it, green at the right moment; "
 for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 console.log('taps', JSON.stringify(await p.evaluate(() => window.__taps)), 'jumps', JSON.stringify(await p.evaluate(() => (window.__farm.showDay() || {}).jumps)));
 s = await sheet();
-const after = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: b.fit, trl: b.trl, trd: b.trd, left: g.trainLeft(b) }; }, hen.id);
-ok('her three laps: 8 clean jumps of 12 (two laps on green, one early), the result card, her fitness up (18), no laps left today', s && s.kind === 'trainres' && (fr ? /8 sauts nets sur 12/ : /8 clean jumps of 12/).test(s.t) && after.fit === 18 && after.left === 0 && after.trl === 3, { s, after });
+const after = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), today: g.skillToday(b, 'c'), en: g.energy(b), best: g.courseBest(b, 1) }; }, hen.id);
+ok('her three laps: 8 clean jumps of 12 (two laps on green, one early: scrambled), 75 / 100, her Course level +8 (counted today), her energy 100 → 60', s && s.kind === 'trainres' && (fr ? /8 sauts nets sur 12/ : /8 clean jumps of 12/).test(s.t) && /75\s*\/\s*100/.test(s.t) && /\+8/.test(s.t) && after.pts === 8 && after.today && after.en === 60 && after.best === 75, { s, after });
 await shot('5_result');
 await close(); await run(1);
 ok('closed: back to the farm', !(await p.evaluate(() => !!window.__farm.showDay())) && !(await p.evaluate(() => document.body.classList.contains('showday'))));
 c = await card();
-ok('her card: one bolt now, "Trained today: again tomorrow", no Train', c && !c.btn && c.bolts === 1 && (fr ? /à demain/ : /again tomorrow/).test(c.t), c);
+ok('her card: the course ✓ today, her energy 60%, Train her still (more runs for fun)', c && c.btn && /Level 1\s*✓|Niveau 1\s*✓/.test(c.t) && /60\s?%/.test(c.t), c);
 await close();
 // the next day: three laps again; ten days on, untrained: her fitness fades (2 a day past a week)
-const days = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), d = 86400e3, now = window.__T; return { next: g.trainLeft(b, now + d), fit10: g.fitness(b, now + 10 * d), fit5: g.fitness(b, now + 5 * d) }; }, hen.id);
-ok('the next day: 3 laps again; 5 days on: as fit; 10 days on: faded (18 → 12)', days.next === 3 && days.fit5 === 18 && days.fit10 === 12, days);
+const days = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), d = 86400e3, now = window.__T; return { today: g.skillToday(b, 'c', now + d), en: g.energy(b, now + d), pts: g.skillPts(b, 'c') }; }, hen.id);
+ok('the next day: her first run counts again, her energy full again; her level kept (never fades)', !days.today && days.en === 100 && days.pts === 8, days);
 // the race: fitter is quicker; more love, a bigger burst
-const rc = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), s0 = g.raceSpeed(b), fit = b.fit; b.fit = 80; const s1 = g.raceSpeed(b); b.fit = fit; const c1 = g.raceCheer(b); const t = b.trust; b.trust = 15; const c3 = g.raceCheer(b); b.trust = t; return { s0, s1, c1, c3 }; }, hen.id);
-ok('the race: fitter, quicker; a Best friend\'s cheers burst bigger than a Friendly hen\'s', rc.s1 > rc.s0 + 0.15 && rc.c3.spurt > rc.c1.spurt && rc.c3.cap > rc.c1.cap, rc);
+const rc = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), s0 = g.raceSpeed(b), sk = b.sk; b.sk = { d: 240, c: 240 }; const s1 = g.raceSpeed(b); b.sk = sk; const c1 = g.raceCheer(b); const t = b.trust; b.trust = 15; const c3 = g.raceCheer(b); b.trust = t; return { s0, s1, c1, c3 }; }, hen.id);
+ok('the race: higher levels, quicker; a Best friend\'s cheers burst bigger than a Friendly hen\'s', rc.s1 > rc.s0 + 0.15 && rc.c3.spurt > rc.c1.spurt && rc.c3.cap > rc.c1.cap, rc);
 // save checks
 const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), now = window.__T;
-  const t = ch => { const x = JSON.parse(JSON.stringify(d)); const bb = x.birds.find(q => q.id === id); Object.assign(bb, ch); const o = f.check(x); const ob = o.birds.find(q => q.id === id); return { fit: ob.fit, fitAt: ob.fitAt, trd: ob.trd, trl: ob.trl }; };
-  const roo = d.birds.find(q => q.sex === 'r'); const r2 = (() => { const x = JSON.parse(JSON.stringify(d)); const rb = x.birds.find(q => q.id === roo.id); rb.fit = 50; rb.fitAt = now - 1000; const o = f.check(x); return o.birds.find(q => q.id === roo.id).fit; })();
-  return { good: t({}), big: t({ fit: 500 }), ahead: t({ fitAt: now + 5 * 86400e3 }), laps: t({ trl: 7 }), dayAhead: t({ trd: '20271201' }), rooster: r2 }; }, hen.id);
-ok('save checks: kept as it is; fitness too high: no more than 100 and 24 a day since she came; trained in the future, 7 laps, a day ahead: dropped; a rooster\'s: dropped',
-  chk.good.fit === 18 && chk.good.trl === 3 && chk.big.fit <= 100 && chk.ahead.fit === undefined && chk.laps.trl === undefined && chk.dayAhead.trd === undefined && chk.rooster === undefined, chk);
+  const t = ch => { const x = JSON.parse(JSON.stringify(d)); const bb = x.birds.find(q => q.id === id); Object.assign(bb, ch); const o = f.check(x); const ob = o.birds.find(q => q.id === id); return { sk: ob.sk, skd: ob.skd, en: ob.en, end: ob.end, crs: ob.crs }; };
+  const roo = d.birds.find(q => q.sex === 'r'); const r2 = (() => { const x = JSON.parse(JSON.stringify(d)); const rb = x.birds.find(q => q.id === roo.id); rb.sk = { c: 50 }; rb.en = 40; rb.end = '20261202'; const o = f.check(x); const ob = o.birds.find(q => q.id === roo.id); return ob.sk || ob.en; })();
+  return { good: t({}), big: t({ sk: { c: 9999, d: 'x' } }), ahead: t({ end: '20991231', skd: { c: '20991231' } }), en: t({ en: 777 }), rooster: r2, old: t({ sk: undefined, fit: 50, fitAt: now - 1000 }) }; }, hen.id);
+ok('save checks: kept as it is; a level too high: capped (no more than she could have earned); dated ahead: dropped; energy no more than 100; a rooster\'s: dropped; her old fitness into both levels (50, no more than 40 a day since she came: 40 × 1.2 = 48 points)',
+  chk.good.sk.c === 8 && chk.good.skd.c && chk.good.en === 60 && chk.good.crs[0] === 75 && chk.big.sk.c < 9999 && chk.big.sk.c <= 270 && !('d' in chk.big.sk) && chk.ahead.end === undefined && chk.ahead.skd === undefined && chk.en.en === 100 && chk.rooster === undefined && chk.old.sk && chk.old.sk.c === 48 && chk.old.sk.d === 48, chk);
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await b.close();

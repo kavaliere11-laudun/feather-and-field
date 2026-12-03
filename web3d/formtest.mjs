@@ -26,7 +26,7 @@ await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
 await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
 await p.evaluate(() => { const f = window.__farm, g = f.game(); f.pause(true); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(8) + 3; g.data.lvSeen = 8; for (const b of g.data.birds) b.trust = 3; g.save(); f.gameUI().close(); });
 for (let i = 0; i < 8; i++) { await run(2); await close(); }
-const hen = await p.evaluate(() => { const g = window.__farm.game(), h = g.data.birds.find(b => b.sex === 'h'), c = g.coop(h.coop); delete h.fit; delete c.treat; delete c.fav; delete c.open; delete c.shut; c.feed = g.feedCap(c); c.fedAt = window.__T; g.save(); return { id: h.id, name: h.name, coop: c.id, level: g.level }; });
+const hen = await p.evaluate(() => { const g = window.__farm.game(), h = g.data.birds.find(b => b.sex === 'h'), c = g.coop(h.coop); delete h.fit; delete h.sk; delete c.treat; delete c.fav; delete c.open; delete c.shut; c.feed = g.feedCap(c); c.fedAt = window.__T; g.save(); return { id: h.id, name: h.name, coop: c.id, level: g.level }; });
 const F = () => p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { form: g.form(b), parts: g.formParts(b), open: g.coop(b.coop).open || [] }; }, hen.id);
 let f = await F();
 ok('a Friendly hen, untrained, fed, no treat or favourite feed, never left open: Form 42 (♥ 50 ⚡ 0 🌾 60 🥕 0 🛡️ 100)', f.form === 42 && f.parts.love === 50 && f.parts.train === 0 && f.parts.food === 60 && f.parts.treat === 0 && f.parts.safe === 100, { f, hen });
@@ -38,7 +38,7 @@ ok('her card: "Form 42", five little bars (two low), the line to raise her lowes
 await shot('1_card');
 await close();
 // at her best: a Best friend, ⚡⚡⚡⚡, her favourite feed and a treat today
-await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), c = g.coop(b.coop); b.trust = 15; b.fit = 80; b.fitAt = window.__T; c.fav = { t: window.__T, crop: 'carrot' }; c.treat = { t: window.__T, crop: 'carrot' }; g.save(); }, hen.id);
+await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), c = g.coop(b.coop); b.trust = 15; b.sk = { d: 210, c: 210 };      /* (her two levels at 8: her training part 78, 3 Dec 2026) */ c.fav = { t: window.__T, crop: 'carrot' }; c.treat = { t: window.__T, crop: 'carrot' }; g.save(); }, hen.id);
 f = await F();
 ok('a Best friend, ⚡⚡⚡⚡, her favourite feed and a treat today: Form 96', f.form === 96 && f.parts.love === 100 && f.parts.food === 100 && f.parts.treat === 100, f);
 // three nights left open, no geese or dog

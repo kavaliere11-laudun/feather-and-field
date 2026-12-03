@@ -34,9 +34,21 @@ const card = () => p.evaluate(() => {
   const tiles = [...S.querySelectorAll('.gfj-t')].map(t => { const r = t.getBoundingClientRect(), bt = t.querySelector('button');
     return { k: t.dataset.job, name: t.querySelector('.gbk-tn').textContent, line: t.querySelector('.gfj-l').textContent, lock: t.classList.contains('glock'), btn: bt ? bt.textContent : null, coin: !!(bt && bt.querySelector('.gcoin')), whole: r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5, vis: !t.closest('[hidden]'),
       cut: bt ? bt.scrollWidth > bt.clientWidth + 1 : false }; });
-  const tabs = [...S.querySelectorAll('.gfar-tabs .gchip')].map(c => ({ k: c.dataset.tab, on: c.classList.contains('on'), t: c.textContent }));
+  const tabs = [...S.querySelectorAll('.gfar-tabs .gchip:not([data-findfarmer])')].map(c => ({ k: c.dataset.tab, on: c.classList.contains('on'), t: c.textContent }));
   const sc = S.querySelector('.gsheet-b') || S; return { kind: window.__farm.gameUI().kind, title: (S.querySelector('h2, .gsheet-t') || {}).textContent || '', tabs, tiles, ward: S.querySelectorAll('.gward-t').length, wardShown: !!S.querySelector('[data-pane="wear"]:not([hidden]) .gward-t'), scroll: sc.scrollHeight > sc.clientHeight + 2 }; });
 const tile = (c, k) => c.tiles.find(t => t.k === k) || {};
+// (3 Dec 2026, Audrey: "When I click on the farmer button it should open the panel instead on focusing on the farmer. Inside of the panel
+// add a button find the farmer"): the corner button opens his card; "📍 Find <him>" in it, at the end of the tabs' row; tapped: the card
+// closed, the view on him
+await p.evaluate(() => document.getElementById('findfarmer').click()); await run(0.3);
+const fb = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), f = S && S.querySelector('[data-findfarmer]'), r = f && f.getBoundingClientRect(), q = S && S.getBoundingClientRect(), tabs = S && [...S.querySelectorAll('.gfar-tabs .gchip:not([data-findfarmer])')].map(c => c.getBoundingClientRect());
+  return { kind: window.__farm.gameUI().kind, t: f && f.textContent, inCard: !!r && r.right <= q.right + 1 && r.left >= q.left, row: !!r && tabs.length && Math.abs(r.top + r.height / 2 - (tabs[0].top + tabs[0].height / 2)) < 8, clear: !!r && tabs.every(c => c.right <= r.left + 1 || c.left >= r.right - 1) }; });
+ok('the corner button: his card (not the view moving); "📍 Find …" in the tabs\' row, whole, clear of the tabs', fb.kind === 'farmer' && /📍/.test(fb.t || '') && (fr ? /Trouver/ : /Find/).test(fb.t) && fb.inCard && fb.row && fb.clear, fb);
+await p.screenshot({ path: '/tmp/claude-0/farmer_find' + (process.env.LANG === 'fr' ? '_fr' : '') + '.png' });
+const v0 = await p.evaluate(() => window.__farm.viewAt());
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-findfarmer]').click()); await run(1.2);
+const vf = await p.evaluate(() => { const f = window.__farm, L = f.farmLife(), v = f.viewAt(), at = L.home ? L.o.door : [L.pos.x, L.pos.z]; return { open: f.gameUI().isOpen, d: Math.hypot(v[0] - at[0], v[1] - at[1]) }; });
+ok('Find him: the card closed, the view on him', !vf.open && vf.d < 1.5, { vf, v0 });
 // four coops
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
 let c = await card();

@@ -22,7 +22,9 @@ export const FARMER_TEXT = register('say', {
   fetch: ['Fetch, {dog}!', 'Va chercher, {dog} !'],                    // (a game of fetch with the dog, 29 Nov 2026)
   outfit: ['How do I look?', 'Ça me va bien ?'],                        // (a new outfit: showing it off)
   ducks: ['Hello, ducks!', 'Bonjour, les canards !'],
-  feed: ['Dinner time!', 'À table !'],                                 // (the 2D game's own lines)
+  feed: ['Dinner time!', 'À table !'],                                 // (the 2D game's own lines; from 5 pm)
+  feed_am: ['Breakfast time!', 'Le petit-déjeuner est servi !'],      // (feeding before 11: 3 Dec 2026, Audrey: "The farmer said dinner time at 8am")
+  feed_noon: ['Lunch time!', 'À table !'],                              // (11 to 5)
   cuddle: ['There, there…', 'Là, là…'],
   chicks: ['Off to your new home, little ones!', 'En route pour votre nouvelle maison, mes petits !'],
   farewell: ['Off you go, and good luck!', 'Allez, bonne route !'],
@@ -169,8 +171,10 @@ export class FarmLife {
   wear(id) { return this.f.wear(id); }          // a bought outfit (loaded first: farmer.js loadOutfit), or Classic (null)
   T(key) { return tr(this.lang, 'say.' + key).replace('{dog}', this.o.dogName ? this.o.dogName() : 'Biscuit'); }
   say(key, secs = 2.6) {
+    const said = key;      // (kept as asked for, for the record)
+    if (key === 'feed') { const h = new Date(Date.now()).getHours(); key = h < 11 ? 'feed_am' : h < 17 ? 'feed_noon' : 'feed'; }      // (his words for the time of day: 3 Dec 2026)
     const text = this.T(key), m = this.bubble.material; m.map = bubbleTexture(text); m.needsUpdate = true;
-    this.bubbleT = secs; this.bubbleText = text; this.said.push(key); if (this.said.length > 40) this.said.shift();
+    this.bubbleT = secs; this.bubbleText = text; this.said.push(said); if (this.said.length > 40) this.said.shift();
     if (this.o.said) this.o.said(key, text);
   }
   // out of sight with a long way to go to a job (pts from i on: his way): put on that way just off the screen (or, the job
@@ -680,14 +684,14 @@ export class FarmLife {
         TK.face('camera'), TK.say('tomorrow'), TK.act('shrug', 2.2, W => { W.pose = 'worried'; W.face = 'happy'; }));
     } else if (V.stage === 1) {
       L.push(TK.say('corn'), scatter(V, 3), TK.walk([V.gin]), TK.face(V.toIn), react('back'),
-        wait(() => V.ate(), 16, (W, u, Lf, dt) => { STAND.hips(W, u); watch(W, u, Lf, dt); }),
+        wait(() => V.ate(), 40, (W, u, Lf, dt) => { STAND.hips(W, u); watch(W, u, Lf, dt); }),
         TK.act('about', 1.5, STAND.about));
     } else if (V.stage === 2) {
       L.push(TK.say('corn'), scatter(V, 1),
         TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; }),
-        wait(() => V.close() < 1.3, 12, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); }),
+        wait(() => V.close() < 1.3, 20, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); }),
         TK.say('there'),
-        wait(() => V.ate(), 14, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'cuddle'; W.look = [0, -0.35]; watch(W, u, Lf, dt); }),
+        wait(() => V.ate(), 24, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'cuddle'; W.look = [0, -0.35]; watch(W, u, Lf, dt); }),
         TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }));
     } else {
       let heart = 0.4;

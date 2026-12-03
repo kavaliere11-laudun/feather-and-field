@@ -42,7 +42,7 @@ const at = placed.it.at;
 
 
 const LV = +(process.env.LV || 6), moves = JSON.parse(fs.readFileSync(`/tmp/claude-0/arcmoves_${LV}.json`, 'utf8'));
-const hen = await p.evaluate(([LV, SIL, FIT]) => { const f = window.__farm, g = f.game(), b = g.raceHens()[0]; b.trust = 3; b.fit = FIT; g.data.runSeen = ['arcade']; g.data.trainSeen = true;
+const hen = await p.evaluate(([LV, SIL, FIT]) => { const f = window.__farm, g = f.game(), b = g.raceHens()[0]; b.trust = 3; b.sk = { d: (LV - 1) * 30 }; g.data.runSeen = ['arcade']; g.data.trainSeen = true;
   if (SIL) b.breed = 'sil'; const best = [150, 170, 140, 180, 230, 260, 250, 330, 400]; b.arc = {}; for (let n = 1; n < LV; n++) b.arc[n] = best[n - 1]; g.save(); return b.id; }, [LV, process.env.SIL === '1', +(process.env.FIT || 62)]);      // (her own levels: 1 Dec 2026)
 await close();
 const tp = await p.evaluate(at => window.__farm.toScreen(at[0], 0.3, at[1]), at);

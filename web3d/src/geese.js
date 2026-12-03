@@ -1396,7 +1396,7 @@ export class GeeseFlock extends PondBirds {
           g.turnTo(toF, dt, 2); act('look'); g.A.upGoal = 0.85; g.A.lookYawGoal = 0.12 * Math.sin(this.st * 0.7); g.A.tiltGoal = 0.15;      // (a long hard look)
           return false;
         case 'back': case 'curious': {
-          const c = V.corn(); if (!c) { g.turnTo(toF, dt, 2); act('look'); ACT.look(g, this.st); return false; }
+          const c = V.corn(); if (!c) { g.turnTo(toF, dt, 2); act('look'); ACT.look(g, this.st); if (this.stage === 'eat' && V.grains && (this.doneT = (this.doneT || 0) + dt) > 1.2) V.eaten = true; return false; }      // (all gone: a look up at him, and done)
           const toC = Math.atan2(c[0] - g.pos.x, c[1] - g.pos.z);
           if (this.stage === 'go') {                         // (to the corn's far side from him)
             if (!this.spot) {
@@ -1407,17 +1407,20 @@ export class GeeseFlock extends PondBirds {
               if (V.phase === 'back' && Math.hypot(ax + dx * u - fx, az + dz * u - fz) < 1.4) { const mx = (ax + bx) / 2 - fx, mz = (az + bz) / 2 - fz, ml = Math.hypot(mx, mz) || 1, w = [fx + mx / ml * 1.9, fz + mz / ml * 1.9]; if (free(w)) this.wp = w; }
             }
             if (this.wp) { if (go(this.wp[0], this.wp[1], 'walk', 0.3)) { this.wp = null; this.way = null; } return false; }
-            if (go(this.spot[0], this.spot[1], 'walk', 0.1)) to('eat'); return false;
+            if (!this.pace) this.pace = Math.hypot(this.spot[0] - g.pos.x, this.spot[1] - g.pos.z) > 1.2 ? 'hurry' : 'walk';      // (keen on corn: a hurry over to it, 3 Dec 2026)
+            if (go(this.spot[0], this.spot[1], this.pace, 0.1)) to('eat'); return false;
           }
-          g.turnTo(this.stage === 'look' ? toF : toC, dt, 2.2);
+          if (this.stage === 'look' || !V.grains) g.turnTo(this.stage === 'look' ? toF : toC, dt, 2.2);
           if (this.stage === 'look') {                       // (curious: a look up at him, head on one side, a soft honk)
             act('look'); const A = g.A; A.upGoal = 0.7; A.tiltGoal = 0.38; A.lookPitchGoal = 0.1; A.wagGoal = 0.5;
             if (this.st > 0.7 && this.st < 1.2) { A.honkGoal = 0.45; A.jawGoal = 0.6; }
             if (this.st > 2.4) to('eat');
             return false;
           }
-          act('graze'); ACT.graze(g, this.st); this.eat += dt;
-          if (this.eat > 7) V.eaten = true;
+          this.eat += dt;
+          { const r = self.eatCorn(g, V, dt, this, act, toF);      // (grain by grain till it's all gone: 3 Dec 2026)
+            if (r === null) { act('graze'); ACT.graze(g, this.st); if (this.eat > 7) V.eaten = true; }
+            else if (r === 'done' || this.eat > 22) V.eaten = true; }
           if (V.phase === 'curious' && !this.looked && this.eat > 3.5) { this.looked = true; to('look'); }
           return false;
         }
@@ -1470,6 +1473,48 @@ export class GeeseFlock extends PondBirds {
     } };
   }
   // Hector on a visit: after her while she's on her way; once she's there, beside her (his side of her), doing as she does
+  // the farmer's corn eaten (3 Dec 2026, Audrey: "When the farmer gives corn to the geese, they bug a bit and are very slow eating it
+  // and leave without properly having eaten it"): each goose from grain to grain, her bill brought right over the nearest one the
+  // other isn't after, a peck and it's gone (two or three a second), till there's none left: 'done' (then a look up at him);
+  // null if the visit gives no grains (the old way)
+  eatCorn(g, V, dt, T, act, toF) {
+    const L = V.grains ? V.grains() : null; if (!L) return null;
+    if (!L.length) { g.turnTo(toF, dt, 2); act('look'); ACT.look(g, T.st); return (T.doneT = (T.doneT || 0) + dt) > 1.2 ? 'done' : 'eat'; }      // (a look up at him first)
+    const BILL = 0.3, bx = g.pos.x + Math.sin(g.heading) * BILL, bz = g.pos.z + Math.cos(g.heading) * BILL;
+    const O = this.geese.find(o => o !== g && !o.isDuck && o.root && o.root.visible);
+    let c = T.grain && L.includes(T.grain) ? T.grain : null;
+    if (!c) {      // (the nearest to her bill that the other isn't after, and with room to stand at it clear of the other)
+      let bd = 1e9; for (const q of L) {
+        if ((q.by && q.by !== g && q.by.task && q.by.task.grain === q && L.length > 1) || q.skip === g) continue;
+        const qx = q.p.x - g.pos.x, qz = q.p.z - g.pos.z, ql = Math.hypot(qx, qz) || 1, sx = q.p.x - qx / ql * BILL, sz = q.p.z - qz / ql * BILL;
+        const dd = Math.hypot(q.p.x - bx, q.p.z - bz) + (O && Math.hypot(O.pos.x - sx, O.pos.z - sz) < 0.3 ? 0.6 : 0);      // (the nearest on her own side of the pile: none where she'd stand on the other)
+        if (dd < bd) { bd = dd; c = q; }
+      }
+      if (!c) c = L[0];
+      T.grain = c; c.by = g; T.pk = 0; T.gt = 0; T.cway = null;
+    }
+    const dx = c.p.x - g.pos.x, dz = c.p.z - g.pos.z, l = Math.hypot(dx, dz) || 1, tx = c.p.x - dx / l * BILL, tz = c.p.z - dz / l * BILL;
+    if (Math.hypot(tx - g.pos.x, tz - g.pos.z) > 0.45 || T.cway) {      // (still a way off (round whatever's between): over to it, head up)
+      if ((T.gt = (T.gt || 0) + dt) > 8) { c.skip = g; T.grain = null; T.cway = null; return 'go'; }
+      if (!T.cway) T.cway = this.wayTo(g, tx, tz, 'walk');
+      if (!T.cway.list) act(g.wet > 0.5 ? 'swim' : 'walk');
+      if (T.cway.run(g, dt) !== false || Math.hypot(tx - g.pos.x, tz - g.pos.z) < 0.2) T.cway = null;
+      return 'go';
+    }
+    act('graze');
+    if (Math.hypot(c.p.x - bx, c.p.z - bz) > 0.07 && (T.gt = (T.gt || 0) + dt) < 3) {      // (a step or two, head low, till her bill's over it; her own small steps, never waiting on the other)
+      const ex = tx - g.pos.x, ez = tz - g.pos.z, ed = Math.hypot(ex, ez), off = g.turnTo(Math.atan2(dx, dz), dt, 4.5);
+      if (ed > 0.02) {
+        const sp = 0.22 * (off > 1 ? 0 : off > 0.5 ? 0.4 : 1), st = Math.min(ed, sp * dt), nx = g.pos.x + ex / ed * st, nz = g.pos.z + ez / ed * st;
+        const clear = !O || Math.hypot(O.pos.x - nx, O.pos.z - nz) > 0.24 || Math.hypot(O.pos.x - nx, O.pos.z - nz) > Math.hypot(O.pos.x - g.pos.x, O.pos.z - g.pos.z);
+        if (clear && (!this.nav || this.nav.freeAt(nx, nz) || !this.nav.freeAt(g.pos.x, g.pos.z))) { g.pos.x = nx; g.pos.z = nz; g.spd = sp; g.moved = true; }
+      }
+      g.A.upGoal = 0.15; T.pk = 0; return 'go';
+    }
+    g.turnTo(Math.atan2(dx, dz), dt, 4); ACT.graze(g, (T.pk || 0) + 1.3); T.pk = (T.pk || 0) + dt;
+    if (T.pk > 0.32) { V.peck(c); T.grain = null; T.pk = 0; g.pecks = (g.pecks || 0) + 1; }
+    return 'eat';
+  }
   visitMate(h, G, V, dt, T, d, toF, act) {
     const Gt = G.task && G.task.name === 'visit' ? G.task : null;
     if (!Gt) return true;
@@ -1484,6 +1529,7 @@ export class GeeseFlock extends PondBirds {
       const F = V.farmer(), l = d || 1, t = [F.x + (h.pos.x - F.x) / l * 1.7, F.z + (h.pos.z - F.z) / l * 1.7];
       if (this.clearWalk(h.pos.x, h.pos.z, t[0], t[1])) { h.moveTo(t[0], t[1], dt, 'hurry'); act('walk'); return false; }
     }
+    if (Gt.stage === 'eat' && h.wet < 0.3 && V.grains) { const r = this.eatCorn(h, V, dt, T, act, toF); if (r !== null) return false; }      // (the corn: her share of it, grain by grain, 3 Dec 2026)
     const moving = G.vs > 0.06 || /^(go|gate)$/.test(Gt.stage) || G.wet > 0.3;
     if (moving || Math.hypot(h.pos.x - G.pos.x, h.pos.z - G.pos.z) > 1.4) { T.side = null; this.follow(h, dt, this.hour); return false; }
     // beside her: on his side of her, a little back

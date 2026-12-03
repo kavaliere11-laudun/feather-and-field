@@ -55,7 +55,7 @@ const picks = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not(
 const noScroll = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return ![s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }); });
 ok('a tap on it: "Who\'s training?", her two hens with Train her, Move, no scrolling', s && s.kind === 'trainpick' && (fr ? /Qui s’entraîne/ : /Who’s training/).test(s.t) && picks.length === 2 && /Move|Déplacer/.test(s.t) && noScroll, { s, picks, noScroll });
 await shot('3_pick');
-await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), picks[0]); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), picks[0]); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); }); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-level="1"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 s = await sheet();
 ok('her first session: How training works', s && s.kind === 'trainhelp', s);
 await p.evaluate(() => document.querySelector('[data-traingo]').click());
@@ -74,15 +74,15 @@ for (let i = 0; i < 2500; i++) {
 }
 for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 s = await sheet();
-const fit = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: b.fit, left: g.trainLeft(b) }; }, picks[0]);
-ok('every ring tapped green: 12 clean jumps of 12, the result, her fitness up (24), no laps left today', s && s.kind === 'trainres' && (fr ? /12 sauts nets sur 12/ : /12 clean jumps of 12/).test(s.t) && fit.fit === 24 && fit.left === 0 && seen.ring > 20, { s, fit, seen });
+const fit = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), today: g.skillToday(b, 'c'), en: g.energy(b) }; }, picks[0]);
+ok('every ring tapped green: 12 clean jumps of 12, the result, her Course level +10 (counted today), her energy 60', s && s.kind === 'trainres' && (fr ? /12 sauts nets sur 12/ : /12 clean jumps of 12/).test(s.t) && fit.pts === 10 && fit.today && fit.en === 60 && seen.ring > 20, { s, fit, seen });
 await shot('5_result');
 await close(); await run(1);
 const back = await p.evaluate(() => ({ show: !!window.__farm.showDay(), cls: document.body.classList.contains('showday'), ground: !!window.__farm.deco.items().find(q => q.id === 'training_ground') }));
 ok('closed: back to the farm, the training ground still there', !back.show && !back.cls && back.ground, back);
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
 const again = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) [data-trainee]')].map(t => [t.dataset.trainee, t.matches('[data-train]') || !!t.querySelector('[data-train]'), t.innerText.replace(/\s+/g, ' '), (t.querySelector('img') || {}).src || '']));      // (30 Nov 2026: the tile itself the button, her own picture)
-ok('the picker after: she\'s trained today (no Train: the arcade run only, for practice 🕹️), the other can', again.length === 2 && again.some(x => x[0] === picks[0] && !x[1] && (fr ? /Entraînée · 🕹️/ : /Trained today · 🕹️/).test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
+ok('the picker after: both still tapped; hers says her course counted today (🚧 1✓)', again.length === 2 && again.some(x => x[0] === picks[0] && x[1] && /🚧 1✓/.test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
 await close();
 // (30 Nov 2026, Audrey: "a photo of the single chicken", "for how long is the training going on?", "When I train the chicken
 // jumps even when I don't tap this is not ok" (her choice "Runs round it, no ⚡"), "if the player decides to skip it the
@@ -90,18 +90,18 @@ await close();
 // kept; her laps with no tap: round every hurdle, no jump, no ⚡
 ok('each tile: her own hen\'s picture (one hen)', again.every(x => /\/book\/hen\//.test(x[3])), again.map(x => x[3]));
 const other = again.find(x => x[0] !== picks[0])[0];
-const state2 = () => p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: g.fitness(b), left: g.trainLeft(b), xp: g.data.xp }; }, other);
+const state2 = () => p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { fit: g.skillPts(b, 'c'), today: g.skillToday(b, 'c'), en: g.energy(b), xp: g.data.xp }; }, other);
 const before2 = await state2();
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
-await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); }); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-level="1"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 }); await run(3.5);
 const lapTip = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : ''; });
 ok('under way: which lap of three, at the top', (fr ? /Tour 1 sur 3/ : /Lap 1 of 3/).test(lapTip), lapTip);
 await p.evaluate(() => document.querySelector('.gskip').click()); await run(4);
 const sk = await state2(), skHint = await p.evaluate(() => (window.__hints || []).slice(-3).join(' | ')), skOpen = await p.evaluate(() => ({ show: !!window.__farm.showDay(), kind: window.__farm.gameUI().kind }));
-ok('Skip: back on the farm, nothing counted (no ⚡, no XP), her laps kept, said', !skOpen.show && skOpen.kind !== 'trainres' && sk.fit === before2.fit && sk.left === 3 && sk.xp === before2.xp && (fr ? /pas de ⚡/ : /no ⚡/).test(skHint), { before2, sk, skHint, skOpen });
+ok('Skip: back on the farm, nothing counted (no level, no XP, no energy used), said', !skOpen.show && skOpen.kind !== 'trainres' && sk.fit === before2.fit && !sk.today && sk.en === 100 && sk.xp === before2.xp && (fr ? /rien de compté/ : /nothing counted/).test(skHint), { before2, sk, skHint, skOpen });
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
-await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); const r = document.querySelector('.gsheet:not([hidden]) [data-run="hurdles"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
+await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); }); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-level="1"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 });
 const rnd = { off: 0, air: 0, laps: 0 };
 for (let i = 0; i < 4000; i++) {
@@ -113,7 +113,7 @@ for (let i = 0; i < 4000; i++) {
 }
 for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 const nt = await sheet(), ntS = await state2();
-ok('no tap at all: round every hurdle (out to its end, never in the air), 0 clean jumps of 12, no ⚡ for her, her laps done', rnd.off > 0.35 && rnd.air === 0 && rnd.laps === 3 && nt && nt.kind === 'trainres' && (fr ? /0 saut net sur 12|0 sauts nets sur 12/ : /0 clean jumps of 12/).test(nt.t) && ntS.fit === before2.fit && ntS.left === 0, { rnd, nt, ntS });
+ok('no tap at all: round every hurdle (out to its end, never in the air), 0 clean jumps of 12, 0 / 100: her day counted with nothing gained, energy used', rnd.off > 0.35 && rnd.air === 0 && rnd.laps === 3 && nt && nt.kind === 'trainres' && (fr ? /0 saut net sur 12|0 sauts nets sur 12/ : /0 clean jumps of 12/).test(nt.t) && ntS.fit === before2.fit && ntS.today && ntS.en === 60, { rnd, nt, ntS });
 await close(); await run(1);
 // save checks
 const chk = await p.evaluate(() => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), tg = o => (o.decor || []).some(x => x.id === 'training_ground');
