@@ -75,8 +75,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1796255313") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1796255313") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1796291604") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1796291604") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -127,7 +127,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1796255313") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1796291604") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -390,6 +390,7 @@
   .gward { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .gward-i { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 4px; border-radius: 14px; }
   .gward-t.on { box-shadow: inset 0 0 0 2px #7cbf6b; }
   /* the farmer's jobs (2 Dec 2026): four tiles in a row sideways, two upright; a picture each, its name, how things stand, one button */
+  .gfar-tabs { align-items: center; } .gfar-tabs .gchip.gfar-find { flex: 0 0 auto; white-space: nowrap; background: #e6efd9; border-color: #e6efd9; }      /* (Find him, at the end of the tabs' row: 3 Dec 2026) */
   .gbk-tiles.gfjobs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
   @media (orientation: portrait) { .gbk-tiles.gfjobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .gfj-t { display: flex; flex-direction: column; align-items: stretch; text-align: center; min-width: 0; }
@@ -474,6 +475,17 @@
   /* her form (30 Nov 2026): "Form 78" and five little bars */
   .gform { margin: 4px 0 2px; } .gform-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .gform-n { font: 600 15px/1.2 var(--display, Fredoka), sans-serif; color: #2f7d4f; white-space: nowrap; }
+  /* her two levels and her energy (3 Dec 2026, "Yes, as drawn"): rows of icon, name, level, a bar to the next, ✓ today */
+  .gsk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(56px, 34%) 14px; gap: 5px 8px; align-items: center; margin: 2px 0 8px; }
+  .gsk-row { display: contents; } .gsk-i { font-size: 15px; line-height: 1; } .gsk-n { font-size: 13.5px; color: #4a4a3c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsk-v { font: 700 14px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; } .gsk-t { font-size: 12px; color: #3f8f4e; font-weight: 700; }
+  .gsk-bar { display: block; height: 7px; border-radius: 4px; background: #e6e0cf; position: relative; overflow: hidden; min-width: 40px; }
+  .gsk-bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; border-radius: 4px; } .gsk-low .gsk-bar i, .low .gsk-bar i, .gtg-en.low i { background: #e0893a; }
+  .gtrain-sk { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 2px; }
+  .gsk-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: #f2eee1; font-size: 13.5px; min-width: 0; } .gsk-chip .gsk-bar { width: 64px; }
+  .gsk-chip.up { background: #e3f1d7; } .gsk-l { font: 700 14px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; } .gsk-g { font-weight: 700; color: #3f8f4e; font-size: 13px; } .gsk-f { font-size: 13px; color: #6b6656; }
+  .gtg-sk { font-size: 12.5px; color: #4a4a3c; white-space: nowrap; } .gtg-en { display: flex; align-items: center; gap: 4px; font-size: 11px; } .gtg-enb { display: block; flex: 1; height: 5px; border-radius: 3px; background: #e6e0cf; position: relative; overflow: hidden; max-width: 70px; }
+  .gtg-enb i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; }
   .gform-bars { display: inline-flex; gap: 7px; } .gform-b { display: inline-flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1; }
   .gform-b i { display: block; width: 22px; height: 5px; border-radius: 3px; background: #e6e0cf; margin-top: 3px; position: relative; overflow: hidden; }
   .gform-b i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; } .gform-b i.low::after { background: #e0893a; }
@@ -1247,6 +1259,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796255313"></script>
+<script src="app.js?v=1796291604"></script>
 </body>
 </html>
