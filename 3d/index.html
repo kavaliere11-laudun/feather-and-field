@@ -537,6 +537,33 @@
   .gshowrow .gchance { font-weight: 600; font-size: 14px; }
   .glink { align-self: flex-start; background: none; border: 0; padding: 4px 0; margin: 0; color: var(--meadow); font-weight: 700; font-size: 14.5px; font-family: inherit; text-decoration: underline; cursor: pointer; }
   .ghow { background: #f3f6ea; } .ghow .gnote { margin: 0; }
+  /* the shows side by side (3 Dec 2026, Audrey: "the popup less wordy"): a tile each, the rules behind "?" */
+  .gsh-q { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 10px; border-radius: 50%; border: 2px solid #cfdcc0; background: #fff; color: #3f6b2e; font: 800 17px/1 inherit; vertical-align: middle; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .gsh-q.on { background: #3f8f4e; border-color: #3f8f4e; color: #fff; }
+  .gsh-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .gsh { display: flex; flex-direction: column; gap: 6px; background: #f6f3e6; border-radius: 16px; padding: 10px 10px 10px; min-width: 0; }
+  .gsh.off { opacity: 0.6; }
+  .gsh-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .gsh-ros svg { width: 30px; height: 36px; display: block; }
+  .gsh-nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .gsh-tier { font-size: 17px; } .gsh-place { font-size: 12px; color: #6b7560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsh-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gsh-chip { font-size: 12px; font-weight: 700; background: #fff; border-radius: 999px; padding: 2px 8px; color: #44513a; white-space: nowrap; }
+  .gsh-only { background: #fdf0d2; }
+  .gsh-prize { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
+  .gsh-prize .gcoin { margin-left: -2px; }
+  .gsh-bird { display: flex; align-items: center; gap: 7px; background: #fffaf0; border: 2px solid #efe4c8; border-radius: 12px; padding: 4px 6px; font: inherit; color: inherit; text-align: left; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  button.gsh-bird { cursor: pointer; }
+  .gsh-bird .gbreed-i, .gsh-bird > img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; flex: none; background: #e9e4d4; }
+  .gsh-bt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15; }
+  .gsh-bn { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsh-ch { font-size: 13px; font-weight: 800; }
+  .gsh-w0 { color: #b5483a; } .gsh-w1 { color: #b07a1c; } .gsh-w2 { color: #4f8a3c; } .gsh-w3 { color: #2f7d3f; }
+  .gsh-sw { font-size: 18px; color: #6b7560; flex: none; }
+  .gsh-in { border-color: #bcd9b0; background: #eef6e8; }
+  .gsh .gsh-go { margin-top: auto; padding: 8px 10px; font-size: 15px; }
+  .gsh-lock, .gsh-none { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #6b7560; }
+  .gsh-how .gnote { margin: 0 0 6px; }
   .grosrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .grostier { min-width: 72px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
   .gros { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: 14px; color: var(--ink); }
@@ -1257,6 +1284,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796291604"></script>
+<script src="app.js?v=1796297952"></script>
 </body>
 </html>
