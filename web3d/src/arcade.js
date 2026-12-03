@@ -47,6 +47,7 @@ const TAKES = { hop: 0.72, big: 1.02, duck: 0.3 }, LEAD = { hop: 0.08, big: 0.22
 const FAIR = (A, B, v, slack) => { const KA = KINDS[A], KB = KINDS[B]; return v * (TAKES[KA.ask] + slack + LEAD[KB.ask]) + KA.w + KB.w + 0.15 + (KB.roll ? 5 * KB.roll / (v + KB.roll) : 0); };
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+const _warm = new THREE.Color();
 export class ArcadeRun {
   static get A() { return ARCADE; }      // (its settings, for the pictures' scripts)
   // ctx: { scene, grade, newBird, plots, allBirds, r, at: { x, z }, look, runner: { breed, kind, colour }, say(key), hearts(world),
@@ -104,6 +105,20 @@ export class ArcadeRun {
         if (r() < 0.5) this.mesh(new THREE.SphereGeometry(0.018, 6, 5), ['#f2d14b', '#ef8fb0', '#f6f3ea', '#9b8fe0'][(r() * 4) | 0], x + 0.03, 0.08, zz, g, false); } } });
     // the fence behind the track (its posts go by; its rails are long)
     layer(1, span, g => { for (let x = -span / 2; x < span / 2; x += 0.7) this.mesh(new THREE.BoxGeometry(0.05, 0.36, 0.05), '#8a6a48', x, 0.18, -0.62, g); });
+    // street lamps along the track (3 Dec 2026, Audrey: "I prefer it to follow real time of the day but you can defo add public
+    // light"): an iron post behind the fence's line, its arm over the track and a lantern; by night the lanterns glow and warm
+    // pools of light lie on the track under them (lit(): their glow with the farm's night)
+    { const glass = this.glassMat = new THREE.MeshBasicMaterial({ color: '#e9e2cf' }); glass.userData.noGrade = true;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+      const pool = this.poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); pool.userData.noGrade = true;
+      layer(1, span, g => { for (let x = -span / 2 + 1.2; x < span / 2; x += 2.8) {
+        this.mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.86, 8), '#2e3a33', x, 0.43, -0.5, g);
+        this.mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.06, 8), '#2e3a33', x, 0.03, -0.5, g);
+        const arm = this.mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.36, 6), '#2e3a33', x, 0.84, -0.33, g); arm.rotation.x = Math.PI / 2;
+        this.mesh(new THREE.ConeGeometry(0.07, 0.06, 8), '#2e3a33', x, 0.82, -0.16, g);
+        const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.07, 8), glass); gl.position.set(x, 0.765, -0.16); g.add(gl);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0).rotateX(-Math.PI / 2), pool); pl.position.set(x, 0.012, -0.05); pl.renderOrder = 2; g.add(pl); } }); }
     for (const y of [0.16, 0.3]) this.mesh(new THREE.BoxGeometry(80, 0.035, 0.025), '#9b7a55', 0, y, -0.62, G);
     // the hedge
     layer(0.85, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) this.mesh(new THREE.SphereGeometry(s * (0.7 + 0.3 * r()), 8, 6), r() < 0.5 ? '#4f8a35' : '#5b9a3e', x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } });
@@ -200,8 +215,18 @@ export class ArcadeRun {
     else if (this.air && this.t - (this.pressT ?? -9) < 0.25) { this.air = false; this.y = 0; this.vy = 0; this.duck = ARCADE.duckT; }
     else if (this.air) { this.vy = Math.min(this.vy, -3.2); this.duckNext = true; } else this.duck = ARCADE.duckT; return true; }
   get speed() { return this.v; }
+  // the lamps by the farm's night (0 day, 1 night): the lanterns glow, their pools on the track, the track a little lighter, the
+  // sky and clouds darker (colours only, no new light: nothing to build again)
+  lit() {
+    const k = this.ctx.night ? Math.max(0, Math.min(1, this.ctx.night())) : 0; if (this.litK !== undefined && Math.abs(k - this.litK) < 0.01) return; this.litK = k;
+    if (this.glassMat) this.glassMat.color.set('#e9e2cf').lerp(_warm.set('#ffd27a'), k).multiplyScalar(1 + 0.5 * k);
+    if (this.poolMat) this.poolMat.opacity = 0.8 * k;
+    const track = this.mats['#cfa874~0.35']; if (track) track.emissive.set('#ffa64d').multiplyScalar(0.1 * k);      // (the track a little lighter: her things dark against it)
+    const sky = this.mats['#a9d6f2b'], cl = this.mats['#ffffffb']; if (sky) sky.color.set('#a9d6f2').lerp(_warm.set('#1d2b4f'), k); if (cl) cl.color.set('#ffffff').lerp(_warm.set('#4b5878'), k);      // (the sky by night)
+  }
   update(dt) {
     if (this.done) return;
+    this.lit();
     this.t += dt; const A = ARCADE, ctx = this.ctx, say = k => { if (k && !this.said[k]) { this.said[k] = true; if (ctx.say) ctx.say(k); } };
     let fw = { pose: 'wave', face: 'happy', props: {} };
     if (this.phase === 'ready') { if (this.t > 0.2) say('ready'); if (this.t >= A.ready) { this.phase = 'run'; this.t0 = this.t; say('go'); } this.v = 0; }

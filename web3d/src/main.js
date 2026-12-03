@@ -8963,21 +8963,12 @@ const ARCADE_AT = { x: 520, z: 520 };
 // straight into another run from the result's "▶ Level n" (or "↻ Level n"): this run put away, the next begun there and then,
 // the farm's view kept for when she's done (2 Dec 2026, Audrey: "I should have an option for next level")
 var ARC_NEXT = null;
-// the arcade run always in an afternoon's light (3 Dec 2026, Audrey on level 5 by night: "a carnage, not sure how to pass these
-// trees": at night its things were dark on dark); the farm's own hour back after
-let ARC_DAY = null;
-function arcDay(on) {
-  if (on) { if (!ARC_DAY) ARC_DAY = { o: DAY.override }; DAY.override = 15.5; }
-  else if (ARC_DAY) { if (ARC_DAY.o === undefined) delete DAY.override; else DAY.override = ARC_DAY.o; ARC_DAY = null; }
-  else return;
-  DAY.shadowAt = 0; applyDaylight(clockHour());
-}
 let N_COURSE = false;
 function arcadeAgain(id, n, course = false) {
   const keep = showFrom, gb = game.bird(id); N_COURSE = course;
   if (!gb || !SHOWDAY) { ARC_NEXT = null; endShowDay(); return; }
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
-  SHOWDAY.dispose(); SHOWDAY = null; arcDay(false); gameUI.skipBtn(false); view.target.y = 0;
+  SHOWDAY.dispose(); SHOWDAY = null; gameUI.skipBtn(false); view.target.y = 0;
   const back = () => { showFrom = keep; document.body.classList.remove('showday'); if (farmLife) farmLife.group.visible = true; furDetail(); if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; } };
   if (N_COURSE) { Promise.resolve(startTraining(id, 'course', n)).then(ok => { if (ok) showFrom = keep; else back(); }, back); return; }      // (the course: its show field may load first)
   if (startArcade(id, n)) showFrom = keep; else back();
@@ -8988,7 +8979,7 @@ function startArcade(id, level = 1, sun = null) {
   const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb)), energy = sun ? null : Math.round(game.energy(gb));      // (her energy as she sets off: 3 Dec 2026; shown at the top as she runs)
   holdBird(null); henOff();
   SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: sun ? 0 : game.arcRated(level, gb),      /* (her best on this level to beat, 3 Dec 2026; was the pass mark) */ perfect: FETE.arcade.perfect[level - 1],
-    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired, energy,
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired, energy, night: () => DAY.glow.value,      /* (the street lamps along it by night: 3 Dec 2026) */
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
@@ -9001,7 +8992,6 @@ function startArcade(id, level = 1, sun = null) {
   showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; viewTurn = null; focus = null;
   const c = SHOWDAY.centre(); view.target.set(c.x, ARCADE.lift, c.z); view.size = ARCADE.size; setViewAz(0, ARCADE.el * DEG); furDetail();      // (her feathers as fine as this close view needs: 1 Dec 2026, Audrey: the Silkie "blurry in the race")
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
-  arcDay(true);
   wake(1000);
   return true;
 }
@@ -9103,7 +9093,7 @@ function endShowDay() {
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   if (farmLife) farmLife.group.visible = true;
   const arc = !!SHOWDAY.arcade;
-  SHOWDAY.dispose(); SHOWDAY = null; arcDay(false); furDetail(); gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
+  SHOWDAY.dispose(); SHOWDAY = null; furDetail(); gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
   view.target.y = 0;      // (the arcade run's view was raised a little)
   woodsAside(null); document.body.classList.remove('showday');
   if (showFrom && arc) {      // (from the arcade's track, far off the farm: straight back where the view was; a glide from there crossed the empty land past the farm's edge: 2 Dec 2026, Audrey: "the camera does something funny before focusing again on the farm")
