@@ -384,6 +384,15 @@
   .grace-tip { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); max-width: min(440px, calc(100vw - 340px)); padding: 9px 18px; border-radius: 999px;
     background: #fff1c2; color: var(--ink); font: 700 15px var(--display); text-align: center; box-shadow: var(--shadow); pointer-events: none; }
   .grace-tip[hidden] { display: none; }
+  /* the arcade's line at the top: her energy first, big, in its colour; then what to do, or the level, the time and her score (3 Dec 2026) */
+  .grace-tip.garc-hud { display: flex; align-items: center; gap: 12px; padding: 5px 18px 5px 5px; max-width: min(520px, calc(100vw - 330px)); text-align: left; }
+  .grace-tip.garc-hud[hidden] { display: none; }
+  .grace-tip.garc-hud.cue { background: #ffc94d; }
+  .gah-en { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 7px; border-radius: 999px; background: #dff0cf; color: #2f6b2a; font: 700 17px/1 var(--display); flex: none; }
+  .gah-en.mid { background: #ffe1b5; color: #9a5510; } .gah-en.low { background: #ffd0c8; color: #a3271b; }
+  .gah-ei { font-size: 17px; } .gah-bar { width: 46px; height: 9px; border-radius: 9px; background: rgba(0,0,0,0.13); overflow: hidden; margin-left: 2px; } .gah-bar i { display: block; height: 100%; background: currentColor; border-radius: 9px; }
+  .gah-m { min-width: 0; line-height: 1.2; } .gah-sc { font-size: 22px; } .gah-m small { font-size: 13px; opacity: 0.7; }
+  .grace-tip.cue .gah-m { font-size: 18px; }
   body.showday .gmom { display: none; }
   .gward { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .gward-i { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 4px; border-radius: 14px; }
   .gward-t.on { box-shadow: inset 0 0 0 2px #7cbf6b; }
@@ -503,7 +512,11 @@
   .grun-s, .grun-m { font-size: 12.5px; color: #6c745f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .grun-m:empty { display: none; }
   .grun-m { white-space: normal; line-height: 1.25; }      /* (what opens a run, in words: 30 Nov, 23:37) */
   .grun-off { cursor: default; background: #f6f2e8; border-color: transparent; } .grun-off .grun-pic { filter: grayscale(0.7); opacity: 0.6; }
-  .gtrain-medal { font: 700 16px/1.3 var(--display, Fredoka), sans-serif; color: #8a5a12; margin: 2px 0 4px; } .gtrain-med { margin: 0 0 6px; }
+  .gtrain-medal { font: 700 16px/1.3 var(--display, Fredoka), sans-serif; color: #8a5a12; margin: 2px 0 4px; }
+  .garc-parts { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 4px; font-size: 13.5px; color: #5d6250; }
+  .gsk-chip.gsk-en { padding: 4px 12px; font-size: 15px; } .gsk-chip.gsk-en .gsk-l { font-size: 19px; } .gsk-chip.gsk-en .gsk-bar { width: 64px; height: 10px; border-radius: 6px; } .gsk-tired { font-size: 17px; }
+  .gsk-chip.gsk-en.ok { background: #e3f1d7; } .gsk-chip.gsk-en.mid { background: #ffe8c4; } .gsk-chip.gsk-en.mid .gsk-bar i { background: #e0893a; }
+  .gsk-chip.gsk-en.low { background: #ffd9d2; } .gsk-chip.gsk-en.low .gsk-bar i { background: #d2453a; } .gsk-tired { font-weight: 700; color: #a3271b; font-size: 13px; } .gtrain-med { margin: 0 0 6px; }
   .gtg-off { cursor: default; background: #f6f2e8; border-color: transparent; } .gtg-off .ghen-i, .gtg-off .gbreed-i { opacity: 0.55; }
   .garr-top { display: flex; align-items: center; gap: 14px; }
   .garr-top .garr-pic { width: 110px; height: 110px; flex: none; object-fit: contain; }
@@ -1284,6 +1297,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796297952"></script>
+<script src="app.js?v=1796336298"></script>
 </body>
 </html>
