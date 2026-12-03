@@ -1566,16 +1566,17 @@ export class GameUI {
     const go = el('button', 'gbtn', this.t('tr_help_go')); go.type = 'button'; go.dataset.traingo = '1'; go.addEventListener('click', () => h.go && h.go()); b.append(go);
   }
   trainResult(r = {}) {
-    const b = this.open('trainres', (r.run === 'arcade' ? '🏁 ' + this.t('rn_arcade') : '🚧 ' + this.t('sg_course')), true), S = r.sk;
+    const b = this.open('trainres', (r.run === 'arcade' ? '🏁 ' + this.t('rn_arcade') + ' · ' + this.t('ar_lv', { n: (r.arc && r.arc.level) || r.level || 1 }) : '🚧 ' + this.t('sg_course')), true), S = r.sk;      // (the arcade: its level in the title, 3 Dec 2026)
     this.bird = null;
-    b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run === 'arcade' ? 'ar_res' : r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
+    if (r.run !== 'arcade') b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));      // (the arcade: her name with the level, her jumps under her score: 3 Dec 2026)
     if (r.run === 'arcade') {      // (the arcade run: its level, corn and eggs, her score out of 100, the next level opened (or how many more to pass), her best; practice: no ⚡)
       const A = r.arc || {};
-      b.append(el('p', 'gcenter gtrain-score', this.t('ar_lv', { n: A.level || r.level || 1 }) + ' · 🌽 ' + (r.corn || 0) + (r.eggs ? ' · 🥚 ' + r.eggs : '')));
       if (A.level) { const row = el('p', 'gcenter garc-row'), col = el('span', 'garc-col'), L = el('span', 'gnote garc-line'), R = el('span', 'garc-rate'); R.append(String(A.rate), el('small', '', ' / 100')); col.append(L); row.append(R, col);      // (what it opens, and the farm's best under it: beside her score, no taller)      // (out of 100 and what it opens, one line)
         L.textContent = A.opened ? '🔓 ' + this.t('ar_unlocked', { n: A.opened }) : A.rate < A.pass ? '🎯 ' + this.t(A.level === 10 ? 'ar_togo10' : 'ar_togo', { n: A.pass - A.rate, m: A.level + 1 }) : A.newBest ? '⭐ ' + this.t('ar_newbest') : this.t('ar_best', { n: A.best });
         if (A.rec) col.append(el('span', 'garc-recl', '🏆 ' + (A.newRec ? this.t('ar_newrec') : this.t('ar_rec', { n: A.rec }) + (A.recName ? ' · ' + A.recName : ''))));      // (the farm's best on this level: 1 Dec 2026)
         b.append(row); }
+      // (3 Dec 2026, Audrey: "is it what I win at the top? The corn and the egg? Needs to be more clear": what made her score)
+      const parts = el('p', 'gcenter garc-parts'); parts.append(el('span', '', '🚧 ' + this.t('ar_pj') + ' ' + (r.clean || 0)), el('span', '', '🌽 ' + this.t('ar_pc') + ' ' + (r.corn || 0)), el('span', '', '🥚 ' + this.t('ar_pe') + ' ' + (r.eggs || 0))); b.append(parts);
     } else if (S) {      // (the course: its level and run, her score out of 100, her best: 3 Dec 2026)
       b.append(el('p', 'gcenter gtrain-score', this.t('ar_lv', { n: S.level }) + ' · ' + this.t('rn_' + (r.run || 'hurdles'))));
       const row = el('p', 'gcenter garc-row'), col = el('span', 'garc-col'), R = el('span', 'garc-rate'); R.append(String(S.rate), el('small', '', ' / 100'));
@@ -1587,8 +1588,9 @@ export class GameUI {
       if (!S.counted) a.append(el('span', 'gsk-f', this.t('sk_fun')));
       else { const bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(S.to * 100)) + '%'); bar.append(i);
         a.append(el('span', 'gsk-l', (S.k === 'd' ? '🏃 ' : '🚧 ') + (S.lv > S.lv0 ? this.t('sk_up', { n: S.lv }) : this.t('ar_lv', { n: S.lv }))), bar, el('span', 'gsk-g', '+' + S.gain)); }
-      const e = el('span', 'gsk-chip gsk-en' + (S.e1 < FETE.skill.tired ? ' low' : '')), eb = el('span', 'gsk-bar'), ei = el('i'); ei.style.setProperty('--w', Math.max(3, S.e1) + '%'); eb.append(ei);
-      e.append(el('span', 'gsk-l', '🔋 ' + S.e1 + '%'), eb);
+      // (her energy, big and in its colour: 3 Dec 2026, Audrey: "the energy left for the chicken is a critical information it needs to be more dominant")
+      const e = el('span', 'gsk-chip gsk-en ' + (S.e1 >= 50 ? 'ok' : S.e1 >= 25 ? 'mid' : 'low')), eb = el('span', 'gsk-bar'), ei = el('i'); ei.style.setProperty('--w', Math.max(3, S.e1) + '%'); eb.append(ei);
+      e.append(el('span', 'gsk-l', '🔋 ' + S.e1 + '%'), eb); if (S.e1 < FETE.skill.tired) { const z = el('span', 'gsk-tired', '😴'); z.title = this.t('en_low'); e.append(z); }
       row.append(a, e); b.append(row);
     }
     b.append(this.trainBtns(r));

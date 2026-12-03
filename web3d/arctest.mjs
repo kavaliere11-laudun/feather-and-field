@@ -93,10 +93,11 @@ ok('a short swipe (18 px) is a duck, never a hop; held down she stays low (past 
 await shot('3_duck');
 await run(1);
 // the rest played by an autopilot through real fingers: a tap for a hop, held for a big jump, a swipe for a duck
-let holdN = 0, shots = 0;
+let holdN = 0, shots = 0, lastMet = 0;
 for (let i = 0; i < 2400; i++) {
   const s = await p.evaluate(() => { const S = window.__farm.showDay(); if (!S) return null; const x0 = -1.6, T = S.things.filter(T => !T.done && !T.hit && T.x - T.w > x0 - 0.1).sort((a, b) => a.x - b.x)[0];
-    return { ph: S.phase, air: S.air, duck: S.duck, v: S.v, T: T ? { ask: T.ask, gap: T.x - T.w - (x0 + 0.1), roll: T.roll || 0 } : null }; });
+    return { ph: S.phase, air: S.air, duck: S.duck, v: S.v, met: S.met, T: T ? { ask: T.ask, gap: T.x - T.w - (x0 + 0.1), roll: T.roll || 0 } : null }; });
+  if (s) lastMet = s.met;
   if (!s || s.ph === 'end') break;
   if (holdN > 0 && --holdN === 0) await p.mouse.up();
   if (s.T && !s.air && holdN === 0) { const vv = Math.max(0.5, s.v) + s.T.roll;
@@ -108,8 +109,8 @@ for (let i = 0; i < 2400; i++) {
 }
 for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 const res = await sheet(), bd = await p.evaluate(id => { const f = window.__farm, g = f.game(), b = g.bird(id); return { pts: g.skillPts(b, 'd'), today: g.skillToday(b, 'd'), en: g.energy(b), best: g.arcBest(1, b), rate: g.arcRated(1, b), open: g.arcOpen(b) }; }, hen);
-const m = res && /(\d+) (?:of|sur) (\d+)/.exec(res.t), cl = m ? +m[1] : 0, met = m ? +m[2] : 0;
-ok('level 1 played through: most cleared, corn, a score out of 100, +6 XP; her Dash level up by her score (25 → 2: "Level 2!"), counted today, her energy 100 → 60, her best kept', res && res.kind === 'trainres' && met >= 8 && cl >= met * 0.75 && (fr ? /Niveau 1 · 🌽 \d+.*\d+ \/ 100.*\+6 XP.*Niveau 2\s?!/ : /Level 1 · 🌽 \d+.*\d+ \/ 100.*\+6 XP.*Level 2!/).test(res.t) && bd.pts === 25 + Math.round(bd.rate / 10) && bd.open === 2 && bd.today && bd.en === 60 && bd.best > 0, { res, bd, cl, met });
+const m = res && /(?:Jumps|Sauts) (\d+)/.exec(res.t), cl = m ? +m[1] : 0, met = Math.max(lastMet, cl);      // (her jumps under her score since 3 Dec 2026; how many she met, from the run)
+ok('level 1 played through: most cleared, a score out of 100 and what made it (🚧 jumps, 🌽 corn, 🥚 golden eggs), +6 XP; her Dash level up by her score (25 → 2: "Level 2!"), counted today, her energy 100 → 60, her best kept', res && res.kind === 'trainres' && met >= 8 && cl >= met * 0.75 && (fr ? /Niveau 1.*\d+ \/ 100.*🚧 Sauts \d+.*🌽 Maïs \d+.*🥚 Œufs d’or \d+.*\+6 XP.*Niveau 2\s?!/ : /Level 1.*\d+ \/ 100.*🚧 Jumps \d+.*🌽 Corn \d+.*🥚 Golden eggs \d+.*\+6 XP.*Level 2!/).test(res.t) && bd.pts === 25 + Math.round(bd.rate / 10) && bd.open === 2 && bd.today && bd.en === 60 && bd.best > 0, { res, bd, cl, met });
 await shot('5_result');
 const fit5 = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), k = s.querySelector('[data-trainok]'), a = s.getBoundingClientRect(), r = k.getBoundingClientRect(); return { scroll: [s, ...s.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2; }), btn: r.bottom <= a.bottom + 1 && r.bottom <= innerHeight, rec: (s.querySelector('.garc-recl') || {}).textContent || '' }; });
 ok('the result fits, nothing to scroll: her score and the farm\'s best beside it, her level and energy, the buttons in full', !fit5.scroll && fit5.btn && /🏆 /.test(fit5.rec), fit5);
@@ -140,8 +141,8 @@ ok('level 2 under way: "Lv 2 · ⏱ … · 0/100" at the top (no best on it yet 
 let bumps = 0, sawBump = false;
 for (let i = 0; i < 400; i++) { const s = await S(); if (!s || s.ph === 'end') break; if (s.bump > 0 && !sawBump) { sawBump = true; bumps++; if (bumps === 2) await shot('6_bump'); } else if (s.bump <= 0) sawBump = false; await run(0.15); }
 for (let i = 0; i < 40 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
-const res2 = await sheet(), fit2 = await p.evaluate(id => window.__farm.game().skillPts(window.__farm.game().bird(id), 'd'), hen), m2 = res2 && /(\d+) (?:of|sur) (\d+)/.exec(res2.t), o2 = await p.evaluate(id => window.__farm.game().arcOpen(window.__farm.game().bird(id)), hen);
-ok('no finger at all: she bumps (stumbles, slows, never hurt), few cleared; counted already today: her level the same ("for fun"), level 3 still shut', res2 && res2.kind === 'trainres' && bumps >= 4 && m2 && +m2[1] < +m2[2] * 0.5 && fit2 === fit0 && (fr ? /Déjà compté aujourd’hui/ : /Counted already today/).test(res2.t) && o2 === 2, { res2, bumps, fit0, fit2, o2 });
+const res2 = await sheet(), fit2 = await p.evaluate(id => window.__farm.game().skillPts(window.__farm.game().bird(id), 'd'), hen), m2 = res2 && /(?:Jumps|Sauts) (\d+)/.exec(res2.t), o2 = await p.evaluate(id => window.__farm.game().arcOpen(window.__farm.game().bird(id)), hen);
+ok('no finger at all: she bumps (stumbles, slows, never hurt), few cleared; counted already today: her level the same ("for fun"), level 3 still shut', res2 && res2.kind === 'trainres' && bumps >= 4 && m2 && +m2[1] < bumps && fit2 === fit0 && (fr ? /Déjà compté aujourd’hui/ : /Counted already today/).test(res2.t) && o2 === 2, { res2, bumps, fit0, fit2, o2 });
 await shot('7_practice');
 // not passed: "↻ Level 2", straight into level 2 again (no stop on the farm between); Skip then: back on the farm where the view was
 const ag = await p.evaluate(() => { const n = document.querySelector('.gsheet:not([hidden]) [data-arcnext]'); return n && [n.dataset.arcnext, n.textContent]; });

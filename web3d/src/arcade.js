@@ -118,6 +118,20 @@ export class ArcadeRun {
     layer(1.25, span, g => { for (let i = 0; i < 26; i++) { const x = -span / 2 + r() * span, z = 0.7 + r() * 1.6; for (let k = 0; k < 4; k++) this.mesh(new THREE.ConeGeometry(0.025, 0.14 + r() * 0.12, 5), k % 2 ? '#6aa844' : '#5b9a3e', x + k * 0.03, 0.08, z, g, false);
       if (r() < 0.6) this.mesh(new THREE.SphereGeometry(0.03, 7, 5), ['#f2d14b', '#ef8fb0', '#f6f3ea', '#9b8fe0'][(r() * 4) | 0], x + 0.04, 0.2, z, g, false); } });
   }
+  // an arrow bobbing over a thing as it comes, with the line at the top saying what to do: down for a duck (under it), up for a
+  // big jump (3 Dec 2026)
+  arrow(T, ask) {
+    const key = 'arrow_' + ask; let mat = this.mats[key];
+    if (!mat) {
+      const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), up = ask === 'big';
+      x.translate(64, 64); if (up) x.rotate(Math.PI);
+      x.beginPath(); x.arc(0, 0, 58, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#e0893a'; x.stroke();
+      x.beginPath(); x.moveTo(-12, -34); x.lineTo(12, -34); x.lineTo(12, 4); x.lineTo(30, 4); x.lineTo(0, 38); x.lineTo(-30, 4); x.lineTo(-12, 4); x.closePath(); x.fillStyle = '#e0893a'; x.fill();
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      mat = this.mats[key] = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }); mat.userData.noGrade = true;
+    }
+    const sp = new THREE.Sprite(mat); sp.scale.setScalar(0.24); sp.renderOrder = 5; T.arrowY = ask === 'big' ? (T.h || 0.3) + 0.2 : 0.62; sp.position.set(0, T.arrowY, 0.05); T.g.add(sp); T.arrow = sp;
+  }
   // a thing on the way, made at its place (x: along the track, ahead of her)
   make(k, x) {
     const g = new THREE.Group(), K = KINDS[k]; g.position.set(x, 0, 0); this.group.add(g);
@@ -206,7 +220,7 @@ export class ArcadeRun {
       if (this.bump > 0) this.bump = Math.max(0, this.bump - dt);
       // the world goes by
       this.slide(dx);
-      for (const T of this.things) { T.x -= dx; if (T.roll && !T.hit) T.x -= T.roll * dt; T.x += T.vx * dt; T.vx *= Math.pow(0.2, dt); T.g.position.x = T.x;
+      for (const T of this.things) { if (T.arrow) T.arrow.position.y = T.arrowY + 0.025 * Math.sin(this.t * 9); T.x -= dx; if (T.roll && !T.hit) T.x -= T.roll * dt; T.x += T.vx * dt; T.vx *= Math.pow(0.2, dt); T.g.position.x = T.x;
         if (T.spin) for (const s of T.g.userData.spin || []) s.rotation.z += (this.v + T.roll) * dt / 0.09;
         if (T.wob > 0) { T.wob = Math.max(0, T.wob - dt); T.g.rotation.z = Math.sin(T.wob * 22) * T.wob * 0.35; } }
       for (const C of this.corns) { C.x -= dx; C.m.position.x = C.x; C.m.rotation.y += dt * 3; }
@@ -231,6 +245,10 @@ export class ArcadeRun {
           if (hit) { T.hit = true; this.met++; this.knock(T); }
         }
         if (!T.done && !T.hit && T.x + T.w < hx0) { T.done = true; this.met++; this.clean++; if (ctx.hearts && this.clean % 5 === 0) ctx.hearts(this.group.localToWorld(new THREE.Vector3(A.x0, 0.55, 0))); }
+        // (what to do, said big at the top as one comes: the first two big jumps and the first three ducks of a run; 3 Dec 2026,
+        // Audrey on level 5: "not sure how to pass these trees")
+        const ask = T.y0 !== undefined ? 'duck' : T.h > 0.25 ? 'big' : null;
+        if (ask && !T.cued && this.phase === 'run' && T.x > A.x0 && T.x - A.x0 < Math.max(1.4, this.v * 1.25)) { T.cued = true; const C = this.cues || (this.cues = { duck: 0, big: 0 }); if (C[ask] < (ask === 'duck' ? 3 : 2)) { C[ask]++; this.askCue = { ask, t: this.t }; this.arrow(T, ask); } }
       }
       for (const C of this.corns) if (!C.got && Math.abs(C.x - A.x0) < 0.12 && C.y > hy0 - 0.04 && C.y < hy1 + 0.05) { C.got = true; C.m.visible = false; if (C.egg) this.eggs++; else this.corn++; }
       // gone by on the left: away
@@ -255,7 +273,9 @@ export class ArcadeRun {
   when(d) { const L = this.L, a = (L.v1 - L.v0) / (2 * L.secs), b = L.v0; return a > 0 ? (-b + Math.sqrt(b * b + 4 * a * d)) / (2 * a) : d / b; }
   score() { return this.clean * 10 + this.corn + this.eggs * 25; }
   // the line at the top: the time left, her corn, the score
-  hud(lvWord) { if (this.phase !== 'run') return ''; const left = Math.max(0, Math.ceil(this.L.secs - (this.t - this.t0))), tg = this.ctx.target, P = this.ctx.perfect, sc = P ? Math.min(100, Math.round(100 * this.score() / P)) : this.score(); return `${lvWord ? lvWord + ' · ' : ''}⏱ ${left} · 🌽 ${this.corn}${this.eggs ? ' · 🥚 ' + this.eggs : ''} · ${sc}${P ? '/100' : ''}${tg ? ' · ⭐ ' + tg : ''}`; }      // (her score so far out of 100; her best on it to beat: 3 Dec 2026)
+  // (3 Dec 2026, Audrey: "is it what I win at the top? The corn and the egg? Needs to be more clear": the corn and eggs are part of
+  // her score, so the line has the level, the time left and her score; main.js draws it with her energy beside it)
+  hud() { if (this.phase !== 'run') return null; const left = Math.max(0, Math.ceil(this.L.secs - (this.t - this.t0))), P = this.ctx.perfect, sc = P ? Math.min(100, Math.round(100 * this.score() / P)) : this.score(); return { lv: this.L.n, left, sc, of: P ? 100 : 0, best: this.ctx.target || 0, cue: this.askCue && this.t - this.askCue.t < 1.6 ? this.askCue.ask : null }; }
   // Skip: over at once, nothing counted
   skip() { if (this.done || this.ended) return; this.skipped = true; this.ended = true; if (this.ctx.onEnd) this.ctx.onEnd({ skipped: true }); }
   centre() { return this.group.localToWorld(new THREE.Vector3(ARCADE.x0 + 1.55, 0, 0)); }

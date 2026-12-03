@@ -254,19 +254,22 @@ const WARM = { ms: 0, programs: 0 };
 
 // shadows for the area round the view: redrawn when the view has moved a good way, or zoomed out past what they cover
 function aimShadows(force) {
-  const t = view.target;
-  const reach = Math.max(SHADOW_REACH, view.size * 2.4 * Math.sin(VIEW_EL0) / PITCH_SIN);      // (tilted low, more ground in view)
-  if (!force && shadowAt && shadowAt.p.distanceTo(t) < reach * 0.35 && shadowAt.reach >= reach * 0.99) return;
-  shadowAt = { p: t.clone(), reach };
+  const t = view.target, arc = !!(SHOWDAY && SHOWDAY.arcade);
+  // (the arcade run: just round its track, its map smaller, drawn every frame as its things go by: 3 Dec 2026, Audrey: "Race level
+  // 4 there is a weird shadow that stays and follow": the farm's shadows are drawn only when the view moves, so a thing's shadow
+  // stayed where it had been when they were last drawn)
+  const reach = arc ? 4 : Math.max(SHADOW_REACH, view.size * 2.4 * Math.sin(VIEW_EL0) / PITCH_SIN);      // (tilted low, more ground in view)
+  if (!force && shadowAt && !!shadowAt.arc === arc && shadowAt.p.distanceTo(t) < reach * 0.35 && shadowAt.reach >= reach * 0.99) return;
+  shadowAt = { p: t.clone(), reach, arc };
   sun.target.position.set(t.x, 0, t.z);
   sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, -40);
   DAY.shadowDir.copy(SUN_DIR);                              // (only ever called once the page has loaded)
   const s = sun.shadow;
-  s.mapSize.set(QUALITY[q].shadow, QUALITY[q].shadow);
+  const px = arc ? 1024 : QUALITY[q].shadow; s.mapSize.set(px, px);
   s.camera.left = -reach; s.camera.right = reach; s.camera.top = reach; s.camera.bottom = -reach; s.camera.near = 5; s.camera.far = 80;
   s.bias = -0.0005; s.normalBias = 0.03; s.radius = 3;
   s.camera.updateProjectionMatrix();
-  if (s.map && s.map.width !== QUALITY[q].shadow) { s.map.dispose(); s.map = null; }
+  if (s.map && s.map.width !== px) { s.map.dispose(); s.map = null; }
   sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
   renderer.shadowMap.needsUpdate = true;
 }
@@ -3421,6 +3424,7 @@ function tickFoxes(dt) {
   if (farmerLineup) { farmerLineup.update(dt); wake(100); }
   if (ShowLineup.on) { ShowLineup.on.update(dt); wake(100); }
   if (SHOWDAY) { SHOWDAY.update(dt); wake(100); }
+  if (SHOWDAY && SHOWDAY.arcade) { if (!shadowAt || !shadowAt.arc) aimShadows(true); renderer.shadowMap.needsUpdate = true; }      // (its things' shadows go with them: aimShadows)
   if (SHOWDAY || RACE_TAG) raceTag();
   if (SHOWDAY || TRAIN_RING) trainRing();
   if (nightVisit) nightVisit.update(dt, clockHour(), { plot: VISIT_PLOT });
@@ -4969,7 +4973,7 @@ canvas.addEventListener('pointermove', e => {
     wake(1000); return;
   }
   if (pointers.size >= 2) {
-    const s = spread(); if (pinch > 0 && s > 0) zoomBy(pinch / s); pinch = s;
+    const s = spread(); if (pinch > 0 && s > 0 && !SHOWDAY) zoomBy(pinch / s); pinch = s;      // (never on a run or a show day: its view stays on it, 3 Dec 2026)
     // (two fingers turning: the farm turns with them, round the middle of the screen, once they've turned a little way:
     // a pinch alone doesn't turn it)
     if (twist && !inside.open && !SHOWDAY && !(replay && replay.on)) {
@@ -4990,7 +4994,7 @@ canvas.addEventListener('pointermove', e => {
     if (!drag || drag.moved) decDrag(p.x, p.y);
   } else if (drag) {
     if (Math.hypot(p.x - p.x0, p.y - p.y0) > 8) drag.moved = true;
-    if (drag.moved) pan(dx, dy);
+    if (drag.moved && !SHOWDAY) pan(dx, dy);      // (3 Dec 2026, Audrey: "I can swipe up and down to move the camera but I loose the camera focus on the race": a run's view stays put)
   }
   wake(1000);
 });
@@ -5010,7 +5014,7 @@ canvas.addEventListener('lostpointercapture', e => { if (pointers.has(e.pointerI
 for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, e => { if (e.touches && e.touches.length === 0) setTimeout(dropPointers, 0); }, { passive: true, capture: true });      // (no finger on the screen: none down; after the lift's own tap)
 window.addEventListener('blur', dropPointers);
 document.addEventListener('visibilitychange', () => { if (document.hidden) dropPointers(); });
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (replay && replay.on) return; if (inside.open) { inside.pan += (e.deltaX || e.deltaY) * inside.mPerPx * 0.5; insideFrameCamera(); wake(1000); return; } zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); wake(1000); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if ((replay && replay.on) || SHOWDAY) return; if (inside.open) { inside.pan += (e.deltaX || e.deltaY) * inside.mPerPx * 0.5; insideFrameCamera(); wake(1000); return; } zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); wake(1000); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 function spread() { const a = [...pointers.values()]; return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
@@ -5058,6 +5062,14 @@ function tickViewTurn(dt) {
   if (u >= 1) { viewTurn = null; setViewAz(VIEW_AZ0, VIEW_EL0); }
   wake(300);
 }
+// (3 Dec 2026, Audrey on her Mac: the arcade by the keys: Space, ↑ or W a hop (held: higher), ↓ or S a duck (low while held))
+const ARC_UP = new Set([' ', 'Spacebar', 'ArrowUp', 'w', 'W']), ARC_DN = new Set(['ArrowDown', 's', 'S']);
+window.addEventListener('keydown', e => {
+  if (!SHOWDAY || !SHOWDAY.arcade || gameUI.isOpen || e.target && /INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
+  if (ARC_UP.has(e.key)) { e.preventDefault(); if (!e.repeat) { SHOWDAY.press(); wake(300); } }
+  else if (ARC_DN.has(e.key)) { e.preventDefault(); if (!e.repeat) { SHOWDAY.held = true; SHOWDAY.down(); wake(300); } }
+});
+window.addEventListener('keyup', e => { if (SHOWDAY && SHOWDAY.arcade && (ARC_UP.has(e.key) || ARC_DN.has(e.key))) SHOWDAY.release(); });
 window.addEventListener('keydown', e => {                       // (on a computer: Q and E turn it, as two fingers would)
   if (!GAME_MODE || e.target && /INPUT|TEXTAREA/.test(e.target.tagName) || inside.open || SHOWDAY || (replay && replay.on)) return;
   if (e.key === 'q' || e.key === 'Q') turnView(-12 * DEG); else if (e.key === 'e' || e.key === 'E') turnView(12 * DEG);
@@ -8951,12 +8963,21 @@ const ARCADE_AT = { x: 520, z: 520 };
 // straight into another run from the result's "▶ Level n" (or "↻ Level n"): this run put away, the next begun there and then,
 // the farm's view kept for when she's done (2 Dec 2026, Audrey: "I should have an option for next level")
 var ARC_NEXT = null;
+// the arcade run always in an afternoon's light (3 Dec 2026, Audrey on level 5 by night: "a carnage, not sure how to pass these
+// trees": at night its things were dark on dark); the farm's own hour back after
+let ARC_DAY = null;
+function arcDay(on) {
+  if (on) { if (!ARC_DAY) ARC_DAY = { o: DAY.override }; DAY.override = 15.5; }
+  else if (ARC_DAY) { if (ARC_DAY.o === undefined) delete DAY.override; else DAY.override = ARC_DAY.o; ARC_DAY = null; }
+  else return;
+  DAY.shadowAt = 0; applyDaylight(clockHour());
+}
 let N_COURSE = false;
 function arcadeAgain(id, n, course = false) {
   const keep = showFrom, gb = game.bird(id); N_COURSE = course;
   if (!gb || !SHOWDAY) { ARC_NEXT = null; endShowDay(); return; }
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
-  SHOWDAY.dispose(); SHOWDAY = null; gameUI.skipBtn(false); view.target.y = 0;
+  SHOWDAY.dispose(); SHOWDAY = null; arcDay(false); gameUI.skipBtn(false); view.target.y = 0;
   const back = () => { showFrom = keep; document.body.classList.remove('showday'); if (farmLife) farmLife.group.visible = true; furDetail(); if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; } };
   if (N_COURSE) { Promise.resolve(startTraining(id, 'course', n)).then(ok => { if (ok) showFrom = keep; else back(); }, back); return; }      // (the course: its show field may load first)
   if (startArcade(id, n)) showFrom = keep; else back();
@@ -8964,10 +8985,10 @@ function arcadeAgain(id, n, course = false) {
 function startArcade(id, level = 1, sun = null) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
   if (!sun) level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1));      // (a level open to her: up to her Dash level; the Sunday games: her class's level)
-  const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb));      // (her energy as she sets off: 3 Dec 2026)
+  const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb)), energy = sun ? null : Math.round(game.energy(gb));      // (her energy as she sets off: 3 Dec 2026; shown at the top as she runs)
   holdBird(null); henOff();
   SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: sun ? 0 : game.arcRated(level, gb),      /* (her best on this level to beat, 3 Dec 2026; was the pass mark) */ perfect: FETE.arcade.perfect[level - 1],
-    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired,
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired, energy,
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
@@ -8980,6 +9001,7 @@ function startArcade(id, level = 1, sun = null) {
   showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; viewTurn = null; focus = null;
   const c = SHOWDAY.centre(); view.target.set(c.x, ARCADE.lift, c.z); view.size = ARCADE.size; setViewAz(0, ARCADE.el * DEG); furDetail();      // (her feathers as fine as this close view needs: 1 Dec 2026, Audrey: the Silkie "blurry in the race")
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
+  arcDay(true);
   wake(1000);
   return true;
 }
@@ -9043,7 +9065,8 @@ function raceTag() {
   const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
   // (and what to do, steady at the top while it runs: get ready, then tap anywhere for her)
   const T = RACE_TIP || (RACE_TIP = (() => { const e = document.createElement('div'); e.className = 'grace-tip'; e.hidden = true; document.body.append(e); return e; })());
-  if (S && S.arcade) { const tx = !gameUI.isOpen ? (S.phase === 'ready' ? game.t('ar_tip_ready') : S.phase === 'run' ? (S.t - S.t0 < 5 ? game.t('ar_tip_ctrl') : S.hud(game.t('ar_lv_s', { n: S.L.n }))) : '') : ''; if (T.textContent !== tx) T.textContent = tx; T.hidden = !tx; B.hidden = true; return; }      // (the arcade run: what to do, then the time, her corn, the score)
+  if (S && S.arcade) { arcHud(S, T); B.hidden = true; return; }      // (the arcade run: her energy, what to do, then the level, the time and her score)
+  if (T.dataset.k !== undefined) { delete T.dataset.k; T.classList.remove('garc-hud', 'cue'); T.textContent = ''; }
   const md = S && S.st && S.phase === 'run' ? (S.cue ? S.cue.mode : S.st[S.next % S.st.length].mode) : null, TIPS = { side: 'rn_tip_side', hop: 'rn_tip_hop', hold: 'rn_tip_hold', tip: 'rn_tip_tip', weave: 'rn_tip_weave' };      // (what to do at the next one: 30 Nov 2026)
   const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t(TIPS[md] || 'tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
     : !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
@@ -9053,13 +9076,34 @@ function raceTag() {
   const b = u.b, w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.rig.scale * (b.size || 1) * 1.15, w.z).project(camera);
   bubAt(B, (bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight);
 }
+// the arcade run's line at the top (3 Dec 2026, Audrey: "is it what I win at the top? The corn and the egg? Needs to be more
+// clear. Also the energy left for the chicken is a critical information it needs to be more dominant"): her energy first, big,
+// in its colour (green, orange from half, red under a quarter), then what to do (the first seconds; and, said big as one comes,
+// the first big jumps and ducks), else the level, the time left and her score out of 100 (the corn and eggs are in it), her best
+// to beat. On a computer the keys (Space, ↓) instead of the fingers.
+const KEYS = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const hel = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
+function arcHud(S, T) {
+  const on = !gameUI.isOpen && (S.phase === 'ready' || S.phase === 'run'), H = on && S.phase === 'run' ? S.hud() : null, e = S.ctx.energy, k = KEYS ? '_k' : '';
+  const mode = !on ? '' : S.phase === 'ready' ? 'ready' : H && H.cue ? 'cue_' + H.cue : S.t - S.t0 < 5 ? 'ctrl' : 'run';
+  const key = mode + '|' + (H && mode === 'run' ? [H.lv, H.left, H.sc, H.best].join(',') : '') + '|' + e;
+  T.hidden = !mode; T.classList.toggle('garc-hud', !!mode); T.classList.toggle('cue', mode.startsWith('cue')); if (!mode || T.dataset.k === key) return;
+  T.dataset.k = key; T.replaceChildren();
+  if (typeof e === 'number') { const E = hel('span', 'gah-en ' + (e >= 50 ? 'ok' : e >= 25 ? 'mid' : 'low')), bar = hel('span', 'gah-bar'), i = document.createElement('i'); i.style.width = Math.max(4, e) + '%'; bar.append(i); E.append(hel('span', 'gah-ei', '🔋'), hel('b', '', e + '%'), bar); T.append(E); }
+  const M = hel('span', 'gah-m');
+  if (mode === 'ready') M.textContent = game.t('ar_tip_ready' + k);
+  else if (mode === 'ctrl') M.textContent = game.t('ar_tip_ctrl' + k);
+  else if (mode.startsWith('cue')) M.textContent = game.t('ar_' + mode + k);
+  else { M.append(game.t('ar_lv_s', { n: H.lv }) + ' · ⏱ ' + H.left + ' · '); const sc = hel('b', 'gah-sc', String(H.sc)); M.append(sc); if (H.of) M.append(hel('small', '', '/' + H.of)); if (H.best) M.append(' · ⭐ ' + H.best); }
+  T.append(M);
+}
 function endShowDay() {
   if (HINT_NEXT.length && !(hintLeft > 0)) hintLeft = 0.01;      // (the news that waited through the arcade run: now)
   if (!SHOWDAY) return;
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   if (farmLife) farmLife.group.visible = true;
   const arc = !!SHOWDAY.arcade;
-  SHOWDAY.dispose(); SHOWDAY = null; furDetail(); gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
+  SHOWDAY.dispose(); SHOWDAY = null; arcDay(false); furDetail(); gameUI.skipBtn(false); if (TG_RUN) tgCourse(null);      // (the training ground back to its hurdles)
   view.target.y = 0;      // (the arcade run's view was raised a little)
   woodsAside(null); document.body.classList.remove('showday');
   if (showFrom && arc) {      // (from the arcade's track, far off the farm: straight back where the view was; a glide from there crossed the empty land past the farm's edge: 2 Dec 2026, Audrey: "the camera does something funny before focusing again on the farm")
