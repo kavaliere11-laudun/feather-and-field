@@ -165,8 +165,8 @@ export class TrainRun {
     this.fx = null; this.wade = 0; this.drops = []; this.held = false; this.said = {}; this.done = false;
     this.update(0);
   }
-  get speed() { return this.RUN.speed; }
-  get green() { return this.RUN.green; }
+  get speed() { return this.ctx.speed || this.RUN.speed; }      // (its level's: 3 Dec 2026)
+  get green() { const g = this.ctx.green || this.RUN.green, t = this.ctx.tired || 0; return t ? [g[0] + 0.12 * t, g[1] - 0.04 * t] : g; }      // (tired: the green moment shorter, 3 Dec 2026)
   // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each obstacle in its way
   step(dt) {
     const b = this.hen, o = { walking: false, peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0 };

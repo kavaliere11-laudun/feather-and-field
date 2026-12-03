@@ -472,6 +472,17 @@
   /* her form (30 Nov 2026): "Form 78" and five little bars */
   .gform { margin: 4px 0 2px; } .gform-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .gform-n { font: 600 15px/1.2 var(--display, Fredoka), sans-serif; color: #2f7d4f; white-space: nowrap; }
+  /* her two levels and her energy (3 Dec 2026, "Yes, as drawn"): rows of icon, name, level, a bar to the next, ✓ today */
+  .gsk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(56px, 34%) 14px; gap: 5px 8px; align-items: center; margin: 2px 0 8px; }
+  .gsk-row { display: contents; } .gsk-i { font-size: 15px; line-height: 1; } .gsk-n { font-size: 13.5px; color: #4a4a3c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsk-v { font: 700 14px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; } .gsk-t { font-size: 12px; color: #3f8f4e; font-weight: 700; }
+  .gsk-bar { display: block; height: 7px; border-radius: 4px; background: #e6e0cf; position: relative; overflow: hidden; min-width: 40px; }
+  .gsk-bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; border-radius: 4px; } .gsk-low .gsk-bar i, .low .gsk-bar i, .gtg-en.low i { background: #e0893a; }
+  .gtrain-sk { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 2px; }
+  .gsk-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: #f2eee1; font-size: 13.5px; min-width: 0; } .gsk-chip .gsk-bar { width: 64px; }
+  .gsk-chip.up { background: #e3f1d7; } .gsk-l { font: 700 14px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; } .gsk-g { font-weight: 700; color: #3f8f4e; font-size: 13px; } .gsk-f { font-size: 13px; color: #6b6656; }
+  .gtg-sk { font-size: 12.5px; color: #4a4a3c; white-space: nowrap; } .gtg-en { display: flex; align-items: center; gap: 4px; font-size: 11px; } .gtg-enb { display: block; flex: 1; height: 5px; border-radius: 3px; background: #e6e0cf; position: relative; overflow: hidden; max-width: 70px; }
+  .gtg-enb i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; }
   .gform-bars { display: inline-flex; gap: 7px; } .gform-b { display: inline-flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1; }
   .gform-b i { display: block; width: 22px; height: 5px; border-radius: 3px; background: #e6e0cf; margin-top: 3px; position: relative; overflow: hidden; }
   .gform-b i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; } .gform-b i.low::after { background: #e0893a; }

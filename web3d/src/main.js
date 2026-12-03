@@ -5598,7 +5598,7 @@ function openBirdCard(b) {
   const size = Math.min(view.size, 1.35), up = 0.32 * size / PITCH_SIN;      // (upright: her feet a third of the way up the screen, her head under the top bar)
   focusOn(w.x + VIEW_DIR.x / hz * up, w.z + VIEW_DIR.z / hz * up, size);
 }
-function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'trainres' && ARC_NEXT) { const N = ARC_NEXT; ARC_NEXT = null; arcadeAgain(N.id, N.n); } else if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
+function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'trainres' && ARC_NEXT) { const N = ARC_NEXT; ARC_NEXT = null; arcadeAgain(N.id, N.n, !!N.course); } else if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
 
 // ---- the game's eggs and feed (game.js has the rules; here they're seen). Once a second: the lays that are due. A hen
 // whose time has just come walks in and lays (the egg counts when it's in the straw, gameLaid); one that can't go yet
@@ -8825,10 +8825,11 @@ function sunEnter(gm) { gameUI.sunEnterSheet(gm, { go: (id, cls) => { gameUI.clo
 function sunStart(id, gm, cls) {
   if (SHOWDAY) return;
   if (gm === 'race' && !game.data.raceHelp) { gameUI.raceHelpCard({ go: () => { game.data.raceHelp = true; game.save(); gameUI.close(); sunStart(id, gm, cls); } }); return; }      // (her first race: how it works first)
+  const gb0 = game.bird(id), tired = gb0 ? game.tired(game.energy(gb0)) : 0;      // (her energy as she goes in: 3 Dec 2026)
   if (!game.sunGo(id, gm, cls)) { gameUI.refresh(); return; }
   gameUI.refresh(); gameUI.bumpCoins();
-  const sun = { game: gm, cls };
-  Promise.resolve(gm === 'race' ? startFeteRace(id, sun) : gm === 'course' ? startTraining(id, SUNDAY.course[cls], 1, sun) : startArcade(id, SUNDAY.dash[cls], sun))
+  const sun = { game: gm, cls, tired };
+  Promise.resolve(gm === 'race' ? startFeteRace(id, sun) : gm === 'course' ? startTraining(id, 'course', SUNDAY.course[cls], sun) : startArcade(id, SUNDAY.dash[cls], sun))
     .then(ok => { if (!ok) { game.sunBack(); gameUI.refresh(); } }, () => { game.sunBack(); gameUI.refresh(); });
 }
 function sunEnd(id, sun, r) {      // (r: { skipped } or { play })
@@ -8879,7 +8880,7 @@ async function startFeteRace(id, sun = null) {
   try { await showLoad(); } catch (e) { return false; }
   if (SHOWDAY) return false;
   SHOWDAY = new FeteRace({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK,
-    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed), speed: game.raceSpeed(gb), ...game.raceCheer(gb) },
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed), speed: game.raceSpeed(gb) * (1 - 0.2 * ((sun && sun.tired) || 0)), ...game.raceCheer(gb) },      // (tired on a Sunday: a little slower, 3 Dec 2026)
     sun: sun ? { ...SUNDAY.race, form: game.form(gb), rivals: game.sunRivals('race', sun.cls).map(x => x.s) } : null,      // (the Sunday race: her pace from her form and the cheering, theirs from their scores)
     title: game.t('fd_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => hint(game.t('fd_' + k, { name: gb.name })),
     onEnd: (place, play) => { if (sun) return sunEnd(id, sun, place === 'skip' ? { skipped: true } : { play }); const r = game.raceDone(id, place); gameUI.refresh(); if (r) gameUI.bumpCoins(); gameUI.raceResult({ place, name: gb.name, ...(r || {}) }); } });
@@ -8896,11 +8897,14 @@ async function startFeteRace(id, sun = null) {
 // ---- the hen race's training ground (29 Nov 2026, Audrey's choices: on the show field, tap as she reaches a hurdle, 3 laps
 // a day each, Friendly to race): her laps round the circuit (train.js, run as the race is: SHOWDAY); a tap: her jump at the
 // hurdle ahead; the ring that closes round it drawn here (trainRing), green when a tap now is a clean jump
-async function startTraining(id, kind = 'hurdles', level = 1, sun = null) {
-  if (typeof kind === 'number') kind = 'hurdles';      // (the old hook: a number of laps)
-  if (SHOWDAY || !FETE.runs[kind]) return false;
+async function startTraining(id, kind = 'course', level = 1, sun = null) {
   if (kind === 'arcade') return startArcade(id, level, sun);
-  const laps = FETE.runs[kind].laps;
+  // (3 Dec 2026: the obstacle course by its level, 1 to 10: its run, laps, speed and green moment; old hooks: a run's name, its level's)
+  if (kind !== 'course') { const at = { hurdles: 2, slalom: 4, stones: 6, agility: 8 }[kind]; if (!at) return false; level = at; }
+  const gb0 = game.bird(id); if (SHOWDAY || !gb0) return false;
+  if (!sun) level = Math.max(1, Math.min(game.skillLv(gb0, 'c'), level | 0 || 1));
+  const CL = FETE.course[Math.max(1, Math.min(10, level)) - 1], laps = CL.laps, tired = sun ? sun.tired || 0 : game.tired(game.energy(gb0));
+  kind = CL.run;
   // (29 Nov 2026, Audrey's "Right there on the farm": with the training ground on her land, her laps there, the view on it;
   // else on the show field as before)
   const tg = !sun && DEC.items.training_ground && DEC.items.training_ground.group.userData.course && DMOVE.id !== 'training_ground' ? DEC.items.training_ground : null;      // (the Sunday games: on the show field)
@@ -8911,11 +8915,13 @@ async function startTraining(id, kind = 'hurdles', level = 1, sun = null) {
   if (SHOWDAY) return false;
   if (tg) { tg.group.updateMatrixWorld(true); tgCourse(kind); }      // (the training ground dressed for her run)
   SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, run: kind, ground: tg ? { group: tg.group, course: tg.group.userData.course, run: TG_RUN } : null,
-    runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) },
+    runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) }, speed: CL.speed, green: CL.green, tired,
     title: game.t('tr_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => k && hint(game.t(k === 'go' && kind !== 'hurdles' ? 'rn_tip_' + ({ slalom: 'side', stones: 'hop', agility: 'go' })[kind] : 'tr_' + k, { name: gb.name }).replace(/^👆 /, '')),      // (the run's own word as she sets off: 30 Nov 2026)
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / Math.max(1, laps * FETE.runs[kind].per) });      // (the Sunday games: spot on out of 100, a scrambled one a quarter)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }      // (skipped: nothing counted, her laps kept; 30 Nov 2026)
-      const R = game.trainDone(id, laps, r.clean, r.scrambled, undefined, kind); gameUI.refresh(); gameUI.trainResult({ name: gb.name, ...r, ...(R || {}) }); } });
+      const jumps = Math.max(1, laps * FETE.runs[kind].per), rate = 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / jumps, R = game.skillRun(id, 'c', level, rate); gameUI.refresh();
+      const nx = level < 10 && game.courseOpen(gb, level + 1) ? level + 1 : level;      // (the next level if it's open to her, else this one again)
+      gameUI.trainResult({ name: gb.name, ...r, jumps, run: kind, sk: R, level, againLv: nx, again: n => { ARC_NEXT = { id, n, course: true }; gameUI.close(); } }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   if (!tg) woodsAside(at, 14, 9); document.body.classList.add('showday');
@@ -8939,26 +8945,29 @@ const ARCADE_AT = { x: 520, z: 520 };
 // straight into another run from the result's "▶ Level n" (or "↻ Level n"): this run put away, the next begun there and then,
 // the farm's view kept for when she's done (2 Dec 2026, Audrey: "I should have an option for next level")
 var ARC_NEXT = null;
-function arcadeAgain(id, n) {
-  const keep = showFrom, gb = game.bird(id);
+let N_COURSE = false;
+function arcadeAgain(id, n, course = false) {
+  const keep = showFrom, gb = game.bird(id); N_COURSE = course;
   if (!gb || !SHOWDAY) { ARC_NEXT = null; endShowDay(); return; }
   if (SHOWDAY.real) SHOWDAY.real.root.visible = true;
   SHOWDAY.dispose(); SHOWDAY = null; gameUI.skipBtn(false); view.target.y = 0;
-  if (startArcade(id, n)) showFrom = keep; else { showFrom = keep; document.body.classList.remove('showday'); if (farmLife) farmLife.group.visible = true; furDetail(); if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; } }
+  const back = () => { showFrom = keep; document.body.classList.remove('showday'); if (farmLife) farmLife.group.visible = true; furDetail(); if (showFrom) { setViewAz(showFrom[3] ?? VIEW_AZ0, showFrom[4] ?? VIEW_EL0); focusOn(showFrom[0], showFrom[1], showFrom[2]); showFrom = null; } };
+  if (N_COURSE) { Promise.resolve(startTraining(id, 'course', n)).then(ok => { if (ok) showFrom = keep; else back(); }, back); return; }      // (the course: its show field may load first)
+  if (startArcade(id, n)) showFrom = keep; else back();
 }
 function startArcade(id, level = 1, sun = null) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
-  if (!sun) { level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1)); while (level > 1 && !game.arcFor(gb, level)) level--; }      // (a level open to her: her ⚡ enough; the Sunday games: her class's level)
-  const paid = !sun && game.canTrain(gb);      // (her ⚡ and medal only from her first run of the day; after it, practice)
+  if (!sun) level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1));      // (a level open to her: up to her Dash level; the Sunday games: her class's level)
+  const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb));      // (her energy as she sets off: 3 Dec 2026)
   holdBird(null); henOff();
   SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: FETE.arcade.pass, perfect: FETE.arcade.perfect[level - 1],
-    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) },
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired,
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
-      const A = game.arcDone(gb, level, r.score), R = paid ? game.trainDone(id, 1, r.clean, 0, undefined, 'arcade', { met: r.met }) : null; gameUI.refresh();
+      const A = game.arcDone(gb, level, r.score), R = game.skillRun(id, 'd', level, A ? A.rate : 0); gameUI.refresh();      // (her Dash level from her first run of the day; her energy every run: 3 Dec 2026)
       const nx = level < 10 && game.arcFor(gb, level + 1) ? level + 1 : level;      // (the next level if it's open to her, else this one again)
-      gameUI.trainResult({ name: gb.name, ...r, ...(R || {}), jumps: r.met, arc: A, practice: !R, againLv: nx, again: n => { ARC_NEXT = { id, n }; gameUI.close(); } }); } });
+      gameUI.trainResult({ name: gb.name, ...r, jumps: r.met, run: 'arcade', arc: A, sk: R, level, againLv: nx, again: n => { ARC_NEXT = { id, n }; gameUI.close(); } }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;
@@ -8991,13 +9000,15 @@ function trainStart(id) {
   gameUI.runPickSheet(gb, { go: kind => runGo(id, kind), back: () => trainPick() });      // (30 Nov 2026, her new runs: which one, those her ⚡ opens; back: the hen picker)
 }
 // a run picked: How it works the first time (each run its own), then off
+// (3 Dec 2026: 'arcade' its ten levels; 'course' the obstacle course's ten; each level picked, How it works for its run the first time)
 function runGo(id, kind) {
-  const gb = game.bird(id); if (!gb || (!game.canTrain(gb) && kind !== 'arcade') || !game.runOpen(gb, kind) || SHOWDAY) return;
+  const gb = game.bird(id); if (!gb || !game.canTrain(gb) || SHOWDAY) return;
   gameUI.close();
-  const go = () => kind === 'arcade' ? gameUI.arcLevelSheet(gb, { go: n => { gameUI.close(); startArcade(id, n); }, back: () => trainStart(id) }) : startTraining(id, kind);      // (the arcade run: which level first; back: the run picker)
-  const seen = kind === 'hurdles' ? game.data.trainHelp : (game.data.runSeen || []).includes(kind);
-  if (seen) return go();
-  gameUI.trainHelpCard({ run: kind, go: () => { if (kind === 'hurdles') game.data.trainHelp = true; else game.data.runSeen = [...new Set([...(game.data.runSeen || []), kind])]; game.save(); gameUI.close(); go(); } });
+  const help = (run, go) => { const seen = run === 'hurdles' ? game.data.trainHelp : (game.data.runSeen || []).includes(run); if (seen) return go();
+    gameUI.trainHelpCard({ run, go: () => { if (run === 'hurdles') game.data.trainHelp = true; else game.data.runSeen = [...new Set([...(game.data.runSeen || []), run])]; game.save(); gameUI.close(); go(); } }); };
+  if (kind === 'arcade') return help('arcade', () => gameUI.arcLevelSheet(gb, { go: n => { gameUI.close(); startArcade(id, n); }, back: () => trainStart(id) }));
+  if (kind !== 'course') { const at = { hurdles: 2, slalom: 4, stones: 6, agility: 8 }[kind]; if (at && game.courseOpen(gb, at)) help(kind, () => startTraining(id, 'course', at)); return; }      // (old hooks: a run's name)
+  gameUI.courseLevelSheet(gb, { go: n => { gameUI.close(); const run = FETE.course[n - 1].run; help(run, () => startTraining(id, 'course', n)); }, back: () => trainStart(id) });
 }
 // a cone's two sides on the screen: the one a tap is nearer (+1 out, -1 in); not a cone: none
 function trainSide(x, y) {

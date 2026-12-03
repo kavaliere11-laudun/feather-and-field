@@ -227,7 +227,7 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -497,16 +497,12 @@ export class GameUI {
     // race training (29 Nov 2026, the training ground "Yes, as drawn"): her fitness as five bolts, then Train her (h.train,
     // her laps left today), or why not (not Friendly yet, trained today, night)
     if (trainOn) {
-      const rc = el('div', 'gtrain'), n = Math.round(g.fitness(b) / 20), bolts = el('p', 'gtrain-fit'); bolts.append(el('span', 'gnote', this.t('tr_fit') + ' '));
-      for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
-      rc.append(bolts);
+      const rc = el('div', 'gtrain');
+      rc.append(this.skillEl(b));      // (her two levels and her energy: 3 Dec 2026, "Yes, as drawn")
       rc.append(this.formEl(b, true));      // (her form for the Sunday games: 30 Nov 2026)
-      { const M = b.trm || {}, got = Object.keys(FETE.runs).filter(k => M[k]); if (got.length) rc.append(el('p', 'gnote gtrain-med', got.map(k => ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_' + k)).join(' · '))); }      // (her best medal on each run: 30 Nov 2026)
-      const tl = g.trainLeft(b);
       if (lv < FETE.train.trust) rc.append(el('p', 'gnote', this.t('tr_need')));
-      else if (!tl) rc.append(el('p', 'gnote', this.t('tr_done_today')));
       else if (state === 'night') rc.append(el('p', 'gnote', this.t('tr_day')));
-      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t('rn_ready'))); row.append(tt);      // (a run a day: 30 Nov 2026)
+      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t(g.skillToday(b, 'd') && g.skillToday(b, 'c') ? 'sk_both' : 'sk_counts'))); row.append(tt);
         const go = el('button', 'gbtn gsmallbtn', this.t('tr_btn')); go.type = 'button'; go.dataset.train = b.id; go.addEventListener('click', () => { if (this.o.train) this.o.train(b.id); }); row.append(go); rc.append(row); }
       P.train.append(rc);
     }
@@ -1358,7 +1354,7 @@ export class GameUI {
     b.append(el('p', 'gnote gfete-sub', this.t('sg_mix')));
     const wrap = el('div', 'gsg-in'), left = el('div', 'gsg-hens'), right = el('div', 'gsg-cls-l');
     let pick = hens.find(x => !g.sunEntered(x.id, game)) || null, cls = 'v';
-    const bolts = f => '⚡'.repeat(Math.round(f / 20)), LOVE = ['', 'trust_lv1', 'trust_lv2', 'trust_lv3'];
+    const LOVE = ['', 'trust_lv1', 'trust_lv2', 'trust_lv3'];
     const draw = () => {
       for (const t of left.children) t.classList.toggle('on', !!pick && t.dataset.sghen === pick.id);
       right.textContent = '';
@@ -1366,7 +1362,7 @@ export class GameUI {
         const C = SUNDAY.cls[c], why = pick ? g.sunWhy(pick, game, c) : 'no', row = el(why ? 'div' : 'button', 'gsg-c' + (cls === c && !why ? ' on' : '') + (why ? ' off' : '')); row.dataset.sgcls = c;
         const P = g.sunPay(c, 1);
         row.append(el('span', 'gsg-cls gsg-k' + c, this.t('tier_' + c)), el('span', 'gsg-ct', C.fee ? this.t('sg_fee', { c: C.fee.toLocaleString(g.locale()) }) : this.t('sg_free')), el('span', 'gsg-cp', this.t('sg_first', { c: P.coins.toLocaleString(g.locale()) })));
-        const need = c === 'v' ? this.t('sg_riv', { n: C.mean }) : this.t('sg_riv', { n: C.mean }) + ' · ' + this.t('sg_need', { b: bolts(C.fit), love: this.t(LOVE[C.trust]) });
+        const need = c === 'v' ? this.t('sg_riv', { n: C.mean }) : this.t('sg_riv', { n: C.mean }) + ' · ' + this.t('sg_need', { b: (game === 'race' ? '🏃🚧 ' : game === 'dash' ? '🏃 ' : '🚧 ') + this.t('ar_lv', { n: C.lv }), love: this.t(LOVE[C.trust]) });      // (her level in that game: 3 Dec 2026)
         row.append(el('span', 'gsg-cd', (why === 'fit' || why === 'love' ? '🔒 ' : '') + need + (why && !['no', 'done', 'fit', 'love'].includes(why) ? ' · ' + this.t('sg_why_' + why) : '')));      // (shut for her: a padlock; no coins, or not the day: said)
         if (!why) { row.type = 'button'; row.addEventListener('click', () => { cls = c; draw(); }); }
         right.append(row);
@@ -1379,7 +1375,7 @@ export class GameUI {
     };
     for (const bd of hens) {
       const inIt = g.sunEntered(bd.id, game), t = el(inIt ? 'div' : 'button', 'gsg-hen' + (inIt ? ' off' : '')); t.dataset.sghen = bd.id;
-      const info = el('div', 'gsg-hi'), nf = Math.round(g.fitness(bd) / 20); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', (nf ? '⚡'.repeat(nf) : '⚡ 0') + ' · ' + this.t('trust_lv' + g.trustLevel(bd))), this.formEl(bd));      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
+      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', '🏃 ' + g.skillLv(bd, 'd') + ' · 🚧 ' + g.skillLv(bd, 'c') + ' · 🔋 ' + g.energy(bd) + '% · ' + this.t('trust_lv' + g.trustLevel(bd))), this.formEl(bd));      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
       t.append(this.henPic(bd.breed), info);
       if (!inIt) { t.type = 'button'; t.addEventListener('click', () => { pick = bd; cls = 'v'; draw(); }); }
       left.append(t);
@@ -1442,17 +1438,18 @@ export class GameUI {
     // (30 Nov 2026, Audrey: "Why can I train only selected chickens?" (six were shown), her choice "All hens, small tiles", and
     // "a photo of the single chicken as it's 1 name": every hen, those who can train today first, the fittest first; each a
     // small tile with her own picture, her name and her fitness, the whole tile tapped to train her; one who can't today: why)
-    const list = g.raceHens().sort((x, y) => (g.canTrain(y) - g.canTrain(x)) || (g.fitness(y) - g.fitness(x)));
+    const list = g.raceHens().sort((x, y) => (g.canTrain(y) - g.canTrain(x)) || (g.energy(y) - g.energy(x)) || (g.fitness(y) - g.fitness(x)));
     const top = el('div', 'gtg-top'); top.append(el('p', 'gnote gfete-sub', list.some(x => g.trustLevel(x) >= FETE.train.trust) ? this.t('tg_tap') : this.t('tg_none', { level: this.t('trust_lv' + FETE.train.trust) }))); b.append(top);      // (Move beside it: room for a row more of hens)
     const tiles = el('div', 'gtg-hens');
     for (const bd of list) {
       const can = g.canTrain(bd), friendly = g.trustLevel(bd) >= FETE.train.trust, t = el(friendly ? 'button' : 'div', 'gtg-hen' + (can ? '' : ' gtg-off')); t.dataset.trainee = bd.id;      // (trained today: still tapped, for the arcade run's practice)
-      const info = el('span', 'gtg-i'), n = Math.round(g.fitness(bd) / 20), bolts = el('span', 'gtg-fit');
-      for (let i = 0; i < 5; i++) bolts.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡'));
-      info.append(el('span', 'gtg-n', bd.name), can ? bolts : el('span', 'gtg-why', g.trustLevel(bd) < FETE.train.trust ? '🔒 ' + this.t('trust_lv' + FETE.train.trust) : '✓ ' + this.t('tr_done_s') + ' · 🕹️'));      // (🕹️: the arcade run still, for practice)
+      const info = el('span', 'gtg-i'), e = g.energy(bd), sk = el('span', 'gtg-sk'), en = el('span', 'gtg-en' + (e < FETE.skill.tired ? ' low' : '')), ei = el('i');      // (her two levels and her energy: 3 Dec 2026)
+      sk.append('🏃 ' + g.skillLv(bd, 'd') + (g.skillToday(bd, 'd') ? '✓' : '') + '  🚧 ' + g.skillLv(bd, 'c') + (g.skillToday(bd, 'c') ? '✓' : ''));
+      const eb = el('span', 'gtg-enb'); ei.style.setProperty('--w', Math.max(3, e) + '%'); eb.append(ei); en.append('🔋', eb);
+      info.append(el('span', 'gtg-n', bd.name), can ? sk : el('span', 'gtg-why', '🔒 ' + this.t('trust_lv' + FETE.train.trust)));
+      if (can) info.append(en);      // (🕹️: the arcade run still, for practice)
       t.append(this.henPic(bd.breed), info);
-      if (friendly && !can) { t.type = 'button'; t.dataset.practice = bd.id; t.addEventListener('click', () => h.train && h.train(bd.id)); }
-      if (can) { const left = g.trainLeft(bd); t.type = 'button'; t.dataset.train = bd.id; t.setAttribute('aria-label', this.t('tr_btn') + ' · ' + bd.name + ' · ' + this.t(left === 1 ? 'tr_left1' : 'tr_left', { n: left })); t.addEventListener('click', () => h.train && h.train(bd.id)); }
+      if (can) { t.type = 'button'; t.dataset.train = bd.id; t.setAttribute('aria-label', this.t('tr_btn') + ' · ' + bd.name + ' · 🔋 ' + e + '%'); t.addEventListener('click', () => h.train && h.train(bd.id)); }
       tiles.append(t);
     }
     b.append(tiles);
@@ -1464,9 +1461,9 @@ export class GameUI {
     // (30 Nov 2026, 22:41, Audrey: "the race and the obstacle thing needs to be 2 different entries and after that we need sub entries"):
     // first two: the arcade run and the obstacle course; the obstacle course opens its four runs; each step a back button (h.back: the
     // hen picker)
-    const g = this.g, b = this.open('runpick', group ? '🚧 ' + this.t('sg_course') + ' · ' + bd.name : '🏁 ' + this.t('rn_pick_t', { name: bd.name })), M = bd.trm || {}, f = g.fitness(bd), today = !g.canTrain(bd);
+    const g = this.g, b = this.open('runpick', '🏁 ' + this.t('rn_pick_t', { name: bd.name }));
     this.bird = null;
-    this.backTo(group ? () => this.runPickSheet(bd, h) : h.back);
+    this.backTo(h.back);
     const tile = (k, pk, name, tagK, tagT, sub, meta, open, click) => {
       const t = el(open ? 'button' : 'div', 'grun' + (open ? '' : ' grun-off')); t.dataset.run = k;
       const pic = el('img', 'grun-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = 'runs/' + pk + '.webp' + (this.o.bust || '');
@@ -1476,16 +1473,10 @@ export class GameUI {
       if (open) { t.type = 'button'; t.setAttribute('aria-label', name); t.addEventListener('click', click); }
       return t;
     };
-    const tiles = el('div', 'grun-tiles' + (group ? ' grun-four' : ' grun-two'));
-    if (!group) {
-      tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'easy', this.t('rn_easy') + ' → ' + this.t('rn_hard'), this.t('ar_lvs', { n: Math.max(1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => g.arcFor(bd, n)).length) }), M.arcade ? this.t('rn_best', { m: ['', '🥉', '🥈', '🥇'][M.arcade] + ' ' + this.t('rn_m' + M.arcade) }) : '', true, () => h.go && h.go('arcade')));      // (30 Nov, 23:37, Audrey: the badges alike on both)
-      const runs = Object.entries(FETE.runs).filter(([, R]) => !R.arcade), open = runs.filter(([, R]) => f >= R.need).length, meds = runs.filter(([k]) => M[k]).map(([k]) => ['', '🥉', '🥈', '🥇'][M[k]]).join(''), medsT = meds ? this.t('rn_best', { m: meds }) : '';
-      tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', this.t('rn_easy') + ' → ' + this.t('rn_hard'), this.t('rn_runs', { n: runs.length, o: open }), today ? '✓ ' + this.t('tr_done_s') : medsT, !today, () => this.runPickSheet(bd, h, 'course')));
-    } else for (const [k, R] of Object.entries(FETE.runs)) {
-      if (R.arcade) continue;
-      const open = f >= R.need, hard = R.need >= 80 ? 'hard' : R.need >= 40 ? 'medium' : 'easy';
-      tiles.append(tile(k, k, this.t('rn_' + k), hard, this.t('rn_' + hard), this.t('rn_laps', { n: R.laps }), open ? (M[k] ? this.t('rn_best', { m: ['', '🥉', '🥈', '🥇'][M[k]] + ' ' + this.t('rn_m' + M[k]) }) : '') : '🔒 ' + this.t('rn_opens', { b: '⚡'.repeat(Math.round(R.need / 20)) }), open, () => h.go && h.go(k)));      // (23:37, Audrey: "explain what it takes to unlock"; her best medal)
-    }
+    // (3 Dec 2026, "Yes, as drawn": the Dash and the Obstacle course, each her level in it and whether today's first run is done)
+    const tiles = el('div', 'grun-tiles grun-two'), day = k => g.skillToday(bd, k) ? '✓ ' + this.t('sk_done') : this.t('sk_first');
+    tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'easy', '🏃 ' + this.t('ar_lv', { n: g.skillLv(bd, 'd') }), this.t('ar_lvs', { n: g.skillLv(bd, 'd') }), day('d'), true, () => h.go && h.go('arcade')));
+    tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', '🚧 ' + this.t('ar_lv', { n: g.skillLv(bd, 'c') }), this.t('ar_lvs', { n: g.skillLv(bd, 'c') }), day('c'), true, () => h.go && h.go('course')));
     b.append(tiles);
   }
   // her form (game.js FORM): "Form 78" and its five parts as little bars (♥ ⚡ 🌾 🥕 🛡️; a part not open yet left out, a low one
@@ -1498,17 +1489,42 @@ export class GameUI {
     if (tip) { const low = FORM.parts.filter(k => P[k] !== null && P[k] < 100).sort((x, y) => P[x] - P[y])[0]; if (low) w.append(el('p', 'gnote gform-tip', this.t('fm_' + low))); }
     return w;
   }
+  // her two levels and her energy (3 Dec 2026, as drawn): 🏃 the Dash and 🚧 the Obstacle course, each its level and a bar to the next
+  // (✓: today's counted), 🔋 her energy (orange when she's tired)
+  skillEl(b) {
+    const g = this.g, w = el('div', 'gsk');
+    const row = (ic, name, val, frac, tag, low) => { const r = el('div', 'gsk-row' + (low ? ' gsk-low' : '')), bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(frac * 100)) + '%'); bar.append(i); r.append(el('span', 'gsk-i', ic), el('span', 'gsk-n', name), el('span', 'gsk-v', val), bar, el('span', 'gsk-t', tag)); return r; };
+    for (const [k, ic, nk] of [['d', '🏃', 'rn_arcade'], ['c', '🚧', 'sg_course']]) w.append(row(ic, this.t(nk), this.t('ar_lv', { n: g.skillLv(b, k) }), g.skillTo(b, k), g.skillToday(b, k) ? '✓' : '', false));
+    const e = g.energy(b); w.append(row('🔋', this.t('en_t'), e + '%', e / 100, '', e < FETE.skill.tired));
+    return w;
+  }
+  // the obstacle course's ten levels (3 Dec 2026, "Yes, as drawn"): as the arcade's, each its run, her best out of 100; up to her
+  // Course level open, the others a padlock and the level she needs (h: { go(n), back })
+  courseLevelSheet(bd, h = {}) {
+    const g = this.g, b = this.open('crslv', '🚧 ' + this.t('ar_pick_t', { name: bd.name })), open = g.skillLv(bd, 'c');
+    this.bird = null;
+    this.backTo(h.back);
+    b.append(el('p', 'gnote gfete-sub', this.t(g.skillToday(bd, 'c') ? 'sk_today_y' : 'sk_today_n')));
+    const tiles = el('div', 'garc-tiles');
+    for (let n = 1; n <= 10; n++) {
+      const ok = n <= open, rate = g.courseBest(bd, n), run = FETE.course[n - 1].run, t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
+      t.append(el('span', 'garc-n', String(n)), el('span', 'garc-st', ok ? (rate ? String(rate) : '—') : '🔒'), el('span', 'garc-b', ok ? this.t('rn_' + run) : this.t('sk_needs', { n })));
+      if (ok) { t.type = 'button'; t.setAttribute('aria-label', this.t('ar_lv', { n }) + ' · ' + this.t('rn_' + run) + (rate ? ' · ' + rate + ' / 100' : '')); t.addEventListener('click', () => h.go && h.go(n)); }
+      tiles.append(t);
+    }
+    b.append(tiles);
+  }
   // the arcade run's ten levels (30 Nov 2026, Audrey's "10 levels, a target each"): each a tile, its number, its stars and her best (or
   // its target); those not open yet: a padlock and the target on the one before (h: { go(n) }). Since 30 Nov, 21:52: out of 100, her ⚡ needed
   arcLevelSheet(bd, h = {}) {
-    const g = this.g, A = FETE.arcade, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen(bd), fit = g.fitness(bd);
+    const g = this.g, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen(bd);
     this.bird = null;
     this.backTo(h.back);
-    b.append(el('p', 'gnote gfete-sub', this.t('ar_note') + (!g.canTrain(bd) ? ' ' + this.t('ar_practice') : '')));      // (out of 100, her ⚡ opens the higher ones; practice)
-    const tiles = el('div', 'garc-tiles'), bolts = f => '⚡'.repeat(Math.round(f / 20));
-    for (let n = 1; n <= 10; n++) {      // (each: her best out of 100, or the pass mark; locked: the ⚡ she needs, or the level to pass first)
-      const short = fit < A.need[n - 1], ok = n <= open && !short, rate = g.arcRated(n, bd), t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
-      const sub = ok ? (rate >= A.pass ? this.t('ar_bestw') : '🎯 ' + this.t('ar_topass', { n: A.pass })) : short ? this.t('ar_needs', { b: bolts(A.need[n - 1]) }) : this.t('ar_first', { n: n - 1 });      // (her ⚡ first: it says the most)
+    b.append(el('p', 'gnote gfete-sub', this.t(g.skillToday(bd, 'd') ? 'sk_today_y' : 'sk_today_n') + ' ' + this.t('ar_note')));      // (her first run of the day counts; out of 100: 3 Dec 2026)
+    const tiles = el('div', 'garc-tiles');
+    for (let n = 1; n <= 10; n++) {      // (each: her best out of 100; locked: her Dash level it needs, 3 Dec 2026)
+      const ok = n <= open, rate = g.arcRated(n, bd), t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
+      const sub = ok ? (rate ? this.t('ar_bestw') : '') : this.t('sk_needs', { n });
       t.append(el('span', 'garc-n', String(n)), el('span', 'garc-st', ok ? (rate ? String(rate) : '—') : '🔒'), el('span', 'garc-b', sub));
       const R = g.arcRec(n); if (R.rate) t.append(el('span', 'garc-rec', '🏆 ' + R.rate + (R.name ? ' · ' + R.name : '')));      // (the farm's best on it, and whose: 1 Dec 2026)
       if (ok) { t.type = 'button'; t.setAttribute('aria-label', this.t('ar_lv', { n }) + ' · ' + (rate ? rate + ' / 100' : sub)); t.addEventListener('click', () => h.go && h.go(n)); }
@@ -1534,7 +1550,7 @@ export class GameUI {
     const go = el('button', 'gbtn', this.t('tr_help_go')); go.type = 'button'; go.dataset.traingo = '1'; go.addEventListener('click', () => h.go && h.go()); b.append(go);
   }
   trainResult(r = {}) {
-    const b = this.open('trainres', '🏁 ' + (r.run === 'arcade' ? this.t('rn_arcade') : this.t('tr_sign')), true), bolts = f => { const p = el('span', 'gtrain-b'); const n = Math.round(f / 20); for (let i = 0; i < 5; i++) p.append(el('span', 'gbolt' + (i < n ? ' on' : ''), '⚡')); return p; };
+    const b = this.open('trainres', (r.run === 'arcade' ? '🏁 ' + this.t('rn_arcade') : '🚧 ' + this.t('sg_course')), true), S = r.sk;
     this.bird = null;
     b.append(el('p', 'gtext gcenter gtrain-res', this.t(r.run === 'arcade' ? 'ar_res' : r.run && r.run !== 'hurdles' ? 'rn_res' : 'tr_res', { name: r.name || '', c: r.clean || 0, n: r.jumps || 0 })));
     if (r.run === 'arcade') {      // (the arcade run: its level, corn and eggs, her score out of 100, the next level opened (or how many more to pass), her best; practice: no ⚡)
@@ -1544,18 +1560,28 @@ export class GameUI {
         L.textContent = A.opened ? '🔓 ' + this.t('ar_unlocked', { n: A.opened }) : A.rate < A.pass ? '🎯 ' + this.t(A.level === 10 ? 'ar_togo10' : 'ar_togo', { n: A.pass - A.rate, m: A.level + 1 }) : A.newBest ? '⭐ ' + this.t('ar_newbest') : this.t('ar_best', { n: A.best });
         if (A.rec) col.append(el('span', 'garc-recl', '🏆 ' + (A.newRec ? this.t('ar_newrec') : this.t('ar_rec', { n: A.rec }) + (A.recName ? ' · ' + A.recName : ''))));      // (the farm's best on this level: 1 Dec 2026)
         b.append(row); }
-      if (r.practice) { b.append(el('p', 'gnote gcenter', this.t('ar_practice'))); b.append(this.trainBtns(r)); return; }
+    } else if (S) {      // (the course: its level and run, her score out of 100, her best: 3 Dec 2026)
+      b.append(el('p', 'gcenter gtrain-score', this.t('ar_lv', { n: S.level }) + ' · ' + this.t('rn_' + (r.run || 'hurdles'))));
+      const row = el('p', 'gcenter garc-row'), col = el('span', 'garc-col'), R = el('span', 'garc-rate'); R.append(String(S.rate), el('small', '', ' / 100'));
+      col.append(el('span', 'gnote garc-line', S.newBest ? '⭐ ' + this.t('ar_newbest') : this.t('ar_best', { n: S.best }))); row.append(R, col); b.append(row);
     }
-    if (r.medal) b.append(el('p', 'gcenter gtrain-medal', ['', '🥉', '🥈', '🥇'][r.medal] + ' ' + this.t('rn_m' + r.medal) + (r.fresh ? ' · ' + this.t('rn_new') : '') + (r.run === 'arcade' && r.xp ? ' · +' + r.xp + ' XP' : '')));      // (a medal for a run done well: 30 Nov 2026; the arcade's XP with it: a line less)
-    const fx = el('p', 'gcenter gtrain-fx'); fx.append(bolts(r.was || 0), el('span', 'gtrain-arrow', '→'), bolts(r.fit || 0)); b.append(fx);
-    if (r.xp && !(r.run === 'arcade' && r.medal)) b.append(el('p', 'gnote gcenter', '+' + r.xp + ' XP'));
+    if (S) {      // (3 Dec 2026, as drawn: her medal and the XP; then her level (a bar to the next, +points; a new level said) and her energy after it)
+      if (S.medal || S.xp) b.append(el('p', 'gcenter gtrain-medal', (S.medal ? ['', '🥉', '🥈', '🥇'][S.medal] + ' ' + this.t('rn_m' + S.medal) : '') + (S.medal && S.xp ? ' · ' : '') + (S.xp ? '+' + S.xp + ' XP' : '')));
+      const row = el('div', 'gtrain-sk'), a = el('span', 'gsk-chip' + (S.lv > S.lv0 ? ' up' : ''));
+      if (!S.counted) a.append(el('span', 'gsk-f', this.t('sk_fun')));
+      else { const bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(S.to * 100)) + '%'); bar.append(i);
+        a.append(el('span', 'gsk-l', (S.k === 'd' ? '🏃 ' : '🚧 ') + (S.lv > S.lv0 ? this.t('sk_up', { n: S.lv }) : this.t('ar_lv', { n: S.lv }))), bar, el('span', 'gsk-g', '+' + S.gain)); }
+      const e = el('span', 'gsk-chip gsk-en' + (S.e1 < FETE.skill.tired ? ' low' : '')), eb = el('span', 'gsk-bar'), ei = el('i'); ei.style.setProperty('--w', Math.max(3, S.e1) + '%'); eb.append(ei);
+      e.append(el('span', 'gsk-l', '🔋 ' + S.e1 + '%'), eb);
+      row.append(a, e); b.append(row);
+    }
     b.append(this.trainBtns(r));
   }
   // Back to the farm; after an arcade run, beside it the next level when it's open to her, else the same one again (2 Dec
   // 2026, Audrey: "I should have an option for next level"): r.again(n) (main.js arcadeAgain), r.againLv the level
   trainBtns(r) {
     const row = el('div', 'gtrain-btns'), ok = el('button', 'gbtn' + (r.again ? ' galt' : ''), this.t('fd_ok')); ok.type = 'button'; ok.dataset.trainok = '1'; ok.addEventListener('click', () => this.close()); row.append(ok);
-    if (r.again && r.againLv) { const nx = r.againLv > ((r.arc && r.arc.level) || r.level || 1); const go = el('button', 'gbtn', (nx ? '▶ ' : '↻ ') + this.t('ar_lv', { n: r.againLv })); go.type = 'button'; go.dataset.arcnext = String(r.againLv); go.addEventListener('click', () => r.again(r.againLv)); row.append(go); }
+    if (r.again && r.againLv) { const nx = r.againLv > ((r.arc && r.arc.level) || (r.sk && r.sk.level) || r.level || 1); const go = el('button', 'gbtn', (nx ? '▶ ' : '↻ ') + this.t('ar_lv', { n: r.againLv })); go.type = 'button'; go.dataset.arcnext = String(r.againLv); go.addEventListener('click', () => r.again(r.againLv)); row.append(go); }
     return row;
   }
   raceResult(r = {}) {

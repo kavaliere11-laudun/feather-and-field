@@ -194,7 +194,7 @@ export class ArcadeRun {
     else if (this.phase === 'run' || this.phase === 'end') {
       const T = this.t - this.t0;
       const Lv = this.L;
-      if (this.pend !== null && this.t - this.pend >= A.wait) this.hop();
+      if (this.pend !== null && this.t - this.pend >= A.wait + 0.09 * (this.ctx.tired || 0)) this.hop();      // (tired: she's a beat slower off the ground, 3 Dec 2026)
       if (this.swiped && this.held && !this.air) this.duck = Math.max(this.duck, 0.12);      // (low while the finger stays down)
       if (this.phase === 'run') { this.v = (Lv.v0 + (Lv.v1 - Lv.v0) * Math.min(1, T / Lv.secs)) * (this.bump > 0 ? 0.45 + 0.55 * (1 - this.bump / A.bumpT) : 1); }
       else { const left = this.fin ? this.fin.x - (ARCADE.x0 - 0.9) : 0; this.v = Math.max(0, Math.min(this.v, left * 2.2)); fw = { pose: 'clap', face: 'happy', props: {} }; }
