@@ -463,7 +463,7 @@
   /* the training ground's picker: every hen a small tile (30 Nov 2026, "All hens, small tiles"): her own picture, name, fitness; the
      tile itself the button */
   .gtg-hens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 122px), 1fr)); gap: 6px; margin-top: 4px; }
-  .gtg-pills { margin: 6px 0 2px; overflow-x: auto; scrollbar-width: none; } .gtg-pills::-webkit-scrollbar { display: none; } .gtg-none { margin: 8px 0; }      /* (the training picker's filters, 4 Dec 2026) */
+  .gchips.ghens-pills.gtg-pills { margin: 6px 0 2px; flex-wrap: wrap; row-gap: 6px; }      /* (wrapped, not scrolled sideways: on a small phone in French the last one was out of sight, the screens test, 4 Dec 2026) */ .gtg-none { margin: 8px 0; }      /* (the training picker's filters, 4 Dec 2026) */
   .gtg-top { display: flex; align-items: center; gap: 10px; } .gtg-top .gfete-sub { flex: 1; min-width: 0; margin: 0; } .gtg-top .gtg-move { margin: 0; flex: none; padding: 6px 16px; }
   .gtg-hen { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 5px; padding: 3px 6px 3px 3px; border-radius: 14px;
     background: #fffaf0; border: 2px solid #efe4c8; text-align: left; font: inherit; color: inherit; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
