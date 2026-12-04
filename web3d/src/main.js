@@ -112,7 +112,7 @@ const payUI = store && store.on ? {
   all: t => store.priceAll(t), buyAll: t => payAll(t),      // (the whole collection in the shop's Seasonal coops: 4 Dec 2026, Audrey: "I am missing the option to buy all of them")
   buy: (k, done) => { if (store.busy) return; hint(game.t('pay_busy')); store.buy(payId(k)).then(st => { payEnd(); if (st === 'bought') { if (done) done(); gameUI.refresh(); } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); }); },
   restore: () => payRestore(),
-  glFinish: () => renderer.getContext().finish(),      // (the arcade's smoothness: a frame's whole work, timed in tests) reload: () => store.load(), diag: () => store.diag || null,
+  reload: () => store.load(), diag: () => store.diag || null,      // ("Try again" and what Apple said: lost inside a comment on 2 Dec 2026, found by the test suite on 4 Dec)
 } : null;
 // free coins for a short video, in the app (ads.js, 24 Nov 2026): the coins said and flown to the purse once given
 const ads = GAME_MODE && !params.has('poster') ? new Ads(game, { age, done: n => { if (!gameUI) return; gameUI.refresh(); gameUI.bumpCoins(); hint(game.t('free_done', { n })); gameUI.coinFly(); } }) : null;
