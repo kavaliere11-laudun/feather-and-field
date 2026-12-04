@@ -71,6 +71,9 @@ for (let f = 0; f < 70 * 30; f++) {
   else if (!process.env.WIDE && shotN < 25 && st.t >= shotN * 1.5 + 1 && st.k % 3 === 0) { await p.screenshot({ path: `${OUT}/night_${String(shotN).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 80 }); shotN++; }
   if (st.ph === 'end' && (await p.evaluate(() => window.__farm.gameUI().kind === 'trainres'))) break;
   if (process.env.STOP && st.t > +process.env.STOP) break;
+  if (process.env.MOMENTS) { const m = await p.evaluate(() => { const S = window.__farm.showDay(); return { dk: S.dk || 0, big: S.things.some(T => T.arrow && T.h > 0.25 && T.x - S.hen.root.position.x < 1.4) }; });
+    if (m.dk > 0.9 && !globalThis.__dshot) { globalThis.__dshot = 1; await p.evaluate(() => window.__farm.draw()); await p.screenshot({ path: `${OUT}/duck.jpg`, type: 'jpeg', quality: 85 }); }
+    if (m.big && !globalThis.__bshot) { globalThis.__bshot = 1; await p.evaluate(() => window.__farm.draw()); await p.screenshot({ path: `${OUT}/big.jpg`, type: 'jpeg', quality: 85 }); } }
   if (process.env.KEYCHECK && !globalThis.__kc && st.t > 1.2 && st.t < 4) { globalThis.__kc = 1;
     const tip = await p.evaluate(() => document.querySelector('.grace-tip').textContent);
     const cam0 = await p.evaluate(() => window.__farm.viewState ? JSON.stringify(window.__farm.viewState()) : null);

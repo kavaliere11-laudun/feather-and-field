@@ -142,7 +142,7 @@ export class FarmDog {
   // the farmer's done (st.over). st: { over, given (the ball at the farmer's feet) }; farmer: { pos }
   playWith(farmer, st) {
     if (this.asleep || this.guard || this.bedtime) return null;
-    const self = this, B = this.ball, d = this.dog; let sub = null;
+    const self = this, B = this.ball, d = this.dog; let sub = null; B.lost = false;
     const task = { name: 'fetchplay', t: 0, run(f, dt) {
       this.t += dt; if (st.over || this.t > 150) return true;
       if (sub) { if (!sub.run(f, dt)) return false; sub = null; }
@@ -152,6 +152,7 @@ export class FarmDog {
         return false;
       }
       if (B.state === 'air' || B.state === 'roll') { sub = self.chaseBall(); return false; }
+      if (B.state === 'ground' && B.lost) { st.over = true; return true; }      // (a ball he can't get to: the game over, the farmer's pat to end it)
       if (B.state === 'ground') { sub = self.fetch(this.t > 2); return false; }
       if (B.state === 'mouth') {                                           // (to him with it: in front of him, facing him)
         const bring = { name: 'bring', t: 0, run(f, dt) {      // (straight back to him across the grass, proud, tail going)
@@ -172,8 +173,8 @@ export class FarmDog {
     return task;
   }
   // the ball in the farmer's hand (where(): its place each frame), and thrown from there along `heading`
-  holdBall(where) { const B = this.ball; this.group.add(B.mesh); B.state = 'hand'; B.where = where; B.vel.set(0, 0, 0); }
-  throwBall(from, heading, fwd = 3.2, up = 2.6) { const B = this.ball; this.group.add(B.mesh); B.mesh.position.copy(from); B.vel.set(Math.sin(heading) * fwd, up, Math.cos(heading) * fwd); B.state = 'air'; B.where = null; }
+  holdBall(where) { const B = this.ball; this.group.add(B.mesh); B.state = 'hand'; B.lost = false; B.where = where; B.vel.set(0, 0, 0); }
+  throwBall(from, heading, fwd = 3.2, up = 2.6) { const B = this.ball; B.lost = false; this.group.add(B.mesh); B.mesh.position.copy(from); B.vel.set(Math.sin(heading) * fwd, up, Math.cos(heading) * fwd); B.state = 'air'; B.where = null; }
 
   // ---- getting about
   // along the village grid to (x, z): trotting, walking or running; sniff: nose down along the ground, stopping now and then
@@ -345,6 +346,7 @@ export class FarmDog {
   // ---- his ball: picks it up, tosses it, chases it, pounces, again; then takes it home and lies down with it
   ballTask() {
     const B = this.ball; if (B.state !== 'ground') return null;
+    if (B.lost) { const h = this.K(1.3 + 0.42, -0.68); B.mesh.position.set(h[0], BALL_R, h[1]); B.lost = false; }      // (one he couldn't get to, from a game of fetch: back by his kennel, as if the farmer had fetched it)
     const L = [this.fetch()], n = 2 + Math.floor(this.r() * 2);
     for (let i = 0; i < n; i++) L.push(this.toss(), this.chaseBall(), this.fetch(true));
     const home = this.K(1.3 + 0.42, -0.68);                  // (standing so it drops at its place by the kennel)
@@ -353,6 +355,14 @@ export class FarmDog {
     return seq(...L);
   }
   // to the ball and pick it up (pounce: a play bow on it first)
+  // a way to (x, z), or to the nearest free spot by it (his ball by the kennel lies where the grid has the kennel's edge; a hand's
+  // breadth off, it's still his to pick up)
+  wayNear(x0, z0, x, z) {
+    const N = this.nav, w = N.find(x0, z0, x, z); if (w) return w;
+    for (const r of [0.15, 0.3, 0.45]) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r;
+      if (N.freeAt(nx, nz)) { const p = N.find(x0, z0, nx, nz); if (p) return [...p, [x, z]]; } }
+    return null;
+  }
   fetch(pounce) {
     const self = this, B = this.ball;
     return { name: 'fetch', t: 0, stage: 0, run(f, dt) {
@@ -361,11 +371,22 @@ export class FarmDog {
       if (this.stage === 0) {                                // up to it, nose to it
         const h = Math.atan2(bp.x - f.pos.x, bp.z - f.pos.z);
         if (d > reach + 0.03) {                              // (near enough: the rest is a turn to it and a reach of the neck)
-          if (!this.path || this.t - this.at > 1) { this.at = this.t; this.path = self.nav && !self.nav.clearLine(f.pos.x, f.pos.z, bp.x, bp.z) ? self.nav.find(f.pos.x, f.pos.z, bp.x, bp.z) : null; this.pi = 1; }
+          // (his way to it worked out once, and again only if it rolls on or he's getting no nearer: 4 Dec 2026, Audrey: "the dog has
+          // been going in circle". Worked out every second, halfway over a footbridge, from its deck, sent him back to its end and
+          // round again. No way to it at all: given up, and the game with it, not run round for)
+          const moved = this.px === undefined || Math.hypot(bp.x - this.px, bp.z - this.pz) > 0.3, stuck = this.t - this.at > 8 && d > this.d0 - 0.3;
+          if (moved || stuck) {
+            this.at = this.t; this.px = bp.x; this.pz = bp.z; this.d0 = d;
+            const clear = !self.nav || self.nav.clearLine(f.pos.x, f.pos.z, bp.x, bp.z);
+            this.path = clear ? null : self.wayNear(f.pos.x, f.pos.z, bp.x, bp.z); this.pi = 1;
+            if ((!clear && !this.path) || (stuck && (this.tries = (this.tries || 0) + 1) > 1)) { B.lost = true; return true; }
+          }
           let tx = bp.x - Math.sin(h) * (reach - 0.07), tz = bp.z - Math.cos(h) * (reach - 0.07);
           if (this.path && this.pi < this.path.length - 1) { [tx, tz] = this.path[this.pi]; if (Math.hypot(tx - f.pos.x, tz - f.pos.z) < 0.15) this.pi++; }
-          f.moveTo(tx, tz, dt, d > 1.5 ? 'trot' : 'walk', true); f.A.lookPitchGoal = 0.5; f.A.earsGoal = 0.8; f.A.wagGoal = 0.6;
-          return this.t > 25;
+          if (this.far === undefined) this.far = d;
+          f.moveTo(tx, tz, dt, d > 6 ? 'run' : d > 1.5 ? 'trot' : 'walk', true); f.A.lookPitchGoal = 0.5; f.A.earsGoal = 0.8; f.A.wagGoal = 0.6; self.onDeck(f);
+          if (this.t > 25 + this.far) { B.lost = true; return true; }      // (a long way to it: the more time)
+          return false;
         }
         if (f.turnTo(h, dt, 5) > 0.15) return false;
         this.stage = 1; this.t0 = this.t;
@@ -428,14 +449,14 @@ export class FarmDog {
   // the ball into his mouth (on his jaw), and out again flying (speed forward, speed up)
   grab() {
     const B = this.ball, jaw = this.dog.q.bones.jaw;
-    jaw.add(B.mesh); B.state = 'mouth';
+    jaw.add(B.mesh); B.state = 'mouth'; B.lost = false;
     B.mesh.position.copy(this.dog.q.mouthSpot()); B.mesh.rotation.set(0, 0, 0);
   }
   release(fwd, up) {
     const B = this.ball, f = this.dog, w = B.mesh.getWorldPosition(new THREE.Vector3());
     this.group.add(B.mesh); B.mesh.position.copy(w);
     B.vel.set(Math.sin(f.heading) * fwd + (this.r() - 0.5) * 0.3 * fwd, up, Math.cos(f.heading) * fwd + (this.r() - 0.5) * 0.3 * fwd);
-    B.state = 'air';
+    B.state = 'air'; B.lost = false;
   }
   // ---- the geese: up on them low and slow with the stare, until Gertrude has had enough
   geeseOk() {

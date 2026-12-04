@@ -138,7 +138,8 @@ const SCENES = {
       await p.evaluate(() => window.__farm.showsSheet()); await p.waitForTimeout(500);
       const who = await p.evaluate(want => { const g = window.__farm.game(), s = g.openShows(Date.now()).find(x => !x.locked); if (!s) return null; const L = g.showBirds(s); const x = L.find(q => g.baseOf(q.b.breed) === want && q.b.sex === 'h') || L[0]; return x && { name: x.b.name, first: L[0].b.name === x.b.name }; }, process.env.GBREED || 'orp');
       if (who && !who.first) {      // (3 Dec 2026: the Shows card's tiles; ⇄ on the bird for the next one, till hers)
-        for (let k = 0; k < 12; k++) { const at = await p.evaluate(n => { const c = document.querySelector('.gsheet .gshow:not(.off)'), bn = c && c.querySelector('.gsh-bird .gsh-bn'); if (bn && bn.textContent.includes(n)) return true; const sw = c && c.querySelector('button.gsh-bird'); if (sw) sw.click(); return false; }, who.name); if (at) break; await p.waitForTimeout(200); }
+        await p.evaluate(() => { const c = document.querySelector('.gsheet .gshow:not(.off)'), sw = c && c.querySelector('button.gsh-bird'); if (sw) sw.click(); }); await p.waitForTimeout(400);      // (4 Dec 2026: the bird picker, hers tapped)
+        await p.evaluate(n => { const t = [...document.querySelectorAll('.gsheet [data-showpick]')].find(x => x.textContent.includes(n)); if (t) t.click(); }, who.name); await p.waitForTimeout(400);
         await p.evaluate(() => { const bt = document.querySelector('.gsheet .gshow:not(.off) .gbtn'); if (bt && !bt.disabled) bt.click(); }); }
       else await p.evaluate(() => { const bt = [...document.querySelectorAll('.gsheet .gshow .gbtn')].find(x => !x.disabled); if (bt) bt.click(); });
       await p.waitForTimeout(2500);

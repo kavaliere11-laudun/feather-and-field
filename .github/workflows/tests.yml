@@ -1,0 +1,117 @@
+# The test suite (4 Dec 2026, Audrey: "a functional one where you will test different scenarios and logic for each
+# functionality. Like a test suite"): every test in web3d/ (each a feature's scenarios, checked one by one), in English and
+# French, on GitHub's own computers (free for a public repository), twenty at a time, on every change to the game.
+# The results: on this run's page (its summary) and on the branch test-results (all.json, all.csv, summary.md), where
+# Claude reads them. No secrets here.
+name: Test suite
+on:
+  push:
+    branches: [source]
+    paths: ['web3d/**', '.github/workflows/tests.yml']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only these tests (e.g. paytest,dresstest); empty for all'
+        type: string
+        default: ''
+      area:
+        description: 'Only this area (as in web3d/suite.mjs); empty for all'
+        type: string
+        default: ''
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The game's packages
+        working-directory: web3d
+        run: npm ci --no-audit --no-fund
+      - name: The game, built
+        working-directory: web3d
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: web3d/dist
+          retention-days: 2
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: web3d/dist
+      - name: The test browser, where the tests look for it
+        run: |
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          npm i --prefix /opt/npm-tools --no-audit --no-fund playwright@1.63.0
+          sudo /opt/npm-tools/node_modules/.bin/playwright install-deps chromium
+          /opt/npm-tools/node_modules/.bin/playwright install chromium
+      - name: The tests, part ${{ matrix.part }} of 20
+        working-directory: web3d
+        env:
+          ONLY: ${{ inputs.only }}
+          AREA: ${{ inputs.area }}
+        run: |
+          chmod +x withserver.sh
+          node suite.mjs run --shard ${{ matrix.part }}/20 --out results --only "$ONLY" --area "$AREA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-part-${{ matrix.part }}
+          path: |
+            web3d/results/part-*.json
+            web3d/results/logs
+          retention-days: 7
+  report:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write      # (only to put the results on the branch test-results)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-part-*
+          path: web3d/results
+          merge-multiple: true
+      - name: All the results together
+        working-directory: web3d
+        run: |
+          node suite.mjs report results --md results/summary.md
+          cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Kept on the branch test-results
+        working-directory: web3d/results
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ../keep && cp all.json all.csv summary.md times.json ../keep/
+          mkdir -p ../keep/logs && for f in logs/*.log; do n=$(basename "$f" .log); if grep -q '^FAIL ' "$f" || ! grep -q '^ALL PASS' "$f"; then cp "$f" ../keep/logs/; fi; done
+          cd ../keep && git init -q && git checkout -q -b test-results
+          git -c user.name="test suite" -c user.email="actions@github.com" add -A
+          git -c user.name="test suite" -c user.email="actions@github.com" commit -qm "Test results for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" test-results

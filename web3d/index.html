@@ -405,6 +405,7 @@
   .gfj-t.glock .gfj-i { filter: saturate(0.85); opacity: 0.9; }
   .gfj-t .gbk-tn { margin: 0; line-height: 1.2; }
   .gfj-l { margin: 2px 0 6px; line-height: 1.25; flex: 1 1 auto; }
+  @media (max-height: 390px) { .gfj-i { aspect-ratio: 2.7; } .gfj-l { font-size: 12.5px; } }      /* (a small phone sideways: shorter pictures, so the four tiles fit with nothing to scroll: the screens test, 4 Dec 2026) */
   .gfj-t .gbtn { margin: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; padding-right: 6px; }
   .gfar-tabs { margin-bottom: 8px; }
   .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
@@ -462,6 +463,7 @@
   /* the training ground's picker: every hen a small tile (30 Nov 2026, "All hens, small tiles"): her own picture, name, fitness; the
      tile itself the button */
   .gtg-hens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 122px), 1fr)); gap: 6px; margin-top: 4px; }
+  .gtg-pills { margin: 6px 0 2px; overflow-x: auto; scrollbar-width: none; } .gtg-pills::-webkit-scrollbar { display: none; } .gtg-none { margin: 8px 0; }      /* (the training picker's filters, 4 Dec 2026) */
   .gtg-top { display: flex; align-items: center; gap: 10px; } .gtg-top .gfete-sub { flex: 1; min-width: 0; margin: 0; } .gtg-top .gtg-move { margin: 0; flex: none; padding: 6px 16px; }
   .gtg-hen { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 5px; padding: 3px 6px 3px 3px; border-radius: 14px;
     background: #fffaf0; border: 2px solid #efe4c8; text-align: left; font: inherit; color: inherit; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -577,6 +579,12 @@
   .gsh .gsh-go { margin-top: auto; padding: 8px 10px; font-size: 15px; }
   .gsh-lock, .gsh-none { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #6b7560; }
   .gsh-how .gnote { margin: 0 0 6px; }
+  /* who goes to a show (4 Dec 2026): her birds as small tiles with their chances, the picked one ringed */
+  .gsp-leg { margin: 0 0 4px; font-size: 13px; }
+  .gsp-hens { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+  .gsp-hen.on { border-color: #3f8f4e; background: #eef6e8; }
+  .gsp-me { font-size: 12px; color: #b0403a; white-space: nowrap; letter-spacing: 0.5px; }
+  .gsp-pr { display: flex; gap: 8px; font-size: 13px; white-space: nowrap; } .gsp-win { color: #6b6250; font-weight: 700; }
   .grosrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .grostier { min-width: 72px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
   .gros { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: 14px; color: var(--ink); }
@@ -630,6 +638,21 @@
   .gcoop-tiles:not(.gcshelf) > .gcoop-tile:nth-child(2) ~ *, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:has(~ .gcoop-tile) { gap: 8px; }
   .gcoop-tiles:not(.gcshelf) > .gcoop-tile:nth-child(2) .gtheme-pic, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:nth-child(2) .gtheme-pic img, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:has(~ .gcoop-tile) .gtheme-pic, .gcoop-tiles:not(.gcshelf) > .gcoop-tile:has(~ .gcoop-tile) .gtheme-pic img { width: 74px; height: 74px; }      /* (two tiles side by side: smaller pictures, so a building's coins and its £ fit on one line) */
   .gcoop-tiles:not(.gcshelf) .gtheme-b .gbtn { padding: 6px 9px; } .gcoop-ts .gtheme-b .gbtn.gpay { padding: 6px 9px; font-size: 13.5px; }      /* (a building's buttons from just after its picture: the coins, the one and the nine side by side when there's room, 29 Nov 2026) */
+  /* (4 Dec 2026, Audrey: "CTa cut": with three tiles on a big window the words and buttons beside a picture had too little room and
+     ran out of the tile: now beside it while there's room for them (100px), else under it; a button never wider than its tile) */
+  @media (min-height: 500px) { .gcoop-tiles:not(.gcshelf) > .gcoop-tile.gcard { flex-wrap: wrap; align-content: center; }
+    .gcoop-tiles:not(.gcshelf) > .gcoop-tile .gcoop-ts { flex: 1 1 100px; } }      /* (a phone sideways keeps them side by side: wrapped, the card would be taller than its screen) */
+  .gcoop-ts .gbtn, .gcoop-ts .gtheme-b { max-width: 100%; } .gcoop-ts .gtheme-b { flex-wrap: wrap; }
+  /* (4 Dec 2026, the screens test: three tiles on a phone sideways cut their buttons: there, a wider card, smaller pictures, no
+     line of what the next look brings (its picture tapped says it) and the whole collection left to the shop's banner) */
+  @media (max-height: 500px) {
+    .gsheet.gcoop:has(.gcoop-tiles.gn3) { width: min(640px, 86vw); }
+    .gcoop-tiles.gn3:not(.gcshelf) > .gcoop-tile .gtheme-pic, .gcoop-tiles.gn3:not(.gcshelf) > .gcoop-tile .gtheme-pic img { width: 54px; height: 54px; }
+    .gcoop-tiles.gn3 > .gcoop-tile.gcard { gap: 7px; padding: 8px; align-items: center; }
+    .gcoop-tiles.gn3 .gcoop-fx, .gcoop-tiles.gn3 [data-themego="all"] { display: none; }
+    .gcoop-tiles.gn3 .gtheme-n { font-size: 15px; } .gcoop-tiles.gn3 .glabel { font-size: 10.5px; }
+    .gcoop-tiles.gn3 .gcoop-ts .gbtn, .gcoop-tiles.gn3 .gcoop-ts .gtheme-b .gbtn { padding: 6px 10px; font-size: 13.5px; }
+  }
   .gcoop-acts.gstick .gbtn { font-size: 16px; padding: 11px 8px; flex: 1; } .gcoop-wait { flex: 1; margin: 0; align-self: center; text-align: center; font: 600 15px var(--display); color: var(--ink-2); } .gcoop-wait.ghappy { color: #d9537a; }
   @media (orientation: landscape) and (min-aspect-ratio: 5/4) { .gsheet.gcoop { width: min(580px, 68vw); top: max(12px, env(safe-area-inset-top)); max-height: calc(100% - 24px); } .gsheet.gcoop .gsheet-body { gap: 9px; } }
   .gdock-w { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .gdock-w .gtext { margin: 0; font: 600 20px var(--display); } .gdock-w .gbtn { margin: 0; white-space: nowrap; }
@@ -826,7 +849,7 @@
   .gshop-main .gpage .gbtn { margin: 0; width: 100%; padding: 8px 8px; font-size: 14.5px; line-height: 1.15; white-space: normal; }
   .gshop-main .gpage .gpage-i > .gbtn:last-child, .gshop-main .gpage .gpage-i > :last-child:is(.gtheme-b, .gani-btns) { margin-top: auto; }
   .gshop-main .gtheme-b, .gshop-main .gani-btns { flex-direction: column; flex-wrap: nowrap; gap: 5px; width: 100%; margin: 0; }
-  .gshop-main .gtheme-b.gbuy-row, .gprev-b .gbuy-row { flex-direction: row; gap: 6px; width: 100%; } .gbuy-row .gbtn { flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 4px; white-space: nowrap; overflow: hidden; } .gbuy-row .gcoin-r { gap: 4px; }      /* (2 Dec 2026: the price always inside its button) */      /* (coins and money side by side: one row) */
+  .gshop-main .gtheme-b.gbuy-row, .gprev-b .gbuy-row { flex-direction: row; gap: 6px; width: 100%; } .gbuy-row .gbtn { flex: 1 1 0; min-width: max-content; margin: 0; padding: 8px 6px; white-space: nowrap; } .gshop-main .gtheme-b.gbuy-row { flex-wrap: wrap; }      /* (4 Dec 2026, the screens test: on a small phone the coins and the £ side by side were cut: now the £ goes under when they don't both fit) */ .gbuy-row .gcoin-r { gap: 4px; }      /* (2 Dec 2026: the price always inside its button) */      /* (coins and money side by side: one row) */
   .gshop-note { margin: 0; }
   .gshop-main > .gpage.gshopcoop > .gpic { padding: 0; } .gshop-main > .gpage.gshopcoop > .gpic img { object-fit: cover; }
   /* (a tile's picture whole whatever the phone: set by its four sides, not by percentages a phone may read otherwise; 23 Nov 2026,
@@ -839,6 +862,11 @@
   .gshop-tabs .gchip[data-tab="coops"]:not(.on) { background: linear-gradient(135deg, #e6f1fc, #fbfdff 75%); box-shadow: inset 0 0 0 1.5px #cfe2f3, 0 1px 3px rgba(30, 52, 38, 0.13); }
   .gshop-tabs .gchip[data-tab="coops"].on { border-color: #5b9bd1; background: #e2effb; }
   .gcoops-ban { grid-column: 1 / -1; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; border-radius: 12px; padding: 6px 14px; background: linear-gradient(135deg, #dcebfa 0%, #f6faff 58%, #e4effa 100%); box-shadow: inset 0 0 0 1.5px #cbdff2; color: #24527f; }      /* (27 Nov 2026: one slim line, Audrey: "we need to see products") */
+  /* (4 Dec 2026: a second choice, wherever it is, with a ring, so on a pale panel or tile it still looks like a button: Audrey, "Take it off doesn't look like a CTa"; the screens test found Settings' and the shop's the same) */
+  .gbtn.galt:not(:disabled), .gcode .gcode-load:not(.gdanger) { box-shadow: inset 0 0 0 2px #a9c79a; }
+  .gcoop-ts .gtheme-b .gbtn.galt { padding: 8px 16px; font-size: 15px; }      /* (the same size as the dress's own: each tile's one choice) */
+  .gcoop-ts .gbtn.galt:not(:disabled) { background: #fff; color: #2f6b2a; box-shadow: inset 0 0 0 2px #9cc48a; }      /* (4 Dec 2026, Audrey: "Take it off doesn't look like a CTa": on a tile a second choice has a white face and a green ring) */
+  .gcoops-ban .gcoops-all { margin: 0 0 0 auto; align-self: center; padding: 6px 14px; font-size: 14px; }      /* (the whole collection, at the banner's end: 4 Dec 2026) */
   .gcoops-ban-t { font: 600 16px/1.2 var(--display); } .gcoops-ban-d { margin: 0; font-size: 12.5px; font-weight: 800; }
   .gcoop-ribbon { position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(226, 239, 251, 0.95); color: #24527f; font: 800 11.5px/16px Nunito, system-ui, sans-serif; box-shadow: 0 1px 2px rgba(30, 52, 38, 0.2); pointer-events: none; }
   .gdress-h { margin: 8px 0 0; }

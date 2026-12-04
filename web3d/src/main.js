@@ -109,6 +109,7 @@ function arrivedNext(lines = [], thanks = false) {
 const payId = k => k === 'trios' ? TRIO_ALL : k === 'shelves' ? SHELVES : k.startsWith('bag:') ? bagOf(k.slice(4)) : k.startsWith('trio:') ? trioOf(k.slice(5)) : k.startsWith('shelf:') ? shelfOf(k.slice(6)) : k.startsWith('theme:') ? productOf(k.slice(6)) : null;
 const payUI = store && store.on ? {
   price: k => store.priceOf(payId(k)),
+  all: t => store.priceAll(t), buyAll: t => payAll(t),      // (the whole collection in the shop's Seasonal coops: 4 Dec 2026, Audrey: "I am missing the option to buy all of them")
   buy: (k, done) => { if (store.busy) return; hint(game.t('pay_busy')); store.buy(payId(k)).then(st => { payEnd(); if (st === 'bought') { if (done) done(); gameUI.refresh(); } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); }); },
   restore: () => payRestore(),
   glFinish: () => renderer.getContext().finish(),      // (the arcade's smoothness: a frame's whole work, timed in tests) reload: () => store.load(), diag: () => store.diag || null,
@@ -996,6 +997,52 @@ const WATER = new THREE.MeshStandardMaterial({ color: '#5fb3d6', roughness: 0.12
 // downstream and a little white water round the edges. Worked out in the material's own shader, from where each point
 // is (no textures); the night colours apply as before.
 const WATER_T = { value: 0 }, WATER_DAY = { value: 1 };            // (the sparkles fade out at night)
+// (4 Dec 2026, Audrey of the call ducks' Deluxe pond: "Add natural mouvement to the water") a coop's pond (coops.json ponds:
+// [cx, cz, a, b, water's height], its outline as stylized/coops.py pond_pts draws it) with a thin film over its water: the
+// farm pond's ripples running across it, the faces of the little waves towards the player catching the light, the far
+// sides a little darker, and the odd glint by day; nothing at its rim, so the bank and the lilies stay as they were
+const SHINE_MAT = new THREE.ShaderMaterial({
+  uniforms: { wTime: WATER_T, wDay: WATER_DAY }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: `attribute float edge; varying float vEdge; varying vec3 vW;
+void main() { vEdge = edge; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform float wTime; uniform float wDay; varying float vEdge; varying vec3 vW;
+vec2 wg; float wh;
+void wave(vec2 p, vec2 d, float k, float sp, float a) { float ph = dot(p, d) * k - wTime * sp; wh += a * sin(ph); wg += a * k * cos(ph) * d; }
+void main() {
+  wg = vec2(0.0); wh = 0.0;
+  vec2 p = vW.xz * 1.6; p += 0.25 * vec2(sin(p.y * 0.9 + wTime * 0.31), sin(p.x * 0.8 - wTime * 0.27));
+  float gust = 0.45 + 0.55 * smoothstep(-0.6, 0.9, sin(p.x * 0.7 + wTime * 0.23) * sin(p.y * 0.8 - wTime * 0.19));
+  wave(p, normalize(vec2(0.8, 0.6)), 3.1, 1.1, 0.006);
+  wave(p, normalize(vec2(-0.45, 0.89)), 6.3, 1.9, 0.0045 * gust);
+  wave(p, normalize(vec2(0.31, -0.95)), 9.7, 2.5, 0.0035 * gust);
+  wave(p, normalize(vec2(-0.93, -0.36)), 14.0, 3.1, 0.0024 * gust);
+  wave(p, normalize(vec2(0.97, -0.22)), 19.5, 3.8, 0.0016 * gust);
+  vec2 toCam = normalize(cameraPosition.xz - vW.xz);
+  float face = dot(wg, toCam), rim = 1.0 - smoothstep(0.86, 0.99, vEdge);
+  float lit = smoothstep(0.01, 0.055, face), dark = smoothstep(0.008, 0.06, -face);
+  vec2 sp = vW.xz * 7.0, cell = floor(sp), fr = fract(sp) - 0.5;
+  float rnd = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.55);
+  vec2 off = (vec2(fract(rnd * 17.3), fract(rnd * 31.7)) - 0.5) * 0.5;
+  float tw = smoothstep(0.65, 1.0, sin(wTime * (1.6 + rnd * 2.8) + rnd * 60.0));
+  float spark = (1.0 - smoothstep(0.05, 0.12, length((fr - off) * vec2(1.0, 1.7)))) * tw * step(0.55, rnd) * smoothstep(0.0, 0.004, wh + 0.002);
+  float day = 0.35 + 0.65 * wDay;
+  vec3 col = mix(vec3(0.0, 0.3, 0.55), vec3(0.93, 0.98, 1.0), step(dark, lit));
+  float a = max(lit * 0.5 * day, dark * 0.32);
+  // (the breeze's patches drifting across: a ruffled patch a shade deeper)
+  float ruff = 0.1 * smoothstep(0.55, 0.95, gust); if (ruff > a) { col = vec3(0.0, 0.3, 0.55); a = ruff; }
+  col = mix(col, vec3(1.0), spark * wDay); a = max(a, spark * 0.85 * wDay);
+  gl_FragColor = vec4(col, a * rim);
+}` });
+SHINE_MAT.userData.noSnow = true;
+function pondShine(pond, n = 48) {
+  const [cx, cz, a, b, wy] = pond, wob = 0.05, out = -0.1, pos = [cx, wy + 0.002, cz], edge = [0], idx = [];
+  for (let i = 0; i < n; i++) { const t = 2 * Math.PI * i / n, k = 1 + wob * Math.sin(3 * t + 0.7) + 0.6 * wob * Math.cos(5 * t + 1.9);
+    pos.push(cx + (a * k + out) * Math.cos(t), wy + 0.002, cz - (b * k + out) * Math.sin(t)); edge.push(1);
+    idx.push(0, 1 + i, 1 + (i + 1) % n); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, SHINE_MAT); m.name = 'pondshine'; m.renderOrder = 1; m.castShadow = false; m.receiveShadow = false;
+  return m;
+}
 function waterShader(mat, kind, extra = {}) {
   mat.userData.noSnow = true;      // (no snow on the water)
   mat.onBeforeCompile = sh => {
@@ -2441,6 +2488,7 @@ function addCallDucks(plot, r, trio = null) {
     feeder: [pen.feeder[0], pen.feeder[2]], winter: L.theme === 'winter', ball: (COOPS.balls || {})[L.house] || null, hour: clockHour, doorOpen: () => doorOpen(plot), ground: (x, z) => { plot.frame.localToWorld(gndV.set(x, 0, z)); return groundY(gndV.x, gndV.z); },
     laid: d => { if (!plot.nest) return; if (GAME_MODE) { if (plot.gc) gameLaid(d); } else plot.nest.count = Math.min(plot.nest.count + 1, NEST_SLOTS.length); plot.nest.pop = 1; showEggs(plot); },
     sound: (k, x, z) => { const v = plot.frame.localToWorld(new THREE.Vector3(x, 0, z)); farmSound(k, v.x, v.z, 1.4); } }, r);
+  if (L.theme !== 'winter' && COOPS.ponds && COOPS.ponds[L.house]) plot.callPen.group.add(pondShine(COOPS.ponds[L.house]));      // (its water moving: not the winter hut's ice)
   if (!GAME_MODE && params.get('brood')) {      // (the test page's ?brood=sit: Puddle on her eggs; ?brood=raise: her three ducklings out with her)
     const C = plot.callPen, mum = C.ducks.find(d => d.kind === 'call_f');
     if (mum) { C.startSit(mum); if (params.get('brood') === 'raise') C.hatch(mum, 3); }
@@ -7737,7 +7785,7 @@ let MOVE_WAIT = null;
 const nightAt = p => DAY.hour >= 21.8 || DAY.hour < 6.3 || (p.birds.length > 0 && p.birds.every(b => b.asleep));      // (no cuddles there now: the farmer in bed, or every bird of the coop asleep)
 function coopCard(p) {
   holdBird(null); henOff();
-  gameUI.coopCard(p.gc, () => startMove(p), { onUpgrade: () => tryUpgrade(p), onDress: id => dressCoop(p, id), onTheme: (t, buy) => themeCoop(p, t, buy), themeWhy: () => themeWhy, pay: store && store.on ? { on: true, price: k => store.price(k), all: t => store.priceAll(t), onPay: t => themeCoop(p, t, 'pay'), onAll: t => payAll(t), onRestore: () => payRestore() } : null, onCuddleAll: nightAt(p) ? null : () => cuddleAll(p.gc.id), asleep: nightAt(p), onInside: anyAsleep(p) ? () => { gameUI.close(); openInside(p); } : null });
+  gameUI.coopCard(p.gc, () => startMove(p), { onUpgrade: () => tryUpgrade(p), onDress: id => dressCoop(p, id), onTheme: (t, buy) => themeCoop(p, t, buy), themeWhy: () => themeWhy, pay: store && store.on ? { on: true, price: k => store.price(k), all: t => store.priceAll(t), onPay: t => themeCoop(p, t, 'pay'), onAll: t => payAll(t, p), onRestore: () => payRestore() } : null, onCuddleAll: nightAt(p) ? null : () => cuddleAll(p.gc.id), asleep: nightAt(p), onInside: anyAsleep(p) ? () => { gameUI.close(); openInside(p); } : null });
 }
 // ---- a seasonal dress (release 4: the Christmas dress) put on a coop, or taken off (id null): at once, its card closed
 // a themed building from a coop's card: bought (in its season: worn at once), moved into, or left for the coop's own look
@@ -7774,7 +7822,7 @@ function themeCoop(p, t, buy) {
     if (!store || store.busy || game.themeOwned(t, base)) return false;
     hint(game.t('pay_busy'));
     store.buy(productOf(t + '_' + base)).then(st => { payEnd();
-      if (st === 'bought') { if (themeCoop(p, t, false)) hint(game.t('pay_done', { name })); else { gameUI.close(); hint(game.t('pay_done', { name })); } }
+      if (st === 'bought') { if (themeCoop(p, t, false)) { hint(game.t('pay_done', { name })); themeShow(p); } else { gameUI.close(); hint(game.t('pay_done', { name })); } }
       else if (st === 'pending') hint(game.t('pay_wait'));
       else if (st === 'failed') hint(game.t('pay_fail'));
     });
@@ -7791,10 +7839,15 @@ function themeCoop(p, t, buy) {
   return true;
 }
 // the nine together, and Apple's "Restore purchases" (store.js): from a coop's card
-function payAll(t) {
+function payAll(t, p) {
   if (!store || store.busy) return;
   hint(game.t('pay_busy'));
-  store.buy(setOf(t)).then(st => { payEnd(); if (st === 'bought') { gameUI.close(); hint(game.t('pay_all_done', { n: game.themeCount('winter') })); } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); });
+  store.buy(setOf(t)).then(st => { payEnd(); if (st === 'bought') {
+    hint(game.t('pay_all_done', { n: game.themeCount('winter') }));
+    // (4 Dec 2026: then to a coop that can put its new building on, its card offering "Put it on": the one it was bought from, or the first still in its own)
+    const q = p && p.gc ? p : gamePlots().find(x => x.gc && !x.gc.theme && game.themeOwned(t, baseBreed(x.gc.breed)));
+    if (q && q.frame) themeShow(q); else gameUI.close();
+  } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); });
 }
 function payRestore() {
   if (!store || store.busy) return;
@@ -9654,9 +9707,15 @@ function shopSheet(tab = 'decor') {
 }
 // (the shop's Coops shelf, 23 Nov 2026: a seasonal building bought, or moved into, from there, as from its coop's card; the view to it)
 function shopCoop(id) { const p = gamePlots().find(x => x.gc && x.gc.id === id); return p || null; }
+// (4 Dec 2026, Audrey: "Once I bought it it should focus on the coop and offer me to change the design": the view to it, and as it
+// stands in its new building, its card, where it can go back to its own look or into another)
+function themeShow(p) {
+  gameUI.close(); const w = p.frame.localToWorld(new THREE.Vector3()); focusOn(w.x, w.z, Math.min(view.size, sideways() ? 2.6 : 3.4));
+  setTimeout(() => { if (!gameUI.isOpen && !MOVE.plot && !SHOWDAY) coopCard(p); }, 1600);
+}
 function shopTheme(id, t, how) {
   const p = shopCoop(id); if (!p) return;
-  if (themeCoop(p, t, how) && how !== 'pay') { gameUI.close(); const w = p.frame.localToWorld(new THREE.Vector3()); focusOn(w.x, w.z, Math.min(view.size, sideways() ? 2.6 : 3.4)); }
+  if (themeCoop(p, t, how) && how !== 'pay') themeShow(p);
   else if (themeWhy === 'room') { gameUI.close(); coopCard(p); }
 }
 function shopHands() { return { coops: true, theme: (id, t, how) => shopTheme(id, t, how), preview: (kind, id, t) => shopPreview(kind, id, t), buy: id => buyDecor(id), move: id => { gameUI.close(); startDecor(id); }, outfits: true, shelf: b => shelfBuy(b), got: b => shelfGot(b, null), place: b => { gameUI.close(); startPlace(b); }, buyOutfit: id => buyOutfit(id), wear: id => wearOutfit(id), buyAnimal: id => buyAnimal(id), see: id => seeAnimal(id), buyDress: id => buyDress(id),
@@ -12560,6 +12619,10 @@ window.__farm = {
   // tests (levels and land): the patches as drawn, a patch's card, buying the one for sale
   saleSign: () => { const o = []; if (SALE.sign) SALE.sign.traverse(c => { if (c.isMesh) { const w = c.getWorldPosition(new THREE.Vector3()); o.push([c.type, c.isInstancedMesh ? c.count : 1, +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(2), c.visible]); } }); return o; },
   farmLife: () => farmLife,
+  dogPlay: () => !!(farmLife && !farmLife.home && !farmLife.running && dogFetch(farmLife, true)),      // (tests: "Play with the dog", as the farmer's card does it)
+  dogAt: (x, z) => { const D = farmDog; if (!D) return false; D.dog.pos.set(x, 0, z); D.dog.task = null; D.dog.todo = []; return true; },
+  dogNow: () => { const D = farmDog; if (!D) return null; const d = D.dog, B = D.ball, r = v => +v.toFixed(2);
+    return { x: r(d.pos.x), z: r(d.pos.z), doing: D.doing || null, task: d.task ? d.task.name : null, ball: B.state, bx: r(B.mesh.position.x), bz: r(B.mesh.position.z), bfree: navGrid().freeAt(B.mesh.position.x, B.mesh.position.z), lost: !!B.lost, asleep: !!(D.asleep || D.bedtime), farmer: farmLife && farmLife.task ? farmLife.task.name : null, pending: farmLife && farmLife.pending ? farmLife.pending.name : null, fx: farmLife ? r(farmLife.pos.x) : null, fz: farmLife ? r(farmLife.pos.z) : null }; },
   meadow: () => MEADOW,
   farmerCanReach: (x, z) => { const R = farmReach(), nav = navGrid(), i = nav.ix(x), k = nav.iz(z); return !!(R[k * nav.nx + i] || R[k * nav.nx + i + 1] || R[(k + 1) * nav.nx + i]); },
   overgrownIn: f => { const out = {}, m = new THREE.Matrix4(), v = new THREE.Vector3(); for (const im of LAND.wild) for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); v.setFromMatrixPosition(m); if (fieldAt(v.x, v.z) === f) out[im.userData.wild] = (out[im.userData.wild] || 0) + 1; } return out; },

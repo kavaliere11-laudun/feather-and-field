@@ -141,7 +141,9 @@ export class ArcadeRun {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), up = ask === 'big';
       x.translate(64, 64); if (up) x.rotate(Math.PI);
       x.beginPath(); x.arc(0, 0, 58, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#e0893a'; x.stroke();
-      x.beginPath(); x.moveTo(-12, -34); x.lineTo(12, -34); x.lineTo(12, 4); x.lineTo(30, 4); x.lineTo(0, 38); x.lineTo(-30, 4); x.lineTo(-12, 4); x.closePath(); x.fillStyle = '#e0893a'; x.fill();
+      x.fillStyle = '#e0893a';
+      if (up) { x.strokeStyle = '#e0893a'; x.lineWidth = 13; x.lineCap = 'round'; x.lineJoin = 'round'; for (const y0 of [-26, 2]) { x.beginPath(); x.moveTo(-25, y0); x.lineTo(0, y0 + 22); x.lineTo(25, y0); x.stroke(); } }      // (rotated: two chevrons up, "high")
+      else { x.beginPath(); x.moveTo(-12, -34); x.lineTo(12, -34); x.lineTo(12, 4); x.lineTo(30, 4); x.lineTo(0, 38); x.lineTo(-30, 4); x.lineTo(-12, 4); x.closePath(); x.fill(); }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       mat = this.mats[key] = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }); mat.userData.noGrade = true;
     }
@@ -201,6 +203,11 @@ export class ArcadeRun {
     b.root.position.set(ARCADE.x0, 0.015 + this.y, 0); b.root.rotation.y = Math.PI / 2 + (this.bump > 0 ? Math.sin(this.bump * 30) * 0.15 : 0);
     if (this.air) { o.flap = this.vy > 0 ? 1 : 0.5; o.walking = false; }
     if (this.duck > 0 && !this.air) o.sit = 0.85;
+    // (4 Dec 2026, Audrey: "when the player swipe down so the chicken goes under the tree, make it more obvious the chicken is
+    // down": she flattens right down, long and low, and a little dust flies from her feet as she drops)
+    const dn = this.duck > 0 && !this.air ? 1 : 0; this.dk = (this.dk || 0) + (dn - (this.dk || 0)) * Math.min(1, dt * 20);
+    if (b.visual) b.visual.scale.set(1 + 0.16 * this.dk, 1 - 0.38 * this.dk, 1 + 0.08 * this.dk);
+    if (dn && !this.wasDn) this.dust(); this.wasDn = dn;
     if (this.bump > 0) o.ruffle = 1;
     return o;
   }
@@ -287,6 +294,10 @@ export class ArcadeRun {
     this.farmer.want = fw; this.farmer.update(dt > 0 ? dt : 1);
   }
   // a bump: she stumbles (a few feathers), slows a moment; the thing knocked aside (rolled on, tipped, shaken, a splash)
+  dust() {
+    const M = this.dustMat || (this.dustMat = new THREE.MeshBasicMaterial({ color: '#d9c49a', transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+    for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(this.geo('Sphere', 0.028, 6, 4), M); m.scale.setScalar(0.75 + this.r() * 0.5); m.position.set(ARCADE.x0 - 0.04 + this.r() * 0.1, 0.03, (this.r() - 0.5) * 0.12); this.group.add(m); this.puffs.push({ m, t: 0.35, v: new THREE.Vector3(-0.6 - this.r() * 0.5, 0.25 + this.r() * 0.35, (this.r() - 0.5) * 0.4) }); }
+  }
   knock(T) {
     this.bump = ARCADE.bumpT; this.boost = 0;
     T.wob = 0.9; if (T.k === 'log' || T.k === 'ball' || T.k === 'bucket') T.vx = 1.2; if (T.k === 'bale' || T.k === 'bales2') T.vx = 0.5;
