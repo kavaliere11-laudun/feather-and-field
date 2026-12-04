@@ -25,7 +25,7 @@ export const AREAS = {
   'Shop and real money': ['storetest', 'store2test', 'paytest', 'seasonpaytest', 'noappletest', 'adtest', 'shophenstest', 'pantrytest'],
   'Shows, training and games': ['showtest', 'showdaytest', 'showgroundtest', 'groomtest', 'tgtest', 'traintest', 'arctest', 'runstest', 'formtest', 'suntest', 'sweeptest', 'fetetest', 'fetedaytest'],
   'Garden, fields and land': ['gardentest', 'bedstest', 'bedtaptest', 'vegtest', 'ghtest', 'wheattest', 'wheat2test', 'fixedtest', 'landtest', 'meadowtest', 'roadtest'],
-  'Farm moments, pond and nature': ['hunttest', 'momenttest', 'losttest', 'raintest', 'visitortest', 'milestest', 'foxtest', 'visittest', 'replaytest', 'frogtest', 'lovetest', 'fishtest', 'rivertest', 'nettest', 'baskettest'],
+  'Farm moments, pond and nature': ['hunttest', 'momenttest', 'losttest', 'raintest', 'visitortest', 'milestest', 'foxtest', 'visittest', 'replaytest', 'frogtest', 'lovetest', 'fishtest', 'rivertest', 'jettytest', 'nettest', 'baskettest'],
   'Orders, jobs and decorations': ['ordertest', 'ordmixtest', 'jobtest', 'dectest', 'decortest', 'grandtest'],
   'Screens and controls': ['screenstest', 'bubbletest', 'hinttest', 'touchtest', 'viewtest'],
 };
@@ -77,9 +77,11 @@ async function run() {
     for (const l of lang === 'both' ? ['en', 'fr'] : [lang]) if (l === 'en' || t.fr) jobs.push({ test: t.test, area: t.area, lang: l });
   }
   // (the slow ones spread out: each part takes every n-th, from the times last kept, the longest first)
-  let times = {}; try { times = JSON.parse(fs.readFileSync(path.join(HERE, 'suite-times.json'), 'utf8')); } catch (e) { /* */ }
-  jobs.sort((a, b) => (times[b.test + '_' + b.lang] || 120) - (times[a.test + '_' + a.lang] || 120) || a.test.localeCompare(b.test));
-  jobs = jobs.filter((j, i) => i % n === k - 1);
+  let times = {}; try { times = JSON.parse(fs.readFileSync(path.join(HERE, 'suite-times.json'), 'utf8')); } catch (e) { /* */ }      // (from a run's results/times.json)
+  const tOf = j => times[j.test + '_' + j.lang] || (LONG[j.test] ? LONG[j.test] * 40 : 240);
+  jobs.sort((a, b) => tOf(b) - tOf(a) || a.test.localeCompare(b.test) || a.lang.localeCompare(b.lang));
+  { const load = Array(n).fill(0), part = jobs.map(j => { let m = 0; for (let i = 1; i < n; i++) if (load[i] < load[m]) m = i; load[m] += tOf(j); return m; });      // (the longest first, each to the part with least to do)
+    jobs = jobs.filter((j, i) => part[i] === k - 1); }
   console.log(`part ${k}/${n}: ${jobs.length} runs`);
   const results = [];
   for (const j of jobs) {

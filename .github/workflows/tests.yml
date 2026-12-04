@@ -7,7 +7,7 @@ name: Test suite
 on:
   push:
     branches: [source]
-    paths: ['web3d/**', '.github/workflows/tests.yml']
+    paths: ['web3d/**', '!web3d/README.md', '.github/workflows/tests.yml']      # (a change to the record alone starts nothing)
   workflow_dispatch:
     inputs:
       only:

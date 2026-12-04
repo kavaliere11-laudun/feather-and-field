@@ -56,7 +56,7 @@ let t1 = await tipT();
 ok('on the show field, the circuit: "Get ready…" at the top', /…/.test(t1 || '') && await p.evaluate(() => document.body.classList.contains('showday')), t1);
 await run(1.4);
 await p.evaluate(() => { const S = window.__farm.showDay(), t = S.tap.bind(S); window.__taps = []; S.tap = () => { const c = S.cue; window.__taps.push(c ? +c.k.toFixed(2) : null); return t(); }; });
-// her laps: two laps tapped on green, the third tapped early
+// her laps (two at level 1 since 4 Dec 2026): six rings tapped on green, the last two tapped early
 let seen = { ring: 0, green: 0 }, k = 0;
 for (let i = 0; i < 2000; i++) {
   const st = await p.evaluate(() => { const S = window.__farm.showDay(), R = document.querySelector('.gtrain-ring'); return S && S.tap ? { ph: S.phase, cue: S.cue ? { k: S.cue.k, tapped: S.cue.tapped } : null, n: S.jumps.length, ring: !!(R && !R.hidden), green: !!(R && R.classList.contains('green')), y: +S.hen.root.position.y.toFixed(3) } : null; });
@@ -64,7 +64,7 @@ for (let i = 0; i < 2000; i++) {
   if (st.cue && st.ring) seen.ring++;
   if (st.cue && st.green) seen.green++;
   if (st.cue && !st.cue.tapped) {
-    const early = st.n >= 8;
+    const early = st.n >= 6;
     if ((early && st.cue.k > 0.3) || (!early && st.cue.k >= 0.8)) { if (k === 1 && !early) await shot('3_green'); k++; await p.touchscreen.tap(W / 2, H / 2); }
   }
   if (st.n === 1 && !seen.shotAir && st.y > 0.2) { seen.shotAir = true; await shot('4_jump'); }
@@ -76,16 +76,16 @@ for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind =
 console.log('taps', JSON.stringify(await p.evaluate(() => window.__taps)), 'jumps', JSON.stringify(await p.evaluate(() => (window.__farm.showDay() || {}).jumps)));
 s = await sheet();
 const after = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), today: g.skillToday(b, 'c'), en: g.energy(b), best: g.courseBest(b, 1) }; }, hen.id);
-ok('her three laps: 8 clean jumps of 12 (two laps on green, one early: scrambled), 75 / 100, her Course level +8 (counted today), her energy 100 → 60', s && s.kind === 'trainres' && (fr ? /8 sauts nets sur 12/ : /8 clean jumps of 12/).test(s.t) && /75\s*\/\s*100/.test(s.t) && /\+8/.test(s.t) && after.pts === 8 && after.today && after.en === 60 && after.best === 75, { s, after });
+ok('her two laps: 6 clean jumps of 8 (the last two early: scrambled), 81 / 100, her Course level up (counted today), her energy 100 → 60', s && s.kind === 'trainres' && (fr ? /6 sauts nets sur 8/ : /6 clean jumps of 8/).test(s.t) && /81\s*\/\s*100/.test(s.t) && after.pts > 0 && new RegExp('\\+' + after.pts).test(s.t) && after.today && after.en === 60 && after.best === 81, { s, after });
 await shot('5_result');
 await close(); await run(1);
 ok('closed: back to the farm', !(await p.evaluate(() => !!window.__farm.showDay())) && !(await p.evaluate(() => document.body.classList.contains('showday'))));
 c = await card();
 ok('her card: the course ✓ today, her energy 60%, Train her still (more runs for fun)', c && c.btn && /Level 1\s*✓|Niveau 1\s*✓/.test(c.t) && /60\s?%/.test(c.t), c);
 await close();
-// the next day: three laps again; ten days on, untrained: her fitness fades (2 a day past a week)
+// the next day: her laps again; ten days on, untrained: her fitness fades (2 a day past a week)
 const days = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), d = 86400e3, now = window.__T; return { today: g.skillToday(b, 'c', now + d), en: g.energy(b, now + d), pts: g.skillPts(b, 'c') }; }, hen.id);
-ok('the next day: her first run counts again, her energy full again; her level kept (never fades)', !days.today && days.en === 100 && days.pts === 8, days);
+ok('the next day: her first run counts again, her energy full again; her level kept (never fades)', !days.today && days.en === 100 && days.pts === after.pts, days);
 // the race: fitter is quicker; more love, a bigger burst
 const rc = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), s0 = g.raceSpeed(b), sk = b.sk; b.sk = { d: 240, c: 240 }; const s1 = g.raceSpeed(b); b.sk = sk; const c1 = g.raceCheer(b); const t = b.trust; b.trust = 15; const c3 = g.raceCheer(b); b.trust = t; return { s0, s1, c1, c3 }; }, hen.id);
 ok('the race: higher levels, quicker; a Best friend\'s cheers burst bigger than a Friendly hen\'s', rc.s1 > rc.s0 + 0.15 && rc.c3.spurt > rc.c1.spurt && rc.c3.cap > rc.c1.cap, rc);
@@ -95,7 +95,7 @@ const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = 
   const roo = d.birds.find(q => q.sex === 'r'); const r2 = (() => { const x = JSON.parse(JSON.stringify(d)); const rb = x.birds.find(q => q.id === roo.id); rb.sk = { c: 50 }; rb.en = 40; rb.end = '20261202'; const o = f.check(x); const ob = o.birds.find(q => q.id === roo.id); return ob.sk || ob.en; })();
   return { good: t({}), big: t({ sk: { c: 9999, d: 'x' } }), ahead: t({ end: '20991231', skd: { c: '20991231' } }), en: t({ en: 777 }), rooster: r2, old: t({ sk: undefined, fit: 50, fitAt: now - 1000 }) }; }, hen.id);
 ok('save checks: kept as it is; a level too high: capped (no more than she could have earned); dated ahead: dropped; energy no more than 100; a rooster\'s: dropped; her old fitness into both levels (50, no more than 40 a day since she came: 40 × 1.2 = 48 points)',
-  chk.good.sk.c === 8 && chk.good.skd.c && chk.good.en === 60 && chk.good.crs[0] === 75 && chk.big.sk.c < 9999 && chk.big.sk.c <= 270 && !('d' in chk.big.sk) && chk.ahead.end === undefined && chk.ahead.skd === undefined && chk.en.en === 100 && chk.rooster === undefined && chk.old.sk && chk.old.sk.c === 48 && chk.old.sk.d === 48, chk);
+  chk.good.sk.c === 8 && chk.good.skd.c && chk.good.en === 60 && chk.good.crs[0] === 81 && chk.big.sk.c < 9999 && chk.big.sk.c <= 270 && !('d' in chk.big.sk) && chk.ahead.end === undefined && chk.ahead.skd === undefined && chk.en.en === 100 && chk.rooster === undefined && chk.old.sk && chk.old.sk.c === 48 && chk.old.sk.d === 48, chk);
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await b.close();

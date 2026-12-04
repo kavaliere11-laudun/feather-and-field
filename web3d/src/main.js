@@ -2637,9 +2637,20 @@ function setDogName(n) {
   for (const G of [foxes, foxLineup, farmDog]) if (G) for (const f of G.foxes) if (f.role === 'dog') f.rename(dogName);
   if (kennelBoard) kennelBoard.draw(dogName);
 }
-function dogTapped() {                       // after tapping him: a button to rename him, for a few seconds
+// after tapping him: for a few seconds a button to play with him in the game (4 Dec 2026, Audrey: "To rename the dog I should click
+// on his house. Clicking him should just give me the option to play with him and ofc makes him look at me": his hello turns him to
+// the player; Rename is on his kennel's card); on the test page, to rename him
+let dogBtnPlay = false;
+function dogTapped() {
   if (!dogEls.btn || !dogEls.form.hidden || (farmerBtn && !farmerBtn.hidden)) return;
-  dogEls.btn.textContent = dogT('rename', dogName); dogEls.btn.hidden = false; dogBtnLeft = 6;
+  dogBtnPlay = !!(GAME_MODE && game.data && farmDog && !farmDog.asleep && !farmDog.bedtime);
+  if (GAME_MODE && !dogBtnPlay) return;                // (asleep: one eye opens, nothing to offer)
+  dogEls.btn.textContent = dogBtnPlay ? '🎾 ' + game.t('fj_dog', { name: dogName }) : dogT('rename', dogName); dogEls.btn.hidden = false; dogBtnLeft = 6;
+}
+function dogPlayNow() {
+  dogEls.btn.hidden = true; dogBtnLeft = 0;
+  if (!farmLife || farmLife.home || farmLife.running || !dogFetch(farmLife, true)) { hint(game.t('up_busy', { farmer: farmerName() })); return; }
+  const p = farmDog.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0));
 }
 function tickDogBtn(dt) { if (dogBtnLeft > 0 && (dogBtnLeft -= dt) <= 0 && dogEls.btn) dogEls.btn.hidden = true; }
 function openDogName() {
@@ -2651,7 +2662,7 @@ function openDogName() {
 }
 function closeDogName() { dogEls.form.hidden = true; dogEls.input.blur(); }
 if (dogEls.btn) {
-  dogEls.btn.addEventListener('click', openDogName);
+  dogEls.btn.addEventListener('click', () => dogBtnPlay ? dogPlayNow() : openDogName());
   dogEls.cancel.addEventListener('click', closeDogName);
   dogEls.form.addEventListener('submit', e => {
     e.preventDefault(); setDogName(dogEls.input.value); closeDogName();
@@ -2986,7 +2997,8 @@ function buildFarmer() {
     if (!decorSpots) decorSpots = decorList.filter(d => d.model !== 'duckhouse').map(d => { const c = new THREE.Vector3(); d.box.getCenter(c); c.applyMatrix4(d.m); return nav.nearestIn(farmReach(), c.x + 1.4, c.z + 1.4, 2.5); }).filter(Boolean);
     return { coops, farm: [...S.farm, ...decorSpots] };          // (the farmer stops by the decorations too)
   };
-  farmLife = new FarmLife(scene, { ownBubble: true, onScreen: (x, z, m = 0) => { if (inside.open || (replay && replay.on) || SHOWDAY) return true; const v = new THREE.Vector3(x, 0.9, z).project(camera), mx = m / (view.size * (canvas.clientWidth / Math.max(1, canvas.clientHeight))), my = m / view.size; return Math.abs(v.x) < 1 + mx && Math.abs(v.y) < 1 + my * 1.6; }, look: FARMER_LOOK, name: farmerName(), nav, door, groundY, spots, pond, grade: nightGrade, lang: LANG, onBridge, greet: greetFarmer, geeseFence, greetGeese,
+  farmLife = new FarmLife(scene, { ownBubble: true, deckOff: (x, z) => { if (!onJetty(x, z, -0.02)) return null; const R = riverInfo(), v = new THREE.Vector3(-0.45, 0, 0).applyMatrix4(R.m); return [v.x, v.z]; },      // (on the river's jetty: back along it to its bank first)
+ onScreen: (x, z, m = 0) => { if (inside.open || (replay && replay.on) || SHOWDAY) return true; const v = new THREE.Vector3(x, 0.9, z).project(camera), mx = m / (view.size * (canvas.clientWidth / Math.max(1, canvas.clientHeight))), my = m / view.size; return Math.abs(v.x) < 1 + mx && Math.abs(v.y) < 1 + my * 1.6; }, look: FARMER_LOOK, name: farmerName(), nav, door, groundY, spots, pond, grade: nightGrade, lang: LANG, onBridge, greet: greetFarmer, geeseFence, greetGeese,
     kennel: kd && (HAS_DOG || (GAME_MODE && farmDog)) ? [kd[0], kd[1]] : null, dog: () => farmDog, visit: () => nightVisit, dogName: () => dogName, fetch: L => dogFetch(L, false),
     others: () => [...(geeseFlock ? geeseFlock.geese : []), ...(duckFlock ? duckFlock.ducks.filter(d => d.wet < 0.3) : []), ...(farmDog && farmDog.group.visible ? [farmDog.dog] : []),
       ...(VISIT.f && VISIT.f.root.visible && VISIT.phase ? [{ pos: VISIT.f.pos, root: VISIT.f.root, R: 0.5, noPush: true }] : [])],      // (a visitor: he goes round her)
@@ -5345,7 +5357,7 @@ function tapAt(x, y) {
   if (best.isFarmer) { best.life.tapped(); if (GAME_MODE && game.data && !SHOWDAY) { farmerCard(); return; } } else if (best.fam) best.fam.tapped(best); else if (best.isGoose) best.tapped(VIEW_DIR); else if (best.pond) best.pond.tapped(best); else best.tapped();
   if (GAME_MODE) { henOff(); if (best.gid) openBirdCard(best); else if (best.gameChick && best.plot.gc) chickCard(best); else if (geeseFlock && geeseFlock.geese.includes(best) && geeseOwned()) geeseCard(); else if (gameUI.kind === 'bird') gameUI.close(); }
   else if (best.role === 'dog') { dogTapped(); henOff(); }
-  if (GAME_MODE && best.role === 'dog') dogTapped();          // (the game's dog: a button to rename him too)
+  if (GAME_MODE && best.role === 'dog') dogTapped();          // (the game's dog: a button to play with him)
   else if (best.plot && best.rig && !best.isGoose) henTapped(best); else henOff();
   tagBird = best; tagLeft = 2.8;
   tag.textContent = best.label;
@@ -8984,16 +8996,18 @@ async function startTraining(id, kind = 'course', level = 1, sun = null) {
   holdBird(null); henOff();
   if (!tg) { try { await showLoad(); } catch (e) { return false; } }
   if (SHOWDAY) return false;
-  if (tg) { tg.group.updateMatrixWorld(true); tgCourse(kind); }      // (the training ground dressed for her run)
-  SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, run: kind, ground: tg ? { group: tg.group, course: tg.group.userData.course, run: TG_RUN } : null,
+  if (tg) { tg.group.updateMatrixWorld(true); tgCourse(kind, CL.st); }      // (the training ground dressed for her run, its level's own mix)
+  let PER = FETE.runs[kind].per;      // (how many things a lap: its level's own, once the run is set up)
+  SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, run: kind, layout: CL.st, ground: tg ? { group: tg.group, course: tg.group.userData.course, run: TG_RUN } : null,
     runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) }, speed: CL.speed, green: CL.green, tired,
     title: game.t('tr_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => k && hint(game.t(k === 'go' && kind !== 'hurdles' ? 'rn_tip_' + ({ slalom: 'side', stones: 'hop', agility: 'go' })[kind] : 'tr_' + k, { name: gb.name }).replace(/^👆 /, '')),      // (the run's own word as she sets off: 30 Nov 2026)
-    onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / Math.max(1, laps * FETE.runs[kind].per) });      // (the Sunday games: spot on out of 100, a scrambled one a quarter)
+    onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / Math.max(1, laps * PER) });      // (the Sunday games: spot on out of 100, a scrambled one a quarter)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }      // (skipped: nothing counted, her laps kept; 30 Nov 2026)
-      const jumps = Math.max(1, laps * FETE.runs[kind].per), rate = 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / jumps, R = game.skillRun(id, 'c', level, rate); gameUI.refresh();
+      const jumps = Math.max(1, laps * PER), rate = 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / jumps, R = game.skillRun(id, 'c', level, rate); gameUI.refresh();
       const nx = level < 10 && game.courseOpen(gb, level + 1) ? level + 1 : level;      // (the next level if it's open to her, else this one again)
       gameUI.trainResult({ name: gb.name, ...r, jumps, run: kind, sk: R, level, againLv: nx, again: n => { ARC_NEXT = { id, n, course: true }; gameUI.close(); } }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
+  PER = SHOWDAY.st ? SHOWDAY.st.length : PER;
   SHOWDAY.real = real; if (real) real.root.visible = false;
   if (!tg) woodsAside(at, 14, 9); document.body.classList.add('showday');
   if (farmLife) farmLife.group.visible = false;
@@ -9051,11 +9065,11 @@ function startArcade(id, level = 1, sun = null) {
 // the training ground dressed for a run (30 Nov 2026, Audrey's new runs): that run's things over its oval, the hurdles hidden
 // meanwhile; none or 'hurdles': back as it was
 let TG_RUN = null;
-function tgCourse(kind) {
+function tgCourse(kind, layout) {
   const it = DEC.items.training_ground; if (!it || !it.group.userData.course) return null;
   if (TG_RUN) { TG_RUN.group.removeFromParent(); TG_RUN.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); TG_RUN = null; }
   for (const H of it.group.userData.course.hurdles) H.grp.visible = !kind || kind === 'hurdles';
-  if (kind && kind !== 'hurdles' && RUNS[kind]) TG_RUN = runCourse(it.group, nightGrade, FARM_TRAIN, kind);
+  if (kind && kind !== 'hurdles' && RUNS[kind]) TG_RUN = runCourse(it.group, nightGrade, FARM_TRAIN, kind, layout);      // (layout: its level's own mix, 4 Dec 2026)
   renderer.shadowMap.needsUpdate = true; wake(500);
   return TG_RUN;
 }
@@ -12539,7 +12553,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), sweepStars: () => { const T = DEC.items.clean_sweep; return T && T.group.userData.stars ? T.group.userData.stars.list.filter(x => x.visible).length : null; }, fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgLevel: n => { const C = FETE.course[n - 1]; return C ? (C.run === 'hurdles' ? (tgCourse(null), true) : !!tgCourse(C.run, C.st)) : false; }, tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), sweepStars: () => { const T = DEC.items.clean_sweep; return T && T.group.userData.stars ? T.group.userData.stars.list.filter(x => x.visible).length : null; }, fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),

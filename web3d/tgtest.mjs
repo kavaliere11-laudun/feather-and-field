@@ -4,7 +4,7 @@
 // Level 2: not on the Decorations shelf. Level 3: there, free ("Put it down"); put down on her land with its circuit (four
 // hurdles); a tap on it: "Who's training?", her hens with Train her; picked: How training works the first time, then her
 // laps right there on the farm (the course's own frame, the view on it, her real self and the farmer at home hidden while she
-// runs); every ring tapped green: 12 clean jumps, the result, her fitness up; back to the farm as it was. The picker after:
+// runs); every ring tapped green: 8 clean jumps (two laps), the result, her fitness up; back to the farm as it was. The picker after:
 // that hen trained today (no Train; her tile opens the arcade run for practice), the other still can. Save checks: the training ground before level 3 dropped, kept
 // from 3. A reload keeps it, its circuit too. No page errors.
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
@@ -75,7 +75,7 @@ for (let i = 0; i < 2500; i++) {
 for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 s = await sheet();
 const fit = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), today: g.skillToday(b, 'c'), en: g.energy(b) }; }, picks[0]);
-ok('every ring tapped green: 12 clean jumps of 12, the result, her Course level +10 (counted today), her energy 60', s && s.kind === 'trainres' && (fr ? /12 sauts nets sur 12/ : /12 clean jumps of 12/).test(s.t) && fit.pts === 10 && fit.today && fit.en === 60 && seen.ring > 20, { s, fit, seen });
+ok('every ring tapped green: 8 clean jumps of 8 (two laps at level 1 since 4 Dec 2026), the result, her Course level +10 (counted today), her energy 60', s && s.kind === 'trainres' && (fr ? /8 sauts nets sur 8/ : /8 clean jumps of 8/).test(s.t) && fit.pts === 10 && fit.today && fit.en === 60 && seen.ring > 20, { s, fit, seen });
 await shot('5_result');
 await close(); await run(1);
 const back = await p.evaluate(() => ({ show: !!window.__farm.showDay(), cls: document.body.classList.contains('showday'), ground: !!window.__farm.deco.items().find(q => q.id === 'training_ground') }));
@@ -96,7 +96,7 @@ await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
 await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), other); await run(0.2); await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) [data-run="course"]'); if (c) c.click(); }); await run(0.2); await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-level="1"]'); if (r) r.click(); }); await run(0.2);      // (30 Nov 2026: which run: the hurdle dash)
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 }); await run(3.5);
 const lapTip = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : ''; });
-ok('under way: which lap of three, at the top', (fr ? /Tour 1 sur 3/ : /Lap 1 of 3/).test(lapTip), lapTip);
+ok('under way: which lap of two, at the top', (fr ? /Tour 1 sur 2/ : /Lap 1 of 2/).test(lapTip), lapTip);
 await p.evaluate(() => document.querySelector('.gskip').click()); await run(4);
 const sk = await state2(), skHint = await p.evaluate(() => (window.__hints || []).slice(-3).join(' | ')), skOpen = await p.evaluate(() => ({ show: !!window.__farm.showDay(), kind: window.__farm.gameUI().kind }));
 ok('Skip: back on the farm, nothing counted (no level, no XP, no energy used), said', !skOpen.show && skOpen.kind !== 'trainres' && sk.fit === before2.fit && !sk.today && sk.en === 100 && sk.xp === before2.xp && (fr ? /rien de compté/ : /nothing counted/).test(skHint), { before2, sk, skHint, skOpen });
@@ -113,7 +113,7 @@ for (let i = 0; i < 4000; i++) {
 }
 for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
 const nt = await sheet(), ntS = await state2();
-ok('no tap at all: round every hurdle (out to its end, never in the air), 0 clean jumps of 12, 0 / 100: her day counted with nothing gained, energy used', rnd.off > 0.35 && rnd.air === 0 && rnd.laps === 3 && nt && nt.kind === 'trainres' && (fr ? /0 saut net sur 12|0 sauts nets sur 12/ : /0 clean jumps of 12/).test(nt.t) && ntS.fit === before2.fit && ntS.today && ntS.en === 60, { rnd, nt, ntS });
+ok('no tap at all: round every hurdle (out to its end, never in the air), 0 clean jumps of 8, 0 / 100: her day counted with nothing gained, energy used', rnd.off > 0.35 && rnd.air === 0 && rnd.laps === 2 && nt && nt.kind === 'trainres' && (fr ? /0 saut net sur 8|0 sauts nets sur 8/ : /0 clean jumps of 8/).test(nt.t) && ntS.fit === before2.fit && ntS.today && ntS.en === 60, { rnd, nt, ntS });
 await close(); await run(1);
 // save checks
 const chk = await p.evaluate(() => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), tg = o => (o.decor || []).some(x => x.id === 'training_ground');

@@ -45,6 +45,24 @@ if (await p.evaluate(() => !document.getElementById('dogname').hidden)) { await 
 await close(); await run(3);
 for (let i = 0; i < 40; i++) { const s = await p.evaluate(() => window.__farm.dogNow()); if (!s.asleep && s.doing !== 'nap') break; await run(2); }
 const K = await p.evaluate(() => { const s = window.__farm.dogNow(); return [s.x, s.z]; });
+// (4 Dec 2026, Audrey: "To rename the dog I should click on his house. Clicking him should just give me the option to play with him
+// and ofc makes him look at me") a real tap on him: "🎾 Play with Biscuit" (no Rename), and he turns to look at the player; the button:
+// the game of fetch; his kennel's card: Rename
+{
+  for (let i = 0; i < 60; i++) { const L = await p.evaluate(() => { const L = window.__farm.farmLife(); return !L || L.home || L.running || !!(L.task && /^(pen|dogplay)/.test(L.task.name)); }); if (!L) break; await run(1); }
+  await p.evaluate(([x, z]) => { const f = window.__farm; f.dogAt(x, z); f.lookAt(x, z, 3); }, K); await run(0.6);
+  const sp = await p.evaluate(() => { const f = window.__farm, s = f.dogNow(); return f.screenOf(s.x, s.z, 0.25); });
+  await p.touchscreen.tap(sp.x, sp.y); await run(0.4);
+  const tp = await p.evaluate(() => { const b = document.getElementById('dogbtn'), f = window.__farm, D = f.dog(), d = D.dog, cam = D.toCamera(d.pos.x, d.pos.z), dh = Math.abs(((d.heading - cam + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    return { btn: b && !b.hidden ? b.textContent : null, task: d.task && d.task.name, face: +dh.toFixed(2) }; });
+  await run(1.2);
+  const tp2 = await p.evaluate(() => { const f = window.__farm, D = f.dog(), d = D.dog, cam = D.toCamera(d.pos.x, d.pos.z); return +Math.abs(((d.heading - cam + Math.PI * 3) % (Math.PI * 2)) - Math.PI).toFixed(2); });
+  ok('a tap on him: "🎾 Play with …" (no Rename), and he turns to look at the player', tp.btn && /🎾/.test(tp.btn) && !(fr ? /Renommer/ : /Rename/).test(tp.btn) && tp2 < 0.6, { tp, tp2 });
+  await p.evaluate(() => document.getElementById('dogbtn').click()); await run(0.5);
+  const go = await p.evaluate(() => { const L = window.__farm.farmLife(); return [L.task && L.task.name, L.pending && L.pending.name]; });
+  ok('…the button: the farmer off for a game of fetch', go.includes('dogplay'), go);
+  await p.evaluate(() => { const L = window.__farm.farmLife(); if (L.task && L.task.drop) L.task.drop(); L.task = null; L.pending = null; }); await run(2);
+}
 // the spots: by the kennel; each footbridge's two ends (1.3 m out along it), the middle of the river bank beside each; the jetty
 const BR = [[-15.246, -6.97, -90.3], [0.875, -10.657, 117.2], [4.532, -15.216, 122.4]];
 const spots = [['kennel', K[0] + 1.2, K[1] + 1.2]];

@@ -61,7 +61,7 @@ await setLv(10);
 rp = await openRuns();
 ok('her Course level 10: all ten open, each its run\'s name, no scrolling', rp.tiles.every(([, o]) => o) && (fr ? /Course de haies.*Slalom.*Agility/i : /Hurdle dash.*Cone slalom.*Stepping stones.*Agility course/).test(rp.t) && !rp.scroll, rp);
 await shot('2_runs');
-const LEVEL = { slalom: 4, stones: 6, agility: 8 }, MOVES = { slalom: 24, stones: 24, agility: 16 };
+const LEVEL = { slalom: 2, stones: 4, agility: 9 }, MOVES = { slalom: 12, stones: 24, agility: 18 };      // (each level its own mix since 4 Dec 2026: 2 its first cones among jumps, two laps; 4 two streams and two jumps; 9 the jump, tunnel, cones, seesaw and poles)
 async function play(n, act = true) {
   await p.evaluate(n => document.querySelector(`.gsheet:not([hidden]) [data-level="${n}"]`).click(), n); await run(0.3);
   let c = await sheet();
@@ -108,8 +108,8 @@ for (const k of ['slalom', 'stones', 'agility']) {
 // the stones again, no tap, the same day, her energy low: tired (the green moment shorter), a splash at each, nothing for her level, her best kept
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.en = 20; g.save(); }, hen);
 rp = await openRuns();
-const nr = await play(6, false);
-ok('level 6 again, no tap, tired (energy 20): the green moment shorter; 0 of 24, "counted already today", her level and best kept, energy 20 → 3', nr.res && (fr ? /0 sur 24/ : /0 of 24/).test(nr.res.t) && (fr ? /Déjà compté/ : /Counted already today/).test(nr.res.t) && nr.seen.drops > 10 && nr.seen.green[0] > 0.74 && nr.b.pts === 7 * 30 + 10 && nr.b.crs[5] === 100 && nr.b.en === 3, { res: nr.res, b: nr.b, green: nr.seen.green });
+const nr = await play(4, false);
+ok('level 4 again, no tap, tired (energy 20): the green moment shorter; 0 of 24, "counted already today", her level and best kept, energy 20 → 0', nr.res && (fr ? /0 sur 24/ : /0 of 24/).test(nr.res.t) && (fr ? /Déjà compté/ : /Counted already today/).test(nr.res.t) && nr.seen.drops > 10 && nr.seen.green[0] > 0.74 && nr.b.pts === 8 * 30 + 10 && nr.b.crs[3] === 100 && nr.b.en === 0, { res: nr.res, b: nr.b, green: nr.seen.green });
 await close(); await run(1);
 // save checks
 const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), b = d.birds.find(x => x.id === id);

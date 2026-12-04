@@ -83,15 +83,19 @@ export const RUNS = {
   agility: { level: 2, need: 80, gain: 4, speed: 0.7, green: [0.76, 1.05], st: [{ k: 'jump', u: 0.13 }, { k: 'tunnel', u: 0.33 }, { k: 'seesaw', u: 0.62 }, { k: 'poles', u: 0.84 }] },
 };
 const MODE = { bale: 'jump', fence: 'jump', tyre: 'jump', puddle: 'jump', jump: 'jump', stone: 'hop', cone: 'side', tunnel: 'hold', seesaw: 'tip', poles: 'weave' };
-export function runCourse(g, grade, S, kind) {
+// layout (4 Dec 2026, Audrey: "The obstacle course should vary per level, I just did 1 and 2 and it's the exact same just a slight
+// faster"): a level's own mix of things round the oval ([{ k, u }], k a cone, jump, tunnel, seesaw, poles, or a stream with its three
+// stones), in place of its run's usual ones
+export function runCourse(g, grade, S, kind, layout) {
   const R = RUNS[kind], { at, sOf, uAt } = track(S), grp = new THREE.Group(); g.add(grp);
   const mats = {}, M = (c, std) => { const k = c + (std ? 's' : ''); if (!mats[k]) { mats[k] = std ? new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.05 }) : new THREE.MeshLambertMaterial({ color: c }); mats[k].userData.snowMax = std ? 0 : 0.3; if (grade) grade(mats[k]); } return mats[k]; };
   const piece = (H) => { const p = at(H.u), q = new THREE.Group(); q.position.set(p.x, 0, p.z); q.rotation.y = p.yaw; grp.add(q); return q; };
   const put = (q, geo, c, x, y, z, rx = 0, ry = 0, rz = 0, shadow = true) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; q.add(m); return m; };
-  let st = R.st;
-  if (kind === 'stones') {      // (a little stream across each long side, three stones over it, each a hop)
-    st = [];
-    for (const u0 of R.streams) {
+  let st = layout ? [] : R.st;
+  const streams = layout ? layout.filter(H => H.k === 'stream').map(H => H.u) : kind === 'stones' ? R.streams : [];
+  if (streams.length) {      // (a little stream across the way, three stones over it, each a hop)
+    if (!layout) st = [];
+    for (const u0 of streams) {
       const s0 = sOf(u0), q = piece({ u: u0 });
       const w = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.95), M('#6fb0d8', true)); w.rotation.x = -Math.PI / 2; w.position.y = 0.01; w.receiveShadow = true; q.add(w);
       for (const z of [-0.5, 0.5]) put(q, new THREE.BoxGeometry(0.78, 0.025, 0.07), '#8a6a48', 0, 0.012, z, 0, 0, 0, false);      // (its muddy banks)
@@ -101,6 +105,7 @@ export function runCourse(g, grade, S, kind) {
         put(sq, new THREE.CylinderGeometry(0.085, 0.1, 0.05, 12), '#9c9a92', 0, 0.025, 0); put(sq, new THREE.CylinderGeometry(0.06, 0.08, 0.02, 10), '#b3b1a8', 0.01, 0.055, -0.01); }
     }
   }
+  if (layout) st = [...st, ...layout.filter(H => H.k !== 'stream').map(H => ({ ...H }))].sort((a, b) => a.u - b.u);      // (in their order round the lap)
   const out = { group: grp, stations: st.map(H => ({ ...H, s: sOf(H.u), at: (({ x, z }) => [x, z])(at(H.u)) })) };
   for (const H of out.stations) {
     if (H.k === 'stone') { H.h = 0.06; continue; }
@@ -149,7 +154,7 @@ export class TrainRun {
     this.plot = { kind: 'lineup', frame: G.group, birds: [], centre: G.world(S.cx, 0, S.cz) };
     { const C = ctx.ground ? ctx.ground.course : trainCourse(G.group, ctx.grade, S); this.flag = C.flag; this.hurdles = C.hurdles;
       let st = C.hurdles;
-      if (kind !== 'hurdles') { const Rn = ctx.ground ? ctx.ground.run : runCourse(G.group, ctx.grade, S, kind); for (const H of C.hurdles) if (H.grp) H.grp.visible = false; this.own = ctx.ground ? null : Rn; st = Rn.stations; }
+      if (kind !== 'hurdles') { const Rn = ctx.ground ? ctx.ground.run : runCourse(G.group, ctx.grade, S, kind, ctx.layout); for (const H of C.hurdles) if (H.grp) H.grp.visible = false; this.own = ctx.ground ? null : Rn; st = Rn.stations; }
       this.st = st.map(H => Object.assign(H, { mode: MODE[H.k] || 'jump' })); }
     this.st.filter(H => H.mode === 'side').forEach((H, i) => { H.side = i % 2 ? -1 : 1; });      // (round the cones turn about: out, in, out…)
     const p0 = K.at(0.02), R = ctx.runner;

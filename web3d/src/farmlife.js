@@ -72,7 +72,10 @@ const TK = {
   // (held up at a corner, or by someone in the way, for a second and a half: the way found again from where he is)
   path: (x, z, pace = 'walk', tmax = 120) => ({ name: 'path', t: 0, pts: null, i: 0, still: 0, again: 0, run(L, dt) {
     this.t += dt;
-    if (!this.pts) { const f = L.o.nav.find(L.pos.x, L.pos.z, x, z, true); this.pts = f ? f.slice(1) : []; this.i = 0; if (!this.pts.length) return true; }
+    // (4 Dec 2026, Audrey: "Farmer ended up fishing on the other side of the river": from the end of the river's jetty the nearest
+    // open ground is the far bank, not the bank its boards come from; called away from there (night, Rusty, another job) his way
+    // started over the water. Now from the jetty he first walks back along its boards to its own bank: main.js deckOff)
+    if (!this.pts) { const o = L.o.deckOff ? L.o.deckOff(L.pos.x, L.pos.z) : null, f = L.o.nav.find(o ? o[0] : L.pos.x, o ? o[1] : L.pos.z, x, z, true); this.pts = f ? (o ? [o, ...f.slice(1)] : f.slice(1)) : []; this.i = 0; if (!this.pts.length) return true; }
     const p = this.pts[this.i], last = this.i >= this.pts.length - 1, x0 = L.pos.x, z0 = L.pos.z;
     // (hurrying to a job, a long way off: he runs, back to a hurry for the last few metres; 9 Nov 2026, Audrey: "the farmer
     // should run especially if he is far")

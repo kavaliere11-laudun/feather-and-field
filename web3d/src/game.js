@@ -1191,12 +1191,19 @@ export const FETE = {
   skill: { per: 30, max: 10, gain: 10, low: 0.5, cost: [40, 11], tired: 50, xp: 6, mig: 1.2, since: new Date(2026, 11, 3).getTime() },
   // the obstacle course's ten levels (3 Dec 2026, "Yes, as drawn"): the four runs in steps, quicker and fussier as they go (laps; speed
   // round the oval; green: the ring's moment to tap, as a share of its closing)
+  // (4 Dec 2026, Audrey: "The obstacle course should vary per level … Also level 1, 3 laps is too long let's do two": each level now
+  // its own mix round the oval (st: train.js runCourse's layout), a new thing brought in every level or two, level 1 two laps)
   course: [
-    { run: 'hurdles', laps: 3, speed: 0.56, green: [0.66, 1.1] }, { run: 'hurdles', laps: 3, speed: 0.62, green: [0.7, 1.08] },
-    { run: 'slalom', laps: 3, speed: 0.58, green: [0.5, 1.1] }, { run: 'slalom', laps: 4, speed: 0.62, green: [0.55, 1.1] },
-    { run: 'stones', laps: 3, speed: 0.52, green: [0.7, 1.08] }, { run: 'stones', laps: 4, speed: 0.56, green: [0.74, 1.06] },
-    { run: 'agility', laps: 3, speed: 0.64, green: [0.72, 1.06] }, { run: 'agility', laps: 4, speed: 0.7, green: [0.76, 1.05] },
-    { run: 'agility', laps: 4, speed: 0.74, green: [0.78, 1.045] }, { run: 'agility', laps: 5, speed: 0.77, green: [0.8, 1.04] },
+    { run: 'hurdles', laps: 2, speed: 0.56, green: [0.66, 1.1] },
+    { run: 'slalom', laps: 2, speed: 0.58, green: [0.52, 1.1], st: [{ k: 'jump', u: 0.1 }, { k: 'cone', u: 0.24 }, { k: 'cone', u: 0.36 }, { k: 'jump', u: 0.55 }, { k: 'cone', u: 0.74 }, { k: 'cone', u: 0.86 }] },
+    { run: 'slalom', laps: 3, speed: 0.6, green: [0.55, 1.1], st: [{ k: 'cone', u: 0.13 }, { k: 'cone', u: 0.25 }, { k: 'cone', u: 0.37 }, { k: 'cone', u: 0.63 }, { k: 'cone', u: 0.75 }, { k: 'cone', u: 0.87 }] },
+    { run: 'stones', laps: 3, speed: 0.52, green: [0.7, 1.08], st: [{ k: 'stream', u: 0.25 }, { k: 'jump', u: 0.5 }, { k: 'stream', u: 0.75 }, { k: 'jump', u: 0.92 }] },
+    { run: 'stones', laps: 3, speed: 0.56, green: [0.72, 1.07], st: [{ k: 'cone', u: 0.1 }, { k: 'cone', u: 0.2 }, { k: 'stream', u: 0.36 }, { k: 'jump', u: 0.52 }, { k: 'cone', u: 0.64 }, { k: 'cone', u: 0.74 }, { k: 'stream', u: 0.88 }] },
+    { run: 'agility', laps: 3, speed: 0.6, green: [0.72, 1.06], st: [{ k: 'jump', u: 0.1 }, { k: 'tunnel', u: 0.28 }, { k: 'cone', u: 0.45 }, { k: 'cone', u: 0.56 }, { k: 'stream', u: 0.75 }, { k: 'jump', u: 0.92 }] },
+    { run: 'agility', laps: 3, speed: 0.64, green: [0.74, 1.06], st: [{ k: 'cone', u: 0.1 }, { k: 'cone', u: 0.2 }, { k: 'seesaw', u: 0.38 }, { k: 'jump', u: 0.58 }, { k: 'stream', u: 0.76 }, { k: 'tunnel', u: 0.93 }] },
+    { run: 'agility', laps: 3, speed: 0.68, green: [0.76, 1.05], st: [{ k: 'jump', u: 0.1 }, { k: 'poles', u: 0.28 }, { k: 'cone', u: 0.45 }, { k: 'cone', u: 0.55 }, { k: 'tunnel', u: 0.72 }, { k: 'stream', u: 0.9 }] },
+    { run: 'agility', laps: 3, speed: 0.72, green: [0.78, 1.045], st: [{ k: 'jump', u: 0.13 }, { k: 'tunnel', u: 0.33 }, { k: 'cone', u: 0.44 }, { k: 'cone', u: 0.5 }, { k: 'seesaw', u: 0.62 }, { k: 'poles', u: 0.84 }] },
+    { run: 'agility', laps: 3, speed: 0.76, green: [0.8, 1.04], st: [{ k: 'jump', u: 0.08 }, { k: 'cone', u: 0.18 }, { k: 'cone', u: 0.26 }, { k: 'tunnel', u: 0.38 }, { k: 'seesaw', u: 0.56 }, { k: 'stream', u: 0.74 }, { k: 'poles', u: 0.9 }] },
   ],
   pace: { base: 0.40, fit: 0.0025, star: 0.012, spurt: [0.13, 0.05], cap: [0.18, 0.065] },      // (balanced by /tmp racesim: untrained last; fitness 50 and Trusting, 2nd or 1st with quick cheering; 80, first)
   // Best in show (29 Nov 2026, as drawn: "Judged at 4 pm"): her best bird entered (free) till 4; judged at 4 against the
