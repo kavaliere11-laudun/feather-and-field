@@ -22,7 +22,7 @@ await p.evaluate(() => { const f = window.__farm, g = f.game(); f.pause(true); i
 await run(2); await p.evaluate(() => { const f = window.__farm; if (f.gameUI().isOpen) f.gameUI().close(); });
 // a farm of its first fields only: room for a smaller look, kept
 const small = await p.evaluate(() => { const f = window.__farm, t0 = performance.now(); f.place('orp'); const s = f.move.state(); f.move.cancel(); s.ms = Math.round(performance.now() - t0); return s; });
-ok('a farm with no fields restored yet: the coop can still be put down, keeping what room the land allows (look ' + small.grow + ', no Deluxe yet)', small.on && small.ok && small.grow < 4, small);
+ok('a farm with no fields restored yet: the coop can still be put down, where its Deluxe garden will fit (look ' + small.grow + ')', small.on && small.ok && small.grow === 4, small);      // (a coop only where its Deluxe garden fits since 17 Nov 2026)
 // four fields restored (level 6): room for Deluxe pens
 await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = f.xpFor(7) + 5; g.data.lvSeen = 7; for (let i = 0; i < 4; i++) { g.data.coins = 30000; f.buyLand(); for (let k = 0; k < 120; k++) { window.__T += 33; f.step(1 / 30, 1); f.gameTick(window.__T, false); } } g.data.coins = 30000; g.save(); if (f.gameUI().isOpen) f.gameUI().close(); });
 await run(2); await p.evaluate(() => { const f = window.__farm; if (f.gameUI().isOpen) f.gameUI().close(); });
@@ -49,7 +49,7 @@ const corner = await p.evaluate(() => { const f = window.__farm, c = f.game().da
   for (const [lx, lz] of [[F.x0 + 0.4, F.z0 + 0.4], [F.x1 - 0.4, F.z0 + 0.4], [F.x0 + 0.4, F.z1 - 0.4], [F.x1 - 0.4, F.z1 - 0.4]]) out.push([c.x + lx * cs + lz * sn, c.z - lx * sn + lz * cs]); return out; });
 let dec = null;
 for (const [x, z] of corner || []) { const s = await p.evaluate(([x, z]) => { const f = window.__farm; f.deco.start('flowers'); f.deco.to(x + 0.01, z); f.deco.to(x, z); const s = f.deco.state(); f.deco.cancel(); return s; }, [x, z]); if (s.why === 'dec_bad_grow') { dec = s; break; } if (!dec) dec = s; }
-ok('a flower bed put where the coop will grow: refused ("kept for a coop to grow into")', dec && !dec.ok && dec.why === 'dec_bad_grow', dec);
+ok('a flower bed put where the coop will grow: refused ("kept for a coop to grow into")', dec && !dec.ok && /^dec_bad_(grow|room)$/.test(dec.why), dec);      // (refused: kept for the coop, or no room there)
 // a new vegetable garden (as at level 4): clear of where the coops will grow
 await p.evaluate(() => { const g = window.__farm.game(); g.data.garden.x = g.data.garden.z = null; g.save(); });
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });

@@ -82,13 +82,18 @@ await clear();
 await p.mouse.move(W / 2, H / 2); await p.mouse.down(); let apex2 = 0; for (let i = 0; i < 40; i++) { await run(1 / 30); if (i === 12) await p.mouse.up(); const s = await S(); apex2 = Math.max(apex2, s.y); }
 ok('a tap: a hop; held: a bigger jump', apex > 0.25 && apex < 0.5 && apex2 > apex + 0.15, { apex, apex2 });
 await clear(); await run(0.5);
-await p.mouse.move(W / 2, H / 2 - 40); await p.mouse.down(); await p.mouse.move(W / 2, H / 2 + 10, { steps: 4 }); await p.mouse.up(); await run(1 / 30);
+// (a swipe's moves sent in one go in the page, as a finger's come: sent one by one from outside they can reach a busy test browser
+// more than the swipe's 450 ms apart, and then it isn't a swipe: GitHub's test machines, 4 Dec 2026)
+const finger = (pts, up) => p.evaluate(([pts, up]) => { const c = document.getElementById('farm'), ev = (k, [x, y]) => c.dispatchEvent(new PointerEvent(k, { pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }));
+  ev('pointerdown', pts[0]); for (const q of pts.slice(1)) ev('pointermove', q); if (up) ev('pointerup', pts[pts.length - 1]); }, [pts, up]);
+const lift = y => p.evaluate(y => document.getElementById('farm').dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: 0, clientY: y, bubbles: true })), y);
+await finger([[W / 2, H / 2 - 40], [W / 2, H / 2 - 27], [W / 2, H / 2 - 15], [W / 2, H / 2 - 2], [W / 2, H / 2 + 10]], true); await run(1 / 30);
 st = await S();
 ok('a swipe down: she ducks (not a hop)', st.duck > 0.3 && !st.air && st.y === 0, st);
 await clear(); await run(1);
 // (a short swipe, the finger kept down: low, never up in the air, and still low after the duck's own time; up: she runs on)
-await p.mouse.move(W / 2, H / 2); await p.mouse.down(); await p.mouse.move(W / 2, H / 2 + 18, { steps: 2 }); let maxY = 0; for (let i = 0; i < 40; i++) { await run(1 / 30); const s = await S(); maxY = Math.max(maxY, s.y); }
-const held = await S(); await p.mouse.up(); await run(0.5); const up = await S();
+await finger([[W / 2, H / 2], [W / 2, H / 2 + 9], [W / 2, H / 2 + 18]], false); let maxY = 0; for (let i = 0; i < 40; i++) { await run(1 / 30); const s = await S(); maxY = Math.max(maxY, s.y); }
+const held = await S(); await lift(H / 2 + 18); await run(0.5); const up = await S();
 ok('a short swipe (18 px) is a duck, never a hop; held down she stays low (past the duck\'s own time); finger up, she runs on', maxY === 0 && held.duck > 0 && up.duck <= 0, { maxY, held, up });
 await shot('3_duck');
 await run(1);

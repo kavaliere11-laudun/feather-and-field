@@ -44,7 +44,7 @@ const placed = await p.evaluate(() => { const f = window.__farm; const r = f.pla
 await run(2); await close();
 ok('a Buff Orpington coop put down where its Deluxe garden will fit', placed.r && placed.ok && placed.grow === 4 && placed.put, placed);
 await p.evaluate(() => { window.__ci = 1; });
-const cardOf = async i => { await close(); await p.evaluate(i => window.__farm.coopCard(i), i); await run(0.2); return p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('button'); return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; }); };
+const cardOf = async i => { await close(); await p.evaluate(i => window.__farm.coopCard(i), i); await run(0.2); return p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('[data-themego]');      /* (its picture is a button too, first, since 16 Nov 2026) */ return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; }); };
 let c = await cardOf(1);
 ok('its card offers the Gingerbread Cottage for 15,000 coins', c && T.name.test(c.text) && c.btn && c.btn.go === 'buy' && !c.btn.off && /15[,.\s  ]?000/.test(c.btn.t), c);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r button').click()); await run(0.8);

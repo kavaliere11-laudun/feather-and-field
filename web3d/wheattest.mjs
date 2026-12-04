@@ -38,7 +38,7 @@ const word = () => p.evaluate(() => document.getElementById('hint').textContent)
 const look = (x, z, size = 3.4) => p.evaluate(([x, z, size]) => window.__farm.lookAt(x + 0.4, z + 0.4, size), [x, z, size]);
 const untilDone = async (max = 60) => { for (let i = 0; i < max; i++) { await run(1); if (!(await S()).work) return i; } return -1; };
 const T = { sow: fr ? /Semer · 20 pièces/ : /Sow · 20 coins/, bubSow: fr ? /Semer/ : /Sow/, bubHarvest: fr ? /Récolter/ : /Harvest/, store: fr ? /Grain en réserve : 0 sur 120/ : /Grain in store: 0 of 120/,
-  sowing: fr ? /va semer le blé/ : /is on the way to sow the wheat/, sowed: fr ? /Blé semé · −20 pièces/ : /Wheat sown · −20 coins/, done: fr ? /Blé récolté : \+20 de grain/ : /Wheat harvested: \+20 grain/, grainFill: fr ? /avec votre grain \(gratuit\)/ : /with your grain \(free\)/,
+  sowing: fr ? /va semer le blé/ : /is on the way to sow the wheat/, sowed: fr ? /Blé semé · −20 pièces/ : /Wheat sown · −20 coins/, done: fr ? /Blé récolté : \+20 de grain/ : /Wheat harvested: \+20 grain/, grainFill: fr ? /🌾[\s\S]*\(gratuit\)/ : /🌾[\s\S]*\(free\)/,      // (the feeder card since 29 Nov 2026: "🌾 20" and "Fill it (free)")
   honey: fr ? /2 pots de miel dans votre garde-manger/ : /2 jars of honey to your pantry/ };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });

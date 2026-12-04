@@ -34,7 +34,7 @@ if (OUT) await p.screenshot({ path: `${OUT}/hint_full_${L}.jpg`, type: 'jpeg', q
 await p.evaluate(() => { const g = window.__farm.game(); g.vegBasket().carrot = 0; g.save(); });
 await p.evaluate(() => document.querySelector('.gsheet button[data-pick="0"]').click()); await run(0.3);
 const picked = await p.evaluate(() => ({ veg: window.__farm.game().vegBasket().carrot, job: window.__farm.farmerJob(), open: window.__farm.gameUI().isOpen }));
-ok('room in the basket: Pick picks, the farmer on his way, the card closed', picked.veg > 0 && picked.job && picked.job.kind === 'garden' && !picked.open, picked);
+ok('room in the basket: Pick picks at once, the card closed', picked.veg > 0 && !picked.open, picked);      // (a bed picked at once since 20 Nov 2026: no farmer walking over)
 await p.evaluate(() => window.__farm.garden.tap(false)); await run(0.2);
 const note = await p.evaluate(() => !!document.querySelector('.gsheet:not([hidden]) .gbusy'));
 await p.evaluate(() => document.querySelector('.gsheet button[data-pick="1"]').click()); await run(0.3);

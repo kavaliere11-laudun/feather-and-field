@@ -104,7 +104,7 @@ const sd = await p.evaluate(() => { const S = document.querySelector('.gsheet:no
 ok('no Seasons shelf: the Christmas dress on the Decorations shelf, after the decorations; the coops\' shelf "Seasonal coops"', !sd.tabs.includes('seasons') && sd.dress > sd.lastDecor && sd.lastDecor >= 0 && (fr ? /Poulaillers de saison/ : /Seasonal coops/).test(sd.coops), sd);
 await openTab('coops');
 const ban = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'), b = S.querySelector('.gcoops-ban'); return { t: b ? b.innerText : '', ribbons: [...S.querySelectorAll('.gshopcoop .gcoop-ribbon')].map(r => r.textContent) }; });
-ok('…its banner: the winter collection, what seasonal coops are, until when; each building\'s picture says "❄️ Winter"', (fr ? /collection d’hiver/ : /winter collection/).test(ban.t) && /📅/.test(ban.t)      /* (the banner one slim line since 27 Nov 2026) */ && ban.ribbons.length === 13 && ban.ribbons.every(r => (fr ? /Hiver/ : /Winter/).test(r)), ban);
+ok('…its banner: the winter collection, what seasonal coops are, until when; each building\'s picture says "❄️ Winter"', (fr ? /collection d’hiver/ : /winter collection/).test(ban.t) && /⏳/.test(ban.t)      /* (the banner one slim line since 27 Nov 2026; ⏳, not 📅, since 4 Dec) */ && ban.ribbons.length === 13 && ban.ribbons.every(r => (fr ? /Hiver/ : /Winter/).test(r)), ban);
 await shot('3c_seasonal');
 // every thing with its 3D page (23 Nov 2026, Audrey: "Offer it for all items ... For the chickens if you can try to make them
 // alive in the 360 preview, moves needs to be subtle and natural please. We should have the same preview in big when you click

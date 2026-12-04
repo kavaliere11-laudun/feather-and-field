@@ -32,6 +32,10 @@ export const AREAS = {
 // not run here: they need something the suite doesn't start (Firebase's emulators; two sites side by side)
 const APART = { emutest: 'needs the Firebase emulators', rulestest: 'needs the Firebase emulators', switchtest: 'needs the old and the new site' };
 
+// (their first argument is something else: how long a day, which cases or coops; they keep their pictures where they like)
+const NO_OUT = new Set(['ducktest', 'farmertest', 'replaytest', 'pentest']);
+// (slow ones: longer than the usual half hour before they're stopped)
+const LONG = { runstest: 70, duckfarmertest: 70, arctest: 50, fishtest: 50, traintest: 45, tgtest: 45, suntest: 45 };
 const areaOf = t => Object.keys(AREAS).find(a => AREAS[a].includes(t)) || 'Other';
 export function plan() {
   const files = fs.readdirSync(HERE).filter(f => /^[a-z0-9]+test\.mjs$/.test(f)).sort();
@@ -42,9 +46,9 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 
 function runOne(job, port, outDir, maxMin) {
   return new Promise(res => {
-    const t0 = Date.now(), env = { ...process.env, PORT: String(port), LANG: job.lang === 'fr' ? 'fr' : 'en' };
+    const t0 = Date.now(), env = { W: '874', H: '402', ...process.env, PORT: String(port), LANG: job.lang === 'fr' ? 'fr' : 'en' };      // (sideways, as the game is played: Audrey's rule for every test)
     const out = path.join(outDir, 'shots', job.test + '_' + job.lang); fs.mkdirSync(out, { recursive: true });
-    const p = spawn('./withserver.sh', ['node', job.test + '.mjs', out], { cwd: HERE, env, detached: true });
+    const p = spawn('./withserver.sh', ['node', job.test + '.mjs', ...(NO_OUT.has(job.test) ? [] : [out])], { cwd: HERE, env, detached: true });
     let log = ''; const keep = d => { log += d.toString(); if (log.length > 400000) log = log.slice(-400000); };
     p.stdout.on('data', keep); p.stderr.on('data', keep);
     let timedOut = false;
@@ -79,7 +83,7 @@ async function run() {
   console.log(`part ${k}/${n}: ${jobs.length} runs`);
   const results = [];
   for (const j of jobs) {
-    const r = await runOne(j, port, outDir, maxMin); results.push(r);
+    const r = await runOne(j, port, outDir, LONG[j.test] || maxMin); results.push(r);
     const bad = r.checks.filter(c => !c.ok).length;
     console.log(`${r.status.toUpperCase().padEnd(7)} ${r.test} ${r.lang} · ${r.checks.length - bad}/${r.checks.length} · ${r.secs}s`);
     fs.writeFileSync(path.join(outDir, `part-${k}.json`), JSON.stringify({ shard: k, of: n, at: new Date().toISOString(), results }, null, 1));

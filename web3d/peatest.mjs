@@ -48,7 +48,7 @@ const T = { next: fr ? /Au niveau 50 : Paon bleu/ : /At level 50: Indian Blue pe
   welcome: fr ? /Bienvenue, .+ et .+ !/ : /Welcome, .+ and .+!/, hen: fr ? /Paon bleu · Paonne/ : /Indian Blue peafowl · Peahen/, cock: fr ? /Paon bleu · Paon/ : /Indian Blue peafowl · Peacock/,
   chicks: fr ? /ses paonneaux/ : /her peachicks/, feed: fr ? /Remplir \+ 3 épis de maïs/ : /Fill \+ 3 sweetcorn/,      // (the feeder's card since 29 Nov 2026: their own feed beside Fill it)
   feather: fr ? /Une plume de paon vendue · \+40 pièces/ : /A peacock feather sold · \+40 coins/,
-  coop: fr ? /Pavillon de jardin/ : /Garden Pavilion/, egg: fr ? /Gros œufs de paonne crème/ : /Big cream peafowl eggs/, chick: fr ? /paonneau de/ : /’s peachick/, young: fr ? /Jeune pa(on|onne)/ : /Young pea(hen|cock)/ };
+  coop: fr ? /Pavillon de jardin/ : /Garden Pavilion/, egg: fr ? /Gros œufs de paonne crème/ : /Big cream peafowl eggs/, chick: fr ? /paonneau d(e |’)/ :      /* (d’ before a vowel: "paonneau d’Indigo") */ /’s peachick/, young: fr ? /Jeune pa(on|onne)/ : /Young pea(hen|cock)/ };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
 await p.tap('.gsheet .gbtn');

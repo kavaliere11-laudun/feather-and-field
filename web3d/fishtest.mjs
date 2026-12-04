@@ -68,13 +68,14 @@ await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = 20; 
 await p.waitForTimeout(1600); await p.evaluate(() => window.__farm.showNews()); await run(0.2);      // (news waits a moment and a half after the farm opens)
 sh = await sheet();
 const lvl = await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) .gfishnew'); return c && c.innerText; });
-ok('level 2: its card: fishing at the pond, a look at it; a tin of 10 worms to start with; a gift of 50 coins', sh && sh.kind === 'levelup' && lvl && (fr ? /pêche à l’étang/ : /Fishing at the pond/).test(lvl) && (fr ? /Voir l’étang/ : /Show me the pond/).test(lvl) && (fr ? /boîte de 10 vers/ : /tin of 10 worms/).test(lvl) && (fr ? /\+50 pièces/ : /\+50 coins/).test(sh.text), { kind: sh && sh.kind, lvl });
+ok('level 2: its card: fishing at the pond, a look at it; a tin of 10 worms to start with; a gift of 200 coins',      // (100 a level since the road of 50 levels, 22 Nov 2026)
+   sh && sh.kind === 'levelup' && lvl && (fr ? /pêche à l’étang/ : /Fishing at the pond/).test(lvl) && (fr ? /Voir l’étang/ : /Show me the pond/).test(lvl) && (fr ? /boîte de 10 vers/ : /tin of 10 worms/).test(lvl) && (fr ? /\+200 pièces/ : /\+200 coins/).test(sh.text), { kind: sh && sh.kind, lvl });
 const before2 = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, worms: g.worms() }; });
 await settle(); await p.tap('.gsheet button[data-fish=show]'); await run(1.2);
 const va = await p.evaluate(() => { const f = window.__farm, v = f.viewAt(), D = f.dock(); return { v, d: Math.hypot(v[0] - D.end[0], v[1] - D.end[1]) }; });
 ok('"Show me the pond": the view over to the dock', va.d < 0.5 && !(await sheet()), va);
 const after2 = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, worms: g.worms(), gift: g.data.fish.gift }; });
-ok('the card closed: its 50 coins paid, the tin\'s 10 worms in the bag (once)', after2.coins === before2.coins + 50 && after2.worms === before2.worms + 10 && after2.gift === true, { before2, after2 });
+ok('the card closed: its 200 coins paid, the tin\'s 10 worms in the bag (once)', after2.coins === before2.coins + 200 && after2.worms === before2.worms + 10 && after2.gift === true, { before2, after2 });
 await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.lvSeen = 2; g.fishBag().worms = 4; g.save(); f.gameUI().close(); }); await run(0.5);      // (four worms the hens found: wormtest.mjs)
 await p.evaluate(() => window.__farm.dockCard()); await run(0.2);
 sh = await sheet();
