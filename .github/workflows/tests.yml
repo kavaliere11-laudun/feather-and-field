@@ -34,7 +34,10 @@ jobs:
           node-version: 22
       - name: The game's packages
         working-directory: web3d
-        run: npm ci --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund
+          # (three.js is linked from a local copy in the lockfile, ../../vendor/three-r170, the same 0.170.0 as npm's)
+          [ -f node_modules/three/package.json ] || npm i --no-save --no-audit --no-fund three@0.170.0
       - name: The game, built
         working-directory: web3d
         run: ./build.sh
@@ -102,6 +105,7 @@ jobs:
       - name: All the results together
         working-directory: web3d
         run: |
+          mkdir -p results
           node suite.mjs report results --md results/summary.md
           cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Kept on the branch test-results
