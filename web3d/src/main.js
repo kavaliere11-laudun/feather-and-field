@@ -5645,13 +5645,18 @@ function greetFarmer(at) {
   if (!plot) return;
   const f = plot.frame, v = new THREE.Vector3(at[0], 0, at[1]); f.updateMatrixWorld(true); f.worldToLocal(v);
   const Y = penOf(plot).yard, fx = Math.max(Y.min[0] + 0.25, Math.min(Y.max[0] - 0.25, v.x)), fz = Y.max[2] - 0.2;
+  // (each her own place along the fence, a second row behind for a fifth on: till 5 Dec a fourth was sent to the first one's
+  // place, found it taken and stood back a metre off, the suite's cuddle test)
+  const SPOTS = [[0, 0], [0.32, 0], [-0.32, 0], [0.62, 0], [-0.62, 0], [0.16, -0.3], [-0.16, -0.3], [0.48, -0.3], [-0.48, -0.3]], taken = [];
   let k = 0;
   for (const b of plot.birds) {
     const gb = b.gid && game.bird(b.gid);
     if (!gb || game.trustLevel(gb) < 2 || b.busy() || b.asleep || b.cuddle || b.nightNow(0.3)) continue;
-    const off = [0, 0.32, -0.32, 0.6][k++] || 0, x = Math.max(Y.min[0] + 0.15, Math.min(Y.max[0] - 0.15, fx + off)), z = fz - (k > 2 ? 0.25 : 0);
-    if (!yardFree(x, z, plot)) continue;
-    if (b.comeForCuddle([x, z], Math.atan2(v.x - x, v.z - z))) b.cuddle.greet = { t: 0 };      // (a heart when she's there, then off she goes)
+    let at = null;
+    while (!at && k < SPOTS.length) { const [ox, oz] = SPOTS[k++], x = Math.max(Y.min[0] + 0.15, Math.min(Y.max[0] - 0.15, fx + ox)), z = fz + oz; if (yardFree(x, z, plot) && !taken.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.26)) at = [x, z]; }
+    if (!at) break;
+    taken.push(at);
+    if (b.comeForCuddle(at, Math.atan2(v.x - at[0], v.z - at[1]))) b.cuddle.greet = { t: 0 };      // (a heart when she's there, then off she goes)
   }
   if (plot.callPen) for (const d of plot.callPen.ducks) {       // (the call ducks: to the front of their yard, if the pond's not in the way)
     const gb = d.gid && game.bird(d.gid);

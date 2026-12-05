@@ -107,7 +107,7 @@ const bedAt = async (h, bed, name) => {
 for (const [h, bed, name] of [[11, 'day', 'by day'], [7, 'dawn', 'at dawn'], [19.2, 'evening', 'of an evening']]) await bedAt(h, bed, name);      // (the night's at the end: the birds go to bed)
 await p.evaluate(() => window.__farm.setHour(11));
 await p.evaluate(() => { const f = window.__farm, c = f.plan().pond.center; f.lookAt(c[0], c[2], 2.6); });
-F = await until(async () => { const f = await farm(); return f.beds.pond > 0.3 ? f : null; }, 20000);
+F = await until(async () => { const f = await farm(); return f.beds.pond > 0.3 ? f : null; }, 45000);      // (GitHub's machines take longer to load its recording, 5 Dec)
 ok('near the pond: its frogs', !!F, (F || await farm()).beds);
 await p.evaluate(() => { const f = window.__farm, c = f.plan().pond.center; f.lookAt(c[0] + 14, c[2] + 14, 3); });
 F = await until(async () => { const f = await farm(); return f.beds.pond < 0.08 ? f : null; }, 20000);

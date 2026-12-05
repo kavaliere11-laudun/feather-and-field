@@ -30,7 +30,8 @@ export const AREAS = {
   'Screens and controls': ['screenstest', 'bubbletest', 'hinttest', 'touchtest', 'viewtest'],
 };
 // not run here: they need something the suite doesn't start (Firebase's emulators; two sites side by side)
-const APART = { emutest: 'needs the Firebase emulators', rulestest: 'needs the Firebase emulators', switchtest: 'needs the old and the new site' };
+const APART = { emutest: 'needs the Firebase emulators', rulestest: 'needs the Firebase emulators', switchtest: 'needs the old and the new site',
+  decortest: 'the old test village\'s decorations, no longer placed there: the game\'s own, bought, are in dectest and grandtest (5 Dec)' };
 
 // (their first argument is something else: how long a day, which cases or coops; they keep their pictures where they like)
 const NO_OUT = new Set(['ducktest', 'farmertest', 'replaytest', 'pentest']);

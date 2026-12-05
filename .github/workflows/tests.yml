@@ -114,7 +114,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           mkdir -p ../keep && cp all.json all.csv summary.md times.json ../keep/
-          mkdir -p ../keep/logs && for f in logs/*.log; do n=$(basename "$f" .log); if grep -q '^FAIL ' "$f" || ! grep -q '^ALL PASS' "$f"; then cp "$f" ../keep/logs/; fi; done
+          mkdir -p ../keep/logs && for f in logs/*.log; do n=$(basename "$f" .log); if grep -q '^FAIL ' "$f" || ! grep -q '^ALL PASS' "$f" || grep -q 'skipped: page.screenshot' "$f"; then cp "$f" ../keep/logs/; fi; done
           cd ../keep && git init -q && git checkout -q -b test-results
           git -c user.name="test suite" -c user.email="actions@github.com" add -A
           git -c user.name="test suite" -c user.email="actions@github.com" commit -qm "Test results for ${GITHUB_SHA}"

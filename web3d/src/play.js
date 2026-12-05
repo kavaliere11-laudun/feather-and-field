@@ -101,6 +101,17 @@ export function wantPlay(b) {
 const LEARN = ['xylo', 'swing', 'dust', 'cabbage'];
 function overHead(b, glyph, col, dx = 0) { const q = b.root.position.clone(); q.y += b.kind === 'rooster' ? 0.66 : 0.52; q.x += dx; note(b, q, col, glyph, true); }
 function learnt(b) { overHead(b, '♥', '#e8556d', -0.1); overHead(b, '♥', '#ff7a93', 0.1); }
+function toyWay(b, spot) {                           // a way there: straight, or by a step out in front of it, or by the middle of the yard
+  const Y = b.plot.pen && b.plot.pen.yard, mid = Y && [(Y.min[0] + Y.max[0]) / 2, (Y.min[2] + Y.max[2]) / 2];
+  let r = b.plan([spot]);
+  if (r.length && r[r.length - 1] === spot) return r;
+  const vias = [[spot[0], spot[1] + 0.4], [spot[0] + 0.45, spot[1] + 0.15], [spot[0] - 0.45, spot[1] + 0.15], ...(mid ? [mid, [mid[0], mid[1] + 0.4], [mid[0] - 0.5, mid[1]], [mid[0] + 0.5, mid[1]]] : [])];
+  for (const m of vias) {
+    if (!b.free(m[0], m[1])) continue;
+    r = b.plan([m, spot]); if (r.length && r[r.length - 1] === spot) return r;
+  }
+  return null;
+}
 export function startPlay(b, kind, opts = {}) {      // (opts.learn: her first go at a new toy, getting it wrong before she works it out: 2 Dec 2026)
   const T = b.plot.toys, P = T && T.P, j = b.r() - 0.5, AP = b.plot.apple;
   let C;                                             // where she might go first ({ spot, face, bath }), in order
@@ -154,17 +165,7 @@ export function startPlay(b, kind, opts = {}) {      // (opts.learn: her first g
     const out = Math.max(0.25, 0.22 + (b.fluff || 0));      // (just outside the xylophone's keep-off ring for her: main.js Bird.fluff)
     C = [{ spot: [P.xylo.at[0] + out, P.xylo.at[1] + j * 0.08], face: -Math.PI / 2 }];
   }
-  const Y = b.plot.pen && b.plot.pen.yard, mid = Y && [(Y.min[0] + Y.max[0]) / 2, (Y.min[2] + Y.max[2]) / 2];
-  const reach = spot => {                            // a way there: straight, or by a step out in front of it, or by the middle of the yard
-    let r = b.plan([spot]);
-    if (r.length && r[r.length - 1] === spot) return r;
-    const vias = [[spot[0], spot[1] + 0.4], [spot[0] + 0.45, spot[1] + 0.15], [spot[0] - 0.45, spot[1] + 0.15], ...(mid ? [mid, [mid[0], mid[1] + 0.4], [mid[0] - 0.5, mid[1]], [mid[0] + 0.5, mid[1]]] : [])];
-    for (const m of vias) {
-      if (!b.free(m[0], m[1])) continue;
-      r = b.plan([m, spot]); if (r.length && r[r.length - 1] === spot) return r;
-    }
-    return null;
-  };
+  const reach = spot => toyWay(b, spot);
   for (const c of C) {
     if (!b.free(c.spot[0], c.spot[1])) continue;
     const route = reach(c.spot);
@@ -220,6 +221,9 @@ export function playStep(b, dt) {
   }
   if (P.phase === 'walk') {                          // there, round what's in the way
     if (b.plot.farmer || b.nightNow(0.3) || P.all > 25) { endPlay(b); return o; }
+    // (held up a while, by a bird sat in the way or the edge of something: another way from where she stands; held up again,
+    // she leaves it for now: till 5 Dec she stood pushing for the whole 25 seconds, the suite's play test on GitHub)
+    if (P.stuck > 1.2) { if (!P.again) { P.again = 1; const w = toyWay(b, P.spot); if (w) P.route = w; P.stuck = 0; } else if (P.stuck > 3) { endPlay(b); return o; } }
     const tgt = P.route[0];
     const r = b.stepToward(tgt[0], tgt[1], dt, 1.1, P.stuck < 0.6);      // (held up a moment by the edge of something: past it)
     o.walking = r.walking;

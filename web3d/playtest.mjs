@@ -26,15 +26,19 @@ for (const look of [3, 4]) {
       if (T[kind].by) f.endPlay(T[kind].by, true);
       // (a free bird of the kind, else a hen; if every way in is taken by the others where they stand, the next one, then a
       // moment later: where they stand depends on how many frames ran before the test stilled the farm)
-      let b = null, started = false;
+      // (a bird held up on her way who leaves it for now (5 Dec): another bird has a go, three at most)
+      let out = null, b = null;
+      const gaveUp = new Set();
+      for (let go = 0; go < 3; go++) {
+      let started = false; b = null;
       for (let tries = 0; tries < 8 && !started; tries++) {
-        const free = [...P.birds.filter(x => x.kind === (kind === 'ladder' ? 'rooster' : 'hen') && !x.busy() && !x.cuddle), ...P.birds.filter(x => x.kind === 'hen' && !x.busy())];
+        const free = [...P.birds.filter(x => x.kind === (kind === 'ladder' ? 'rooster' : 'hen') && !x.busy() && !x.cuddle && !gaveUp.has(x)), ...P.birds.filter(x => x.kind === 'hen' && !x.busy() && !gaveUp.has(x))];
         for (const x of free) { x.layIn = 9999; if (f.startPlay(x, kind)) { b = x; started = true; break; } }
         if (!started) f.step(1 / 30, 30);
       }
-      if (!started) return { err: P.birds.some(x => !x.busy()) ? 'not started' : 'no free bird' };
+      if (!started) { if (out) { b = window.__pb; break; } return { err: P.birds.some(x => !x.busy()) ? 'not started' : 'no free bird' }; }
       window.__pb = b;
-      const out = { phases: [], maxSwing: 0, onPerchY: 0, minY: 9, spin: 0, maxY: 0, fx: 0, time: 0, sandY: T.P.dust.y };
+      out = { phases: [], maxSwing: 0, onPerchY: 0, minY: 9, spin: 0, maxY: 0, fx: 0, time: 0, sandY: T.P.dust.y, go };
       for (let i = 0; i < 60 * 30 && b.play; i++) {
         f.step(1 / 30, 1); out.time += 1 / 30;
         const ph = b.play && b.play.phase; if (ph && out.phases[out.phases.length - 1] !== ph) out.phases.push(ph);
@@ -43,6 +47,9 @@ for (const look of [3, 4]) {
         if (kind === 'cabbage') out.spin = Math.max(out.spin, Math.abs(T.cabbage.vs));
         out.maxY = Math.max(out.maxY, b.root.position.y);
         out.fx = Math.max(out.fx, f.playFxLive());
+      }
+      if (out.phases.length > 1) break;
+      gaveUp.add(b); f.step(1 / 30, 30);
       }
       const q = b.root.position;
       out.end = { playing: !!b.play, y: +q.y.toFixed(3), free: b.free(q.x, q.z), byFree: !T[kind].by };

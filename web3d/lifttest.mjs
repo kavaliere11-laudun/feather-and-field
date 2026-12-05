@@ -25,6 +25,13 @@ const load = async () => {
   await run(0.5);
 };
 const close = () => p.evaluate(() => window.__farm.gameUI().close());
+const probe = async tag => {      // (GitHub only: its pictures and its reload get stuck in this test and the lift's, never here; 5 Dec: what's stuck, logged)
+  const t0 = Date.now(), fr = await p.evaluate(() => new Promise(r => { const t = performance.now(); requestAnimationFrame(() => r(Math.round(performance.now() - t))); setTimeout(() => r(-1), 15000); })).catch(e => 'err ' + e.message.split('\n')[0]);
+  const gl = await p.evaluate(() => window.__farm.glInfo()).catch(() => null);
+  const sh = await p.screenshot({ timeout: 20000 }).then(() => 'ok', () => 'stuck');
+  console.log('PROBE ' + tag + ' · frame ' + fr + ' ms, picture ' + sh + ', ' + (Date.now() - t0) + ' ms · ' + JSON.stringify(gl));
+};
+
 const hintT = () => p.evaluate(() => document.getElementById('hint').textContent);
 const sheet = () => p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden])'); return e ? e.innerText : ''; });
 const S = () => p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[window.__ci || 0]; return { coins: g.data.coins, theme: c.theme || null, themes: g.data.themes || [], tier: c.tier, tier0: c.tier0, w: f.winterOf(c.id), eggs: c.eggs, kind: f.gameUI().kind, edited: g.edited, drawn: [...new Set(f.coopModels())] }; });
@@ -49,16 +56,16 @@ await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [
 let s = await S();
 ok('bought: the station, a Deluxe coop while worn, its own winter garden drawn', s.themes.join() === 'winter_bra' && s.theme === 'winter' && s.tier === 4 && s.drawn.includes('theme_winter_bra') && s.drawn.includes('pen_t4_bra_winter#snow') && s.drawn.includes('fence_t4_bra_winter#snow'), s);
 ok('its own toys: the chairlift with its chair at the low pylon, a pine cone where the cabbage hung; no sledge, igloo, puddle, roundabout, gumdrop or train', s.w && s.w.lift && s.w.lift.u === 0 && s.w.treat === 'pinecone' && !s.w.chute && !s.w.igloo && !s.w.ice && !s.w.spin && !s.w.bounce && !s.w.train, s.w);
-await close(); await view(0.1, 1.2, 2.7); await shoot('1_garden');
+await probe('bought'); await close(); await view(0.1, 1.2, 2.7); await shoot('1_garden');
 const went = await p.evaluate(() => { const f = window.__farm, P = f.gamePlots()[1]; for (const b of P.birds) if (b.play) f.endPlay(b, true); for (const b of P.birds) { if (b.kind !== 'hen' || b.asleep) continue; b.layIn = 9999; if (f.startPlay(b, 'lift')) return true; } return false; });
 await view(-0.3, 1.9, 1.0);
 const ph = new Set(); let maxY = 0, x0 = null, x1 = null, shot = 0;
 for (let i = 0; i < 300 && went; i++) { await run(0.12); const st = await p.evaluate(() => { const P = window.__farm.gamePlots()[1], b = P.birds.find(x => x.play && x.play.kind === 'lift'); return b ? { ph: b.play.phase, x: b.root.position.x, y: b.root.position.y } : null; }); if (!st) break; ph.add(st.ph); maxY = Math.max(maxY, st.y); if (st.ph === 'ride' && shot === 0 && st.y > 0.6) { shot = 1; await shoot('2_riding'); } }
 s = await S();
 ok('a hen hops onto the chair, rides up the cable to the tall pylon and back down, hops off, a shake; the chair home again', went && ph.has('on') && ph.has('ride') && ph.has('off') && ph.has('shake') && maxY > 0.6 && !s.w.lift.by && s.w.lift.u === 0, { went, ph: [...ph], maxY, w: s.w.lift });
-await run(12); s = await S();
+await probe('after the ride'); await run(12); s = await S();
 ok('footprints in its snow', s.w.prints > 3, s.w);
-await close();
+await close(); await probe('before the reload');
 await p.reload({ waitUntil: 'commit', timeout: 120000 }); await load(); await close(); await run(1);      // (only till the new page starts: load() then waits for the farm; GitHub's machines hung waiting for its first part, 4 Dec)
 await p.evaluate(() => { window.__ci = 1; }); s = await S();
 ok('a reload: kept, not flagged', s.theme === 'winter' && s.tier === 4 && !s.edited && s.drawn.includes('theme_winter_bra') && s.w.lift, s);
