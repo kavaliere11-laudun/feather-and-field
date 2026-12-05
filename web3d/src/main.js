@@ -9493,7 +9493,18 @@ function bandWay(B, W, nav) {
   const dd = Math.hypot(dog[0] - f[0], dog[1] - f[1]) || 1, pat = [f[0] + (dog[0] - f[0]) / dd * 0.62, f[1] + (dog[1] - f[1]) / dd * 0.62];
   const patOk = ground(pat[0], pat[1], 0.12) && line(dog, pat, 0.1);
   B.out = Math.max(f[1], q[1]);
-  return { nav, f, q, front, dog, dogVia, pat: patOk ? pat : null, ground };
+  // the frogs of its choir at dusk (decorlife.js BandChoir): from behind it (out of the usual view), round its side, to sit
+  // either side of its steps, clear of Biscuit and of the farmer's way; each frog's way on dry ground (or none: no frog)
+  const frogs = [];
+  for (const sx of [-1, 1]) {
+    for (const spot of [[sx * 1.45, 1.2], [sx * 1.6, 0.85], [sx * 1.3, 1.5]]) {
+      if (!ground(spot[0], spot[1], 0.12) || Math.hypot(spot[0] - dog[0], spot[1] - dog[1]) < 0.55 || segD(spot, q, f) < 0.45 || segD(spot, f, [0, B.foot]) < 0.45) continue;
+      const route = [[sx * 0.55, -1.95], [sx * 1.75, -0.75], [sx * 1.85, 0.55], spot];
+      let fine = true; for (let i = 1; i < route.length && fine; i++) fine = line(route[i - 1], route[i], 0.08) && okAt(...route[i], 0.08);
+      if (fine && okAt(...route[0], 0.08)) { frogs.push({ route }); break; }
+    }
+  }
+  return { nav, f, q, front, dog, dogVia, pat: patOk ? pat : null, ground, frogs };
 }
 // up its steps and on its floor (the farmer, going to play: farmlife.js moveTo lets him there then), and the way he came in
 function onBand(x, z) {
@@ -9847,7 +9858,7 @@ function decorLifeAgain(skip = null) {
   const list = decorList.filter(d => d.model !== skip);
   if (!list.length || params.has('nolife')) return;
   DEC.lifeRoot = new THREE.Group(); scene.add(DEC.lifeRoot);
-  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState(), fiddling: () => !!(farmLife && farmLife.fiddling) }, rng(91));
+  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState(), choir: () => { const B = GAME_MODE && game.data ? bandFloor() : null; if (B && !B.way) bandSpots(); return { u: farmLife && farmLife.fiddling ? farmLife.bandU : null, frogs: B && B.way ? B.way.frogs : null }; }, fiddling: () => !!(farmLife && farmLife.fiddling) }, rng(91));
 }
 // the duck house bought: the ducks' house from tonight, its raft for whoever swims to keep clear of
 function duckHouseOn() {
@@ -12812,7 +12823,7 @@ window.__farm = {
     live: () => FOXLIVE, rec: () => foxRec(), liveTick: now => foxLiveTick(now, true) },
   bandPlay: () => bandPlayNow(), bandSpots: () => bandSpots(), fiddling: () => !!(farmLife && farmLife.fiddling), farmerTask: () => farmLife && farmLife.task ? farmLife.task.name : null,
   listening: () => gamePlots().flatMap(q => q.birds.filter(b => b.cuddle && b.cuddle.greet && b.cuddle.greet.listen).map(b => ({ breed: q.breed, at: [b.root.position.x, b.root.position.z] }))),
-  onBand: (x, z) => onBand(x, z), bandDry: (x, z) => { const B = bandFloor(); if (!B) return false; if (!B.way) bandSpots(); const v = new THREE.Vector3(x, 0, z).applyMatrix4(B.inv); return B.way.ground(v.x, v.z, 0.05); },
+  choir: () => decorLife && decorLife.choir ? decorLife.choir.state() : null, onBand: (x, z) => onBand(x, z), bandDry: (x, z) => { const B = bandFloor(); if (!B) return false; if (!B.way) bandSpots(); const v = new THREE.Vector3(x, 0, z).applyMatrix4(B.inv); return B.way.ground(v.x, v.z, 0.05); },
   bandAt: (lx, lz, r = 0.2) => { const B = bandFloor(); if (!B) return null; if (!B.way) bandSpots(); const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return { h: +B.hAt(lx, lz).toFixed(3), ground: B.way.ground(lx, lz, r), free: navGrid().freeAt(q.x, q.z), way: { f: B.way.f, q: B.way.q, dog: B.way.dog, pat: B.way.pat, front: B.way.front } }; },
   band: () => { const B = bandFloor(); return B && { floor: B.floor, R: B.R, foot: B.foot, out: B.out, prof: B.prof, at: DEC.items.bandstand.prop.pos, deg: DEC.items.bandstand.prop.deg }; },
   deco: { flags: () => { const it = DEC.items.fete_bunting, w = it && it.group.userData.flags; return w ? +w.rotation.x.toFixed(4) : null; }, posts: () => { const it = DEC.items.fete_bunting; if (!it) return null; let n = 0; it.group.traverse(o => { if (o.isMesh && o.visible) n++; }); return n; }, clock: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; return C ? { hour: DAY.hour, hr: +C.faces[0].hr.rotation.z.toFixed(4), mn: +C.faces[0].mn.rotation.z.toFixed(4), bell: +(C.bell ? C.bell.rotation.x : 0).toFixed(4), ring: C.ring } : null; }, ring: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; if (C) C.ring = 4.5; return !!C; }, balloon: () => { const it = DEC.items.hot_air_balloon, B = it && it.group.userData.balloon; return B ? { y: +B.up.position.y.toFixed(4), flag: +B.fl.rotation.y.toFixed(3), flame: !!(decorLife && decorLife.balloon && decorLife.balloon.flame.visible) } : null; }, swing: () => { const it = DEC.items.tree_house, w = it && it.group.userData.swing; return w ? +w.rotation.x.toFixed(4) : null; }, shop: tab => shopSheet(tab), buy: id => buyDecor(id), start: id => startDecor(id), to: (x, z) => decMoveTo(x, z), place: () => putDecor(), cancel: () => endDecor(false), card: id => decorCard(id), said: () => [(document.getElementById('hint') || {}).textContent || '', ...HINT_NEXT.map(x => typeof x === 'string' ? x : x.t)], inWay: (i, tier = 4) => { const q = gamePlots()[i], gc = q && game.coop(q.gc.id); return gc ? decorsInWay(gc, tier) : null; },

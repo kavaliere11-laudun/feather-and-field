@@ -135,7 +135,7 @@ const STAND = {
   // (5 Dec 2026) the fiddle: the bow drawn to and fro (between the fiddle and fiddleOut poses: farmer.js), long and short
   // strokes in a lilting time, swaying with it, his eyes shut, now and then a smile out at his listeners
   fiddle: (W, u) => {
-    W.pose = 'fiddle'; W.props.fiddle = true; W.face = (u % 9) > 7.2 ? 'happy' : 'cuddle';
+    W.pose = 'fiddle'; W.props.fiddle = true; W.bandU = u; W.face = (u % 9) > 7.2 ? 'happy' : 'cuddle';      // (bandU: the tune's time, for the choir's frogs: decorlife.js)
     W.anim = (P, F, t) => {
       const ph = u * 3.0 + 0.7 * Math.sin(u * 1.15), k = 0.5 - 0.5 * Math.cos(ph), I = FIDDLE_POSES.in, O = FIDDLE_POSES.out;
       for (const j of ['shR', 'elR', 'wrR']) for (let a = 0; a < 3; a++) P[j][a] += (O[j][a] - I[j][a]) * k;
@@ -964,7 +964,7 @@ export class FarmLife {
       else if (!this.task) { this.task = this.pending && !night ? this.pending : this.next(hour); this.pending = null; }
       if (this.task && this.task.run(this, dt)) this.task = null;
       this.torchOn = !this.home && (hour >= TORCH_AT || hour < OUT_AT + 0.3);
-      this.fiddling = !!this.want.props.fiddle;
+      this.fiddling = !!this.want.props.fiddle; this.bandU = this.want.bandU ?? null;
       if (this.torchOn && !this.fiddling) { this.want.props.torch = true; if (this.want.pose === 'turn' || this.want.pose === 'hips') { this.want.pose = 'torch'; this.want.keepArms = 'L'; } }
     }
     if (!this.movedNow && !this.running) this.speed = Math.max(0, this.speed - 4 * dt);

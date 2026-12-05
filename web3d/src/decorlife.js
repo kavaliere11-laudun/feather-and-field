@@ -4,6 +4,7 @@
 // evening (or when it's tapped). The bees, butterflies and birds by day only: they go home at dusk. Each decoration in its
 // own frame, d.m (its world matrix; unturned, it faces +z, towards the player).
 import * as THREE from 'three';
+import { Frog } from './pond.js';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -743,6 +744,110 @@ export class GreenTomatoes {
   }
 }
 
+// ------------------------------------------------------------------ the bandstand's choir at dusk (5 Dec 2026, Audrey's pick
+// "A bird choir at dusk"): while the farmer plays there of an evening, two robins and two blackbirds fly in one after another
+// to the railing either side of its steps (its flat sides there, 1.22 out, the rail's top 1.2 up: measured on its model) and
+// sing along: the head tipped back, the breast puffed, a little note now and then, swaying with his tune; and two frogs hop
+// round from behind it (o.frogs(): their ways, on dry ground, main.js bandWay) to sit either side of its steps, croaking in
+// turn at each stroke of his bow. When the tune ends the birds fly off one by one and the frogs hop back round behind it.
+const RAIL = { r: 1.22, y: 1.2 };
+const CHOIR = [['robin', -1, -0.18], ['blackbird', 1, 0.24], ['blackbird', -1, 0.24], ['robin', 1, -0.18]];      // (kind, side, along its rail)
+class BandChoir {
+  constructor(parent, grade, r, note) {
+    this.r = r; this.note = note; this.parent = parent; this.grade = grade; this.on = false;
+    this.birds = CHOIR.map(([kind, side, off], i) => {
+      const g = smallBird(kind, grade); g.visible = false; g.scale.setScalar(2.1); parent.add(g);      // (bigger than the bath's: seen on its rail from afar)
+      const a = side * Math.PI / 4, c = new THREE.Vector3(Math.sin(a) * RAIL.r, RAIL.y, Math.cos(a) * RAIL.r), t = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+      return { kind, g, a, on: c.addScaledVector(t, off), st: 'away', t: 0, i, ph: r() * 6.28, noteIn: 1 + r() * 3 };
+    });
+    this.frogs = [];
+  }
+  // frogs: [{ route: [[lx, lz], ...] }] (from behind it round to its spot)
+  makeFrogs(ways) {
+    for (const F of this.frogs) this.parent.remove(F.f.root);
+    this.frogs = (ways || []).map((w, i) => { const f = new Frog(this.parent, this.grade, this.r); f.root.visible = false; f.root.scale.setScalar(1.5); return { f, route: w.route, st: 'away', i, k: 0, hop: null, heading: 0, beat: -1 }; });
+  }
+  update(dt, on, u, time) {
+    const r = this.r;
+    if (on && !this.on) {                                                  // (the tune's begun: in they come, one after another)
+      this.birds.forEach((b, k) => { if (b.st === 'away') { b.st = 'wait'; b.t = 0.6 + k * (1.1 + r() * 0.8); } });
+      this.frogs.forEach((F, k) => { if (F.st === 'away') { F.st = 'wait'; F.t = 0.5 + k * 0.9; } });
+    }
+    if (!on && this.on) {                                                  // (over: off they go)
+      this.birds.forEach((b, k) => { if (b.st !== 'away') { b.leave = 0.4 + k * (0.5 + r() * 0.5); } });
+      this.frogs.forEach((F, k) => { F.leave = 0.8 + k * 0.6; });
+    }
+    this.on = on;
+    const bow = u === null || u === undefined ? null : u * 3.0 + 0.7 * Math.sin(u * 1.15), stroke = bow === null ? -1 : Math.floor(bow / Math.PI);
+    for (const b of this.birds) this.bird(b, dt, u, time);
+    for (const F of this.frogs) this.frog(F, dt, stroke, time);
+  }
+  bird(b, dt, u, time) {
+    const U = b.g.userData; b.t -= dt;
+    if (b.leave !== undefined && (b.leave -= dt) <= 0) {
+      b.leave = undefined;
+      if (b.st === 'in' || b.st === 'perch') { const a = b.a + (this.r() - 0.5) * 0.8; b.from = b.g.position.clone(); b.to = new THREE.Vector3(Math.sin(a) * 5, 3, Math.cos(a) * 5 - 1.5); b.st = 'off'; b.t = b.dur = 1.8; }
+      else if (b.st === 'wait') b.st = 'away';
+    }
+    if (b.st === 'away') { b.g.visible = false; return; }
+    if (b.st === 'wait') { b.g.visible = false; if (b.t <= 0) { const a = b.a + (this.r() - 0.5) * 1.0; b.from = new THREE.Vector3(Math.sin(a) * 5.5, 3.2, Math.cos(a) * 5.5); b.st = 'in'; b.t = b.dur = 1.9; } return; }
+    b.g.visible = true;
+    let flap = 0, head = 0, puff = 0, look = 0;
+    if (b.st === 'in' || b.st === 'off') {                                 // (flying in from afar, or off again)
+      const u1 = 1 - Math.max(0, b.t) / b.dur, A = b.st === 'in' ? b.from : b.from, B = b.st === 'in' ? b.on : b.to;
+      const e = b.st === 'in' ? 1 - (1 - u1) * (1 - u1) : u1 * u1;
+      b.g.position.lerpVectors(A, B, e); b.g.position.y += Math.sin(e * Math.PI) * 0.35;
+      b.g.rotation.y = Math.atan2(B.x - A.x, B.z - A.z); flap = 0.5 + 0.5 * Math.sin(time * 40);
+      if (b.t <= 0) { if (b.st === 'in') { b.st = 'perch'; b.g.position.copy(b.on); } else { b.st = 'away'; b.g.visible = false; return; } }
+    } else {                                                               // (on the rail, singing along, swaying with the tune)
+      b.g.position.copy(b.on);
+      const w = u === null || u === undefined ? time : u, sway = Math.sin(w * 1.5 + b.ph);
+      b.g.rotation.y = b.a + sway * 0.25;
+      const sing = smooth(0.1, 0.7, Math.sin(w * 3.0 + b.ph * 2));     // (a phrase: the head back, the breast puffed)
+      head = -0.55 * sing; puff = 0.12 * sing; look = Math.sin(w * 0.9 + b.ph) * 0.3 * (1 - sing);
+      if ((b.noteIn -= dt) <= 0 && sing > 0.6) { b.noteIn = 1.6 + this.r() * 2.4; if (this.note) this.note(b.g.localToWorld(new THREE.Vector3(0, 0.16, 0.03)), 0.13); }
+    }
+    U.head.rotation.set(head, look, 0); U.body.scale.set(1 + puff * 0.6, 1 + puff, 1 + puff * 0.4); U.body.rotation.x = -puff * 0.6;
+    U.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * flap * 1.2; });
+    U.tail.rotation.x = -0.35 + Math.sin(time * 3 + b.ph) * 0.08 - puff * 0.8;
+  }
+  frog(F, dt, stroke, time) {
+    const f = F.f, P = f.P; F.t -= dt;
+    if (F.leave !== undefined && (F.leave -= dt) <= 0) { F.leave = undefined; if (F.st === 'wait') F.st = 'away'; else if (F.st !== 'away') { F.st = 'back'; F.k = F.route.length - 2; F.hop = null; } }
+    if (F.st === 'away') { f.root.visible = false; return; }
+    if (F.st === 'wait') { f.root.visible = false; if (F.t <= 0) { F.st = 'come'; F.k = 1; F.hop = null; const s = F.route[0]; f.root.position.set(s[0], 0, s[1]); F.heading = Math.atan2(F.route[1][0] - s[0], F.route[1][1] - s[1]); } return; }
+    f.root.visible = true; P.pouch = 0;
+    if (F.st === 'come' || F.st === 'back') {                              // (hop by hop along its way: about 35 cm a hop)
+      if (!F.hop) {
+        const T = F.route[F.k], dx = T[0] - f.root.position.x, dz = T[1] - f.root.position.z, d = Math.hypot(dx, dz);
+        if (d < 0.02) {
+          F.k += F.st === 'come' ? 1 : -1;
+          if (F.st === 'come' && F.k >= F.route.length) { F.st = 'sit'; F.out = Math.atan2(F.route[F.route.length - 1][0], F.route[F.route.length - 1][1]); }
+          if (F.st === 'back' && F.k < 0) { F.st = 'away'; f.root.visible = false; return; }
+        } else { const n = Math.max(1, Math.round(d / 0.36)), q = Math.min(1, 1 / n); F.hop = { from: f.root.position.clone(), to: new THREE.Vector3(f.root.position.x + dx * q, 0, f.root.position.z + dz * q), t: 0, dur: 0.38, want: Math.atan2(dx, dz) }; }
+      }
+      if (F.hop) {
+        const H = F.hop, dh = Math.atan2(Math.sin(H.want - F.heading), Math.cos(H.want - F.heading));
+        if (Math.abs(dh) > 0.05 && H.t === 0) { F.heading += Math.sign(dh) * Math.min(Math.abs(dh), dt * 4); }
+        else {
+          H.t += dt; const pre = 0.1, k = Math.min(1, Math.max(0, (H.t - pre) / (H.dur - pre))), e = k * k * (3 - 2 * k);
+          f.root.position.lerpVectors(H.from, H.to, e); f.root.position.y = Math.sin(k * Math.PI) * 0.06;
+          P.ext = H.t < pre ? 0 : k < 0.12 ? k / 0.12 : k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3); P.pitch = -0.28 * Math.sin(k * Math.PI);
+          if (H.t >= H.dur) { F.hop = null; P.ext = 0; P.pitch = 0; f.root.position.y = 0; }
+        }
+      }
+    } else if (F.st === 'sit') {                                           // (sat facing out, croaking in turn at each stroke of the bow)
+      const dh = Math.atan2(Math.sin(F.out - F.heading), Math.cos(F.out - F.heading)); F.heading += Math.sign(dh) * Math.min(Math.abs(dh), dt * 3);
+      if (stroke >= 0 && stroke !== F.beat) { F.beat = stroke; if (stroke % 2 === F.i % 2) F.croak = 0; }
+      if (F.croak !== undefined) { F.croak += dt; P.pouch = F.croak < 0.7 ? Math.sin(F.croak / 0.7 * Math.PI) : 0; P.nod = 0.1 * P.pouch; if (F.croak > 0.7) F.croak = undefined; }
+    }
+    f.root.rotation.y = F.heading;
+    f.pose(dt);
+  }
+  // for the tests: who's where
+  state() { return { birds: this.birds.map(b => b.st), frogs: this.frogs.map(F => F.st), croaks: this.frogs.map(F => F.f.P.pouch) }; }
+}
+
 // ------------------------------------------------------------------ sprites: a glint of sun, music notes, water drops
 class Floaters {
   constructor(scene, maps, max, grade) { this.scene = scene; this.maps = [].concat(maps); this.pool = []; this.max = max; this.grade = grade; }
@@ -816,7 +921,7 @@ export class DecorLife {
       if (d.model === 'hot_air_balloon') this.balloon = new BalloonLife(frame(d), r);
       if (d.model === 'topiary_garden') { const f = frame(d); this.topiary = { flies: new Butterflies(f, o.grade, r, 3, TOPIARY.land), birds: new HedgeBirds(f, o.grade, r) }; }
       if (d.model === 'statue') this.statue = d;
-      if (d.model === 'bandstand') this.band = d;
+      if (d.model === 'bandstand') { this.band = d; if (o.choir) this.choir = new BandChoir(frame(d), o.grade, r, (p, size) => this.notes.spawn(p, size, 1.8, this._d.set((this.r() - 0.5) * 0.1, 0.5, (this.r() - 0.5) * 0.1), { map: Math.floor(this.r() * 4), spin: this.r() * 6 })); }
     }
     this.glintIn = 1.5; this.noteIn = 0; this.tune = 0; this._v = new THREE.Vector3(); this._d = new THREE.Vector3(); this._r = new THREE.Matrix3();
   }
@@ -884,6 +989,11 @@ export class DecorLife {
       // (5 Dec 2026, Audrey: "This is weird playing music on its own with nothing around it": in the game, only while the
       // farmer plays his fiddle there; the old test village, of an evening as before)
       const on = this.o.fiddling ? this.o.fiddling() : this.evening(h);
+      if (this.choir) {
+        const C = this.o.choir();
+        if (C.frogs !== this.choirWays && this.choir.frogs.every(F => F.st === 'away')) { this.choirWays = C.frogs; this.choir.makeFrogs(C.frogs); }      // (new ways: once they're home)
+        this.choir.update(dt, on && h >= 17 && h < 21.6, C.u, t);
+      }
       if ((on || this.tune > 0) && (this.noteIn -= dt) <= 0) {
         this.noteIn = this.tune > 0 ? 0.22 + this.r() * 0.2 : 0.8 + this.r() * 1.2;
         // (from under the eaves at the front, just outside the roof's edge, so they float up over it into the sky and never
