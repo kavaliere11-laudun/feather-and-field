@@ -1,6 +1,7 @@
 // The bandstand (5 Dec 2026, Audrey: "This is weird playing music on its own with nothing around it", her pick "Arthur plays,
 // hens listen"): ./withserver.sh node bandtest.mjs [OUT]   (LANG=fr for French)
-// Two places for it: its steps facing the stream with only a strip of bank in front, and on open ground. In each: "A tune,
+// Never with its steps by the water (Audrey: "the stairs are literally in the water"): such a spot refused, saying why, and
+// one in an older save moved to a good spot. Two places for it: where the game offers, and elsewhere. In each: "A tune,
 // please" on its card; he walks there on dry ground and up to its bottom step, plays about half a minute (the notes only
 // while he plays), the hens near by come to their fence, Biscuit comes and sits by the steps, then a bow, down, Biscuit
 // over for his pat, and off he goes. Late at night, a word saying when instead. Of an evening he goes on his own.
@@ -36,7 +37,7 @@ await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = {
 await reload();
 await p.evaluate(() => { const f = window.__farm; f.place('orp'); f.move.place(); }); await run(1); await close();
 
-// the bandstand, put down where the game offers near the first coop (its steps face the stream there), and Biscuit
+// the bandstand, put down where the game offers near the first coop, and Biscuit
 const putBand = (x, z) => p.evaluate(([x, z]) => { const f = window.__farm, sp = f.deco.free('bandstand', x, z); if (!f.game().decorOwned('bandstand')) f.deco.buy('bandstand'); f.deco.start('bandstand'); if (sp) f.deco.to(sp.x, sp.z); return sp; }, [x, z]);
 const c0 = await p.evaluate(() => { const c = window.__farm.gamePlots()[0].gc; return [c.x, c.z]; });
 await putBand(c0[0] + 4, c0[1] + 4); await run(0.3); await p.evaluate(() => window.__farm.deco.place()); await run(1); await close();
@@ -86,7 +87,22 @@ const tune = async (name) => {
   ok(`${name}: a pat for Biscuit at the foot of its steps after, then off he goes`, after.some(q => q.pose === 'pet') && after.length && after[after.length - 1].task !== 'band', { pat: after.some(q => q.pose === 'pet'), last: after.length ? after[after.length - 1].task : null });
 };
 
-await tune('by the stream');
+await tune('where the game offers');
+
+// by the water: a spot with the stream or the pond just in front of its steps is refused, saying why (searched for round the
+// first coop: one whose own ground is fine but whose steps would face the water)
+const wet = await p.evaluate(([cx, cz]) => { const f = window.__farm; for (let dz = -12; dz <= 12; dz += 0.5) for (let dx = -12; dx <= 12; dx += 0.5) { const sp = f.deco.spot('bandstand', cx + dx, cz + dz, 45); if (sp.why === 'dec_bad_steps') return [cx + dx, cz + dz]; } return null; }, c0);
+let wetSay = null;
+if (wet) { wetSay = await p.evaluate(([x, z]) => { const f = window.__farm; f.deco.start('bandstand'); f.deco.to(x, z); const st = f.deco.state(); return st.text; }, wet); await p.evaluate(() => window.__farm.deco.cancel()); await run(0.5); await close(); }
+ok('its steps by the water: the spot is refused, saying why', !!wet && (fr ? /Il faut un terrain dégagé devant ses marches, loin de l’eau/ : /Its steps need open ground in front, away from the water/).test(wetSay || ''), { wet, wetSay });
+await shoot('water');
+// an older save with it there: moved to a good spot when the farm opens
+if (wet) {
+  await p.evaluate(([x, z]) => { const g = window.__farm.game(), o = g.data.decor.find(q => q.id === 'bandstand'); o.x = x; o.z = z; g.save(); }, wet);
+  await reload();
+  const moved = await p.evaluate(() => { const f = window.__farm, o = f.game().data.decor.find(q => q.id === 'bandstand'); return { at: [o.x, o.z], ok: f.deco.spot('bandstand', o.x, o.z, 45).ok }; });
+  ok('an older save with it by the water: moved to a good spot as the farm opens', moved.ok && Math.hypot(moved.at[0] - wet[0], moved.at[1] - wet[1]) > 0.1, { moved, wet });
+}
 
 // on open ground, away from the water (moved: the first spot the game offers whose steps have open ground in front)
 let open = false;

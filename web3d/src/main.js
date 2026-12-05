@@ -9600,7 +9600,17 @@ function decorSpot(id, x, z, deg = 45) {
   for (const t of V.trees) if (hits(t, 0.75 * (t.r || 1.3))) clear.push(t);
   for (const b of V.bushes) if (hits(b, 0.46 * (b.s || 1) + 0.05)) clear.push(b);
   for (const k of V.rocks) if (hits(k, 0.2 * (k.s || 1) + 0.05)) clear.push(k);
-  const why = lane ? 'dec_bad_lane' : land ? 'dec_bad_land' : room ? 'dec_bad_room' : null;
+  // the bandstand: open, dry ground in front of its steps, well away from the water (5 Dec 2026, Audrey: "do not allow the
+  // decoration to be placed that close to the water this is non sense the stairs are literally in the water"): the farmer
+  // walks up them, Biscuit sits by them
+  let steps = false;
+  if (id === 'bandstand') for (let lz = f[3] + 0.1; lz <= f[3] + 1.31 && !steps; lz += 0.3) for (const lx of [-0.8, 0, 0.8]) {
+    const wx = x + lx * c + lz * s, wz = z - lx * s + lz * c;
+    if (nearLines(V.streams, wx, wz, V.streamHalf + 0.4) || inPondAt(wx, wz, 0.4)) { steps = true; break; }
+    if (B.some(b => !((b.p && b.p === self) || b.fixed === id) && (b.r ? Math.hypot(wx - b.c[0], wz - b.c[1]) < b.r : (v.set(wx, 0, wz).applyMatrix4(b.inv), v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1)))) { steps = true; break; }
+    if (game.data.coops.some(o => { const [ox, oz] = inSpot(o, wx, wz); return rectGap(footOf(o), ox, oz) < 0.2 || rectGap(apronOf(o), ox, oz) < 0.2; })) { steps = true; break; }
+  }
+  const why = lane ? 'dec_bad_lane' : land ? 'dec_bad_land' : room ? 'dec_bad_room' : steps ? 'dec_bad_steps' : null;
   return { ok: !why, why, clear };
 }
 // the nearest good spot to (cx, cz), best with nothing to clear, and (way: when it's offered to be put down) the way to

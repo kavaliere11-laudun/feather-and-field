@@ -779,10 +779,10 @@ class BandChoir {
     }
     this.on = on;
     const bow = u === null || u === undefined ? null : u * 3.0 + 0.7 * Math.sin(u * 1.15), stroke = bow === null ? -1 : Math.floor(bow / Math.PI);
-    for (const b of this.birds) this.bird(b, dt, u, time);
+    for (const b of this.birds) this.bird(b, dt, on ? u : null, time, on);
     for (const F of this.frogs) this.frog(F, dt, stroke, time);
   }
-  bird(b, dt, u, time) {
+  bird(b, dt, u, time, on) {
     const U = b.g.userData; b.t -= dt;
     if (b.leave !== undefined && (b.leave -= dt) <= 0) {
       b.leave = undefined;
@@ -803,7 +803,7 @@ class BandChoir {
       b.g.position.copy(b.on);
       const w = u === null || u === undefined ? time : u, sway = Math.sin(w * 1.5 + b.ph);
       b.g.rotation.y = b.a + sway * 0.25;
-      const sing = smooth(0.1, 0.7, Math.sin(w * 3.0 + b.ph * 2));     // (a phrase: the head back, the breast puffed)
+      const sing = on ? smooth(0.1, 0.7, Math.sin(w * 3.0 + b.ph * 2)) : 0;     // (a phrase: the head back, the breast puffed; quiet once the tune's over)
       head = -0.55 * sing; puff = 0.12 * sing; look = Math.sin(w * 0.9 + b.ph) * 0.3 * (1 - sing);
       if ((b.noteIn -= dt) <= 0 && sing > 0.6) { b.noteIn = 1.6 + this.r() * 2.4; if (this.note) this.note(b.g.localToWorld(new THREE.Vector3(0, 0.16, 0.03)), 0.13); }
     }
