@@ -97,7 +97,8 @@ for (let i = 0; i < 10 && !(await S()).v.visible; i++) await run(0.5);
 s = await S();
 ok('a reload while she waits: back beside the stall', !!m2 && s.moment && s.moment.k === 'visit' && s.v.phase === 'wait' && s.v.at && Math.hypot(s.v.at[0] - s.v.spot[0], s.v.at[1] - s.v.spot[1]) < 0.05 && T.pill.test(s.pill || ''), s);
 // not today
-await tapHer(); await p.evaluate(() => window.__farm.pause(false)); await p.tap('.gsheet [data-visit="no"]'); await p.waitForTimeout(300); await p.evaluate(() => window.__farm.pause(true)); await run(0.3);
+for (let k = 0; k < 3; k++) { await tapHer(); if (await p.$('.gsheet:not([hidden]) [data-visit="no"]')) break; await run(0.5); }      // (just after a reload GitHub's slower machines can miss the first tap, 5 Dec)
+await p.evaluate(() => window.__farm.pause(false)); await p.tap('.gsheet [data-visit="no"]'); await p.waitForTimeout(300); await p.evaluate(() => window.__farm.pause(true)); await run(0.3);
 s = await S(); let h2 = await hintT();
 ok('not today: "another day", "Never mind, dear", off she goes', !s.moment && !s.card && T.byeNo.test(h2) && T.sayBye.test(s.v.words || '') && s.v.phase === 'bye', { s, h2 });
 for (let i = 0; i < 60 && (await S()).v.phase; i++) await run(1);

@@ -10781,6 +10781,15 @@ function worryStep(b, dt) {
       const j = (b.r() - 0.5) * 1.4, q = [cl(to.x + Math.cos(a) * j, Y.min[0], Y.max[0]), cl(to.z - Math.sin(a) * j, Y.min[2], Y.max[2])];
       if (b.free(q[0], q[1]) && Math.hypot(q[0] - p.x, q[1] - p.z) > 0.25 && !grown.some(x => Math.hypot(x.root.position.x - q[0], x.root.position.z - q[1]) < 0.5)) { W.to = q; W.way = b.plan([q]); if (!W.way.length) W.way = [q]; break; }
     }
+    // (her chick lost behind her coop: the fence nearest it is the coop's own back, nowhere to stand. Then the free place along
+    // her fence nearest it, any side: till 5 Dec she stood in the middle of her yard for good, calling once, the suite's lost
+    // chick test on GitHub)
+    if (!W.to) {
+      const ok = q => b.free(q[0], q[1]) && Math.hypot(q[0] - p.x, q[1] - p.z) > 0.25 && !grown.some(x => Math.hypot(x.root.position.x - q[0], x.root.position.z - q[1]) < 0.5), E = [];
+      for (let s = 0; s <= 1.0001; s += 0.1) { const x = Y.min[0] + m + (Y.max[0] - Y.min[0] - 2 * m) * s, z = Y.min[2] + m + (Y.max[2] - Y.min[2] - 2 * m) * s; E.push([x, Y.min[2] + m], [x, Y.max[2] - m], [Y.min[0] + m, z], [Y.max[0] - m, z]); }
+      E.sort((u, v) => Math.hypot(u[0] - to.x, u[1] - to.z) - Math.hypot(v[0] - to.x, v[1] - to.z));
+      const q = E.find(ok); if (q) { W.to = q; W.way = b.plan([q]); if (!W.way.length) W.way = [q]; }
+    }
     if (!W.to) W.t = 0.8 + b.r();
   }
   return o;

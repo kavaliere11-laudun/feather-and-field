@@ -87,7 +87,7 @@ const showMe = g.show;
 if (g.show) { await click('.gguide-show'); await run(1.5); }
 g = await G();
 for (let k = 0; k < 20 && showMe && !g.arrow; k++) { await p.waitForTimeout(500); await run(0.1); g = await G(); }
-ok('the wheat\'s sign off screen: "Show me" brings it into view, the arrow over it', showMe && !!g.arrow && !g.show, g);
+ok('the wheat\'s sign off screen: "Show me" brings it into view, the arrow over it', showMe && !!g.arrow && !g.show, showMe && g.arrow ? g : { g, showMe, why: await p.evaluate(() => { const f = window.__farm; return { open: f.gameUI().isOpen, sheet: (document.querySelector('.gsheet:not([hidden]) h2, .gsheet:not([hidden]) .gtitle') || {}).textContent || null, hint: (document.getElementById('hint') || {}).textContent || '', moment: f.game().data.moment || null, pills: [...document.querySelectorAll('.gpill, .gtag')].map(e => e.textContent).slice(0, 4) }; }) });      // (on GitHub only, 5 Dec: what's up instead)
 await shot('5_sow');
 await click('.gbub.gwheat'); await run(0.3);
 g = await G();
