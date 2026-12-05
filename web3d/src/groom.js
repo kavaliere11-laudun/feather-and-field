@@ -112,17 +112,23 @@ export function openGroom(o) {
   const move = e => {
     if (S.done || !down) return; const P = at(e);
     tool.style.left = P.u * 100 + '%'; tool.style.top = P.v * 100 + '%'; tell('tool', { u: P.u, v: P.v });
-    const L = S.last; S.last = P; if (!L) return;
-    const dx = P.x - L.x, dy = P.y - L.y, d = Math.hypot(dx, dy); if (d < 1) return;
+    // (5 Dec 2026, Audrey: "Review the brushing it's a bit buggy", stuck at 99%: a finger's little wobbles each judged on their
+    // own lost a brush stroke's way; the moves now taken a few pixels at a time)
+    const L = S.last; if (!L) { S.last = P; return; }
+    const dx = P.x - L.x, dy = P.y - L.y, d = Math.hypot(dx, dy); if (d < 4) return;
+    S.last = P;
     const k = STEPS[S.step]; let near = null, nd = 9;
     for (const sp of S.spots) { if (sp.p >= 1) continue; const q = Math.hypot(sp.u - P.u, sp.v - P.v); if (q < nd) { nd = q; near = sp; } }
-    if (near && nd < R * 1.5) {
+    if (near && nd < R * (k === 'brush' ? 1.8 : 1.5)) {
       if (S.t < 0) S.t = 0;
       let add = d;
-      if (k === 'brush') { if (dx > Math.abs(dy) * 0.6) add = dx; else { add = 0; if (dx < -6) { if (live) tell('against'); else { pic.classList.remove('groom-ruffle'); void pic.offsetWidth; pic.classList.add('groom-ruffle'); } } } }      // (with the feathers: her head is on the left)
+      const wx = H && H.u > 0.55 ? -dx : dx;      // (from her head to her tail, whichever side her head is: 5 Dec)
+      if (k === 'brush') { if (wx > Math.abs(dy) * 0.6) add = wx; else { add = 0; if (wx < -6) { if (live) tell('against'); else { pic.classList.remove('groom-ruffle'); void pic.offsetWidth; pic.classList.add('groom-ruffle'); } } } }      // (with the feathers: her head is on the left)
       if (add > 0) {
-        near.p = Math.min(1, near.p + add / (P.w * (k === 'brush' ? 0.42 : 0.55)));
-        near.e.style.opacity = String(1 - near.p * 0.95); near.e.style.transform = 'translate(-50%, -50%) rotate(var(--r)) scale(' + (1 - near.p * 0.35) + ')';
+        // (brushing counts one way only, so a place needs less of it than a rub; a place nine tenths done is done, and till then it
+        // stays plain to see: at 99% one had faded to nearly nothing, nothing left to see to brush)
+        near.p = Math.min(1, near.p + add / (P.w * (k === 'brush' ? 0.22 : 0.55))); if (near.p >= 0.9) near.p = 1;
+        near.e.style.opacity = String(1 - near.p * 0.55); near.e.style.transform = 'translate(-50%, -50%) rotate(var(--r)) scale(' + (1 - near.p * 0.3) + ')';
         S.fxT = (S.fxT || 0) + add; if (k !== 'brush') tell('rub');
         if (S.fxT > 18) { S.fxT = 0; if (k === 'wash') dot('groom-bub', P.x + (Math.random() - 0.5) * 26, P.y + (Math.random() - 0.5) * 26, 12 + Math.random() * 20, 1400); else if (k === 'brush') dot('groom-stroke', P.x, P.y, 0, 500); }
         if (near.p >= 1) { tell('spot'); near.e.classList.add('gone'); const gl = dot('groom-glint', near.u * P.w, near.v * P.w, 0, k === 'shine' ? 0 : 900); gl.textContent = k === 'shine' ? '✨' : '✓'; if (k !== 'shine') gl.classList.add('ok'); }
