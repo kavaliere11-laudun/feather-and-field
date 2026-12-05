@@ -27,6 +27,23 @@ LOOKS = {
     'p': dict(skin='#f4cbab', blush='#ee8274', hair='#f2eee8', iris='#5f8fc0', shirt=('#8faa7f', '#8faa7f', '#8faa7f'), denim='#e3bca0',
               boots='#8c3247', band='#e57f98', hat='#c48f52', beard=False, lashes=True, villager=True, brow='#c9bfb4', glasses=True,
               dress='#9b80c6', cardi='#8faa7f', rib='#7b9669', apron='#fdf9f2', trim='#e57f98', pearl='#f7f1e6', basket='#c48f52', cloth='#e46b6b'),
+    # the village band (Sundays at the bandstand, 5 Dec 2026, Audrey's pick "A village band on Sundays"): three villagers the
+    # farm knows from its orders, on the farmers' own body and face rig, in the band's uniform: a navy jacket with a red
+    # stand-up collar and red cuffs, gold buttons down the front, gold braid across the chest, gold epaulettes and a white
+    # belt; navy trousers with a red stripe down each side; black boots; a peaked cap (navy, a red band, a gold badge, a black
+    # peak). Their instruments are drawn in the browser (farmer.js). ('shirt' is the jacket, 'denim' the trousers, 'boots'
+    # the boots, 'band' the cap's band, 'hat' its crown: the names the browser's colours go by)
+    # Old Tom the miller, the tuba: an old man, big and round, rosy, white hair, a bushy white beard and eyebrows
+    't': dict(skin='#f2c3a0', blush='#ee8a7a', hair='#efebe4', iris='#5a7fa8', shirt=('#2b3d78', '#2b3d78', '#2b3d78'), denim='#24305c',
+              boots='#1f1d22', band='#c33b32', hat='#27366b', beard=False, lashes=False, bandsman=True, hairstyle='j', round=True,
+              brow='#f4f1ea', brow_w=0.0105, tombeard=True),
+    # Lily from the tea room, the cornet: young, auburn hair in a long plait, freckles
+    'l': dict(skin='#f6d2b8', blush='#f0907e', hair='#b5542a', iris='#5b7a3c', shirt=('#2b3d78', '#2b3d78', '#2b3d78'), denim='#24305c',
+              boots='#1f1d22', band='#c33b32', hat='#27366b', beard=False, lashes=True, bandsman=True, hairstyle='f', freckles=True),
+    # Marco from the café, the drum: olive skin, black curly hair, a big black moustache
+    'k': dict(skin='#c98d62', blush='#d8735f', hair='#1f1512', iris='#4a2c18', shirt=('#2b3d78', '#2b3d78', '#2b3d78'), denim='#24305c',
+              boots='#1f1d22', band='#c33b32', hat='#27366b', beard=False, lashes=False, bandsman=True, hairstyle='m', brow_w=0.0085,
+              stache='#1f1512'),
 }
 _F = {}
 HAT_TILT = -10
@@ -73,6 +90,7 @@ def mats(look):
     P = LOOKS[look]; O = OF()
     if P.get('judge'): return judge_mats(look, key)
     if P.get('villager'): return villager_mats(look, key)
+    if P.get('bandsman'): return band_mats(look, key)
     if O.get('shirt'):shirt, shirt_arm = plaid('fm_shirt_' + key, O['shirt'], f=O.get('check', 135.0)), plaid('fm_shirtarm_' + key, O['shirt'], f=O.get('check', 135.0), axes=('X', 'Z'))
     elif O.get('knit'): shirt = shirt_arm = mat('fm_knit_' + key, O['knit'], rough=0.95, sheen=0.5, bump=0.6, bump_scale=420)
     elif O.get('plain'): shirt = shirt_arm = mat('fm_plain_' + key, O['plain'], rough=0.85, sheen=0.25, bump=0.2, bump_scale=300)
@@ -233,6 +251,153 @@ def judge_hat(hd, hr, Mt):
     cyl('band', 0.1415, 0.03, (0, 0, z0 + 0.03), (0, 0, 0), Mt['band'], verts=40, r2=0.139, bevel=0.004, parent=h)
     sphere('feather', 1.0, (-0.04, 0.14, z0 + 0.07), (0.09, 0.008, 0.019), (math.radians(8), math.radians(-28), math.radians(-12)), m=Mt['feather'], parent=h, seg=16, rings=8)
     sphere('quill', 1.0, (-0.11, 0.132, z0 + 0.105), (0.035, 0.007, 0.012), (math.radians(8), math.radians(-28), math.radians(-12)), m=Mt['quill'], parent=h, seg=12, rings=6)
+
+
+# ------------------------------------------------------------------ the village band: the band's uniform on the farmers' rig
+def band_mats(look, key):
+    """The band's uniform (never the farmers' bought outfits): plain colours, nothing drawn per pixel in the browser."""
+    P = LOOKS[look]
+    d = dict(
+        skin=mat('fm_skin_' + look, P['skin'], rough=0.55, spec=0.3, sss=0.25),
+        nose=mat('fm_nose_' + look, P['skin'], rough=0.5, spec=0.35, sss=0.3, ramp=[(0, P['skin']), (1, P['blush'])]),
+        hair=mat('fm_hair_' + look, P['hair'], rough=0.6, spec=0.3, sheen=0.35, bump=0.25, bump_scale=110),
+        brow=mat('fm_brow_' + look, P.get('brow', P['hair']), rough=0.6),
+        shirt=mat('fm_jacket_' + look, P['shirt'][0], rough=0.8, sheen=0.3, bump=0.2, bump_scale=300),
+        denim=mat('fm_trousers_' + look, P['denim'], rough=0.8, sheen=0.2, bump=0.2, bump_scale=300),
+        boots=mat('fm_boots_' + look, P['boots'], rough=0.25, spec=0.6, coat=0.5),
+        sole=mat('fm_sole', '#4a3a2c', rough=0.8),
+        band=mat('fm_band_' + key, P['band'], rough=0.6),
+        hat=mat('fm_cap_' + look, P['hat'], rough=0.75, sheen=0.3),
+        red=mat('fm_bred', '#c33b32', rough=0.6, sheen=0.3),
+        gold=mat('fm_bgold', '#e2b448', rough=0.3, metal=0.8, spec=0.6),
+        belt=mat('fm_bbelt', '#f6f2e8', rough=0.5, sheen=0.2),
+        peak=mat('fm_bpeak', '#141318', rough=0.2, spec=0.7, coat=0.6),
+        white=mat('fm_white', '#fbf8f2', rough=0.25, spec=0.6, coat=0.2),
+        iris=mat('fm_iris_' + look, P['iris'], rough=0.2, spec=0.6),
+        pupil=mat('fm_pupil', '#0a0706', rough=0.2, spec=0.6),
+        shine=mat('fm_shine', '#ffffff', rough=0.2, emission=('#ffffff', 3.0)),
+        lid=mat('fm_lid_' + look, P['skin'], rough=0.55, spec=0.3, sss=0.2),
+        line=mat('fm_line', '#3b1d14', rough=0.6),
+        mouth=mat('fm_mouth', '#5c1d1f', rough=0.6),
+        teeth=mat('fm_teeth', '#fbf6ec', rough=0.3, spec=0.5),
+        tongue=mat('fm_tongue', '#e06d78', rough=0.45, sss=0.2),
+        stache=mat('fm_stache_' + look, P.get('stache', P['hair']), rough=0.7, sheen=0.4, bump=0.3, bump_scale=160),
+        freckle=mat('fm_freckle_' + look, '#c98a63', rough=0.6),
+    )
+    d['shirt_arm'] = d['shirt']
+    _F[key] = d; return d
+
+
+def band_torso(chest, Mt, P):
+    """The band's jacket on the farmers' own torso (Old Tom's a good deal rounder in front): a red stand-up collar, five
+    gold buttons down the front, three lines of gold braid across the chest, gold epaulettes on the shoulders, a white belt
+    with a gold buckle at the waist."""
+    E = [('ELLIPSOID', (0.012, 0, -0.13), 0.165 * K, (0.92, 1.05, 0.85), 2.0),
+         ('ELLIPSOID', (0.0, 0, 0.07), 0.15 * K, (0.85, 1.12, 0.95), 2.0),
+         ('BALL', (-0.005, 0.15, 0.15), 0.07 * K, None, 2.0), ('BALL', (-0.005, -0.15, 0.15), 0.07 * K, None, 2.0),
+         ('ELLIPSOID', (0.0, 0, 0.25), 0.058 * K, (1, 1, 1.2), 2.0)]
+    if P.get('round'): E += [('ELLIPSOID', (0.07, 0, -0.08), 0.11 * K, (1.05, 1.35, 1.0), 2.0), ('ELLIPSOID', (0.06, 0, 0.06), 0.09 * K, (0.9, 1.4, 0.75), 2.0)]
+    torso = metaball_mesh('torso', E, res=0.008, m=Mt['shirt'], parent=chest)
+    surfT = HC.surface_finder(torso)
+    def on_front(y, z, off=0.005):                                   # (straight in from the front)
+        p, n = surfT(Vector((1.0, 0, 0)), origin=(0, y, z)); return p + Vector((1.0, 0, 0)) * off
+    def rad(z, a):
+        p, _ = surfT(Vector((math.cos(a), math.sin(a), 0)), origin=(0, 0, z)); return math.hypot(p.x, p.y)
+    # the stand-up collar round the neck, a gold line along its top
+    NECK = 0.262
+    lathe('bcollar', [(NECK - 0.03, lambda a: rad(NECK - 0.03, snap(a)) + 0.006, lambda a: rad(NECK - 0.03, snap(a)) + 0.006),
+                      (NECK + 0.022, lambda a: rad(NECK - 0.03, snap(a)) - 0.004, lambda a: rad(NECK - 0.03, snap(a)) - 0.004)], Mt['red'], chest, thick=0.006)
+    zc = NECK + 0.02
+    pts = [Vector((math.cos(a) * (rad(NECK - 0.03, snap(a)) - 0.002), math.sin(a) * (rad(NECK - 0.03, snap(a)) - 0.002), zc)) for a in [i / 48 * math.tau for i in range(49)]]
+    curve_line_world('bcollartop', pts, 0.0035, Mt['gold'], chest)
+    # five gold buttons down the front, gold braid across the chest
+    for z in (0.18, 0.115, 0.05, -0.015, -0.08):
+        sphere('bbutton', 0.012, tuple(on_front(0.0, z, 0.004)), (0.55, 1, 1), m=Mt['gold'], parent=chest, seg=14, rings=8)
+    for z in (0.15, 0.085, 0.02):
+        pts = [on_front(y, z, 0.004) for y in [-0.075 + 0.15 * i / 10 for i in range(11)]]
+        o = curve_line_world('bbraid', pts, 0.0038, Mt['gold'], chest); o.data.bevel_resolution = 1
+        for sd in (1, -1): sphere('bknot', 0.008, tuple(on_front(sd * 0.078, z, 0.004)), (0.6, 1, 1), m=Mt['gold'], parent=chest, seg=12, rings=8)
+    # the epaulettes: a gold pad on each shoulder, its fringe of little cords
+    for sd in (1, -1):
+        sp, sn = surfT(Vector((0.0, sd * 0.45, 1.0)).normalized(), origin=(-0.005, sd * 0.15, 0.15))          # (on top of the shoulder)
+        c = sp + sn * 0.006
+        o = sphere('epaul', 1.0, (0, 0, 0), m=Mt['gold'], parent=chest, seg=18, rings=10)
+        o.matrix_basis = HC.basis(c, Vector((0, sd, 0)), sn) @ Matrix.Diagonal((0.06, 0.016, 0.05, 1))          # (flat on it: thin along its normal)
+        for i in range(9):                                           # (its fringe along the outer edge, hanging)
+            a = -0.5 * math.pi + math.pi * i / 8
+            q = c + Vector((math.sin(a) * 0.046, sd * 0.05 * math.cos(a) ** 0.5, 0)) + Vector((0, sd * 0.012, -0.016))
+            cyl('efringe', 0.0045, 0.026, tuple(q), (0, 0, 0), Mt['gold'], verts=6, bevel=0.0, parent=chest)
+    # the white belt at the waist, its gold buckle
+    zw = -0.12
+    lathe('bbelt', [(zw - 0.016, lambda a: rad(zw, snap(a)) + 0.006, lambda a: rad(zw, snap(a)) + 0.006), (zw + 0.016, lambda a: rad(zw, snap(a)) + 0.005, lambda a: rad(zw, snap(a)) + 0.005)], Mt['belt'], chest, thick=0.006)
+    bk = on_front(0.0, zw, 0.012)
+    box('bbuckle', (0.008, 0.04, 0.03), tuple(bk), (0, 0, 0), Mt['gold'], bevel=0.004, parent=chest)
+    # below the belt, the jacket's short skirt over the hips, open a little at the front, a gold line round its hem
+    z1 = zw - 0.15; R0 = {snap(a): rad(zw - 0.016, a) for a in [i / 48 * math.tau for i in range(48)]}
+    def rr(t, a): base = rad(zw - 0.016 - 0.15 * t, a) + 0.008; return max(base, R0[snap(a)] + 0.006 + 0.028 * t)
+    rings = [((lambda t: (lambda a: zw - 0.016 - 0.15 * t))(t), (lambda t: (lambda a: rr(t, a)))(t), (lambda t: (lambda a: rr(t, a)))(t)) for t in [i / 6 for i in range(7)]]
+    lathe('bskirt', rings, Mt['shirt'], chest, math.radians(14), math.radians(346), thick=0.007)
+    pts = [Vector((math.cos(a) * (rr(1, a) + 0.003), math.sin(a) * (rr(1, a) + 0.003), z1)) for a in [math.radians(14 + 332 * i / 40) for i in range(41)]]
+    curve_line_world('bskirthem', pts, 0.004, Mt['gold'], chest)
+    return torso
+
+
+def band_cap(hd, hr, Mt):
+    """The band's peaked cap: a flat round top a little wider than its band, a red band with a gold badge in front, a
+    shiny black peak over the eyes, a gold cord across the front above it."""
+    h = empty('hat', (-0.012, 0, hr * 0.64), (0, math.radians(HAT_TILT * 0.6), 0), hd); h.scale = (hr / 0.165,) * 3
+    z0 = -0.03
+    cyl('capside', 0.138, 0.07, (0, 0, z0 + 0.045), (0, 0, 0), Mt['hat'], verts=40, r2=0.15, bevel=0.012, parent=h)
+    o = sphere('captop', 1.0, (0.008, 0, z0 + 0.085), (0.165, 0.155, 0.024), m=Mt['hat'], parent=h, seg=36, rings=12)
+    cyl('capband', 0.141, 0.032, (0, 0, z0 + 0.018), (0, 0, 0), Mt['band'], verts=40, r2=0.141, bevel=0.004, parent=h)
+    sphere('capbadge', 1.0, (0.142, 0, z0 + 0.035), (0.008, 0.022, 0.026), m=Mt['gold'], parent=h, seg=14, rings=10)
+    sphere('capbadge2', 1.0, (0.146, 0, z0 + 0.035), (0.004, 0.011, 0.013), m=Mt['red'], parent=h, seg=10, rings=8)
+    me = bpy.data.meshes.new('cappeak'); bm = bmesh.new(); rows = []
+    for k in range(5):                                               # (a half moon out in front, dipping a little)
+        f = k / 4; rows.append([bm.verts.new((math.cos(a) * (0.13 + 0.075 * f * math.cos(a) ** 0.5), math.sin(a) * (0.13 + 0.02 * f), -0.035 * f)) for a in [(-0.5 + i / 20) * math.pi * 0.95 for i in range(21)]])
+    for k in range(4):
+        for i in range(20): bm.faces.new((rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]))
+    bm.to_mesh(me); bm.free()
+    pk = link(bpy.data.objects.new('cappeak', me)); setmat(pk, Mt['peak']); pk.parent = h; pk.location = (0, 0, z0 + 0.004)
+    sm = pk.modifiers.new('s', 'SOLIDIFY'); sm.thickness = 0.008; sm.offset = 0; subsurf(pk, 1)
+    for p in pk.data.polygons: p.use_smooth = True
+    pts = [Vector((math.cos(a) * 0.144, math.sin(a) * 0.144, z0 + 0.008 + 0.004 * math.cos(a))) for a in [(-0.32 + 0.64 * i / 12) * math.pi for i in range(13)]]
+    curve_line_world('capcord', pts, 0.004, Mt['gold'], h)
+    for sd in (1, -1): sphere('capbtn', 0.007, (math.cos(sd * 0.32 * math.pi) * 0.145, math.sin(sd * 0.32 * math.pi) * 0.145, z0 + 0.008), m=Mt['gold'], parent=h, seg=10, rings=6)
+
+
+def band_face(look, hd, hr, surf, Mt):
+    """Old Tom's bushy white beard (and a moustache in it); Marco's big black moustache, its ends turned up; Lily's
+    freckles across her nose and cheeks."""
+    P = LOOKS[look]
+    if P.get('tombeard'):
+        E = []
+        for i in range(17):
+            a = math.radians(-96 + i * 12)
+            for zz, rr in ((-0.5, 0.034), (-0.72, 0.04), (-0.9, 0.04), (-1.08, 0.034)):
+                d = Vector((math.cos(a) * (0.85 if zz > -0.95 else 0.55), math.sin(a), zz)).normalized()
+                if zz == -0.5 and abs(math.degrees(a)) < 46: continue      # (the mouth clear)
+                p, n = surf(d); E.append(('BALL', tuple(p + n * 0.008), rr * K, None, 2.0))
+        for sd in (1, -1):
+            p, n = surf((0.2, sd * 1.0, -0.25)); E.append(('ELLIPSOID', tuple(p), 0.028 * K, (0.7, 0.7, 1.4), 2.0))
+        metaball_mesh('beard', E, res=0.005, m=Mt['hair'], parent=hd)
+        E = []
+        for i in range(11):
+            k = -1 + 2 * i / 10; p, nrm = surf((0.96, k * 0.5, -0.31 - 0.16 * k * k))
+            E.append(('BALL', tuple(p + nrm * 0.006), (0.02 - 0.006 * abs(k) ** 1.5) * K, None, 2.0))
+        metaball_mesh('moustache', E, res=0.004, m=Mt['hair'], parent=hd)
+    if P.get('stache'):
+        E = []
+        for i in range(13):
+            k = -1 + 2 * i / 12; p, nrm = surf((0.96, k * 0.55, -0.3 - 0.1 * k * k + 0.12 * max(0, abs(k) - 0.7) * 3))
+            E.append(('BALL', tuple(p + nrm * 0.005), (0.019 - 0.007 * abs(k) ** 1.5) * K, None, 2.0))
+        metaball_mesh('moustache', E, res=0.004, m=Mt['stache'], parent=hd)
+    if P.get('freckles'):
+        random.seed(11)
+        for sd in (1, -1):
+            for i in range(7):
+                p, n = surf((0.85, sd * (0.18 + random.uniform(0, 0.42)), -0.12 - random.uniform(0, 0.16)))
+                sphere('freckle', 0.0032, tuple(p + n * 0.0005), m=Mt['freckle'], parent=hd, seg=6, rings=4)
 
 
 # ------------------------------------------------------------------ the villagers (Mrs Potts first): their own clothes on the farmers' rig
@@ -658,9 +823,10 @@ def build(look='m', pose='stand', expr='neutral', loc=(0, 0, 0), yaw=0.0, seed=3
     root = empty('farmer_' + look, loc, (0, 0, yaw))
     pel = empty('pelvis', (0, 0, 0.56 + Q.get('root_z', 0)), (0, 0, 0), root)
     chest = empty('chest', (0, 0, 0.14), D(Q.get('chest', (0, 0, 0))), pel)
-    J = P.get('judge', False); V = P.get('villager', False)
+    J = P.get('judge', False); V = P.get('villager', False); BD = P.get('bandsman', False)
     if J: judge_torso(chest, Mt)
     elif V: potts_torso(chest, Mt)
+    elif BD: band_torso(chest, Mt, P)
     # ---- torso: one soft shape, shirt above the waist, dungarees below and on the bib
     else: _farmer_torso(chest, Mt)
     # ---- head
@@ -742,14 +908,16 @@ def build(look='m', pose='stand', expr='neutral', loc=(0, 0, 0), yaw=0.0, seed=3
         for i in range(9):
             u = -1 + 2 * i / 8
             pts.append(tuple(frame @ Vector((u * 0.036, 0.0, 0.008 * (1 - u * u)))))
-        o = curve_line_world('brow', [Vector(p) for p in pts], 0.0088 if J else 0.0075 if look == 'm' else 0.0058, Mt.get('brow', Mt['hair']), hd)
+        o = curve_line_world('brow', [Vector(p) for p in pts], P.get('brow_w') or (0.0088 if J else 0.0075 if look == 'm' else 0.0058), Mt.get('brow', Mt['hair']), hd)
     mouth(X.get('mouth', 'smile'), hd, hr, surf, Mt)
     if J: judge_face(hd, hr, surf, Mt)
     if V: potts_face(hd, hr, surf, Mt)
+    if BD: band_face(look, hd, hr, surf, Mt)
     # ---- hair and hat
     if V: potts_hair(hd, hr, surf, Mt)
     else: hair(look, hd, hr, surf, Mt)
     if J: judge_hat(hd, hr, Mt)
+    elif BD: band_cap(hd, hr, Mt)
     elif not V: hat(look, hd, hr, Mt)
     # ---- arms
     for side, key in ((1, 'L'), (-1, 'R')):
@@ -757,9 +925,10 @@ def build(look='m', pose='stand', expr='neutral', loc=(0, 0, 0), yaw=0.0, seed=3
         limb('upperarm', 0.2, 0.058, 0.05, Mt['shirt_arm'], sh)
         ev = Q.get('el' + key, -6); ev = (0, ev, 0) if isinstance(ev, (int, float)) else ev
         el = empty('elbow' + key, (0, 0, -0.2), D(ev), sh)
-        if J or V:                                     # the judge: the tweed sleeve down to a cream shirt cuff at the wrist
-            limb('forearm', 0.15, 0.05, 0.045, Mt['shirt_arm'], el)          # (Mrs Potts: her cardigan's, to a ribbed cuff)
-            cyl('scuff', 0.047 if V else 0.043, 0.03, (0, 0, -0.158), (0, 0, 0), Mt['rib' if V else 'jshirt'], verts=24, r2=0.044 if V else 0.04, bevel=0.005, parent=el)
+        if J or V or BD:                               # the judge: the tweed sleeve down to a cream shirt cuff at the wrist
+            limb('forearm', 0.15, 0.05, 0.045, Mt['shirt_arm'], el)          # (Mrs Potts: her cardigan's, to a ribbed cuff; the band: a red cuff)
+            cyl('scuff', 0.047 if V or BD else 0.043, 0.03, (0, 0, -0.158), (0, 0, 0), Mt['rib' if V else 'red' if BD else 'jshirt'], verts=24, r2=0.044 if V or BD else 0.04, bevel=0.005, parent=el)
+            if BD: cyl('scuffg', 0.0475, 0.006, (0, 0, -0.144), (0, 0, 0), Mt['gold'], verts=24, bevel=0.002, parent=el)
             sphere('wristb', 0.034, (0, 0, -0.18), m=Mt['skin'], parent=el, seg=18, rings=12)
             wr = empty('wrist' + key, (0, 0, -0.18), D(Q.get('wr' + key, (0, 0, 0))), el)
             hs = Q.get('hand', ('relax', 'relax'))
@@ -784,7 +953,10 @@ def build(look='m', pose='stand', expr='neutral', loc=(0, 0, 0), yaw=0.0, seed=3
         ank = Q.get('ankle' + key)                     # given: the foot's own angle; otherwise it follows the leg (walking)
         ank = math.radians(ank) if ank is not None else -math.radians(Q.get('knee' + key, 0)) - math.radians(Q.get('hip' + key, (0, 0, 0))[1]) * 0.6
         an = empty('ankle' + key, (0, 0, -0.24), (0, ank, 0), kn)
-        if J:                                          # the judge: grey trousers down over brown leather ankle boots
+        if BD:                                         # the band: a red stripe down the outside of each leg
+            box('stripe', (0.006, 0.014, 0.16), (0, side * 0.072, -0.085), (0, 0, 0), Mt['red'], bevel=0.002, parent=hp)
+            box('stripe', (0.006, 0.014, 0.2), (0, side * 0.063, -0.1), (0, 0, 0), Mt['red'], bevel=0.002, parent=kn)
+        if J or BD:                                    # the judge: grey trousers down over brown leather ankle boots
             cyl('hem', 0.064, 0.06, (0, 0, -0.205), (0, 0, 0), Mt['denim'], verts=24, r2=0.068, bevel=0.006, parent=kn)
             cyl('boot', 0.058, 0.09, (0, 0, 0.0), (0, 0, 0), Mt['boots'], verts=24, r2=0.056, bevel=0.01, parent=an)
             sphere('toe', 1.0, (0.062, 0, -0.045), (0.1, 0.063, 0.05), m=Mt['boots'], parent=an, seg=24, rings=14)
@@ -810,7 +982,8 @@ def build(look='m', pose='stand', expr='neutral', loc=(0, 0, 0), yaw=0.0, seed=3
 
 
 def hair(look, hd, hr, surf, Mt):
-    if LOOKS[look].get('judge'):                                     # the judge: short silver hair at the sides and back
+    style = LOOKS[look].get('hairstyle') or ('j' if LOOKS[look].get('judge') else look)      # (the band's: as the judge's, Arthur's or Rosie's)
+    if style == 'j':                                                 # the judge: short silver hair at the sides and back
         E = []
         for i in range(24):
             a = math.radians(78 + i * (204 / 23)); z = random.uniform(-0.08, 0.22)
@@ -820,7 +993,7 @@ def hair(look, hd, hr, surf, Mt):
             p, n = surf((0.22, sd * 1.0, -0.2)); E.append(('ELLIPSOID', tuple(p - n * 0.007), 0.014 * K, (0.6, 0.6, 1.5), 2.0))
         metaball_mesh('hair', E, res=0.006, m=Mt['hair'], parent=hd)
         return
-    if look == 'm':
+    if style == 'm':
         E = []
         for i in range(26):                                         # short tousled hair: sides and back, under the hat
             a = math.radians(70 + i * (220 / 25)); z = random.uniform(-0.05, 0.35)
@@ -829,6 +1002,7 @@ def hair(look, hd, hr, surf, Mt):
         for sd in (1, -1):                                          # sideburns
             p, n = surf((0.25, sd * 1.0, -0.25)); E.append(('ELLIPSOID', tuple(p - n * 0.006), 0.016 * K, (0.6, 0.6, 1.6), 2.0))
         metaball_mesh('hair', E, res=0.006, m=Mt['hair'], parent=hd)
+        if not LOOKS[look].get('beard'): return              # (Marco: no beard; his moustache is band_face's)
         # a short, full beard over the chin and jaw, below the mouth
         E = []
         for i in range(15):
@@ -852,6 +1026,10 @@ def hair(look, hd, hr, surf, Mt):
         for sd in (1, -1):                                          # locks in front of the ears
             p, n = surf((0.35, sd * 0.95, -0.2)); E.append(('ELLIPSOID', tuple(p - n * 0.004), 0.02 * K, (0.7, 0.7, 2.0), 2.0))
         metaball_mesh('hair', E, res=0.006, m=Mt['hair'], parent=hd)
+        if LOOKS[look].get('bandsman'):                             # (Lily: her hair in a bun low at the back, under the cap)
+            p, n = surf((-0.85, 0.0, -0.25)); metaball_mesh('plait', [('ELLIPSOID', tuple(p + n * 0.035), 0.05 * K, (0.9, 1.15, 0.85), 2.0), ('ELLIPSOID', tuple(p + n * 0.05 + Vector((0, 0, -0.01))), 0.035 * K, (1, 1, 1), 2.0)], res=0.005, m=Mt['hair'], parent=hd)
+            sphere('ribbon', 1.0, tuple(p + n * 0.028 + Vector((0, 0, 0.045))), (0.014, 0.034, 0.012), m=Mt['band'], parent=hd, seg=16, rings=10)
+            return
         # a long plait over her right shoulder, tied with a ribbon: down her front, inside the shoulder (it used to fall over
         # the top of her arm, through the sleeve)
         p0, n0 = surf((-0.4, -0.85, -0.35))

@@ -719,6 +719,7 @@ async function start() {
   if (params.has('lineup') && !['foxes', 'geese', 'dog', 'frogs', 'ducks', 'farmer', 'show', 'fish'].includes(params.get('lineup'))) buildLineup();
   if (params.get('lineup') === 'geese') geeseLineup = new GeeseLineup(scene, villageCentre().add(new THREE.Vector3(32, 0, 32)), 45 * DEG, rng(41));
   if (params.get('lineup') === 'ducks') { geeseLineup = new DuckLineup(scene, villageCentre().add(new THREE.Vector3(32, 0, 32)), 45 * DEG, nightGrade, rng(42)); view.min = 0.5; }
+  if (params.get('lineup') === 'farmer' && params.has('band')) { const [g, j] = await Promise.all([loadGLB('band.glb'), loadJSON('band.json')]); addLook(g, j); }          // (the village band: its own file)
   if (params.get('lineup') === 'farmer') { farmerLineup = new FarmerLineup(scene, villageCentre().add(new THREE.Vector3(32, 0, 32)), 45 * DEG, nightGrade, rng(44), parseInt(params.get('set') || '1', 10)); view.min = 0.4; }
   if (farmerLineup) await farmerLineup.dress(loadGLB, loadJSON);          // (its outfits: &set=4, &outfit=, &wear=)
   if (params.get('lineup') === 'fish') { fishLineup = new FishLineup(scene, villageCentre().add(new THREE.Vector3(32, 0, 32)), nightGrade, VIEW_DIR); view.min = 0.1; }

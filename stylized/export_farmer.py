@@ -98,6 +98,13 @@ def build(look):
         info['hold'] = dict(palm=to_gl(Vector((0.0, 0.0, -0.059))), pinch=to_gl(Vector((0.045, 0.0, -0.105))))
         info['mouth'] = to_gl(hd.matrix_world @ mp); info['blush'] = [to_gl(hd.matrix_world @ surf((0.75, sd * 0.55, -0.3))[0]) for sd in (1, -1)]
         return root, hd, info
+    if FM.LOOKS[look].get('bandsman'):
+        # the village band (Old Tom, Lily, Marco): their instruments are drawn in the browser (farmer.js); the torch's and the
+        # pail's bones kept, with nothing on them, so the farmers' rig drives them just the same
+        for nm, w in (('torch', wR), ('pail', wL)): empty(nm, (0, 0, 0), (0, 0, 0), w)
+        bpy.context.view_layer.update()
+        info['mouth'] = to_gl(hd.matrix_world @ mp); info['blush'] = [to_gl(hd.matrix_world @ surf((0.75, sd * 0.55, -0.3))[0]) for sd in (1, -1)]
+        return root, hd, info
     if FM.LOOKS[look].get('villager'):
         # a villager (Mrs Potts): her basket on the left wrist, over the forearm as in the 'basket' pose (hidden until wanted);
         # the torch's and the pail's bones kept, with nothing on them
@@ -160,10 +167,12 @@ def bake(look, root, budget, info, only=None, store=None, keep=()):
     # simplified part by part: the face's little parts kept as they are, the big soft shapes to a set number of triangles
     # each, every other round part to about 40% (they're smooth-shaded, so it hardly shows)
     KEEP = ('m', 'mline', 'mouth', 'teeth', 'tongue', 'lip', 'lipline', 'shine', 'lashline', 'flick', 'brow',
-            'glassrim', 'glassarm', 'glassbridge', 'cline', 'ctick', 'lapel')          # (the judge's: thin lines)
+            'glassrim', 'glassarm', 'glassbridge', 'cline', 'ctick', 'lapel',           # (the judge's: thin lines)
+            'bbraid', 'bcollartop', 'capcord', 'bskirthem', 'freckle')                 # (the band's)
     TARGET = dict(torso=2600, beard=1300, headm=3000, hair=1600, plait=700, plaitend=120, brim=800, crown=600, cuff=180, eyeball=360, lidup=420, lidlo=420, iris=260, pupil=200,
                   moustache=700, scuff=120, capcrown=1000, beaniecrown=1000, hairtop=1200,
-                  vhair=2600, bun=500, skirt=1800, apskirt=700, petti=400)          # (Mrs Potts': her curls, her skirt, the apron's, the petticoat's edge)          # (the outfits' cap and bobble hat, Rosie's hair under them: export_outfits)
+                  vhair=2600, bun=500, skirt=1800, apskirt=700, petti=400,
+                  bskirt=900, bcollar=300, bbelt=360, captop=600, capside=500, cappeak=360, epaul=200)          # (the band's jacket and cap)          # (Mrs Potts': her curls, her skirt, the apron's, the petticoat's edge)          # (the outfits' cap and bobble hat, Rosie's hair under them: export_outfits)
     total = 0
     for rec in meshes:
         o, me, n = rec; k = o.name.split('.')[0]
@@ -351,7 +360,8 @@ for look in looks:
 # the farmers (Arthur, Rosie) in farmer.glb; the show judge ('j') in his own judge.glb + judge.json (same layout, loaded
 # only for a show day: farmer.js addLook)
 VIL = [k for k in looks if FM.LOOKS[k].get('villager')]          # (the villagers, Mrs Potts first: villager.glb + villager.json, loaded when one comes)
-for fname, group in (('farmer', [k for k in looks if k != 'j' and k not in VIL]), ('judge', [k for k in looks if k == 'j']), ('villager', VIL)):
+BAND = [k for k in looks if FM.LOOKS[k].get('bandsman')]         # (the village band: band.glb + band.json, loaded for a Sunday's music)
+for fname, group in (('farmer', [k for k in looks if k != 'j' and k not in VIL and k not in BAND]), ('judge', [k for k in looks if k == 'j']), ('villager', VIL), ('band', BAND)):
     if not group: continue
     write(os.path.join(OUT, fname + '.glb'), group)
     plaid = {k: [FM.LOOKS[k]['shirt'][i] for i in range(3)] for k in group}

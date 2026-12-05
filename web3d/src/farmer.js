@@ -179,6 +179,12 @@ export const POSES = {
   // right drawing the bow (fiddleIn: the bow's frog near the strings; fiddleOut: drawn out to the tip; farmlife.js goes
   // between them), his head tipped onto it
   fiddle: { head: [-10, 12, 8], chest: [0, -2, 0], shL: [-6, -100, 4], elL: [7, -20, 0], wrL: [0, 0, 0], shR: [11, -80, 16], elR: [22, -63, 0], wrR: [0, 0, 0], hand: ['hold', 'hold'] },
+  // (the village band, 5 Dec 2026: Old Tom's tuba held in front of him, Lily's cornet to her lips, Marco's drum on his belly,
+  // his left hand on its rim, the beater up and swung in: drum, drumHit)
+  tuba: { head: [0, -4, 0], chest: [0, -4, 0], shL: [-38, -27, 9], elL: [0, -21, 0], wrL: [0, 0, 0], shR: [15, -46, -18], elR: [0, -18, 0], wrR: [0, 0, 0], hand: ['hold', 'hold'] },
+  cornet: { head: [0, 6, 0], chest: [0, -3, 0], shL: [-21, -89, -10], elL: [0, -37, 0], wrL: [0, 0, 0], shR: [33, -114, -8], elR: [0, -20, 0], wrR: [0, 0, 0], hand: ['hold', 'hold'] },
+  drum: { head: [0, 4, 0], chest: [0, -2, 0], shL: [-24, -29, 8], elL: [0, -34, 0], wrL: [0, 0, 0], shR: [85, -11, -18], elR: [0, -62, 0], wrR: [-94, 0, -39], hand: ['hold', 'hold'] },
+  drumHit: { head: [0, 4, 0], chest: [0, -2, 0], shL: [-24, -29, 8], elL: [0, -34, 0], wrL: [0, 0, 0], shR: [29, 9, 11], elR: [0, -32, 0], wrR: [-38, 0, -15], hand: ['hold', 'hold'] },
   fiddleOut: { head: [-10, 12, 8], chest: [0, -2, 0], shL: [-6, -100, 4], elL: [7, -20, 0], wrL: [0, 0, 0], shR: [-19, -78, 0], elR: [10, -32, 0], wrR: [0, 0, 0], hand: ['hold', 'hold'] },
   release: { root_z: -0.27, hipL: [10, -96, 0], hipR: [-10, -96, 0], kneeL: 142, kneeR: 142, ankleL: -46, ankleR: -46, chest: [0, 30, 0], head: [0, 4, 0],
     shL: [10, -70, 0], elL: [-15, -18, 0], shR: [-10, -70, 0], elR: [15, -18, 0], hand: ['hold', 'hold'] },
@@ -350,6 +356,91 @@ export function makeBow(grade) {
   return root;
 }
 
+// ------------------------------------------------------------------ the village band's instruments (5 Dec 2026, Audrey's pick "A village
+// band on Sundays"): Old Tom's tuba, Lily's cornet, Marco's bass drum and its beater, made here like the fiddle. Each in its
+// own frame (+y up, +z out in front of the player, +x the player's left): the tuba and the drum ride on the chest's bone,
+// the cornet on the head's (its mouthpiece kept at the lips), the beater in the right hand
+const bandMat = (grade, c, r = 0.35, m = 0, side) => { const M = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); if (side) M.side = THREE.DoubleSide; if (grade) grade(M); return M; };
+const BRASS = '#e7b54a';
+function bellGeo(r0, r1, len, n = 14, flare = 2.6) {
+  const pts = []; for (let i = 0; i <= n; i++) { const t = i / n; pts.push(new THREE.Vector2(r0 + (r1 - r0) * Math.pow(t, flare), len * t)); }
+  return new THREE.LatheGeometry(pts, 28);
+}
+function tubeGeo(pts, r, segs = 28) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), segs, r, 10, false); }
+export function makeTuba(grade, mouth = new THREE.Vector3(-0.01, 0.5, -0.195)) {
+  const root = new THREE.Group(), brass = bandMat(grade, BRASS, 0.28, 0.85, true), dark = bandMat(grade, '#b98b2e', 0.35, 0.8), pearl = bandMat(grade, '#f4efe4', 0.3);
+  const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; root.add(o); return o; };
+  add(bellGeo(0.045, 0.17, 0.26), brass, 0.05, 0.38, 0.01);                                         // (the bell, up)
+  add(new THREE.TorusGeometry(0.17, 0.009, 8, 40).rotateX(Math.PI / 2), brass, 0.05, 0.64, 0.01);   // (its rim)
+  add(new THREE.CylinderGeometry(0.045, 0.04, 0.3, 16), brass, 0.05, 0.23, 0);                      // (the big branch, down to the bow)
+  add(new THREE.TorusGeometry(0.06, 0.042, 10, 18, Math.PI).rotateZ(Math.PI), brass, -0.01, 0.08, 0);  // (the bow at the bottom)
+  add(new THREE.CylinderGeometry(0.032, 0.036, 0.24, 14), brass, -0.07, 0.2, 0);                    // (back up the other side)
+  add(new THREE.TorusGeometry(0.085, 0.016, 8, 28).rotateX(Math.PI / 2).scale(1, 1, 0.8), brass, -0.01, 0.27, 0.0);       // (a wrap of tubing round it)
+  for (let i = 0; i < 3; i++) {                                                                     // (three valves in front, their pearl buttons)
+    add(new THREE.CylinderGeometry(0.017, 0.017, 0.1, 12), dark, -0.055 + i * 0.034, 0.22, 0.07);
+    add(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 8), brass, -0.055 + i * 0.034, 0.285, 0.07);
+    add(new THREE.CylinderGeometry(0.013, 0.013, 0.008, 12), pearl, -0.055 + i * 0.034, 0.302, 0.07);
+  }
+  // (the leadpipe from the valves up and round to the mouthpiece at his lips: mouth, in this frame)
+  const m = mouth, mp = m.clone().add(new THREE.Vector3(0, -0.012, 0.045));
+  add(tubeGeo([[-0.07, 0.31, 0.02], [-0.07, 0.38, 0.0], [(-0.07 + mp.x) / 2, (0.38 + mp.y) / 2 + 0.03, (0 + mp.z) / 2], [mp.x, mp.y, mp.z]], 0.011), brass);
+  const mpc = add(bellGeo(0.006, 0.018, 0.04, 6, 1.6), brass, m.x, m.y, m.z); mpc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mp.clone().sub(m).normalize().negate()); mpc.position.copy(mp);
+  root.userData = { mouth: m.clone(), valves: new THREE.Vector3(-0.021, 0.3, 0.07), side: new THREE.Vector3(0.1, 0.24, 0.0) };
+  return root;
+}
+export function makeCornet(grade) {
+  const root = new THREE.Group(), brass = bandMat(grade, BRASS, 0.25, 0.85, true), dark = bandMat(grade, '#b98b2e', 0.35, 0.8), pearl = bandMat(grade, '#f4efe4', 0.3);
+  const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; root.add(o); return o; };
+  // (its length along +z from the mouthpiece at 0: out from the lips, the bell at the far end)
+  add(bellGeo(0.012, 0.055, 0.12, 12).rotateX(Math.PI / 2), brass, 0, 0, 0.17);                     // (the bell, out in front)
+  add(new THREE.TorusGeometry(0.055, 0.004, 6, 28), brass, 0, 0, 0.29);                              // (its rim)
+  add(new THREE.CylinderGeometry(0.009, 0.009, 0.15, 10).rotateX(Math.PI / 2), brass, 0, 0, 0.1);    // (the tube from the valves)
+  add(tubeGeo([[0, -0.0, 0.04], [0, -0.03, 0.06], [0, -0.045, 0.12], [0, -0.03, 0.2], [0, -0.008, 0.21]], 0.008), brass);      // (a loop under)
+  for (let i = 0; i < 3; i++) {
+    add(new THREE.CylinderGeometry(0.011, 0.011, 0.055, 10), dark, 0, 0.015, 0.07 + i * 0.024);
+    add(new THREE.CylinderGeometry(0.008, 0.008, 0.006, 10), pearl, 0, 0.046, 0.07 + i * 0.024);
+  }
+  add(new THREE.CylinderGeometry(0.006, 0.006, 0.06, 8).rotateX(Math.PI / 2), brass, 0, 0, 0.03);
+  add(bellGeo(0.005, 0.014, 0.03, 6, 1.6).rotateX(-Math.PI / 2), brass, 0, 0, 0.003);              // (the mouthpiece)
+  root.userData = { valves: new THREE.Vector3(0, 0.05, 0.094), under: new THREE.Vector3(0, -0.03, 0.12) };
+  return root;
+}
+export function makeDrum(grade) {
+  const root = new THREE.Group(), shell = bandMat(grade, '#c33b32', 0.45), gold = bandMat(grade, '#e2b448', 0.3, 0.8), head = bandMat(grade, '#f6f1e4', 0.6), cord = bandMat(grade, '#f4efe4', 0.6);
+  const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; root.add(o); return o; };
+  const R = 0.2, W = 0.19;                                                                            // (its round faces to the player's left and right, along x)
+  add(new THREE.CylinderGeometry(R, R, W, 32, 1, true).rotateZ(Math.PI / 2), shell);
+  for (const s of [-1, 1]) {
+    add(new THREE.CircleGeometry(R - 0.004, 32).rotateY(s * Math.PI / 2), head, s * (W / 2 - 0.002), 0, 0);
+    add(new THREE.TorusGeometry(R + 0.004, 0.013, 8, 36).rotateY(Math.PI / 2), gold, s * W / 2, 0, 0);
+  }
+  for (let i = 0; i < 10; i++) {                                                                      // (its cords, zigzag round the shell)
+    const a0 = i / 10 * Math.PI * 2, a1 = (i + 0.5) / 10 * Math.PI * 2;
+    const p0 = new THREE.Vector3(-W / 2 + 0.01, Math.cos(a0) * (R + 0.003), Math.sin(a0) * (R + 0.003)), p1 = new THREE.Vector3(W / 2 - 0.01, Math.cos(a1) * (R + 0.003), Math.sin(a1) * (R + 0.003));
+    const d = p1.clone().sub(p0), c = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, d.length(), 4), cord);
+    c.position.copy(p0).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); root.add(c);
+  }
+  root.userData = { right: new THREE.Vector3(-W / 2 - 0.02, 0.03, 0.02), rim: new THREE.Vector3(W / 2 - 0.02, R + 0.01, 0.02) };
+  return root;
+}
+export function makeBeater(grade) {
+  const root = new THREE.Group(), stick = bandMat(grade, '#7a4a22', 0.45), fluff = bandMat(grade, '#f6f1e4', 0.85);
+  const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; root.add(o); return o; };
+  add(new THREE.CylinderGeometry(0.01, 0.008, 0.3, 8).rotateX(Math.PI / 2), stick, 0, 0, 0.11);       // (held in the fist at its end, out along +z)
+  add(new THREE.SphereGeometry(0.035, 14, 10), fluff, 0, 0, 0.27);
+  root.userData = { head: new THREE.Vector3(0, 0, 0.27) };
+  return root;
+}
+// where each sits (fitted to the band's poses with the line-up's fit, as the fiddle was): at, the bone's own frame; dir, its
+// +z; up, its +y
+const BAND_AT = {
+  tuba: { bone: 'chest', at: [-0.04, -0.44, 0.25], dir: [0.1, 0, 1], up: [-0.38, 1, 0], s: 1.3 },          // (its bell up beside his head, on his right)
+  cornet: { bone: 'headc', at: 'mouth', dir: [0.0, -0.3, 1], up: [0, 1, 0.3], s: 1.15 },
+  drum: { bone: 'chest', at: [0.0, -0.3, 0.26], dir: [0, 0, 1], up: [0, 1, 0], s: 1 },
+  beater: { bone: 'wristR', at: [0, -0.074, 0.012], dir: [0, -0.35, 1], up: [0, 1, 0.35], s: 1 },          // (in the fist, as the rod)
+};
+const BAND_MAKE = { tuba: makeTuba, cornet: makeCornet, drum: makeDrum, beater: makeBeater };
+
 // ------------------------------------------------------------------ the hair on top of the head (7 Nov 2026, Audrey, of Rosie seen
 // close from low down: "The farmer has a hair problem"): the 2D game's model has hair only round the back and the sides and
 // a fringe, as its hat always hid the top of the head; with the hat pushed back so the face shows from above (HAT_SIT), and
@@ -408,6 +499,7 @@ export class FarmerRig {
     }
     this.grade = grade; this.mesh = new THREE.SkinnedMesh(MODELS[look], farmerMaterial(look, grade));
     this.mesh.add(B.root); B.root.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(list));
+    this.restW = { chest: B.chest.matrixWorld.clone(), headc: B.headc.matrixWorld.clone(), wristR: B.wristR.matrixWorld.clone() };          // (at rest, in the model's frame: the band's instruments)
     this.mesh.frustumCulled = false; this.mesh.castShadow = true;
     // (three.js refreshes a skin once a frame, but counts a shadow redraw as that frame's refresh, so the picture just after
     // a shadow redraw would show last frame's pose, a step behind his torch's glow: refreshed here right before each draw)
@@ -473,6 +565,10 @@ export class FarmerRig {
     if (this.rod) { this.rod.visible = !!props.rod; const k = props.rodBend || 0; this.rod.userData.segs.forEach((j, i) => { j.rotation.x = k * [0.1, 0.2, 0.32][i]; }); }
     if (B.clipboard) { B.clipboard.scale.setScalar(props.clipboard ? 1 : 1e-4); B.pencil.scale.setScalar(props.pencil ? 1 : 1e-4); }     // (the judge's)
     if (B.basket) B.basket.scale.setScalar(props.basket ? 1 : 1e-4);          // (a villager's)
+    for (const k of ['tuba', 'cornet', 'drum', 'beater']) {          // (the village band's: made the first time they're wanted)
+      if (props[k]) this.ensureBand(k);
+      if (this.band && this.band[k]) this.band[k].visible = !!props[k];
+    }
     if (props.fiddle) this.ensureFiddle();
     if (this.fiddle) {
       this.fiddle.visible = !!props.fiddle;
@@ -525,6 +621,21 @@ export class FarmerRig {
     this.B.chest.add(F);
     const bow = this.bow = makeBow(this.grade); F.add(bow); bow.rotation.set(0, 0, A.bowTilt || 0);
     F.visible = false;
+    if (this.noKeptShadow) F.traverse(o => { o.castShadow = false; });
+    return F;
+  }
+  // one of the village band's instruments on its bone (BAND_AT; window.__BAND to fit them)
+  ensureBand(k) {
+    this.band = this.band || {};
+    if (this.band[k]) return this.band[k];
+    const A = Object.assign({}, BAND_AT[k], (typeof window !== 'undefined' && window.__BAND && window.__BAND[k]) || {}), T = THREE;
+    const mouth = new T.Vector3(...INFO.info[this.look].mouth).applyMatrix4(new T.Matrix4().copy(this.restW[A.bone]).invert());          // (his lips, in the bone's frame)
+    const at = A.at === 'mouth' ? mouth.clone().add(new T.Vector3(0, -0.004, 0.012)) : new T.Vector3(...A.at);
+    const z = new T.Vector3(...A.dir).normalize(), x = new T.Vector3(...A.up).cross(z).normalize(), y = z.clone().cross(x);
+    const M = new T.Matrix4().makeBasis(x, y, z).setPosition(at).scale(new T.Vector3(A.s, A.s, A.s));
+    const F = this.band[k] = k === 'tuba' ? makeTuba(this.grade, mouth.clone().applyMatrix4(M.clone().invert())) : BAND_MAKE[k](this.grade);
+    F.matrix.copy(M); F.matrixAutoUpdate = false;
+    this.B[A.bone].add(F); F.visible = false;
     if (this.noKeptShadow) F.traverse(o => { o.castShadow = false; });
     return F;
   }
@@ -607,6 +718,8 @@ export class Farmer {
 // ------------------------------------------------------------------ ?lineup=farmer: Arthur and Rosie side by side, in the moods the 2D
 // game shows. &set=1 (the default): looking about, waving hello, telling off, worried; &set=2: walking, the torch at night,
 // feeding, a cuddle; &set=3: their faces close, going through every expression
+const BAND_ROW = { t: { pose: 'tuba', face: 'happy', props: { tuba: true } }, l: { pose: 'cornet', face: 'happy', props: { cornet: true } },
+  k: { pose: 'drum', face: 'happy', props: { drum: true, beater: true }, anim: (P, F, t) => { const k = Math.max(0, Math.sin(t * 5)), I = fullPose(POSES.drum), O = fullPose(POSES.drumHit); for (const j of ['shR', 'elR']) for (let a = 0; a < 3; a++) P[j][a] += (O[j][a] - I[j][a]) * k; } } };
 const LINE = {
   look: { pose: 'turn', face: 'neutral', anim: (P, F, t) => { const u = t % 6; F.look = [u < 2 ? 0.8 : u < 4 ? -0.6 : 0, u > 4 ? 0.4 : 0]; P.head[2] += u < 2 ? 14 : u < 4 ? -12 : 0; } },
   wave: { pose: 'wave', face: 'happy', anim: (P, F, t) => { P.shR[0] += 10 * Math.sin(t * 7); P.wrR[0] += 18 * Math.sin(t * 7 + 0.6); P.head[0] += 4 * Math.sin(t * 2); } },
@@ -635,6 +748,12 @@ export class FarmerLineup {
     const wear = OUTFIT_IDS.includes(Q.get('wear')) ? Q.get('wear') : null;
     const rows = Q.get('rows') ? Q.get('rows').split(',').filter(k => LINE[k]) : set === 4 ? (one ? ['look', 'wave', 'walk', 'torch'] : OUTFIT_IDS) : set === 2 ? ['walk', 'torch', 'feed', 'pet'] : set === 3 ? ['face'] : ['look', 'wave', 'telloff', 'worried'];
     const gap = set === 4 && !one ? 1.9 : 2.4;
+    if (Q.has('band') && hasLook('t')) {          // (the village band: Old Tom, Lily and Marco, each playing; &still: standing)
+      for (const [look, x] of [['t', -1.0], ['l', 0], ['k', 1.0]]) {
+        const f = new Farmer(this.group, look, grade, r); f.pos.set(x, 0, 0); f.root.rotation.y = -0.3; f.row = Q.has('still') ? 'look' : 'band'; f.bandLook = look; this.farmers.push(f);
+      }
+      this.t = 0; return;
+    }
     rows.forEach((row, i) => {
       for (const [look, x] of [['m', -0.62], ['f', 0.62]]) {
         const f = new Farmer(this.group, look, grade, r);
@@ -660,6 +779,7 @@ export class FarmerLineup {
     for (const f of this.farmers) {
       if (f.row === 'face') { const k = Math.floor(this.t / 3) % FACE_CYCLE.length; f.want = { pose: 'turn', face: FACE_CYCLE[k], props: {}, anim: (P, F, t) => { if (FACE_CYCLE[k] === 'stern') F.mouth = Math.sin(t * 13) > 0 ? 'talk' : 'frown'; } }; }
       else if (this.pose) f.want = { pose: this.pose, face: this.pose === 'trophy' ? 'happy' : 'neutral', props: { rod: ['rod', 'cast', 'reel'].includes(this.pose), rodBend: this.pose === 'reel' ? 0.8 : 0 } };
+      else if (f.row === 'band') f.want = Object.assign({ props: {} }, BAND_ROW[f.bandLook]);
       else f.want = Object.assign({ props: {} }, LINE[f.row === 'mood' ? this.mood || MOOD_CYCLE[Math.floor(this.t / 4) % MOOD_CYCLE.length] : f.row]);
       f.update(dt);
     }
@@ -672,6 +792,7 @@ export class FarmerLineup {
     f.root.updateWorldMatrix(true, false); rig.pose(P, fullFace(FACES.happy), 0, props); f.root.updateMatrixWorld(true);
     const w = b => rig.B[b].getWorldPosition(new THREE.Vector3()).toArray();
     const out = { handL: w('handL'), handR: w('handR'), wristL: w('wristL'), wristR: w('wristR'), head: w('headc') };
+    if (rig.band) for (const [k, F] of Object.entries(rig.band)) if (F.visible) { F.updateWorldMatrix(true, false); for (const [n, v] of Object.entries(F.userData)) if (v && v.isVector3) out[k + '_' + n] = v.clone().applyMatrix4(F.matrixWorld).toArray(); }
     if (rig.fiddle && rig.fiddle.visible) { const c = rig.fiddle.userData.bow, iv = new THREE.Matrix4().copy(rig.fiddle.matrixWorld).invert(), hl = rig.B.handR.getWorldPosition(new THREE.Vector3()).applyMatrix4(iv); out.hl = hl.toArray(); out.uRaw = c.x - hl.x; out.off = Math.hypot(hl.y - c.y, hl.z - c.z); out.u = c.x - rig.bow.position.x; out.neck = new THREE.Vector3(0, 0.03, 0.335).applyMatrix4(rig.fiddle.matrixWorld).toArray(); out.frog = rig.bowFrog().toArray(); out.chin = new THREE.Vector3(0.035, 0.05, 0.012).applyMatrix4(rig.fiddle.matrixWorld).toArray(); }
     return out;
   }
