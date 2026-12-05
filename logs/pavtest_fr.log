@@ -1,0 +1,11 @@
+PASS a Partridge Cochin coop (from the shelf) put down where its Deluxe garden will fit · {"sh":true,"r":true,"ok":true,"grow":4,"put":true}
+PASS its card offers the Lantern Pavilion for 15,000 coins · {"text":"❄️ HIVER\n\nPavillon des lanternes\n\n15 000","btn":{"t":"15 000","off":false,"go":"buy"}}
+PASS bought: the pavilion, a Deluxe coop while worn, its own winter garden drawn · {"coins":60000,"theme":"winter","themes":["winter_coc"],"tier":4,"tier0":0,"w":{"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":{"by":false},"igloo":null,"treat":"redlantern","ice":null,"prints":0,"theme":"winter","tier":4},"eggs":0,"kind":null,"edited":false,"drawn":["box_rir","fence_t0","fence_t4_coc_winter#snow","pen_t0","pen_t4_coc_winter#snow","theme_winter_coc"]}
+PASS its own toys: the festival drum, a red lantern where the cabbage hung; no slide, den, roundabout or puddle · {"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":{"by":false},"igloo":null,"treat":"redlantern","ice":null,"prints":0,"theme":"winter","tier":4}
+(picture 2_up skipped: page.screenshot: Timeout 90000ms exceeded.)
+(picture 3_bouncing skipped: page.screenshot: Timeout 90000ms exceeded.)
+PASS a hen flutters up onto the drum and bounces, then hops off; free again · {"went":true,"ph":["walk","face","up","bounce","down","shake"],"maxY":0.6071881520743216}
+PASS footprints in its snow · {"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":{"by":false},"igloo":null,"treat":"redlantern","ice":null,"prints":170,"theme":"winter","tier":4}
+PASS a reload: kept, not flagged · {"coins":60000,"theme":"winter","themes":["winter_coc"],"tier":4,"tier0":0,"w":{"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":{"by":true},"igloo":null,"treat":"redlantern","ice":null,"prints":6,"theme":"winter","tier":4},"eggs":0,"kind":null,"edited":false,"drawn":["box_rir","fence_t0","fence_t4_coc_winter#snow","pen_t0","pen_t4_coc_winter#snow","theme_winter_coc"]}
+PASS no page errors · []
+ALL PASS

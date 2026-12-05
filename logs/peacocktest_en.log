@@ -1,0 +1,9 @@
+look 0 {"calls":8,"gap":81.4,"frames":36000,"unsettled":0,"unclear":0,"flights":0,"worst":[],"displays":30,"fanned":6769,"onTrainHen":3285,"henFrames":216000,"peacocks":[1,1,1,1,1,1,1,1,1,1]}
+look 1 {"calls":8,"gap":81.4,"frames":36000,"unsettled":0,"unclear":0,"flights":0,"worst":[],"displays":30,"fanned":6769,"onTrainHen":3285,"henFrames":216000,"peacocks":[1,1,1,1,1,1,1,1,1,1]}
+look 2 {"calls":9,"gap":81.4,"frames":36000,"unsettled":0,"unclear":2,"flights":3,"worst":[[-1.86,2.45,-2.91,null],[-1.85,2.45,-2.91,null]],"displays":28,"fanned":6624,"onTrainHen":2252,"henFrames":216000,"peacocks":[1,1,1,1,1,1,1,1,1,1]}
+look 3 {"calls":9,"gap":79.5,"frames":36000,"unsettled":0,"unclear":3,"flights":4,"worst":[[-0.85,2.04,-2.56,null],[-0.16,3.11,-1.08,null],[-0.17,3.11,-1.08,null]],"displays":26,"fanned":5958,"onTrainHen":2435,"henFrames":216000,"peacocks":[1,1,1,1,1,1,1,1,1,1]}
+look 4 {"calls":7,"gap":78.5,"frames":36000,"unsettled":0,"unclear":22,"flights":4,"worst":[[0.14,3.21,-0.07,null],[0.13,3.2,-0.07,null],[0.88,2.93,0.54,"display"],[0.88,2.93,0.54,"display"]],"displays":38,"fanned":8887,"onTrainHen":774,"henFrames":216000,"peacocks":[1,1,1,1,1,1,1,1,1,1]}
+night [{"perched":true,"pos":[1.04,1.04,-0.12],"hang":1,"visible":true,"shut":false,"yaw":0}]
+morning {"first":{"perched":true,"y":1.04},"perched":false,"roost":false,"y":0.015,"hang":0,"fanUp":560}
+errors []
+PASSED

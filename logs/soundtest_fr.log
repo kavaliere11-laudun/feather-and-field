@@ -1,0 +1,46 @@
+PASS before any tap: no sound at all · {"unlocked":false,"ctx":null,"state":"idle","track":"champ-de-tournesol","gain":0,"at":0,"way":"","ready":0,"err":0,"paused":true,"next":null,"blocked":false,"log":[],"farm":{"groups":{},"beds":{},"played":{},"last":null},"hens":{"kind":"","loaded":0,"playing":false,"which":0,"played":0,"near":0,"gain":0,"pan":0}}
+PASS the first tap: the sound wakes (the page's audio running) · {"unlocked":true,"ctx":"running","state":"loading","track":"champ-de-tournesol","gain":0,"at":0,"way":"","ready":0,"err":0,"paused":true,"next":-11,"blocked":false,"log":[[2,"unlocked"]],"farm":{"groups":{},"beds":{},"played":{},"last":null},"hens":{"kind":"hen","loaded":7,"playing":true,"which":7,"played":1,"near":0.669,"gain":0.111,"pan":-0.08}}
+PASS the music is played as decoded sound: no media player made (12 Nov 2026: no "Feather & Field" player on the lock screen) · "buf"
+PASS a few seconds later: one of the two tracks starts · {"unlocked":true,"ctx":"running","state":"playing","track":"champ-de-tournesol","gain":0.42,"at":11.8,"way":"buf","ready":4,"err":0,"paused":false,"next":-23,"blocked":false,"log":[[2,"unlocked"],[18,"play champ-de-tournesol"]],"farm":{"groups":{"egg_rebel":1,"egg_mum":1,"egg_brave":1,"crow":2,"egg_glutton":1,"flurry":2,"egg_diva":1,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"night":0,"dawn":0,"evening":0,"day":0,"pond":0},"played":{},"last":null},"hens":{"kind":"hen","loaded":7,"playing":true,"which":7,"played":1,"near":0.669,"gain":1.205,"pan":-0.08}}
+PASS fading in to its volume, and really sounding · {"gain":0.42,"peak":0.0965}
+PASS the track over: a quiet spell of 2½ to 5 minutes before the next · {"unlocked":true,"ctx":"running","state":"idle","track":"happy-whistling-ukulele","gain":0.42,"at":0,"way":"buf","ready":4,"err":0,"paused":true,"next":190,"blocked":false,"log":[[2,"unlocked"],[18,"play champ-de-tournesol"],[48,"ended; next in 190 s"]],"farm":{"groups":{"egg_rebel":1,"egg_mum":1,"egg_brave":1,"crow":2,"egg_glutton":1,"flurry":2,"egg_diva":1,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"night":0,"dawn":0,"evening":0,"day":0.28,"pond":0},"played":{},"last":null},"hens":{"kind":"hen","loaded":7,"playing":false,"which":0,"played":1,"near":0.669,"gain":1.205,"pan":-0.08}}
+PASS quiet meanwhile (the music) · 0
+FAIL then the other track · null
+PASS of an evening: softer · 0.229
+PASS at night: the music stays, softest · 0.147
+PASS morning: full again · 0.42
+PASS put away: paused, the sound asleep · {"unlocked":true,"ctx":"suspended","state":"playing","track":"happy-whistling-ukulele","gain":0.42,"at":78.5,"way":"buf","ready":4,"err":0,"paused":true,"next":-127,"blocked":false,"log":[[2,"unlocked"],[18,"play champ-de-tournesol"],[48,"ended; next in 190 s"],[97,"play happy-whistling-ukulele"]],"farm":{"groups":{"egg_rebel":1,"egg_mum":1,"egg_brave":1,"crow":2,"egg_glutton":1,"flurry":2,"egg_diva":1,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"night":0,"dawn":0.14,"evening":0,"day":0.14,"pond":0},"played":{},"last":null},"hens":{"kind":"hen","loaded":7,"playing":false,"which":0,"played":4,"near":0.669,"gain":1.205,"pan":-0.08}}
+PASS back: it carries on · {"unlocked":true,"ctx":"running","state":"playing","track":"happy-whistling-ukulele","gain":0.42,"at":93.5,"way":"buf","ready":4,"err":0,"paused":false,"next":-143,"blocked":false,"log":[[2,"unlocked"],[18,"play champ-de-tournesol"],[48,"ended; next in 190 s"],[97,"play happy-whistling-ukulele"]],"farm":{"groups":{"egg_rebel":1,"egg_mum":1,"egg_brave":1,"crow":2,"egg_glutton":1,"flurry":2,"egg_diva":1,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"night":0,"dawn":0.14,"evening":0,"day":0.14,"pond":0},"played":{},"last":null},"hens":{"kind":"hen","loaded":7,"playing":true,"which":1,"played":5,"near":0.669,"gain":1.205,"pan":-0.08}}
+FAIL close to the coop: her hens chatting, all seven moments loaded, near and clear · {"kind":"hen","loaded":7,"playing":true,"which":4,"played":6,"near":1,"gain":0,"pan":0}
+PASS really sounding · 0.0331
+PASS zoomed out and away: much softer · {"kind":"hen","loaded":7,"playing":false,"which":0,"played":6,"near":0.01,"gain":1.799,"pan":0}
+PASS one moment after another, not the same one again and again · [2,3,6]
+PASS the birds in bed: no chatting · {"kind":"hen","loaded":7,"playing":false,"which":0,"played":9,"near":0,"gain":1.792,"pan":0}
+PASS the farm's sounds all loaded (fourteen kinds, five beds) · {"groups":{"egg_rebel":1,"egg_mum":1,"egg_brave":1,"crow":2,"egg_glutton":1,"flurry":2,"egg_diva":1,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"night":0,"dawn":0.14,"evening":0,"day":0.14,"pond":0},"played":{},"last":null}
+PASS by day: its own bed, the others silent · {"night":0,"dawn":0,"evening":0,"day":0.28,"pond":0}
+PASS at dawn: its own bed, the others silent · {"night":0,"dawn":0.28,"evening":0,"day":0,"pond":0}
+PASS of an evening: its own bed, the others silent · {"night":0,"dawn":0,"evening":0.28,"day":0,"pond":0}
+PASS near the pond: its frogs · {"night":0,"dawn":0,"evening":0,"day":0.28,"pond":0.586}
+PASS far from the pond: hardly · {"night":0,"dawn":0,"evening":0,"day":0.28,"pond":0}
+PASS the rooster crows: heard · {"kind":"crow","gain":0.37}
+PASS a hen sings over her egg: her personality's song (mum) · {"kind":"egg_mum","gain":0.295}
+PASS a woof, a quack, a flurry, a goose's honk, a bee, the peacock's call from where they happen · [true,true,true,true,true,true]
+PASS Settings: the music row and the sounds row, both on · {"label":"Musique","chips":["Oui*","Non"],"note":"La musique vient de temps en temps, le jour et le soir.","sounds":"Oui*,Non"}
+PASS Off: faded away at once · {"unlocked":true,"ctx":"running","state":"idle","track":"happy-whistling-ukulele","gain":0.42,"at":0,"way":"buf","ready":4,"err":0,"paused":true,"next":71,"blocked":false,"log":[[2,"unlocked"],[18,"play champ-de-tournesol"],[48,"ended; next in 190 s"],[97,"play happy-whistling-ukulele"],[239,"ended; next in 196 s"],[437,"play champ-de-tournesol"],[558,"ended; next in 180 s"]],"farm":{"groups":{"egg_rebel":1,"egg_mum":1,"egg_brave":1,"crow":2,"egg_glutton":1,"flurry":2,"egg_diva":1,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"night":0,"dawn":0,"evening":0,"day":0.28,"pond":0},"played":{"crow":1,"egg_mum":1,"bark":1,"quack":1,"flurry":1,"honk":1,"buzz":1,"peacall":1},"last":{"kind":"peacall","gain":0.4}},"hens":{"kind":"hen","loaded":7,"playing":false,"which":0,"played":13,"near":1,"gain":1.8,"pan":0}}
+PASS Off: kept in the farm
+PASS Off: no track comes
+PASS after a reload: still off, even after a tap · {"unlocked":true,"ctx":"running","state":"idle","track":"happy-whistling-ukulele","gain":0,"at":0,"way":"","ready":0,"err":0,"paused":true,"next":-9,"blocked":false,"log":[[16,"unlocked"]],"farm":{"groups":{"egg_rebel":1,"egg_diva":1,"egg_glutton":1,"crow":2,"egg_mum":1,"egg_brave":1,"flurry":2,"mum":4,"chicks":4,"quack":5,"bark":1},"beds":{},"played":{},"last":null},"hens":{"kind":"","loaded":7,"playing":false,"which":0,"played":0,"near":0,"gain":0,"pan":0}}
+PASS Settings after the reload: Off chosen
+PASS On: a track within seconds · {"unlocked":true,"ctx":"running","state":"playing","track":"happy-whistling-ukulele","gain":0.181,"at":1.1,"way":"buf","ready":4,"err":0,"paused":false,"next":-31,"blocked":false,"log":[[16,"unlocked"],[76,"play happy-whistling-ukulele"]],"farm":{"groups":{"egg_rebel":1,"egg_diva":1,"egg_glutton":1,"crow":2,"egg_mum":1,"egg_brave":1,"flurry":2,"mum":4,"chicks":4,"quack":5,"bark":5,"honk":3,"buzz":2,"peacall":4},"beds":{"day":0.28,"dawn":0,"pond":0,"night":0,"evening":0},"played":{},"last":null},"hens":{"kind":"hen","loaded":7,"playing":false,"which":0,"played":2,"near":0.669,"gain":1.205,"pan":-0.08}}
+PASS On: the farm keeps no "off"
+PASS Sounds Off: the hens stop · {"kind":"hen","loaded":7,"playing":false,"which":0,"played":3,"near":0,"gain":0.012,"pan":0}
+PASS Sounds Off: no more, and the music carries on · {"hens":{"kind":"hen","loaded":7,"playing":false,"which":0,"played":3,"near":0,"gain":0.012,"pan":0},"music":"playing"}
+PASS Sounds Off: the beds silent, and no one-shot · {"day":0,"dawn":0,"pond":0,"night":0,"evening":0}
+PASS Sounds Off: kept in the farm
+PASS Sounds On: the hens again · {"kind":"hen","loaded":7,"playing":true,"which":4,"played":4,"near":1,"gain":0.126,"pan":0}
+PASS Sounds On: the farm keeps no "off"
+PASS a save with the music and the sounds typed in wrong: checked (both on)
+PASS at night: no birdsong at all (only the music, and the pond by the pond) · {"day":0.026,"dawn":0,"pond":0,"night":0,"evening":0}
+PASS …no crow, no hens chatting; Biscuit's bark still heard (Rusty's visit) · {"crow":false,"bark":true,"hens":0}
+PASS no page errors · []
+2 FAILED
