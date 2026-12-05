@@ -9478,7 +9478,7 @@ function bandWay(B, W, nav) {
   let f = null, q = null;
   for (const d of [0.35, 0.25, 0.15]) { if (!ground(0, B.foot + d, 0.15)) continue; const g = from([0, B.foot + d], 0.17); if (g) { f = [0, B.foot + d]; q = g; break; } }
   if (!f) { f = [0, B.foot + 0.35]; q = [0, B.foot + 0.6]; }      // (none found: as before, straight out)
-  const front = Math.abs(q[0]) < 0.3 && q[1] > f[1];
+  const front = Math.abs(q[0]) < 0.3 && q[1] >= f[1] - 0.01;
   // Biscuit: beside the foot of its steps, a little out, sat looking up at him (seen in the usual view: 5 Dec)
   let dog = null, dogVia = null;
   const sd = q[0] < -0.3 ? 1 : -1, segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t); };
@@ -9509,7 +9509,8 @@ function onBand(x, z) {
 function bandPlayNow() {
   gameUI.close();
   const B = bandSpots();
-  if (!B || !farmLife || farmLife.home || farmLife.running || DAY.hour >= 21.6 || DAY.hour < 6.5 || !farmLife.playBand(B, 30, true)) { hint(game.t('up_busy', { farmer: farmerName() })); return; }
+  if (B && (DAY.hour >= 21.6 || DAY.hour < 6.5)) { hint(game.t('band_late')); return; }      // (night: say when, 5 Dec)
+  if (!B || !farmLife || farmLife.home || farmLife.running || !farmLife.playBand(B, 30, true)) { hint(game.t('fish_busy', { farmer: farmerName() })); return; }
   focusOn(B.centre[0], B.centre[1], Math.min(view.max, sideways() ? 2.6 : 3.2));
 }
 // at his first note: Biscuit trots over and sits at the foot of the steps listening (patted after), and the birds of any
@@ -12811,7 +12812,8 @@ window.__farm = {
     live: () => FOXLIVE, rec: () => foxRec(), liveTick: now => foxLiveTick(now, true) },
   bandPlay: () => bandPlayNow(), bandSpots: () => bandSpots(), fiddling: () => !!(farmLife && farmLife.fiddling), farmerTask: () => farmLife && farmLife.task ? farmLife.task.name : null,
   listening: () => gamePlots().flatMap(q => q.birds.filter(b => b.cuddle && b.cuddle.greet && b.cuddle.greet.listen).map(b => ({ breed: q.breed, at: [b.root.position.x, b.root.position.z] }))),
-  bandAt: (lx, lz, r = 0.2) => { const B = bandFloor(); if (!B) return null; if (!B.way) bandSpots(); const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return { h: +B.hAt(lx, lz).toFixed(3), ground: B.way.ground(lx, lz, r), free: navGrid().freeAt(q.x, q.z), way: { f: B.way.f, q: B.way.q, dog: B.way.dog, pat: B.way.pat } }; },
+  onBand: (x, z) => onBand(x, z), bandDry: (x, z) => { const B = bandFloor(); if (!B) return false; if (!B.way) bandSpots(); const v = new THREE.Vector3(x, 0, z).applyMatrix4(B.inv); return B.way.ground(v.x, v.z, 0.05); },
+  bandAt: (lx, lz, r = 0.2) => { const B = bandFloor(); if (!B) return null; if (!B.way) bandSpots(); const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return { h: +B.hAt(lx, lz).toFixed(3), ground: B.way.ground(lx, lz, r), free: navGrid().freeAt(q.x, q.z), way: { f: B.way.f, q: B.way.q, dog: B.way.dog, pat: B.way.pat, front: B.way.front } }; },
   band: () => { const B = bandFloor(); return B && { floor: B.floor, R: B.R, foot: B.foot, out: B.out, prof: B.prof, at: DEC.items.bandstand.prop.pos, deg: DEC.items.bandstand.prop.deg }; },
   deco: { flags: () => { const it = DEC.items.fete_bunting, w = it && it.group.userData.flags; return w ? +w.rotation.x.toFixed(4) : null; }, posts: () => { const it = DEC.items.fete_bunting; if (!it) return null; let n = 0; it.group.traverse(o => { if (o.isMesh && o.visible) n++; }); return n; }, clock: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; return C ? { hour: DAY.hour, hr: +C.faces[0].hr.rotation.z.toFixed(4), mn: +C.faces[0].mn.rotation.z.toFixed(4), bell: +(C.bell ? C.bell.rotation.x : 0).toFixed(4), ring: C.ring } : null; }, ring: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; if (C) C.ring = 4.5; return !!C; }, balloon: () => { const it = DEC.items.hot_air_balloon, B = it && it.group.userData.balloon; return B ? { y: +B.up.position.y.toFixed(4), flag: +B.fl.rotation.y.toFixed(3), flame: !!(decorLife && decorLife.balloon && decorLife.balloon.flame.visible) } : null; }, swing: () => { const it = DEC.items.tree_house, w = it && it.group.userData.swing; return w ? +w.rotation.x.toFixed(4) : null; }, shop: tab => shopSheet(tab), buy: id => buyDecor(id), start: id => startDecor(id), to: (x, z) => decMoveTo(x, z), place: () => putDecor(), cancel: () => endDecor(false), card: id => decorCard(id), said: () => [(document.getElementById('hint') || {}).textContent || '', ...HINT_NEXT.map(x => typeof x === 'string' ? x : x.t)], inWay: (i, tier = 4) => { const q = gamePlots()[i], gc = q && game.coop(q.gc.id); return gc ? decorsInWay(gc, tier) : null; },
     spot: (id, x, z, deg) => { const S = decorSpot(id, x, z, deg ?? (id === 'kennel' ? KENNEL_DEG : 45)); return { ok: S.ok, why: S.why, clear: S.clear.map(o => o.id) }; }, free: (id, x, z) => decorFreeNear(id, x, z, 40, true, id === 'kennel' ? [KENNEL_DEG] : [45], true), way: (id, x, z) => decorWayOk(id, x, z),

@@ -26,7 +26,7 @@ export const AREAS = {
   'Shows, training and games': ['showtest', 'showdaytest', 'showgroundtest', 'groomtest', 'tgtest', 'traintest', 'arctest', 'runstest', 'formtest', 'suntest', 'sweeptest', 'fetetest', 'fetedaytest'],
   'Garden, fields and land': ['gardentest', 'bedstest', 'bedtaptest', 'vegtest', 'ghtest', 'wheattest', 'wheat2test', 'fixedtest', 'landtest', 'meadowtest', 'roadtest'],
   'Farm moments, pond and nature': ['hunttest', 'momenttest', 'losttest', 'raintest', 'visitortest', 'milestest', 'foxtest', 'visittest', 'replaytest', 'frogtest', 'lovetest', 'fishtest', 'rivertest', 'jettytest', 'nettest', 'baskettest'],
-  'Orders, jobs and decorations': ['ordertest', 'ordmixtest', 'jobtest', 'dectest', 'decortest', 'grandtest'],
+  'Orders, jobs and decorations': ['ordertest', 'ordmixtest', 'jobtest', 'dectest', 'decortest', 'grandtest', 'bandtest'],
   'Screens and controls': ['screenstest', 'bubbletest', 'hinttest', 'touchtest', 'viewtest'],
 };
 // not run here: they need something the suite doesn't start (Firebase's emulators; two sites side by side)
