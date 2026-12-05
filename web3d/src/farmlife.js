@@ -10,7 +10,7 @@
 // in English or French.
 import * as THREE from 'three';
 import { register, tr } from './lang.js';
-import { Farmer, FARMER_NAME, POSES } from './farmer.js';
+import { Farmer, FARMER_NAME, POSES, fullPose } from './farmer.js';
 import { Torch } from './nightvisit.js';
 
 export const FARMER_TEXT = register('say', {
@@ -22,6 +22,7 @@ export const FARMER_TEXT = register('say', {
   fetch: ['Fetch, {dog}!', 'Va chercher, {dog} !'],                    // (a game of fetch with the dog, 29 Nov 2026)
   outfit: ['How do I look?', 'Ça me va bien ?'],                        // (a new outfit: showing it off)
   ducks: ['Hello, ducks!', 'Bonjour, les canards !'],
+  tune: ['A little tune for you all!', 'Un petit air pour vous tous !'],    // (his fiddle at the bandstand: 5 Dec 2026)
   feed: ['Dinner time!', 'À table !'],                                 // (the 2D game's own lines; from 5 pm)
   feed_am: ['Breakfast time!', 'Le petit-déjeuner est servi !'],      // (feeding before 11: 3 Dec 2026, Audrey: "The farmer said dinner time at 8am")
   feed_noon: ['Lunch time!', 'À table !'],                              // (11 to 5)
@@ -131,7 +132,19 @@ const STAND = {
   stretch: (W, u) => { W.pose = u < 2.2 ? 'stretch' : 'turn'; W.face = u < 2.2 ? 'cuddle' : 'happy'; },
   cheer: (W, u) => { const k = u % 3.0; W.pose = k < 1.1 ? 'stretch' : 'wave'; W.face = 'happy'; W.waving = k >= 1.1; },      // (both arms up: hooray! then a wave)
   pat: (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; },
+  // (5 Dec 2026) the fiddle: the bow drawn to and fro (between the fiddle and fiddleOut poses: farmer.js), long and short
+  // strokes in a lilting time, swaying with it, his eyes shut, now and then a smile out at his listeners
+  fiddle: (W, u) => {
+    W.pose = 'fiddle'; W.props.fiddle = true; W.face = (u % 9) > 7.2 ? 'happy' : 'cuddle';
+    W.anim = (P, F, t) => {
+      const ph = u * 3.0 + 0.7 * Math.sin(u * 1.15), k = 0.5 - 0.5 * Math.cos(ph), I = FIDDLE_POSES.in, O = FIDDLE_POSES.out;
+      for (const j of ['shR', 'elR', 'wrR']) for (let a = 0; a < 3; a++) P[j][a] += (O[j][a] - I[j][a]) * k;
+      const sw = Math.sin(u * 1.5);
+      P.chest[0] += 3 * sw; P.head[0] += 4 * Math.sin(u * 1.5 + 0.5); P.chest[1] += 2 * Math.sin(u * 3.0); P.hipL[0] += 1.5 * sw; P.hipR[0] += 1.5 * sw;
+    };
+  },
 };
+const FIDDLE_POSES = { in: fullPose(POSES.fiddle), out: fullPose(POSES.fiddleOut) };
 
 // his hat picked up off the grass and put back on (2 Dec 2026, Audrey: "Clipping with … the hat at the end": it had gone
 // straight from the grass to his head, through him): crouched, his hand to it and it into his hand; up, the hand raised
@@ -225,7 +238,7 @@ export class FarmLife {
     const nav = this.o.nav;
     if (nav && !nav.freeAt(nx, nz) && nav.freeAt(p.x, p.z)) {
       nx = p.x + dx / d * st; nz = p.z + dz / d * st;        // (stepping round someone: never into anything; straight on, the way is clear)
-      if (!this.pen && !nav.freeAt(nx, nz) && !(this.o.onBridge && this.o.onBridge(nx, nz))) {      // (not even that, at a corner: sliding along it, or a moment's wait; onto a footbridge, into a pen only by its gate)
+      if (!this.pen && !nav.freeAt(nx, nz) && !(this.o.onBridge && this.o.onBridge(nx, nz)) && !(this.onStage && this.o.onBand && this.o.onBand(nx, nz))) {      // (up the bandstand's steps when going to play there)      // (not even that, at a corner: sliding along it, or a moment's wait; onto a footbridge, into a pen only by its gate)
         if (nav.freeAt(nx, p.z)) nz = p.z; else if (nav.freeAt(p.x, nz)) nx = p.x; else { nx = p.x; nz = p.z; }
       }
     }
@@ -261,6 +274,9 @@ export class FarmLife {
     const dog = this.o.dog && this.o.dog(), K = this.o.kennel;
     // (friends with the geese: now and then over to their gate to say hello, and they come over to it: main.js geeseFence)
     const GF = !force && this.o.geeseFence ? this.o.geeseFence() : null;
+    // (of an evening, once, with a bandstand on the farm: a tune on his fiddle there, 5 Dec 2026)
+    if (!force && this.o.band && hour >= 17.6 && hour < 20.6 && this.bandDay !== Math.floor(Date.now() / 864e5) && R() < 0.5) { const B = this.o.band(); if (B) { const t = this.playBand(B, 60 + R() * 30); if (t) return t; } }
+    if (force === 'band' && this.o.band) { const t = this.playBand(this.o.band(), 30); if (t) return t; }
     if (GF && R() < 0.14) return TK.seq('coop', [go(GF), TK.face(GF[2]), () => { if (this.o.greetGeese) this.o.greetGeese(GF); return null; }, TK.act('hips', 4, STAND.hips), TK.say('geese'), TK.act('wave', 2.2, STAND.wave), TK.act('about', 2 + R() * 2, STAND.about)]);
     if (pick < 0.4 && S.coops.length) {                       // a look at a coop's hens over the fence
       const c = fresh(S.coops), s = c[Math.floor(R() * c.length)] || S.coops[0];
@@ -304,6 +320,39 @@ export class FarmLife {
     }
     if (this.o.inView && this.o.inView(this.pos.x, this.pos.z)) return TK.seq('wave', [TK.face('camera'), TK.say('hello'), TK.act('wave', 2.4, STAND.wave)]);
     return TK.seq('about', [TK.act('about', 3 + R() * 3, STAND.about)]);
+  }
+  // ---- the fiddle at the bandstand (5 Dec 2026, Audrey, of its music: "This is weird playing music on its own with nothing
+  // around it", her pick "Arthur plays, hens listen"): over to the foot of its steps, up them to the middle of its floor,
+  // round to face out, a word, then the fiddle under his chin for a tune of secs (o.bandListen at its first note: Biscuit and
+  // the hens near by come to listen); a bow as it ends, down the steps, and a pat for Biscuit if he came. B (main.js
+  // bandSpots): foot, up, face (out), down, dogAt. now: asked for (the bandstand tapped), straight away
+  playBand(B, secs = 70, now = false) {
+    if (this.home || this.running || !B) return null;
+    let wait = null;
+    const stage = on => ({ name: 'stage', run: L => { L.onStage = on; return true; } });
+    const L = [TK.path(B.foot[0], B.foot[1], now ? 'hurry' : 'walk'), stage(true), TK.walk(B.up), TK.face(B.face), TK.say('tune'), TK.act('ready', 0.8, W => { W.pose = 'fiddle'; W.props.fiddle = true; W.face = 'happy'; }),
+      () => { wait = this.o.bandListen ? this.o.bandListen(this, B) : null; return null; },
+      TK.act('fiddle', secs, STAND.fiddle), TK.act('bow', 1.4, W => { W.pose = 'fiddle'; W.props.fiddle = true; W.face = 'happy'; W.head = [0, 18, 0]; W.low = 0.8; }),
+      TK.walk(B.down.slice(0, 1)),
+      // Biscuit up from his spot beside the steps for the short hop over to him at their foot, for a pat (B.pat: where he
+      // sits for it; none if there's no room there), then on down and away
+      () => {
+        const d = wait && wait.dog;
+        if (!d || !wait.come || !wait.there || !B.pat) { if (wait && wait.end) wait.end(false); return null; }
+        wait.come(B.pat[0], B.pat[1]);
+        return { name: 'dogcomes', t: 0, run(L, dt) { this.t += dt; L.turnTo(Math.atan2(d.pos.x - L.pos.x, d.pos.z - L.pos.z), dt, 3); L.want.face = 'happy'; return wait.ready || this.t > 4; } };
+      },
+      () => {
+        const d = wait && wait.dog;
+        if (!d || !wait.ready) { if (wait && wait.end) wait.end(false); return null; }
+        return TK.seq('patdog', [TK.face(Math.atan2(d.pos.x - this.pos.x, d.pos.z - this.pos.z)), TK.act('crouch', 0.6, W => { W.pose = 'pet'; W.face = 'happy'; }),
+          TK.act('pat', 2.6, STAND.pat), () => { if (wait.end) wait.end(); return null; }, TK.say('dog'), TK.act('about', 1.2, STAND.about)]);
+      },
+      TK.walk(B.down.slice(1)), stage(false)];
+    const seq = TK.seq('band', L);
+    this.bandDay = Math.floor(Date.now() / 864e5);
+    if (now) { if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; }
+    return seq;
   }
   // ---- into a pen (main.js penSpec: P): a cuddle for `hen`, her worms (n of them), or filling the feeder and scattering
   // corn. If he's in the middle of coming out, going in or another pen, straight after it. False when he can't (indoors, or
@@ -915,7 +964,8 @@ export class FarmLife {
       else if (!this.task) { this.task = this.pending && !night ? this.pending : this.next(hour); this.pending = null; }
       if (this.task && this.task.run(this, dt)) this.task = null;
       this.torchOn = !this.home && (hour >= TORCH_AT || hour < OUT_AT + 0.3);
-      if (this.torchOn) { this.want.props.torch = true; if (this.want.pose === 'turn' || this.want.pose === 'hips') { this.want.pose = 'torch'; this.want.keepArms = 'L'; } }
+      this.fiddling = !!this.want.props.fiddle;
+      if (this.torchOn && !this.fiddling) { this.want.props.torch = true; if (this.want.pose === 'turn' || this.want.pose === 'hips') { this.want.pose = 'torch'; this.want.keepArms = 'L'; } }
     }
     if (!this.movedNow && !this.running) this.speed = Math.max(0, this.speed - 4 * dt);
     if (!this.turned) this.av *= Math.max(0, 1 - dt * 10);

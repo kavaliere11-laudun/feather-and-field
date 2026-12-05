@@ -121,6 +121,32 @@ export class FarmDog {
   // the farmer coming over to give him a pat (farmlife.js): he drops what he's doing, trots to the spot in front of where
   // the farmer will stop (to (x, z)), sits there, ears up and tail going, watching the farmer come; `ready` once he's sat
   // facing the farmer there. The pat itself is a tap (tapped): his hello. farmer: { pos }
+  // (5 Dec 2026) listening to the farmer's fiddle at the bandstand: over to the foot of its steps, sat looking up at him,
+  // ears up, wagging slowly while he plays (playing()), then faster, waiting for his pat as he comes down (ready); gives up
+  // after half a minute of no pat, or two and a half minutes in all
+  listen(farmer, x, z, playing, via = null) {
+    if (this.asleep || this.guard || this.bedtime) return null;
+    // (via: open ground near by, then straight over to his spot, when it's in the margin kept round the bandstand)
+    const legs = via ? [this.go(via[0], via[1], 'trot'), this.straight(x, z, 'trot')] : [this.go(x, z, 'trot')];
+    const go = { run: (f, dt) => { while (legs.length && legs[0].run(f, dt)) legs.shift(); return !legs.length; } };
+    const self = this;
+    // come(x, z): the tune over, up from his spot for the short hop over to the farmer at the foot of the steps, for his
+    // pat, sat in front of him wagging
+    const task = { name: 'listen', t: 0, ready: false, done: false, come(cx, cz) {
+      const leg = self.straight(cx, cz, 'trot'); this.to = { run: (f, dt) => leg.run(f, dt) || Math.hypot(cx - f.pos.x, cz - f.pos.z) < 0.1 }; this.ready = false;
+    }, run(f, dt) {
+      this.t += dt; if (this.done || this.t > 150) return true;
+      const p = farmer.pos, toF = Math.atan2(p.x - f.pos.x, p.z - f.pos.z), on = playing();
+      if (!this.there) { this.there = go.run(f, dt) || Math.hypot(x - f.pos.x, z - f.pos.z) < 0.08; return false; }
+      if (this.to) { f.A.sitGoal = 0; f.A.wagGoal = 1; if (this.to.run(f, dt)) this.to = null; return false; }
+      f.turnTo(toF, dt, 4); f.A.sitGoal = 1; f.A.earsGoal = 1; f.A.wagGoal = on ? 0.45 : 1; f.A.wideGoal = 0.3; f.A.lookPitchGoal = on ? -0.45 : -0.25;
+      if (!on) { this.after = (this.after || 0) + dt; if (this.after > 30) return true; }
+      this.ready = !on && f.spd < 0.1 && Math.abs(wrap(toF - f.heading)) < 0.35;
+      return false;
+    } };
+    this.dog.todo = [this.wrap(task)]; this.dog.task = null; this.last = 'listen'; this.doing = 'listen';
+    return task;
+  }
   awaitPat(farmer, x, z) {
     if (this.asleep || this.guard || this.bedtime) return null;
     const self = this, d = this.dog, go = this.go(x, z, 'trot');

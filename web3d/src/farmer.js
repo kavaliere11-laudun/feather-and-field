@@ -175,6 +175,11 @@ export const POSES = {
   take: { shR: [-12, -58, 0], elR: -42, wrR: [0, 0, 0], shL: [12, -78, 0], elL: [-16, -24, 0], hand: ['hold', 'fist'] },
   kneel: { root_z: -0.22, hipL: [10, -84, 0], hipR: [-10, -84, 0], kneeL: 120, kneeR: 120, ankleL: -38, ankleR: -38, chest: [0, 24, 0], head: [0, 2, 0],
     shR: [-24, -34, 0], elR: -14, wrR: [0, 14, 0], shL: [12, -46, 0], elL: [-28, -52, 0], hand: ['hold', 'hold'] },
+  // (3D only) playing the fiddle at the bandstand (5 Dec 2026): the fiddle under his chin, his left hand at its neck, the
+  // right drawing the bow (fiddleIn: the bow's frog near the strings; fiddleOut: drawn out to the tip; farmlife.js goes
+  // between them), his head tipped onto it
+  fiddle: { head: [-10, 12, 8], chest: [0, -2, 0], shL: [-6, -100, 4], elL: [7, -20, 0], wrL: [0, 0, 0], shR: [11, -80, 16], elR: [22, -63, 0], wrR: [0, 0, 0], hand: ['hold', 'hold'] },
+  fiddleOut: { head: [-10, 12, 8], chest: [0, -2, 0], shL: [-6, -100, 4], elL: [7, -20, 0], wrL: [0, 0, 0], shR: [-19, -78, 0], elR: [10, -32, 0], wrR: [0, 0, 0], hand: ['hold', 'hold'] },
   release: { root_z: -0.27, hipL: [10, -96, 0], hipR: [-10, -96, 0], kneeL: 142, kneeR: 142, ankleL: -46, ankleR: -46, chest: [0, 30, 0], head: [0, 4, 0],
     shL: [10, -70, 0], elL: [-15, -18, 0], shR: [-10, -70, 0], elR: [15, -18, 0], hand: ['hold', 'hold'] },
 };
@@ -296,6 +301,55 @@ export function makeRod(grade) {
   return root;
 }
 
+// ------------------------------------------------------------------ the fiddle and its bow (5 Dec 2026, Audrey, of the bandstand: "This is
+// weird playing music on its own with nothing around it"; her pick: the farmer plays it of an evening, the hens listening):
+// an old varnished fiddle tucked under his chin on his left collarbone (on the chest's bone, so it stays put as he sways),
+// its scroll out to his left; the bow rests across its strings by the bridge and slides along its own length (bowU 0 the
+// frog at the strings .. 1 the tip), his right hand following it (farmlife.js). Built here like the rod: +z its length
+// (tail 0 to scroll), +y out of its top, +x to its bass side
+export function makeFiddle(grade) {
+  const root = new THREE.Group();
+  const mat = (c, r = 0.45, m = 0) => { const M = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); if (grade) grade(M); return M; };
+  const wood = mat('#b65a22', 0.32), back = mat('#8a3d14', 0.4), ebony = mat('#1f1814', 0.55), pale = mat('#ead9b4', 0.6), wire = mat('#d9d4c8', 0.3, 0.6), hole = mat('#2a1408', 0.8);
+  const add = (g, m, x, y, z, par = root) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  // its body: the waisted outline (two bouts and the waist) round from the tail, a little rounded over its edges
+  const R = [[0, 0], [0.05, 0.008], [0.08, 0.04], [0.083, 0.08], [0.062, 0.112], [0.052, 0.13], [0.06, 0.15], [0.073, 0.18], [0.07, 0.215], [0.048, 0.245], [0, 0.255]];
+  const pts = [...R, ...R.slice(1, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => new THREE.Vector3(x, y, 0));
+  const shape = new THREE.Shape(new THREE.CatmullRomCurve3(pts, true, 'centripetal').getPoints(90).map(v => new THREE.Vector2(v.x, v.y)));
+  const D = 0.04, body = new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2, curveSegments: 6 });
+  body.rotateX(Math.PI / 2).translate(0, D, 0);                    // (length along +z, its top at y D)
+  body.computeVertexNormals();
+  const top = add(body, wood, 0, 0, 0); top.geometry.groups.length && (top.material = [wood, back]);
+  add(new THREE.BoxGeometry(0.009, 0.002, 0.05), hole, 0.03, D + 0.0045, 0.11).rotation.y = 0.18;      // (its f-holes)
+  add(new THREE.BoxGeometry(0.009, 0.002, 0.05), hole, -0.03, D + 0.0045, 0.11).rotation.y = -0.18;
+  add(new THREE.BoxGeometry(0.03, 0.006, 0.07), ebony, 0, D + 0.008, 0.03);                            // (the tailpiece)
+  add(new THREE.CylinderGeometry(0.03, 0.033, 0.012, 14), ebony, 0.035, D + 0.008, 0.012);             // (the chin rest)
+  add(new THREE.BoxGeometry(0.042, 0.02, 0.004), pale, 0, D + 0.012, 0.088);                           // (the bridge)
+  add(new THREE.BoxGeometry(0.03, 0.007, 0.25), ebony, 0, D + 0.017, 0.27).rotation.x = -0.05;         // (the fingerboard, over the body and the neck)
+  add(new THREE.BoxGeometry(0.024, 0.024, 0.13), back, 0, D - 0.004, 0.32);                            // (the neck)
+  add(new THREE.BoxGeometry(0.022, 0.03, 0.065), back, 0, D - 0.002, 0.415);                           // (the pegbox, its pegs)
+  for (const [x, z] of [[1, 0.4], [-1, 0.41], [1, 0.428], [-1, 0.437]]) add(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 6).rotateZ(Math.PI / 2), ebony, x * 0.014, D, z);
+  const scroll = add(new THREE.TorusGeometry(0.014, 0.008, 6, 12), back, 0, D + 0.008, 0.458); scroll.rotation.y = Math.PI / 2;
+  for (const x of [-0.009, -0.003, 0.003, 0.009]) {                                                     // (four strings, tail to nut)
+    const s = add(new THREE.CylinderGeometry(0.0009, 0.0009, 0.32, 3).rotateX(Math.PI / 2), wire, x, D + 0.023, 0.225); s.castShadow = false;
+  }
+  root.userData = { bow: new THREE.Vector3(0, D + 0.024, 0.115) };       // (where the bow crosses the strings: between the bridge and the fingerboard)
+  return root;
+}
+export function makeBow(grade) {
+  const root = new THREE.Group();
+  const mat = (c, r = 0.5) => { const M = new THREE.MeshStandardMaterial({ color: c, roughness: r }); if (grade) grade(M); return M; };
+  const stick = mat('#5b3118', 0.35), hair = mat('#f1e8d2', 0.7), frog = mat('#1f1814', 0.5), tip = mat('#f4efe4', 0.5);
+  const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; root.add(o); return o; };
+  const L = 0.6;                                                    // (along +x from the frog's end; the hair underneath, -y)
+  add(new THREE.CylinderGeometry(0.0035, 0.0045, L, 6).rotateZ(Math.PI / 2), stick, L / 2, 0.012, 0);
+  add(new THREE.BoxGeometry(L - 0.06, 0.0015, 0.008), hair, L / 2 + 0.01, 0, 0).castShadow = false;
+  add(new THREE.BoxGeometry(0.045, 0.016, 0.012), frog, 0.03, 0.005, 0);
+  add(new THREE.BoxGeometry(0.012, 0.016, 0.009), tip, L - 0.006, 0.006, 0);
+  root.userData = { len: L };
+  return root;
+}
+
 // ------------------------------------------------------------------ the hair on top of the head (7 Nov 2026, Audrey, of Rosie seen
 // close from low down: "The farmer has a hair problem"): the 2D game's model has hair only round the back and the sides and
 // a fringe, as its hat always hid the top of the head; with the hat pushed back so the face shows from above (HAT_SIT), and
@@ -303,6 +357,8 @@ export function makeRod(grade) {
 // of the head, under the hat: from a hairline above the forehead (high in front, gently waved, down to the nape behind), its
 // edge tucked into the head, in the hair's own colour, combed back in fine strands. Rigid on the head (headc: the head's
 // middle, the model's own axes, +z the face). front, back: the hairline's height there (degrees up from the head's middle)
+const _fv = new THREE.Vector3(), _fm = new THREE.Matrix4();
+const FIDDLE_AT = { at: [0.06, 0.2, 0.09], dir: [0.45, 0.2, 0.87], up: [-0.25, 0.97, 0], s: 1, bowTilt: 0 };      // (the chest's bone: +x his left, +y up, +z ahead)
 const HAIR_CAP = { f: { front: 43, back: -22, lift: 1.045 } };          // (Rosie; Arthur's hair as he was made, thinning on top)
 const HEAD_R = [0.212, 0.212, 0.187, 0.196];          // (the head: across, up, to the face, to the back: farmer.glb)
 function hairCap(look, grade, bone) {
@@ -417,6 +473,18 @@ export class FarmerRig {
     if (this.rod) { this.rod.visible = !!props.rod; const k = props.rodBend || 0; this.rod.userData.segs.forEach((j, i) => { j.rotation.x = k * [0.1, 0.2, 0.32][i]; }); }
     if (B.clipboard) { B.clipboard.scale.setScalar(props.clipboard ? 1 : 1e-4); B.pencil.scale.setScalar(props.pencil ? 1 : 1e-4); }     // (the judge's)
     if (B.basket) B.basket.scale.setScalar(props.basket ? 1 : 1e-4);          // (a villager's)
+    if (props.fiddle) this.ensureFiddle();
+    if (this.fiddle) {
+      this.fiddle.visible = !!props.fiddle;
+      if (props.fiddle) {
+        // (the bow's frog where his right hand is, along the bow's line across the strings: the hand leads, the bow slides)
+        const c = this.fiddle.userData.bow, L = this.bow.userData.len;
+        B.handR.updateWorldMatrix(true, false); this.fiddle.updateWorldMatrix(false, false);
+        const h = B.handR.getWorldPosition(_fv).applyMatrix4(_fm.copy(this.fiddle.matrixWorld).invert());
+        const u = Math.max(0.06, Math.min(L - 0.1, c.x - h.x));
+        this.bow.position.set(c.x - u, c.y, c.z);
+      }
+    }
     // the hat pushed back on the head, so the face shows from up where the game looks down (the 2D game's map does the same)
     const ht = (typeof window !== 'undefined' && window.__HAT) || {}, hs = this.hatSit;          // (each outfit's hat its own way: HAT_SIT)
     this.turn('hat', [0, ht.tilt ?? hs.tilt, 0]); B.hat.position.copy(R.hat.p).add(new THREE.Vector3(0, ht.up ?? hs.up, ht.back ?? hs.back));
@@ -447,6 +515,21 @@ export class FarmerRig {
     if (!(lo < 0)) return 0;
     B.pelvis.position.y -= lo; return -lo;
   }
+  // the fiddle on the chest's bone (FIDDLE_AT: its tail under his chin, its length out to his left and forward, its top turned
+  // up to his right), the bow on the fiddle, crossing its strings by the bridge (fiddleBow: where along it, 0 frog .. 1 tip)
+  ensureFiddle() {
+    if (this.fiddle) return this.fiddle;
+    const F = this.fiddle = makeFiddle(this.grade), A = (typeof window !== 'undefined' && window.__FIDDLE) || FIDDLE_AT, T = THREE;
+    const z = new T.Vector3(...A.dir).normalize(), x = new T.Vector3(...A.up).cross(z).normalize(), y = z.clone().cross(x);
+    F.matrix.makeBasis(x, y, z).setPosition(...A.at).scale(new T.Vector3(A.s, A.s, A.s)); F.matrixAutoUpdate = false;
+    this.B.chest.add(F);
+    const bow = this.bow = makeBow(this.grade); F.add(bow); bow.rotation.set(0, 0, A.bowTilt || 0);
+    F.visible = false;
+    if (this.noKeptShadow) F.traverse(o => { o.castShadow = false; });
+    return F;
+  }
+  // the bow's frog end in the world, as posed now (the right hand follows it: farmlife.js); null with no fiddle out
+  bowFrog() { if (!this.fiddle || !this.fiddle.visible) return null; this.bow.updateWorldMatrix(true, false); return new THREE.Vector3(0.03, 0.005, 0).applyMatrix4(this.bow.matrixWorld); }
   ensureRod() { if (!this.rod) { this.rod = makeRod(this.grade); this.B.wristR.add(this.rod); this.rod.visible = false; if (this.noKeptShadow) this.rod.traverse(o => { o.castShadow = false; }); } return this.rod; }
   // the rod's tip in the world (the line hangs from it), as posed now; null with no rod
   rodTip() { if (!this.rod || !this.rod.visible) return null; const t = this.rod.userData.tip; t.updateWorldMatrix(true, false); return t.getWorldPosition(new THREE.Vector3()); }
@@ -510,7 +593,7 @@ export class Farmer {
     // starting off and stopping (7 Nov 2026, the farmer's moves, second pass): leaning into his first steps as he speeds
     // up, and back a little, his weight on his heels, as he comes to a stop (accel: m/s per second, farmlife.js)
     if (W.accel) { const a2 = Math.max(-1, Math.min(1, W.accel / 3)); target.chest[1] += a2 > 0 ? 7 * a2 : 5 * a2; target.head[1] -= 3 * a2; }
-    if (W.anim) W.anim(target, face, t);
+    if (W.anim) W.anim(target, face, t, W.props || {});
     if (dt > 0) { if (g > 0) lerpPoseV(this.P, this.V, target, Math.min(1, dt * 14), dt); else springPose(this.P, this.V, target, dt, 10.5); }
     for (const key of ['up', 'lo', 'tilt', 'brow', 'browH', 'blush']) this.F[key] = ease(this.F[key], face[key], Math.min(1, dt * 9));
     this.F.look[0] = ease(this.F.look[0], face.look[0], Math.min(1, dt * 6)); this.F.look[1] = ease(this.F.look[1], face.look[1], Math.min(1, dt * 6));
@@ -532,6 +615,7 @@ const LINE = {
   walk: { pose: 'turn', face: 'happy', walk: 1 },
   torch: { pose: 'panic', face: 'panic', walk: 1, run: 1, keepArms: true, props: { torch: true }, anim: (P, F, t) => { P.shL[1] += 30 * Math.sin(t * 11); } },
   feed: { pose: 'feed', face: 'feeding', props: { pail: true }, anim: (P, F, t) => { const u = (t * 1.1) % 1; P.shR[1] += -30 * Math.sin(u * Math.PI); P.elR[1] += 20 * Math.sin(u * Math.PI); P.wrR[1] += -30 * Math.sin(u * Math.PI); } },
+  fiddle: { pose: 'fiddle', face: 'cuddle', props: { fiddle: true }, anim: (P, F, t) => { const k = 0.5 - 0.5 * Math.cos(t * 2.6), O = fullPose(POSES.fiddleOut), I = fullPose(POSES.fiddle); for (const j of ['shR', 'elR', 'wrR']) for (let a = 0; a < 3; a++) P[j][a] += (O[j][a] - I[j][a]) * k; P.chest[0] += 2 * Math.sin(t * 1.3); P.head[0] += 3 * Math.sin(t * 1.3 + 0.4); } },
   pet: { pose: 'pet', face: 'cuddle', anim: (P, F, t) => { P.shR[1] += 8 * Math.sin(t * 3); P.elR[1] += 10 * Math.sin(t * 3 + 1); P.head[0] += 5 * Math.sin(t * 1.5); } },
 };
 const FACE_CYCLE = ['neutral', 'happy', 'stern', 'worried', 'panic', 'cuddle', 'feeding'];
@@ -546,10 +630,10 @@ export class FarmerLineup {
     this.group = new THREE.Group(); this.group.position.copy(centre); this.group.rotation.y = yaw; scene.add(this.group);
     const one = OUTFIT_IDS.includes(Q.get('outfit')) ? Q.get('outfit') : null;
     if (Q.has('outfits') || one) set = 4;
-    this.set = set; this.farmers = []; this.mood = MOOD_CYCLE.includes(Q.get('mood')) ? Q.get('mood') : null;
+    this.set = set; this.farmers = []; this.mood = MOOD_CYCLE.includes(Q.get('mood')) || Q.get('mood') === 'fiddle' ? Q.get('mood') : null;
     this.pose = set === 4 && POSES[Q.get('pose')] ? Q.get('pose') : null;
     const wear = OUTFIT_IDS.includes(Q.get('wear')) ? Q.get('wear') : null;
-    const rows = set === 4 ? (one ? ['look', 'wave', 'walk', 'torch'] : OUTFIT_IDS) : set === 2 ? ['walk', 'torch', 'feed', 'pet'] : set === 3 ? ['face'] : ['look', 'wave', 'telloff', 'worried'];
+    const rows = Q.get('rows') ? Q.get('rows').split(',').filter(k => LINE[k]) : set === 4 ? (one ? ['look', 'wave', 'walk', 'torch'] : OUTFIT_IDS) : set === 2 ? ['walk', 'torch', 'feed', 'pet'] : set === 3 ? ['face'] : ['look', 'wave', 'telloff', 'worried'];
     const gap = set === 4 && !one ? 1.9 : 2.4;
     rows.forEach((row, i) => {
       for (const [look, x] of [['m', -0.62], ['f', 0.62]]) {
@@ -581,6 +665,16 @@ export class FarmerLineup {
     }
   }
   get geese() { return this.farmers; }
+  // (working out a pose: farmer i posed at once in POSES[name] with over on top, with props; where his hands are, and where
+  // the fiddle's neck and the bow's frog are, in the world)
+  fit(i, name, over = {}, props = {}) {
+    const f = this.farmers[i], rig = f.rig, P = fullPose(Object.assign({}, POSES[name] || {}, over));
+    f.root.updateWorldMatrix(true, false); rig.pose(P, fullFace(FACES.happy), 0, props); f.root.updateMatrixWorld(true);
+    const w = b => rig.B[b].getWorldPosition(new THREE.Vector3()).toArray();
+    const out = { handL: w('handL'), handR: w('handR'), wristL: w('wristL'), wristR: w('wristR'), head: w('headc') };
+    if (rig.fiddle && rig.fiddle.visible) { const c = rig.fiddle.userData.bow, iv = new THREE.Matrix4().copy(rig.fiddle.matrixWorld).invert(), hl = rig.B.handR.getWorldPosition(new THREE.Vector3()).applyMatrix4(iv); out.hl = hl.toArray(); out.uRaw = c.x - hl.x; out.off = Math.hypot(hl.y - c.y, hl.z - c.z); out.u = c.x - rig.bow.position.x; out.neck = new THREE.Vector3(0, 0.03, 0.335).applyMatrix4(rig.fiddle.matrixWorld).toArray(); out.frog = rig.bowFrog().toArray(); out.chin = new THREE.Vector3(0.035, 0.05, 0.012).applyMatrix4(rig.fiddle.matrixWorld).toArray(); }
+    return out;
+  }
 }
 
 // ------------------------------------------------------------------ his own shadow (7 Nov 2026, Audrey: "The shadow of the farmer

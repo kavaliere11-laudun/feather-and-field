@@ -2951,10 +2951,17 @@ function onBridge(x, z) {
   for (const B of bridgeDecks()) { deckV.set(x, 0, z).applyMatrix4(B.inv); if (deckV.x > B.x0 - 0.45 && deckV.x < B.x1 + 0.45 && Math.abs(deckV.z) < B.half + 0.1) return true; }
   return false;
 }
+let BAND = null;           // (the bandstand's floor and steps: bandFloor)
 function groundY(x, z) {
   const D = DOCK || null;
   if (D && Math.abs(x - D.mid[0]) < 2 && Math.abs(z - D.mid[1]) < 2) { deckV.set(x, 0, z).applyMatrix4(D.inv); if (deckV.x > D.box.min.x - 0.02 && deckV.x < D.box.max.x + 0.02 && deckV.z > D.box.min.z - 0.02 && deckV.z < D.box.max.z + 0.02) return D.deck; }
   if (RIVER && onJetty(x, z, -0.02)) return RIVER.deck;      // (the river's jetty: its boards)
+  const BD = GAME_MODE && game.data ? bandFloor() : null;
+  if (BD && Math.hypot(x - DEC.items.bandstand.prop.pos[0], z - DEC.items.bandstand.prop.pos[2]) < 2.3) {      // (the bandstand: its floor, up its steps)
+    deckV.set(x, 0, z).applyMatrix4(BD.inv); const r = Math.hypot(deckV.x, deckV.z);
+    if (r < BD.R) return BD.floor;
+    if (Math.abs(deckV.x) < 0.55 && deckV.z > 0 && deckV.z < BD.foot) return BD.floor * Math.max(0, Math.min(1, (BD.foot - deckV.z) / (BD.foot - BD.R)));
+  }
   for (const B of bridgeDecks()) {
     if (Math.abs(x - B.pos[0]) > 1.5 || Math.abs(z - B.pos[2]) > 1.5) continue;
     deckV.set(x, 0, z).applyMatrix4(B.inv);
@@ -3000,6 +3007,7 @@ function buildFarmer() {
   farmLife = new FarmLife(scene, { ownBubble: true, deckOff: (x, z) => { if (!onJetty(x, z, -0.02)) return null; const R = riverInfo(), v = new THREE.Vector3(-0.45, 0, 0).applyMatrix4(R.m); return [v.x, v.z]; },      // (on the river's jetty: back along it to its bank first)
  onScreen: (x, z, m = 0) => { if (inside.open || (replay && replay.on) || SHOWDAY) return true; const v = new THREE.Vector3(x, 0.9, z).project(camera), mx = m / (view.size * (canvas.clientWidth / Math.max(1, canvas.clientHeight))), my = m / view.size; return Math.abs(v.x) < 1 + mx && Math.abs(v.y) < 1 + my * 1.6; }, look: FARMER_LOOK, name: farmerName(), nav, door, groundY, spots, pond, grade: nightGrade, lang: LANG, onBridge, greet: greetFarmer, geeseFence, greetGeese,
     kennel: kd && (HAS_DOG || (GAME_MODE && farmDog)) ? [kd[0], kd[1]] : null, dog: () => farmDog, visit: () => nightVisit, dogName: () => dogName, fetch: L => dogFetch(L, false),
+    band: () => bandSpots(), bandListen: (L, B) => bandListen(L, B), onBand: (x, z) => onBand(x, z),      // (his fiddle at the bandstand, and who comes to listen: 5 Dec 2026)
     others: () => [...(geeseFlock ? geeseFlock.geese : []), ...(duckFlock ? duckFlock.ducks.filter(d => d.wet < 0.3) : []), ...(farmDog && farmDog.group.visible ? [farmDog.dog] : []),
       ...(VISIT.f && VISIT.f.root.visible && VISIT.phase ? [{ pos: VISIT.f.pos, root: VISIT.f.root, R: 0.5, noPush: true }] : [])],      // (a visitor: he goes round her)
     toCamera: (x, z) => Math.atan2(camera.position.x - x, camera.position.z - z), inView: (x, z) => inView(x, z, 2.2) }, rng(71));
@@ -4641,9 +4649,11 @@ class Bird {
           } else if (off > 0.06) {                 // (not quite there yet: the last little steps up to him; following him: keeping up)
             const r = this.stepToward(C.spot[0], C.spot[1], dt, C.follow ? 1.8 : 0.8, !(C.stuck > 1.2)); walking = r.walking; C.stuck = r.blocked || C.stuck > 1.2 ? (C.stuck || 0) + dt : 0; sitGoal = 0;
             if (C.stuck > 2.2 && !G) { C.hop = { t: 0, from: [p.x, p.z] }; C.stuck = 0; C.hopped = (C.hopped || 0) + 1; }      // (stuck behind him or something: hop it)
-          } else this.turnTo(C.face, dt);
+          } else this.turnTo(C.face + (G && G.listen ? 0.28 * Math.sin((G.t || 0) * 2.9 + (G.ph ?? (G.ph = Math.random() * 6))) : 0), dt);      // (listening to his fiddle: swaying to it)
           if (C.follow) sitGoal = 0;                  // (following him: on her feet)
-          C.ready = off < 0.12; if (G) { if (!G.t) heartOver(this); G.t += dt; if (G.t > 2.6) C.done = true; }
+          // (greeting him: a heart, then off she goes; listening to his fiddle at the bandstand, 5 Dec 2026: there while he plays,
+          // a heart now and then, then off)
+          C.ready = off < 0.12; if (G) { if (!G.t && !G.listen) heartOver(this); G.t += dt; if (G.listen) { if (G.t > (G.h ?? (G.h = 3 + Math.random() * 6))) { heartOver(this); G.h = G.t + 6 + Math.random() * 8; } if (!G.listen() || G.t > 150) C.done = true; } else if (G.t > 2.6) C.done = true; }
           if (C.dig && !C.carry) {                 // (worms for him, penSpec dig: two kicks back, head down to peck one up, head up with it)
             const t = C.dig.t;
             if (t < 0.9) { kick = 1; A.kickLeg = t < 0.45 ? 0 : 1; A.kickT += dt; } else if (t < 1.3) peckGoal = 1;
@@ -5322,7 +5332,6 @@ function tapAt(x, y) {
         if (bi >= 0) { holdBird(null); henOff(); gardenCard(bi); return; }      // (a bed not yours yet: its own card)
         gardenTap(); return;
       }
-      if (gdc.model === 'bandstand' && decorLife) decorLife.play();
       if (gdc.model === 'beehives' && game.honeyAt() > 0) { honeyTap(); return; }
       if (gdc.model === 'greenhouse' && game.tomatoAt() > 0) { tomatoTap(); return; }      // (ripe tomatoes: picked at once)
       if (gdc.model === 'training_ground') { trainPick(); return; }      // (the hen to train)
@@ -9418,6 +9427,119 @@ function tickClearing(dt) {
 // a batch: they come and go and move), facing the player like the village's; everyone walks round them; the life round
 // them is the village's (bees, butterflies, birds at the bath, the cockerel's glints, the music, the windmill's sails)
 const DEC = { items: {}, lifeRoot: null };                   // items[id]: { group, prop (its V.props entry), d (its decorList entry) }
+// the bandstand's floor and its steps, for the farmer to walk up and play there (5 Dec 2026, Audrey, of the bandstand: "This
+// is weird playing music on its own with nothing around it"): measured once from its model where it stands, down onto it
+// (its floor's height in the middle, how far out it goes; the height up its steps, from its edge out along +z)
+const _bandRay = new THREE.Raycaster(), _bandV = new THREE.Vector3(), _bandD = new THREE.Vector3(0, -1, 0);
+function bandFloor() {
+  const it = DEC.items.bandstand; if (!it || !it.group.parent || !game.decorOwned('bandstand')) return (BAND = null);
+  const key = it.prop.pos.join() + ',' + it.prop.deg;
+  if (BAND && BAND.key === key) return BAND;
+  it.group.updateMatrixWorld(true);
+  const m = it.group.matrixWorld.clone(), meshes = []; it.group.traverse(o => { if (o.isMesh && o.visible) meshes.push(o); });
+  const hAt = (lx, lz) => { _bandRay.set(_bandV.set(lx, 1.4, lz).applyMatrix4(m), _bandD); _bandRay.far = 1.6; const h = _bandRay.intersectObjects(meshes, false)[0]; return h ? Math.max(0, h.point.y) : 0; };
+  const floor = hAt(0.3, 0.3), out = [], prof = [];
+  for (let r = 0.4; r < 2.2; r += 0.05) out.push([+r.toFixed(2), +hAt(0, r).toFixed(3), +hAt(0, -r).toFixed(3), +hAt(r, 0).toFixed(3)]);
+  for (let i = 0; i <= 24; i++) prof.push(+hAt(0, 0.9 + i * 0.05).toFixed(3));
+  let R = 1.25, foot = 2.05;                                  // (where the floor ends, and the steps; measured: its model, 5 Dec 2026)
+  for (let r = 0.9; r < 2.3; r += 0.025) { if (hAt(0, r) < floor - 0.05) { R = r - 0.03; break; } }
+  for (let r = R + 0.1; r < 2.6; r += 0.025) { if (hAt(0, r) < 0.02) { foot = r; break; } }
+  return (BAND = { key, m, inv: m.clone().invert(), floor, out, prof, R, foot, hAt });
+}
+// where he goes to play (in the world): open ground near its steps, the way up to its bottom step, which way is out (down
+// its steps), the way down, and a spot for Biscuit beside the foot of the steps. Its steps can face a stream, with only a
+// strip of bank in front (the walking grid's margin round it covers that): so the way in is found on land, from the
+// nearest open ground whose straight line to the foot of the steps stays on dry ground and clear of its flower pots (5 Dec)
+function bandSpots() {
+  const B = bandFloor(); if (!B) return null;
+  const W = (lx, lz) => { const v = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return [v.x, v.z]; };
+  const c = W(0, 0), o = W(0, 1), face = Math.atan2(o[0] - c[0], o[1] - c[1]), nav = navGrid();
+  if (!B.way || B.way.nav !== nav) B.way = bandWay(B, W, nav);
+  const w = B.way, at = B.foot - 0.22;                    // (he plays from its bottom step: from the middle of its floor its roof hid him, 5 Dec)
+  const up = w.front ? [W(0, at)] : [W(...w.f), W(0, at)];
+  return { foot: W(...w.q), up, face, down: [W(...w.f), W(...w.q)], dog: W(...w.dog), dogVia: w.dogVia && W(...w.dogVia), pat: w.pat && W(...w.pat),
+    centre: c, at: W(0, at) };
+}
+function bandWay(B, W, nav) {
+  const wet = (x, z) => (nearLines(V.streams, x, z, V.streamHalf + 0.1) && !nearLines(V.paths, x, z, V.pathHalf)) || inPondAt(x, z, 0.1);
+  const near = (lx, lz) => Math.hypot(lx, lz) < B.foot + 0.95;          // (round it: the grid's margin, where only it is in the way)
+  // dry ground, clear of the model (its lattice, its pots, its steps): nothing of it under a small ring round the point
+  const ground = (lx, lz, r = 0.2) => { const q = W(lx, lz); if (wet(q[0], q[1])) return false; for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (B.hAt(lx + dx, lz + dz) > 0.03) return false; return true; };
+  const okAt = (lx, lz, r) => { const q = W(lx, lz); return nav.freeAt(q[0], q[1]) || (near(lx, lz) && ground(lx, lz, r)); };
+  const line = (a, b, r) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1); for (let i = 1; i < n; i++) if (!okAt(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r)) return false; return true; };
+  // the nearest open ground (on the walking grid) with a clear straight line to (lx, lz)
+  const from = (t, r) => {
+    const free = []; for (let lz = t[1] - 3.5; lz <= t[1] + 3.5; lz += 0.25) for (let lx = t[0] - 3.5; lx <= t[0] + 3.5; lx += 0.25) { const q = W(lx, lz); if (nav.freeAt(q[0], q[1])) free.push([lx, lz, Math.hypot(lx - t[0], lz - t[1])]); }
+    free.sort((a, b) => a[2] - b[2]);
+    for (const f of free) if (line(f, t, r)) return [f[0], f[1]];
+    return null;
+  };
+  // in front of its bottom step (a little further out if there's room), else just off it
+  let f = null, q = null;
+  for (const d of [0.35, 0.25, 0.15]) { if (!ground(0, B.foot + d, 0.15)) continue; const g = from([0, B.foot + d], 0.17); if (g) { f = [0, B.foot + d]; q = g; break; } }
+  if (!f) { f = [0, B.foot + 0.35]; q = [0, B.foot + 0.6]; }      // (none found: as before, straight out)
+  const front = Math.abs(q[0]) < 0.3 && q[1] > f[1];
+  // Biscuit: beside the foot of its steps, a little out, sat looking up at him (seen in the usual view: 5 Dec)
+  let dog = null, dogVia = null;
+  const sd = q[0] < -0.3 ? 1 : -1, segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t); };
+  for (const [lx, lz] of [[sd * 1.05, B.foot + 0.2], [-sd * 1.05, B.foot + 0.2], [sd, B.foot + 0.5], [-sd, B.foot + 0.5], [sd * 0.75, B.foot + 0.75], [-sd * 0.75, B.foot + 0.75]]) {
+    if (!ground(lx, lz, 0.25) || segD([lx, lz], q, f) < 0.55) continue;        // (not where he walks in and out)
+    const p = W(lx, lz); if (nav.freeAt(p[0], p[1])) { dog = [lx, lz]; break; }
+    const g = from([lx, lz], 0.2); if (g) { dog = [lx, lz]; dogVia = g; break; }
+  }
+  if (!dog) { dog = [q[0] + 0.7, q[1] + 0.3]; dogVia = null; }
+  // and where he sits for his pat after, the farmer at the foot of its steps: a short hop over towards him, on dry ground
+  // clear of its pots (none if there's no room: no pat then)
+  const dd = Math.hypot(dog[0] - f[0], dog[1] - f[1]) || 1, pat = [f[0] + (dog[0] - f[0]) / dd * 0.62, f[1] + (dog[1] - f[1]) / dd * 0.62];
+  const patOk = ground(pat[0], pat[1], 0.12) && line(dog, pat, 0.1);
+  B.out = Math.max(f[1], q[1]);
+  return { nav, f, q, front, dog, dogVia, pat: patOk ? pat : null, ground };
+}
+// up its steps and on its floor (the farmer, going to play: farmlife.js moveTo lets him there then), and the way he came in
+function onBand(x, z) {
+  const B = GAME_MODE ? bandFloor() : null; if (!B) return false;
+  deckV.set(x, 0, z).applyMatrix4(B.inv);
+  const lx = deckV.x, lz = deckV.z, w = B.way;
+  if (Math.hypot(lx, lz) < B.R + 0.05 || (Math.abs(lx) < 0.55 && lz > 0 && lz < B.foot + 0.45)) return true;
+  if (!w) return false;
+  const seg = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((lx - a[0]) * dx + (lz - a[1]) * dz) / L)); return Math.hypot(lx - a[0] - dx * t, lz - a[1] - dz * t); };
+  return seg(w.q, w.f) < 0.3 || seg(w.f, [0, B.foot - 0.1]) < 0.3;
+}
+// a tune asked for (the bandstand's card: "A tune, please"): over there now, a short one (his list if he's busy: up_busy)
+function bandPlayNow() {
+  gameUI.close();
+  const B = bandSpots();
+  if (!B || !farmLife || farmLife.home || farmLife.running || DAY.hour >= 21.6 || DAY.hour < 6.5 || !farmLife.playBand(B, 30, true)) { hint(game.t('up_busy', { farmer: farmerName() })); return; }
+  focusOn(B.centre[0], B.centre[1], Math.min(view.max, sideways() ? 2.6 : 3.2));
+}
+// at his first note: Biscuit trots over and sits at the foot of the steps listening (patted after), and the birds of any
+// coop near by come over to their fence on its side, facing it, swaying while he plays (Bird's cuddle act, greet.listen)
+function bandListen(L, B) {
+  const playing = () => !!(farmLife && farmLife.fiddling), out = {};
+  if (farmDog && farmDog.group.visible && farmDog.listen) { const t = farmDog.listen(L, B.dog[0], B.dog[1], playing, B.dogVia); if (t) { out.dog = farmDog.dog; Object.defineProperty(out, 'ready', { get: () => t.ready }); Object.defineProperty(out, 'there', { get: () => !!t.there && !t.done }); out.come = (x, z) => t.come(x, z); out.end = (pat = true) => { t.done = true; if (pat && farmDog.tapped) farmDog.tapped(farmDog.dog); }; } }
+  const c = new THREE.Vector3(B.centre[0], 0, B.centre[1]);
+  for (const plot of gamePlots()) {
+    if (plot.kind !== 'coop' || !plot.birds || !plot.birds.length) continue;
+    const P = penOf(plot), Y = P && P.yard; if (!Y) continue;
+    plot.frame.updateMatrixWorld(true);
+    const v = plot.frame.worldToLocal(c.clone()); if (Math.hypot(v.x, v.z) > 13) continue;
+    const m = 0.22, x0 = Y.min[0] + m, x1 = Y.max[0] - m, z0 = Y.min[2] + m, z1 = Y.max[2] - m;
+    const sx = Math.max(x0, Math.min(x1, v.x)), sz = Math.max(z0, Math.min(z1, v.z)), alongX = sz === z0 || sz === z1;      // (the fence nearest it, and along that fence)
+    const taken = []; let k = 0;
+    for (const b of plot.birds) {
+      if (k >= 4 || b.busy() || b.asleep || b.cuddle || b.nightNow(0.3) || b.kind === 'chick') continue;
+      let at = null;
+      for (const off of [0, 0.34, -0.34, 0.68, -0.68, 1.0, -1.0]) {
+        const x = alongX ? Math.max(x0, Math.min(x1, sx + off)) : sx, z = alongX ? sz : Math.max(z0, Math.min(z1, sz + off));
+        if (yardFree(x, z, plot) && !taken.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.28)) { at = [x, z]; break; }
+      }
+      if (!at) continue;
+      taken.push(at); k++;
+      if (b.comeForCuddle(at, Math.atan2(v.x - at[0], v.z - at[1]))) b.cuddle.greet = { t: 0, listen: playing };
+    }
+  }
+  return out;
+}
 const DMOVE = { id: null, item: null, buy: false, from: null, at: null, spot: null, foot: null, drag: null, moved: false, nav: false, grassAt: 0, grass: false };
 // how far (lx, lz: in its own frame) a point is outside its footprint (round ones: their circle; the bandstand's steps too)
 function decGap(id, lx, lz) {
@@ -9724,7 +9846,7 @@ function decorLifeAgain(skip = null) {
   const list = decorList.filter(d => d.model !== skip);
   if (!list.length || params.has('nolife')) return;
   DEC.lifeRoot = new THREE.Group(); scene.add(DEC.lifeRoot);
-  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState() }, rng(91));
+  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState(), fiddling: () => !!(farmLife && farmLife.fiddling) }, rng(91));
 }
 // the duck house bought: the ducks' house from tonight, its raft for whoever swims to keep clear of
 function duckHouseOn() {
@@ -9843,7 +9965,7 @@ function dogCard() {
 function decorCard(id) {
   if (id === 'kennel') { dogCard(); return; }         // (the dog's kennel: his own card, 29 Nov 2026)
   holdBird(null); henOff();
-  gameUI.decorCard(id, () => startDecor(id), id === 'greenhouse' ? () => tomatoTap() : null);
+  gameUI.decorCard(id, () => startDecor(id), id === 'greenhouse' ? () => tomatoTap() : null, id === 'bandstand' && farmLife ? () => bandPlayNow() : null);
 }
 function buyDecor(id) {
   if (!game.decorNext(id) || game.data.coins < DECOR[id].price) return false;
@@ -12687,6 +12809,10 @@ window.__farm = {
   // tests (Rusty's visits in the game): the nights to come he visits (from a time), tonight's on the farm, the film's record
   foxGame: { nights: (from, n = 30) => { const out = []; for (let d = 0; d < n; d++) { const k = nightKey(from + d * 86400e3 + 12 * 3600e3); if (foxNight(k) && !out.some(o => o.key === k)) out.push({ key: k, t: foxAt(k) }); } return out; },
     live: () => FOXLIVE, rec: () => foxRec(), liveTick: now => foxLiveTick(now, true) },
+  bandPlay: () => bandPlayNow(), bandSpots: () => bandSpots(), fiddling: () => !!(farmLife && farmLife.fiddling), farmerTask: () => farmLife && farmLife.task ? farmLife.task.name : null,
+  listening: () => gamePlots().flatMap(q => q.birds.filter(b => b.cuddle && b.cuddle.greet && b.cuddle.greet.listen).map(b => ({ breed: q.breed, at: [b.root.position.x, b.root.position.z] }))),
+  bandAt: (lx, lz, r = 0.2) => { const B = bandFloor(); if (!B) return null; if (!B.way) bandSpots(); const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return { h: +B.hAt(lx, lz).toFixed(3), ground: B.way.ground(lx, lz, r), free: navGrid().freeAt(q.x, q.z), way: { f: B.way.f, q: B.way.q, dog: B.way.dog, pat: B.way.pat } }; },
+  band: () => { const B = bandFloor(); return B && { floor: B.floor, R: B.R, foot: B.foot, out: B.out, prof: B.prof, at: DEC.items.bandstand.prop.pos, deg: DEC.items.bandstand.prop.deg }; },
   deco: { flags: () => { const it = DEC.items.fete_bunting, w = it && it.group.userData.flags; return w ? +w.rotation.x.toFixed(4) : null; }, posts: () => { const it = DEC.items.fete_bunting; if (!it) return null; let n = 0; it.group.traverse(o => { if (o.isMesh && o.visible) n++; }); return n; }, clock: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; return C ? { hour: DAY.hour, hr: +C.faces[0].hr.rotation.z.toFixed(4), mn: +C.faces[0].mn.rotation.z.toFixed(4), bell: +(C.bell ? C.bell.rotation.x : 0).toFixed(4), ring: C.ring } : null; }, ring: () => { const it = DEC.items.clock_tower, C = it && it.group.userData.clock; if (C) C.ring = 4.5; return !!C; }, balloon: () => { const it = DEC.items.hot_air_balloon, B = it && it.group.userData.balloon; return B ? { y: +B.up.position.y.toFixed(4), flag: +B.fl.rotation.y.toFixed(3), flame: !!(decorLife && decorLife.balloon && decorLife.balloon.flame.visible) } : null; }, swing: () => { const it = DEC.items.tree_house, w = it && it.group.userData.swing; return w ? +w.rotation.x.toFixed(4) : null; }, shop: tab => shopSheet(tab), buy: id => buyDecor(id), start: id => startDecor(id), to: (x, z) => decMoveTo(x, z), place: () => putDecor(), cancel: () => endDecor(false), card: id => decorCard(id), said: () => [(document.getElementById('hint') || {}).textContent || '', ...HINT_NEXT.map(x => typeof x === 'string' ? x : x.t)], inWay: (i, tier = 4) => { const q = gamePlots()[i], gc = q && game.coop(q.gc.id); return gc ? decorsInWay(gc, tier) : null; },
     spot: (id, x, z, deg) => { const S = decorSpot(id, x, z, deg ?? (id === 'kennel' ? KENNEL_DEG : 45)); return { ok: S.ok, why: S.why, clear: S.clear.map(o => o.id) }; }, free: (id, x, z) => decorFreeNear(id, x, z, 40, true, id === 'kennel' ? [KENNEL_DEG] : [45], true), way: (id, x, z) => decorWayOk(id, x, z),
     state: () => ({ on: DMOVE.id, at: DMOVE.at, ok: !!(DMOVE.spot && DMOVE.spot.ok), why: DMOVE.spot && DMOVE.spot.why, clear: DMOVE.spot ? DMOVE.spot.clear.map(o => o.id) : [], text: document.querySelector('.gmove-t') && document.querySelector('.gmove-t').textContent }),

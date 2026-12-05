@@ -881,7 +881,10 @@ export class DecorLife {
     // and drift up and away
     if (this.band) {
       if (this.tune > 0) this.tune -= dt;
-      if ((this.evening(h) || this.tune > 0) && (this.noteIn -= dt) <= 0) {
+      // (5 Dec 2026, Audrey: "This is weird playing music on its own with nothing around it": in the game, only while the
+      // farmer plays his fiddle there; the old test village, of an evening as before)
+      const on = this.o.fiddling ? this.o.fiddling() : this.evening(h);
+      if ((on || this.tune > 0) && (this.noteIn -= dt) <= 0) {
         this.noteIn = this.tune > 0 ? 0.22 + this.r() * 0.2 : 0.8 + this.r() * 1.2;
         // (from under the eaves at the front, just outside the roof's edge, so they float up over it into the sky and never
         // go behind it; up, and a little to the side)

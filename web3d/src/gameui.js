@@ -2391,7 +2391,7 @@ export class GameUI {
     }
     if (onWatch) { const b = el('button', 'gbtn', this.t('up_watch')); b.type = 'button'; b.addEventListener('click', () => onWatch()); body.append(b); }
   }
-  decorCard(id, onMove, onPick) {
+  decorCard(id, onMove, onPick, onPlay) {
     const g = this.g, body = this.open('decor', g.decorName(id));
     this.bird = null;
     const card = el('div', 'gcard gpage gdec gdec-own'), pic = el('div', 'gpic'), img = el('img'); img.alt = ''; img.src = 'decor/' + id + '.webp' + (this.o.bust || ''); pic.append(img);
@@ -2402,8 +2402,9 @@ export class GameUI {
     if (id === 'beehives' && g.data.honey) { const n = g.honeyAt(); info.append(el('p', 'gpage-s gfound', '🍯 ' + (n ? (n === 1 ? this.t('honey_jar') : this.t('honey_jars', { n })) : this.t('honey_none', { t: this.dur(g.honeyNext()) })))); }
     if (!DECOR[id].pond) info.append(el('p', 'gnote', this.t('dec_card_body')));
     card.append(pic, info); body.append(card);
-    const pick = onPick && g.tomatoAt() > 0, row = pick ? el('div', 'gfox-row gdec-pick') : body;      // (the greenhouse's Pick them beside Move: no scrolling)
-    if (pick) { const pk = el('button', 'gbtn', '🍅 ' + this.t('gh_pick')); pk.type = 'button'; pk.addEventListener('click', () => onPick()); row.append(pk); }
+    const pick = (onPick && g.tomatoAt() > 0) || onPlay, row = pick ? el('div', 'gfox-row gdec-pick') : body;      // (the greenhouse's Pick them, the bandstand's A tune, beside Move: no scrolling)
+    if (onPick && g.tomatoAt() > 0) { const pk = el('button', 'gbtn', '🍅 ' + this.t('gh_pick')); pk.type = 'button'; pk.addEventListener('click', () => onPick()); row.append(pk); }
+    if (onPlay) { const pl = el('button', 'gbtn', this.t('band_play')); pl.type = 'button'; pl.dataset.band = 'play'; pl.addEventListener('click', () => onPlay()); row.append(pl); }
     if (onMove && !DECOR[id].pond) { const go = el('button', 'gbtn galt', this.t('dec_move')); go.type = 'button'; go.addEventListener('click', () => onMove()); row.append(go); }
     if (pick) body.append(row);
   }
