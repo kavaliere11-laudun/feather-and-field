@@ -64,7 +64,7 @@ const c0 = await p.evaluate(() => window.__farm.game().data.coins);
 await p.evaluate(() => document.querySelector('[data-sggo]').click()); await run(0.3);
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.ctx && S.ctx.run; }, null, { timeout: 60000 });
 const tr = await p.evaluate(() => { const S = window.__farm.showDay(), g = window.__farm.game(); return { run: S.ctx.run, ground: !!S.ctx.ground, coins: g.data.coins, go: g.data.fd.sg.go }; });
-ok('County: its fee (50) paid as she goes in; the stepping stones on the show field (not the training ground)', tr.run === 'stones' && !tr.ground && tr.coins === c0 - 50 && tr.go && tr.go.b === B2, { tr, c0 });
+ok('County: its fee (50) paid as she goes in; its level\'s course (the tunnel\'s, since 4 Dec 2026) on the show field (not the training ground)', tr.run === 'agility' && !tr.ground && tr.coins === c0 - 50 && tr.go && tr.go.b === B2, { tr, c0 });
 await run(3); await shot('3_course');
 await p.evaluate(() => document.querySelector('.gskip').click()); await run(2);
 const sk = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, sg: g.data.fd.sg, sd: !!window.__farm.showDay() }; });

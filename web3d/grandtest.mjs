@@ -126,7 +126,7 @@ for (const id of IDS) {
     ok('tapped: off she runs out of its gate (or over its fence where he can get to her), the farmer running after her; paid', tapped && fl && fl.flee && out.b && !out.b.flee && out.d > 2.1 && out.seq && out.coins > hen.coins && !out.m, { fl, out });
     await shot(id + '_5_chase');
     let home = null, dodged = false; for (let k = 0; k < 160 && !home; k++) { await run(0.25);      // (looked at every quarter second: her dodge is quick)
-    const h = await p.evaluate(id => { const f = window.__farm, b = f.moment.bird(); return { d: !!(b && b.dodged), home: !b && f.coopPlots().some(P => P.birds.some(x => x.gid === id)) }; }, hen.id); dodged = dodged || h.d; home = h.home || null; }
+    const h = await p.evaluate(id => { const f = window.__farm, b = f.moment.bird(); return { d: !!(b && (b.dodged || (b.stray && b.stray.dodged))), home: !b && f.coopPlots().some(P => P.birds.some(x => x.gid === id)) }; }, hen.id); dodged = dodged || h.d; home = h.home || null; }
     ok('…he runs up to her, she darts off again ("Come back here!"), he catches her and carries her home', !!home && dodged, { home, dodged });
   }
 }

@@ -3418,6 +3418,7 @@ function tickPenFx(dt) {
 // the buttons after tapping a hen (by day, the farmer out and about, she not laying or off to bed)
 function henTapped(b) {
   if (!henEls.box || !farmLife || farmLife.home || farmLife.running || !b.plot || b.plot.kind !== 'coop' || b.busy() || b.nightNow(0.3)) { henOff(); return; }
+  if (!penSpec(b.plot)) { henOff(); return; }      // (her pen's gate shut in, no way there for him: no buttons that can't do anything; the suite, 4 Dec)
   if (dogEls.btn) { dogEls.btn.hidden = true; dogBtnLeft = 0; }
   henBird = b; henEls.cuddle.textContent = henT('cuddle'); henEls.fill.textContent = henT('fill'); henEls.box.hidden = false; henBtnLeft = 6;
 }
@@ -4978,12 +4979,16 @@ function separate(flock, dt) {
     const lead = q => (q.cuddle && !q.cuddle.greet && !q.cuddle.done) || (q.play && q.play.learn && q.play.phase !== 'walk');      // (the hen on her way up to him for a cuddle, or at her first go at a new toy (watched): the others make way)
     if (lead(flock[i]) !== lead(flock[j])) {      // (only where the one making way is free to go: never into a fence or the coop)
       const ob = lead(flock[i]) ? flock[j] : flock[i], o = ob.root.position, sg = lead(flock[i]) ? 1 : -1, nx = o.x + dx * push * 2 * sg, nz = o.z + dz * push * 2 * sg;
-      if (ob.free(nx, nz)) { o.x = nx; o.z = nz; }
+      if (ob.free(nx, nz) && ob.trainClear(nx, nz, ob.trainY, false, ob.root.rotation.y)) { o.x = nx; o.z = nz; }      // (the peacock's train too)
       continue;
     }
     const aFree = flock[i].free(ax, az) && flock[i].trainClear(ax, az, flock[i].trainY, false, flock[i].root.rotation.y), bFree = flock[j].free(bx, bz) && flock[j].trainClear(bx, bz, flock[j].trainY, false, flock[j].root.rotation.y);      // (the peacock: not where his train would go through something)
-    if (aFree) { a.x = ax; a.z = az; } else if (bFree) { b.x += dx * push; b.z += dz * push; }
-    if (bFree) { b.x = bx; b.z = bz; } else if (aFree) { a.x -= dx * push; a.z -= dz * push; }
+    // (one of them hemmed in: the other steps aside the whole way, if that's free too; till 5 Dec the second half of it was
+    // never checked, so a bird pushed past a peahen could put his train through the fence, the suite's peacock test)
+    const ok = (q, x, z) => q.free(x, z) && q.trainClear(x, z, q.trainY, false, q.root.rotation.y);
+    if (aFree && bFree) { a.x = ax; a.z = az; b.x = bx; b.z = bz; }
+    else if (aFree) { const x2 = a.x - dx * push * 2, z2 = a.z - dz * push * 2; if (ok(flock[i], x2, z2)) { a.x = x2; a.z = z2; } else { a.x = ax; a.z = az; } }
+    else if (bFree) { const x2 = b.x + dx * push * 2, z2 = b.z + dz * push * 2; if (ok(flock[j], x2, z2)) { b.x = x2; b.z = z2; } else { b.x = bx; b.z = bz; } }
   }
 }
 
@@ -6080,8 +6085,13 @@ function appleSpot(plot, side) {
 // (clear of the lanes, other coops, the buildings, on the farm's own land) and there's a way over to it; null: neither
 function appleSideFor(p, c) {
   const yaw = p.group.rotation.y, cx = Math.sin(VIEW_AZ0), cz = Math.cos(VIEW_AZ0), lx = cx * Math.cos(yaw) - cz * Math.sin(yaw);
-  for (const soft of [false, true]) for (const side of lx < 0 ? ['l', 'r'] : ['r', 'l']) {      // (as it should first, then softly: the water's edge, close by another coop, wild land)
-    if (!apFits(c, c.tier, side, soft)) continue;
+  // (first a side whose corner leaves the coops round it the room they had to grow into their Deluxe gardens: the suite,
+  // 5 Dec 2026, a Buff Orpington's tree took the Reds' room next door, so the Reds could no longer have a seasonal coop)
+  const others = GAME_MODE ? game.data.coops.filter(o => o.id !== c.id && (o.tier || 0) < 4 && hasLooks(baseBreed(o.breed))) : [];
+  const roomWith = side => { const was = c.ap; c.ap = { ...(was || {}), side }; try { return others.map(o => roomToGrow(spotOf(o), o.breed, o.id, 4)); } finally { if (was === undefined) delete c.ap; else c.ap = was; } };
+  const base = others.length ? roomWith(null) : [], keeps = side => !others.length || roomWith(side).every((r, i) => r || !base[i]);
+  for (const strict of [true, false]) for (const soft of [false, true]) for (const side of lx < 0 ? ['l', 'r'] : ['r', 'l']) {      // (as it should first, then softly: the water's edge, close by another coop, wild land)
+    if (!apFits(c, c.tier, side, soft) || (strict && !keeps(side))) continue;
     if (appleSpot(p, side)) return side;
   }
   return null;
@@ -9258,11 +9268,17 @@ function startPlace(breed) {
 function roomToGrow(sp, breed, selfId = null, tier = 4) {
   if (!hasLooks(baseBreed(breed))) return true;
   if (!coopSpot(sp, { breed, tier, id: selfId }, true).ok) return false;
-  const F = footOf({ breed, tier }), a = sp.deg * DEG, c = Math.cos(a), s = Math.sin(a);
-  for (let lz = F.z0; lz < F.z1 + 0.249; lz += 0.5) for (let lx = F.x0; lx < F.x1 + 0.249; lx += 0.5) {
-    const px = Math.min(lx, F.x1), pz = Math.min(lz, F.z1), x = sp.x + px * c + pz * s, z = sp.z - px * s + pz * c;
-    for (const o of game.data.coops) { if (o.id === selfId || (o.tier || 0) >= 4 || !hasLooks(baseBreed(o.breed))) continue; const [ox, oz] = inSpot(o, x, z); if (rectGap(footOf({ ...o, tier: 4 }), ox, oz) < 0.35) return false; }
-  }
+  // (its garden and the way out of its gate, grown, kept as far from the coops round it, grown, as coopSpot keeps two coops
+  // apart: till 5 Dec 2026 only garden against garden, so a coop put beside the Reds could leave their Deluxe garden no room,
+  // the suite's Snow Chalet test)
+  const a = sp.deg * DEG, c = Math.cos(a), s = Math.sin(a);
+  const others = game.data.coops.filter(o => o.id !== selfId && (o.tier || 0) < 4 && hasLooks(baseBreed(o.breed))).map(o => ({ o, F: footOf({ ...o, tier: 4 }), A: apronOf({ ...o, tier: 4 }) }));
+  if (!others.length) return true;
+  for (const [R, ga] of [[footOf({ breed, tier }), 0.35], [apronOf({ breed, tier }), 0.2]])
+    for (let lz = R.z0; lz < R.z1 + 0.124; lz += 0.25) for (let lx = R.x0; lx < R.x1 + 0.124; lx += 0.25) {
+      const px = Math.min(lx, R.x1), pz = Math.min(lz, R.z1), x = sp.x + px * c + pz * s, z = sp.z - px * s + pz * c;
+      for (const { o, F, A } of others) { const [ox, oz] = inSpot(o, x, z); if (rectGap(F, ox, oz) < 0.35 || rectGap(A, ox, oz) < ga) return false; }
+    }
   return true;
 }
 // the biggest look a coop at sp would have room for (its own look at least): 4 is Deluxe
@@ -11176,7 +11192,8 @@ function strayFetch() {
   if (!at) at = nav.nearestIn(reach, p.x, p.z, 1.0);
   // (the apple thief: he runs up to a step short of her first; she darts off, he after her: strayDodge)
   let chase = null;
-  if (at && b.stray.orchard && !b.stray.dodged) for (const da of [0, 0.4, -0.4, 0.8, -0.8]) { const q = nav.nearestIn(reach, p.x + Math.sin(a0 + da) * 1.0, p.z + Math.cos(a0 + da) * 1.0, 0.2); if (q && Math.hypot(q[0] - p.x, q[1] - p.z) > 0.7) { chase = q; break; } }
+  // (round her further, and a little further off, when trees or the farm's things crowd her side: she still darts; the suite, 4 Dec)
+  if (at && b.stray.orchard && !b.stray.dodged) for (const r of [1.0, 1.3]) { for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2]) { const q = nav.nearestIn(reach, p.x + Math.sin(a0 + da) * r, p.z + Math.cos(a0 + da) * r, 0.2); if (q && Math.hypot(q[0] - p.x, q[1] - p.z) > 0.7) { chase = q; break; } } if (chase) break; }
   const seq = at && farmLife.bringHome({ P, at, atNow: () => at, hen: b, chase, dodge: () => { const d = strayDodge(); if (d) at = d; }, pace: b.stray.orchard ? 'dash' : undefined, say: b.stray.orchard ? 'caught' : undefined, face: () => Math.atan2(b.root.position.x - at[0], b.root.position.z - at[1]), lift: (k, Lf) => strayLift(k, Lf), down: () => strayPut(), heart: () => { if (STRAY.bird) heartOver(STRAY.bird); } });
   if (!seq) { STRAY.why = at ? 'seq' : 'at'; strayFade(); return; }
   STRAY.seq = seq; STRAY.why = 'ok'; wake(1500);

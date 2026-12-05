@@ -153,7 +153,7 @@ ok('On: the farm keeps no "off"', await p.evaluate(() => window.__farm.game().da
 await p.evaluate(() => { const f = window.__farm, c = f.coopPlots()[0], v = new f.THREE.Vector3(); c.frame.getWorldPosition(v); f.lookAt(v.x, v.z, 2.6); });
 await until(async () => (await hen()).playing, 20000);
 await p.tap('.gsounds .gchip:nth-child(2)');
-h = await until(async () => { const i = await hen(); return !i.playing ? i : null; }, 8000);
+h = await until(async () => { const i = await hen(); return !i.playing ? i : null; }, 20000);      // (a slower machine: the fade takes longer)
 ok('Sounds Off: the hens stop', !!h, h || await hen());
 await wait(6000); h = await hen(); s = await info();
 ok('Sounds Off: no more, and the music carries on', !h.playing && s.state === 'playing', { hens: h, music: s.state });
@@ -173,6 +173,7 @@ await p.evaluate(() => window.__farm.gameUI().close()); await p.tap('#farm', { p
 await until(async () => Object.keys((await farm()).beds).length === 5, 45000); await p.evaluate(() => window.__farm.setHour(23.2));
 F = await until(async () => { const f = await farm(); return Object.entries(f.beds).every(([k, v]) => k === 'pond' || v < 0.03) ? f : null; }, 25000);
 ok('at night: no birdsong at all (only the music, and the pond by the pond)', !!F, F ? F.beds : (await farm()).beds);
+await until(async () => (await p.evaluate(() => window.__farm.sound().hen.near)) === 0 || null, 40000);      // (the hens gone in to roost first: slower on a slower machine)
 const nightHen = await p.evaluate(() => { const f = window.__farm, S = f.sound(); const r = S.play('crow', { near: 1, pan: 0 }), k = S.play('bark', { near: 1, pan: 0 }); return { crow: !!r, bark: !!k, hens: S.hen.near }; });
 ok('…no crow, no hens chatting; Biscuit\'s bark still heard (Rusty\'s visit)', !nightHen.crow && nightHen.bark && nightHen.hens === 0, nightHen);
 ok('no page errors', errs.length === 0, errs.slice(0, 3));

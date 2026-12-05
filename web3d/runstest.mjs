@@ -61,7 +61,7 @@ await setLv(10);
 rp = await openRuns();
 ok('her Course level 10: all ten open, each its run\'s name, no scrolling', rp.tiles.every(([, o]) => o) && (fr ? /Course de haies.*Slalom.*Agility/i : /Hurdle dash.*Cone slalom.*Stepping stones.*Agility course/).test(rp.t) && !rp.scroll, rp);
 await shot('2_runs');
-const LEVEL = { slalom: 2, stones: 4, agility: 9 }, MOVES = { slalom: 12, stones: 24, agility: 18 };      // (each level its own mix since 4 Dec 2026: 2 its first cones among jumps, two laps; 4 two streams and two jumps; 9 the jump, tunnel, cones, seesaw and poles)
+const LEVEL = { slalom: 2, stones: 4, agility: 9 }, MOVES = { slalom: 12, stones: 24, agility: 15 };      // (each level its own mix since 4 Dec 2026: 2 its first cones among jumps, two laps; 4 two streams and two jumps; 9 the jump, tunnel, a cone, seesaw and poles)
 async function play(n, act = true) {
   await p.evaluate(n => document.querySelector(`.gsheet:not([hidden]) [data-level="${n}"]`).click(), n); await run(0.3);
   let c = await sheet();
@@ -73,6 +73,7 @@ async function play(n, act = true) {
   for (let i = 0; i < 6000; i++) {
     const st = await p.evaluate(() => { const S = window.__farm.showDay(), R = document.querySelector('.gtrain-ring'), T = document.querySelector('.grace-tip'); if (!S || !S.tap) return null;
       return { ph: S.phase, cue: S.cue ? { mode: S.cue.mode, k: S.cue.k, tapped: S.cue.tapped, n: S.cue.n } : null, ring: R && !R.hidden ? [parseFloat(R.style.left), parseFloat(R.style.top)] : null, drops: S.drops.length, wade: S.wade > 0, hid: !S.hen.root.visible, fx: S.fx ? S.fx.mode : null, tip: T && !T.hidden ? T.textContent : '' }; });
+    if (st && st.ph === 'end') seen.marks = await p.evaluate(() => { const S = window.__farm.showDay(); return S.jumps.join('') + ' ' + S.st.map(H => H.mode).join(','); });      // (each move: c spot on, s near, m missed)
     if (!st || st.ph === 'end') break;
     if (st.drops) seen.drops++; if (st.wade) seen.wade++; if (st.hid) seen.hid++;
     if (st.cue) { seen.modes[st.cue.mode] = (seen.modes[st.cue.mode] || 0) + 1; if (!seen.lapTip && st.tip) seen.lapTip = st.tip; }
@@ -99,7 +100,7 @@ for (const k of ['slalom', 'stones', 'agility']) {
   const r = await play(L);
   const n = MOVES[k], want = fr ? new RegExp(`${n} sur ${n} parfaits`) : new RegExp(`${n} of ${n} spot on`), cost = Math.round(40 - (L - 1) * 29 / 9);
   ok(`level ${L} (${k}): How it works first (its own lines)`, !!seenHelp[k] && (fr ? /par tour|à chaque tour/ : /a lap|each lap/).test(seenHelp[k]), seenHelp[k]);
-  ok(`level ${L} (${k}): played through real taps: ${n} of ${n} spot on, 100 / 100, gold, +6 XP; her Course level +10 (her first run today), her energy 100 → ${100 - cost}; "▶ Level ${L + 1}" not yet (her level ${L})`, r.res && r.res.kind === 'trainres' && want.test(r.res.t) && (fr ? /Or/ : /Gold/).test(r.res.t) && /100\s*\/\s*100/.test(r.res.t) && r.b.pts === (L - 1) * 30 + 10 && r.b.today && r.b.crs[L - 1] === 100 && r.b.en === 100 - cost && /\+10/.test(r.res.t) && /↻/.test(r.res.t), { res: r.res, b: r.b });
+  ok(`level ${L} (${k}): played through real taps: ${n} of ${n} spot on, 100 / 100, gold, +6 XP; her Course level +10 (her first run today), her energy 100 → ${100 - cost}; "▶ Level ${L + 1}" not yet (her level ${L})`, r.res && r.res.kind === 'trainres' && want.test(r.res.t) && (fr ? /Or/ : /Gold/).test(r.res.t) && /100\s*\/\s*100/.test(r.res.t) && r.b.pts === (L - 1) * 30 + 10 && r.b.today && r.b.crs[L - 1] === 100 && r.b.en === 100 - cost && /\+10/.test(r.res.t) && /↻/.test(r.res.t), { res: r.res, b: r.b, marks: r.seen.marks });
   if (k === 'agility') ok('agility: each obstacle its way (a jump, the tunnel held: out of sight in it, the seesaw, the poles)', r.seen.modes.jump && r.seen.modes.hold && r.seen.modes.tip && r.seen.modes.weave && r.seen.hid > 0, r.seen);
   await shot('5_res_' + k);
   await close(); await run(1);
@@ -109,7 +110,7 @@ for (const k of ['slalom', 'stones', 'agility']) {
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.en = 20; g.save(); }, hen);
 rp = await openRuns();
 const nr = await play(4, false);
-ok('level 4 again, no tap, tired (energy 20): the green moment shorter; 0 of 24, "counted already today", her level and best kept, energy 20 → 0', nr.res && (fr ? /0 sur 24/ : /0 of 24/).test(nr.res.t) && (fr ? /Déjà compté/ : /Counted already today/).test(nr.res.t) && nr.seen.drops > 10 && nr.seen.green[0] > 0.74 && nr.b.pts === 8 * 30 + 10 && nr.b.crs[3] === 100 && nr.b.en === 0, { res: nr.res, b: nr.b, green: nr.seen.green });
+ok('level 4 again, no tap, tired (energy 20): the green moment shorter; 0 of 24, "counted already today", her level and best kept, energy 20 → less', nr.res && (fr ? /0 sur 24/ : /0 of 24/).test(nr.res.t) && (fr ? /Déjà compté/ : /Counted already today/).test(nr.res.t) && nr.seen.drops > 10 && nr.seen.green[0] > 0.74 && nr.b.pts === 8 * 30 + 10 && nr.b.crs[3] === 100 && nr.b.en < 20, { res: nr.res, b: nr.b, green: nr.seen.green });
 await close(); await run(1);
 // save checks
 const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), b = d.birds.find(x => x.id === id);

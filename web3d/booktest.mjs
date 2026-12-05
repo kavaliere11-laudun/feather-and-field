@@ -37,7 +37,7 @@ const L = fr ? { title: 'Livre des races', found: n => n === 1 ? '1 race trouvé
 const book = () => p.evaluate(async () => {
   const S = document.querySelector('.gsheet'), imgs = [...S.querySelectorAll('.gpic img')];
   await Promise.all(imgs.map(i => i.decode().catch(() => null)));
-  const r = S.getBoundingClientRect(), bar = document.querySelector('.gbar').getBoundingClientRect(), x = S.querySelector('.gx').getBoundingClientRect(), body = S.querySelector('.gsheet-body');
+  const r = S.getBoundingClientRect(), bar = document.querySelector('.gbar').getBoundingClientRect(), x = S.querySelector('.gx:not(.gbackbtn)').getBoundingClientRect()      /* (the back button, hidden, is a .gx too) */, body = S.querySelector('.gsheet-body');
   const cut = [...S.querySelectorAll('h2, .gsub, .gcard-t, .gpage-s, .gpage-l, .gnote, .gbtn')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > r.right + 0.5).map(e => e.textContent.slice(0, 40));
   return { kind: window.__farm.gameUI().kind, title: S.querySelector('h2').textContent, sub: S.querySelector('.gsub').textContent, more: S.querySelector('.gsheet-body > .gnote:last-child').textContent,
     pages: [...S.querySelectorAll('.gpage')].map(c => ({ breed: c.dataset.breed, name: c.querySelector('.gcard-t').textContent, status: c.querySelector('.gpage-s').textContent, lines: [...c.querySelectorAll('.gpage-l')].map(l => l.textContent),
@@ -73,7 +73,7 @@ ok('"More pages to come"', k.more === L.more, k.more);
 ok('all in sight: the sheet under the top bar, its close button on screen, no text cut off', inSight(k), { sheet: k.sheet, bar: k.barBottom, x: k.x, wide: k.wide, cut: k.cut });
 await shot('1_new');
 await p.evaluate(() => { const b = document.querySelector('.gsheet-body'); b.scrollTop = b.scrollHeight; }); await shot('2_end');
-await p.tap('.gsheet .gx'); await run(0.3);
+await p.tap('.gsheet .gx:not(.gbackbtn)'); await run(0.3);
 const kept = await p.evaluate(() => { const f = window.__farm, before = localStorage.getItem('ff3d.farm'), closed = !f.gameUI().kind; f.book(); f.gameUI().close(); return closed && localStorage.getItem('ff3d.farm') === before; });
 ok('closed with its cross; opening the book saves nothing', kept);
 // ---- Your coops: "Breed Book" at its bottom
@@ -83,7 +83,7 @@ await shot('3_coops');
 await p.tap('.gsheet .gbookbtn'); await run(0.3);
 k = await book();
 ok('Your coops: "Breed Book" at its bottom opens the book', cb && cb.kind === 'coops' && cb.t === L.btn && k.kind === 'book' && k.sub === L.found(1), { cb, kind: k.kind });
-await p.tap('.gsheet .gx'); await run(0.2);
+await p.tap('.gsheet .gx:not(.gbackbtn)'); await run(0.2);
 // ---- at night: a tap on the farmhouse still opens it
 await p.evaluate(() => window.__farm.setHour(23.2));
 await tapHouse();
