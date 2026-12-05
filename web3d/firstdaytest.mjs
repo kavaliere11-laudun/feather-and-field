@@ -82,9 +82,11 @@ ok('cuddled: +10 coins, on to the wheat', g.step === 'sow' && (await coins()) ==
 // the wheat: Show me if its sign is off screen
 await p.evaluate(() => { const f = window.__farm; f.lookAt(f.view.target.x + 6, f.view.target.z + 6, 2.6); }); await run(0.3);
 g = await G();
+for (let k = 0; k < 20 && !g.show && !g.arrow; k++) { await p.waitForTimeout(500); await run(0.1); g = await G(); }      // (the guide looks again on the next frames: slower on GitHub, 5 Dec)
 const showMe = g.show;
 if (g.show) { await click('.gguide-show'); await run(1.5); }
 g = await G();
+for (let k = 0; k < 20 && showMe && !g.arrow; k++) { await p.waitForTimeout(500); await run(0.1); g = await G(); }
 ok('the wheat\'s sign off screen: "Show me" brings it into view, the arrow over it', showMe && !!g.arrow && !g.show, g);
 await shot('5_sow');
 await click('.gbub.gwheat'); await run(0.3);

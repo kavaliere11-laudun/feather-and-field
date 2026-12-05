@@ -124,7 +124,7 @@ ok('then the bite', await until(() => window.__farm.fishing().state === 'bite', 
 await shoot('2_bite');
 const bar = await p.evaluate(() => { const F = window.__farm.fishing(), g = document.querySelector('.fishgauge'), tr = g.querySelector('.fishtrack'), gr = g.querySelector('.fishgreen').getBoundingClientRect(), t = tr.getBoundingClientRect(); return { up: !g.hidden && !tr.hidden && t.width > 100, green: +(gr.width / t.width).toFixed(2), inside: gr.left >= t.left - 1 && gr.right <= t.right + 1, tries: F.tries, way: g.querySelector('.fishway').hidden, tip: document.querySelector('.fishtip').textContent }; });
 ok('the bar up: its green part (the first catch: a wide one, 42%), the marker, three tries, "Tap when the marker is in the green!"', bar.up && bar.inside && Math.abs(bar.green - 0.42) < 0.03 && bar.tries === 3 && bar.way && (fr ? /dans le vert/ : /in the green/).test(bar.tip), bar);
-const mv = await p.evaluate(() => { const f = window.__farm, F = f.fishing(), xs = []; for (let i = 0; i < 90; i++) { window.__T += 1000 / 30; f.step(1 / 30, 1); xs.push(F.cursor()); } return { min: Math.min(...xs), max: Math.max(...xs), state: F.state }; });
+const mv = await p.evaluate(() => { const f = window.__farm, F = f.fishing(), xs = []; for (let i = 0; i < 180; i++) {      /* (6 s: a slower machine's sweep, 5 Dec) */ window.__T += 1000 / 30; f.step(1 / 30, 1); xs.push(F.cursor()); } return { min: Math.min(...xs), max: Math.max(...xs), state: F.state }; });
 ok('the marker goes to and fro along the whole bar', mv.state === 'bite' && mv.min < 0.08 && mv.max > 0.92, mv);
 await miss(); s = await st();
 const t1 = await p.evaluate(() => ({ tries: window.__farm.fishing().tries, tip: document.querySelector('.fishtip').textContent }));

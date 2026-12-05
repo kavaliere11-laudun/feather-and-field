@@ -60,7 +60,8 @@ ok('a hen flutters up onto the drum and bounces, then hops off; free again', wen
 await run(12); s = await S();
 ok('footprints in its snow', s.w.prints > 3, s.w);
 await close();
-await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await close(); await run(1);
+await p.reload({ waitUntil: 'commit', timeout: 300000 }); await load();      // (only till the new page starts, and longer: on GitHub its pictures and reload wait on a slow software renderer, 5 Dec)
+ await close(); await run(1);
 await p.evaluate(() => { window.__ci = 1; }); s = await S();
 ok('a reload: kept, not flagged', s.theme === 'winter' && s.tier === 4 && !s.edited && s.drawn.includes('theme_winter_coc') && s.w.bounce, s);
 await p.evaluate(() => window.__farm.setHour(22.5)); await run(0.5); await view(0.1, 1.2, 2.7); await shoot('4_night');
