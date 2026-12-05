@@ -28,7 +28,7 @@ const load = async () => {
 const hintT = () => p.evaluate(() => document.getElementById('hint').textContent);
 const S = () => p.evaluate(() => { const f = window.__farm, g = f.game(), at = f.hunt.at(); return { level: g.level, coins: g.data.coins, xp: g.data.xp, at, field: at ? f.fieldAt(at[0], at[1]) : null, land: g.data.land.slice(), hunt: g.data.hunt ? { ...g.data.hunt } : null, today: g.huntToday(), edited: g.edited }; });
 const nextDay = async (days = 1) => { await p.evaluate(d => { window.__T += d * 86400e3; sessionStorage.setItem('__T', window.__T); }, days); await run(2.5); };
-const T = fr ? { hidden: /a caché l’œuf d’or du jour/, found: /Vous avez trouvé l’œuf d’or de .* ! \+30 pièces, \+4 XP/, two: /2 jours de suite/ } : { hidden: /has hidden today’s golden egg/, found: /You found .*’s golden egg! \+30 coins, \+4 XP/, two: /2 days in a row/ };
+const T = fr ? { hidden: /a caché l’œuf d’or du jour/, found: /Vous avez trouvé l’œuf d’or (de |d’).* ! \+30 pièces, \+4 XP/, two: /2 jours de suite/ } : { hidden: /has hidden today’s golden egg/, found: /You found .*’s golden egg! \+30 coins, \+4 XP/, two: /2 days in a row/ };
 
 await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=10:00`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 });

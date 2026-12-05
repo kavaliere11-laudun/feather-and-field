@@ -37,7 +37,7 @@ const S = () => p.evaluate(() => {
     inPen: kids.map(x => x.kidI), n: c.brood ? c.brood.n : 0, mum: c.brood ? g.bird(c.brood.hen).name : '', job: bw ? bw.kind : null, said: L ? L.said.slice(-6) : [],
     fromPen: sb && pen ? +Math.hypot(sb.spot[0] - pen.x, sb.spot[1] - pen.z).toFixed(2) : null, field: sb ? f.fieldAt(sb.spot[0], sb.spot[1]) : null, land: g.data.land.slice() };
 });
-const T = fr ? { pill: /Un poussin s’est perdu/, hint: /Un poussin de .* s’est éloigné\. Suivez les piou-piou/, found: /Vous avez retrouvé le poussin ! .* le ramène à/, back: /Le poussin perdu a retrouvé .* tout seul/, peep: /piou/ }
+const T = fr ? { pill: /Un poussin s’est perdu/, hint: /Un poussin (de |d’).* s’est éloigné\. Suivez les piou-piou/, found: /Vous avez retrouvé le poussin ! .* le ramène à/, back: /Le poussin perdu a retrouvé .* tout seul/, peep: /piou/ }
   : { pill: /A chick is lost!/, hint: /One of .*’s chicks has wandered off\. Follow the peeps and tap it!/, found: /You found the chick! .* takes it back to/, back: /The lost chick found its way back to .* by itself/, peep: /peep!/ };
 
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
@@ -53,6 +53,7 @@ ok('as the farm opens, the first lost chick for sure: one of the three out a few
 ok('the coop still counts it: the other two in the pen, no second one made', s.inPen.length === 2 && !s.inPen.includes(s.moment.i), s.inPen);
 ok('"🐣 A chick is lost!" beside the coins', T.pill.test(s.pill || ''), s.pill);
 let h0 = await hintT(); for (let i = 0; i < 6 && !(T.hint.test(h0) && h0.includes(s.mum)); i++) { await run(1.5); h0 = await hintT(); }
+{ const said = (await p.evaluate(() => (window.__hints || []).map(String))).find(t => T.hint.test(t) && t.includes(s.mum)); if (said) h0 = said; }      // (said, then another word over it, as a new coop waiting: GitHub, 5 Dec)
 ok('a word with its mum\'s name: follow the peeps', T.hint.test(h0) && h0.includes(s.mum), h0);
 const spot = s.bird.spot;
 await p.evaluate(at => { const f = window.__farm; f.lookAt(at[0], at[1], 1.4); f.draw(); }, spot); await run(3);

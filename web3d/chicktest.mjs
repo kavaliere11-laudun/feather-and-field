@@ -125,7 +125,7 @@ ok('the view never moved by itself', view1 === view0, { view0, view1 });
 await sim(2); await closeLv(); await p.waitForTimeout(400);
 s = await state();
 const cc = await p.evaluate(() => ({ text: document.querySelector('.gsheet').innerText, rows: document.querySelectorAll('.gsheet .gkid').length, stars: [...document.querySelectorAll('.gsheet .gkid .gstars')].map(e => e.querySelectorAll('.on').length) }));
-ok('the congratulations card: her babies grown up, each one\'s rating and coins, the total, the parents\' experience', s.card === 'congrats' && /Congratulations|Félicitations/.test(cc.text) && /babies have grown up|petits de .* ont grandi/.test(cc.text) && cc.rows === n && cc.stars.join() === nw.kids.map(k => k.stars).join() && cc.text.includes('+' + nw.coins) && /experience|expérience/.test(cc.text), cc);
+ok('the congratulations card: her babies grown up, each one\'s rating and coins, the total, the parents\' experience', s.card === 'congrats' && /Congratulations|Félicitations/.test(cc.text) && /babies have grown up|petits (de |d’).* ont grandi/.test(cc.text) && cc.rows === n && cc.stars.join() === nw.kids.map(k => k.stars).join() && cc.text.includes('+' + nw.coins) && /experience|expérience/.test(cc.text), cc);
 await p.tap('.gsheet .gbtn');
 const after = await p.evaluate(([m, d]) => { const g = window.__farm.game(); return { unseen: g.unseenNews().length, card: window.__farm.gameUI().kind, mumExp: g.bird(m).exp, dadExp: g.bird(d).exp }; }, [before.mum, before.dad]);
 ok('"Lovely!": closed, seen; the mum and the rooster gained experience', after.unseen === 0 && !after.card && after.mumExp === before.mumExp + 60 && after.dadExp === before.dadExp + 30, after);
