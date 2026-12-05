@@ -59,7 +59,7 @@ ok('a hen hops onto the chair, rides up the cable to the tall pylon and back dow
 await run(12); s = await S();
 ok('footprints in its snow', s.w.prints > 3, s.w);
 await close();
-await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load(); await close(); await run(1);      // (slower on GitHub's machines)
+await p.reload({ waitUntil: 'commit', timeout: 120000 }); await load(); await close(); await run(1);      // (only till the new page starts: load() then waits for the farm; GitHub's machines hung waiting for its first part, 4 Dec)
 await p.evaluate(() => { window.__ci = 1; }); s = await S();
 ok('a reload: kept, not flagged', s.theme === 'winter' && s.tier === 4 && !s.edited && s.drawn.includes('theme_winter_bra') && s.w.lift, s);
 await p.evaluate(() => window.__farm.setHour(22.5)); await run(0.5); await view(0.1, 1.2, 2.7); await shoot('4_night');

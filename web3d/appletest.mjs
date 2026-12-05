@@ -37,8 +37,8 @@ const T = {
   planted: fr ? /Un pommier pour \S+ la Gourmande, juste à côté de son poulailler/ : /An apple tree for \S+ the Glutton, just outside her coop/,
   laid: fr ? /Deux pommes, et \S+ a pondu un œuf doré/ : /Two apples, and \S+ laid an apple egg/,
   sold: fr ? /Un œuf doré vendu · \+18 pièces · \+3 XP/ : /An apple egg sold · \+18 coins · \+3 XP/,
-  none: fr ? /Pas encore de pomme sur l’arbre de \S+ : la prochaine dans (3 h|2 h 5\d min)/ : /No apples on \S+’s tree yet: the next one in (3 h|2 h 5\d min)/,
-  two: fr ? /2 pommes sur l’arbre de/ : /2 apples on \S+’s tree/,
+  none: fr ? /Pas encore de pomme sur l’arbre (de |d’)\S+ : la prochaine dans (3 h|2 h 5\d min)/ : /No apples on \S+’s tree yet: the next one in (3 h|2 h 5\d min)/,
+  two: fr ? /2 pommes sur l’arbre (de |d’)/ : /2 apples on \S+’s tree/,      // (d’Ivy: her name chosen at random)
   away: fr ? /Un œuf doré sous le pommier/ : /An apple egg under the apple tree/,
 };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });

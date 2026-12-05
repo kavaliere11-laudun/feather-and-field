@@ -62,6 +62,7 @@ await shoot('1_lost');
 // (21 Nov 2026, Audrey: "The mum needs to be worried")
 const P0 = s.bird.at; await run(0.5); s = await S();
 await p.evaluate(([at, m]) => { const f = window.__farm; f.lookAt((at[0] + m[0]) / 2, (at[1] + m[1]) / 2, 4.2); f.draw(); }, [P0, s.bird.mum ? s.bird.mum.mid : P0]); await run(8); s = await S();      // (her pen and her chick both in view)
+for (let k = 0; k < 6 && s.bird.mum && !(s.bird.mum.calls >= 1 && Math.hypot(s.bird.mum.at[0] - P0[0], s.bird.mum.at[1] - P0[1]) < Math.hypot(s.bird.mum.mid[0] - P0[0], s.bird.mum.mid[1] - P0[1]) - 0.4); k++) { await run(2); s = await S(); }      // (up to 12 s more, if she was busy a moment: GitHub, 4 Dec)
 const Mw = s.bird.mum, dm = Mw && Math.hypot(Mw.at[0] - P0[0], Mw.at[1] - P0[1]), dc = Mw && Math.hypot(Mw.mid[0] - P0[0], Mw.mid[1] - P0[1]);
 ok('its mum is worried: over by the fence on its side of her yard, calling', !!Mw && Mw.calls >= 1 && dm < dc - 0.4, { Mw, dm, dc });
 await shoot('1b_mum');

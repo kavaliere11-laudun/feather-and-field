@@ -146,7 +146,7 @@ ok('after a reload: still off, even after a tap', s.unlocked && s.state === 'idl
 await p.evaluate(() => window.__farm.gameUI().settings()); await wait(600);
 ok('Settings after the reload: Off chosen', (await p.evaluate(() => [...document.querySelectorAll('.gmusic .gchip')].map(c => c.classList.contains('on')).join())) === 'false,true');
 await p.tap('.gmusic .gchip:nth-child(1)');
-s = await until(async () => { const i = await info(); return i.state === 'playing' && !i.paused && i.at > 0.3 ? i : null; }, 25000);
+s = await until(async () => { const i = await info(); return i.state === 'playing' && !i.paused && i.at > 0.3 ? i : null; }, 45000);      // (GitHub's machines take longer to load a track)
 ok('On: a track within seconds', !!s, s || await info());
 ok('On: the farm keeps no "off"', await p.evaluate(() => window.__farm.game().data.music === undefined));
 // the sounds switch: off, the hens stop; the music carries on; kept after a reload
