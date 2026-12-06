@@ -29,7 +29,7 @@ const load = async () => {
   await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 20); f.gameTick(window.__T); f.draw(); });
   await run(0.5);
 };
-const settle = () => p.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+const settle = () => p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }));
 const kind = () => p.evaluate(() => window.__farm.gameUI().isOpen ? window.__farm.gameUI().kind : null);
 const hintT = () => p.evaluate(() => document.getElementById('hint').textContent);
 const sheetT = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s ? s.innerText : ''; });

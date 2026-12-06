@@ -21,7 +21,7 @@ const bad = (what, info) => { fails++; problems.push(what + ' · ' + JSON.string
 // what's wrong with the open card, at the top and scrolled to the bottom
 const AUDIT = () => {
   const s = document.querySelector('.gsheet:not([hidden])'); if (!s) return null;
-  document.getAnimations().forEach(a => a.finish());
+  document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } });
   const W = innerWidth, H = innerHeight, R = s.getBoundingClientRect(), body = s.querySelector('.gsheet-body'), out = [];
   const vis = e => { if (!e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05; };
   if (R.left < -1 || R.top < -1 || R.right > W + 1 || R.bottom > H + 1) out.push(['off the screen', [R.left, R.top, R.right, R.bottom].map(Math.round)]);
@@ -160,7 +160,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     await p.evaluate(() => { const u = window.__farm.gameUI(); if (u.isOpen || u.kind) u.close(); });
     const err = await p.evaluate(`void (${js})`).then(() => null).catch(e => e.message.split('\n')[0]);
     if (err) { bad(`${tag} ${name}: error opening it`, err); continue; }
-    await p.waitForTimeout(120); await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await p.waitForTimeout(150);
+    await p.waitForTimeout(120); await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await p.waitForTimeout(150);
     await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
     await report(name, await p.evaluate(AUDIT));
   }

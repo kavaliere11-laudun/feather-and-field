@@ -20,14 +20,14 @@ const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || 
 let fails = 0;
 const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' · ' + JSON.stringify(info) : '')); if (!cond) fails++; };
 const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00`;
-const run = (secs) => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); f.draw(); document.getAnimations().forEach(a => a.finish()); }, secs);
+const run = (secs) => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); f.draw(); document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }); }, secs);
 const load = async () => {
   await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
   await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 20); f.gameTick(window.__T); f.draw(); });
   await p.waitForTimeout(1500); await run(0.5);
 };
 const tag = (fr ? 'fr' : 'en') + '_' + W + 'x' + H;
-const shot = async (n) => { if (!SHOTS) return; await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await p.screenshot({ path: `${SHOTS}/book_${tag}_${n}.png`, timeout: 240000 }); };
+const shot = async (n) => { if (!SHOTS) return; await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await p.screenshot({ path: `${SHOTS}/book_${tag}_${n}.png`, timeout: 240000 }); };
 const L = fr ? { title: 'Livre des races', found: n => n === 1 ? '1 race trouvée sur 16' : n + ' races trouvées sur 16', farm: 'Dans votre ferme : ', at: n => 'Arrive au niveau ' + n, and: ' et ', price: '6 pièces l’œuf, plus une pièce par étoile de la poule',
     coop: 'Grange rouge, rustique pour commencer', more: 'D’autres pages à venir.', eggs: 'Œufs bruns', waiting: 'Leur poulailler est prêt\u00a0: installez-le quand vous voulez', btn: '📖 Livre des races', sil: 'Poule soie blanche' }
   : { title: 'Breed Book', found: n => n + ' of 16 breeds found', farm: 'On your farm: ', at: n => 'Comes at level ' + n, and: ' and ', price: '6 coins an egg, plus a coin for each star of the hen',

@@ -133,6 +133,22 @@ ok('6: the suggestion: Apple, Google, then Not now', nud.btns.join() === 'apple,
 await shot(A, '4_nudge');
 const Wb = await phone('W', false); await newFarm(Wb); await settings(Wb); c = await card(Wb);
 ok('6: outside the app: only Google\'s, words as before', c && c.ins.join() === 'google' && c.text.includes(await T(Wb, 'acct_how')), c && c.ins);
-for (const p of [A, B, Wb]) ok(`${p.tag}: no page errors`, p.errs.length === 0, p.errs.slice(0, 3));
+// (6 Dec 2026, the release check: Audrey's first tap on Sign in with Apple "seemed to do nothing, the second worked": the
+// button was greyed while the online side loaded) the online side slow: the app's buttons never greyed; a first tap waits for
+// it, a wheel turning on the button, and signs in, once, a second tap meanwhile doing nothing more
+const Cs = await phone('C'); await newFarm(Cs);
+await Cs.evaluate(() => { window.__fakeSlow = 4000; });
+await settings(Cs);
+const st0 = await Cs.evaluate(() => { const b = document.querySelector('.gacct .gacct-apple'); return { disabled: b.disabled, bg: getComputedStyle(b).backgroundColor }; });
+ok('7: the online side still loading: Sign in with Apple not greyed (black, ready to tap)', !st0.disabled && st0.bg === 'rgb(0, 0, 0)', st0);
+await Cs.evaluate(() => document.querySelector('.gacct .gacct-apple').click()); await Cs.waitForTimeout(400);
+const st1 = await Cs.evaluate(() => { const b = document.querySelector('.gacct .gacct-apple'); return { busy: b.classList.contains('gbusy'), asked: window.__asked.length }; });
+ok('7: tapped while it loads: a wheel turning on the button, Apple not asked yet', st1.busy && st1.asked === 0, st1);
+await shot(Cs, '7_busy');
+await Cs.evaluate(() => document.querySelector('.gacct .gacct-apple').click());
+ok('7: ...then signed in with Apple, without a second tap', await until(Cs, () => { const a = window.__farm.account(); return a.user && a.status === 'saved'; }, null, 30000));
+const st2 = await Cs.evaluate(() => ({ asked: window.__asked.filter(x => x[0] === 'apple').length }));
+ok('7: a second tap meanwhile: Apple asked once only', st2.asked === 1, st2);
+for (const p of [A, B, Wb, Cs]) ok(`${p.tag}: no page errors`, p.errs.length === 0, p.errs.slice(0, 3));
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 await b.close();

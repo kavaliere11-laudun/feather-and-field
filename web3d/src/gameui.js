@@ -2608,8 +2608,15 @@ export class GameUI {
     return (A.native ? ['apple', 'google'] : ['google']).map(k => {
       const b = el('button', cls + ' gacct-in' + (k === 'apple' ? ' gacct-apple' : ' gacct-google')); b.type = 'button';
       if (k === 'apple') { b.innerHTML = APPLE_LOGO; b.append(el('span', '', this.t('acct_apple'))); } else b.textContent = this.t('acct_google');
-      b.disabled = !A.cloud; if (!A.cloud) A.prepare().then(() => { b.disabled = false; }, () => { b.disabled = false; });
-      b.addEventListener('click', async () => { const ok = await A.signIn(k); if (then) then(ok); });
+      // (6 Dec 2026, the release check: Audrey's first tap on Sign in with Apple "seemed to do nothing, the second worked": the
+      // button was greyed while the online side loaded, and looked ready enough to tap. In the app nothing has to open
+      // straight from the tap, so the buttons are never greyed: a tap while it loads waits for it, a little wheel turning; on
+      // the website Google's window must open from the tap itself, so its button waits, the wheel turning till it's ready.
+      // A second tap meanwhile: nothing more)
+      const busy = on => { b.classList.toggle('gbusy', !!on); b.setAttribute('aria-busy', on ? 'true' : 'false'); };
+      let going = false;
+      if (!A.cloud) { if (!A.native) { b.disabled = true; busy(true); } A.prepare().then(() => { b.disabled = false; if (!going) busy(false); }, () => { b.disabled = false; if (!going) busy(false); }); }
+      b.addEventListener('click', async () => { if (going) return; going = true; busy(true); let ok = false; try { ok = await A.signIn(k); } finally { going = false; busy(false); } if (then) then(ok); });
       return b;
     });
   }

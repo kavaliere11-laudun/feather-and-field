@@ -18,7 +18,7 @@ await p.evaluate(LV => { const f = window.__farm, g = f.game(); f.pause(true); g
 for (let i = 0; i < 4; i++) { await run(1); await p.evaluate(() => window.__farm.gameUI().close()); }
 await p.evaluate(() => { const g = window.__farm.game(); g.raceHens().forEach((b, i) => { b.trust = 8; if (i % 2) { b.sk = { d: 40, c: 70 }; } }); g.save(); });
 await p.evaluate(() => window.__farm.trainPick()); await run(0.3);
-await p.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }));
 await p.screenshot({ path: `${OUT}/tgpick_${fr ? 'fr' : 'en'}.png` });
 const pills = await p.evaluate(() => [...document.querySelectorAll('.gsheet [data-tgf]')].map(c => { const r = c.getBoundingClientRect(); return [c.dataset.tgf, c.textContent, Math.round(r.left), Math.round(r.right)]; }));
 console.log('pills', JSON.stringify(pills));

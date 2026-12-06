@@ -12,7 +12,7 @@ const mins = +(process.argv[2] || 12), fr = process.env.LANG === 'fr';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
 const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
-await p.goto(`http://localhost:${process.env.PORT || 8770}/index.html?q=0&ducks${fr ? '&lang=fr' : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.goto(`http://localhost:${process.env.PORT || 8770}/index.html?q=0&time=14:00&ducks${fr ? '&lang=fr' : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 120000 });
 await p.evaluate(() => {
   // the checks, every tenth of a second

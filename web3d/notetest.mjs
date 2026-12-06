@@ -33,7 +33,7 @@ async function newFarm(p, lang) {
   await p.waitForTimeout(1500);
 }
 const until = async (p, fn, arg, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await p.evaluate(fn, arg)) return true; } catch (e) { /* */ } await p.waitForTimeout(250); } return false; };
-const shot = async (p, name) => { await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/${name}.png` }); };
+const shot = async (p, name) => { await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/${name}.png` }); };
 
 // ---- the app
 {

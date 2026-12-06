@@ -25,7 +25,7 @@ for (const look of LOOKS.length ? LOOKS : ['today']) {
   for (const [name, [x, z, size]] of Object.entries(spots).filter(([k]) => !process.env.VIEWS || process.env.VIEWS.split(',').includes(k))) {      // (VIEWS=farm,coop: only those)
     await p.evaluate(([x, z, size]) => { const f = window.__farm; f.lookAt(x, z, size); }, [x, z, size]);
     await run(0.5);
-    await p.evaluate(() => { const f = window.__farm; f.draw(); f.draw(); document.getAnimations().forEach(a => a.finish()); });
+    await p.evaluate(() => { const f = window.__farm; f.draw(); f.draw(); document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }); });
     await p.screenshot({ path: `${OUT}/${look}_${name}.png`, timeout: 180000 });
     console.log(look, name);
   }

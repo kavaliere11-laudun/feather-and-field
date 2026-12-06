@@ -58,7 +58,7 @@ for (let i = 0; i < 40 * FPS; i++) {
 await unfinger();
 // out of the water, into his hands, turned round to us; hooray; its card
 for (let i = 0; i < 12 * FPS && (await p.evaluate(() => window.__farm.fishing().state)) !== 'card'; i++) { await run(1 / FPS); await frame(); }
-await p.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }));
 await film(2.6);
 const keep = await p.evaluate(() => { const k = document.querySelector('.gsheet button[data-fish=keep]'); if (!k) return null; const r = k.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
 if (keep) { await finger(keep[0], keep[1]); await film(0.3); await p.evaluate(() => document.querySelector('.gsheet button[data-fish=keep]').click()); }

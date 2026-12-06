@@ -1008,6 +1008,10 @@
   .gbtn.gacct-apple:not(:disabled) { background: #000; color: #fff; box-shadow: none; }
   .gbtn.gacct-apple svg { width: 1.1em; height: 1.1em; flex: none; fill: currentColor; margin-top: -3px; }
   .gacct-ins { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+  .gacct-in.gbusy { cursor: progress; }
+  .gacct-in.gbusy::after { content: ''; display: inline-block; flex: none; width: 0.9em; height: 0.9em; margin-left: 8px; vertical-align: -0.12em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: gspinw 0.8s linear infinite; }
+  @keyframes gspinw { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .gacct-in.gbusy::after { animation-duration: 2.4s; } }
   .gacct .gacct-ins .gsmallbtn { margin: 0; }
   /* the age question (age.js): the year from a list, none picked to begin with, then OK */
   .gage { flex: 1 1 100%; margin: 2px 0; }

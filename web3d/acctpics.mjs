@@ -13,7 +13,7 @@ const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const off = p => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); if (!s) return ['(no card)']; const q = s.getBoundingClientRect(), out = [];
   for (const e of s.querySelectorAll('button, .gcard-t, h2, p')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > q.right + 1 || r.left < q.left - 1 || e.scrollWidth > e.clientWidth + 2)) out.push(e.textContent.trim().slice(0, 30)); } return out; });
-const shot = async (p, name, sel) => { await p.evaluate(s => { document.getAnimations().forEach(a => a.finish()); const e = s && document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }, sel); await p.waitForTimeout(200); await p.screenshot({ path: `${OUT}/${name}.png` }); };
+const shot = async (p, name, sel) => { await p.evaluate(s => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }); const e = s && document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }, sel); await p.waitForTimeout(200); await p.screenshot({ path: `${OUT}/${name}.png` }); };
 for (const L of LANGS) for (const [W, H, way] of SIZES) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: LOC[L] });
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('ff3d.age')) localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } });      // (an adult's age group already given: agetest.mjs tests the question)

@@ -146,7 +146,7 @@ export class Account {
   prepare() {
     if (!this.on) return Promise.resolve(null);
     if (!this.readyP) {
-      this.readyP = (FAKE ? Promise.resolve(fakeCloud()) : firebaseCloud(this.o.bust)).then(c => {
+      this.readyP = (FAKE ? new Promise(r => setTimeout(() => r(fakeCloud()), window.__fakeSlow || 0)) : firebaseCloud(this.o.bust)).then(c => {      // (__fakeSlow: the tests' online side slow to load)
         this.cloud = c;
         c.onUser(u => {
           const was = this.user; this.user = u;

@@ -17,12 +17,12 @@ await p.evaluate(LV => { const f = window.__farm, g = f.game(); f.pause(true); g
   const B = g.data.birds; [[260, 15], [130, 8], [40, 3], [520, 15], [330, 8], [90, 3], [610, 15], [180, 3]].forEach(([e, t], i) => { if (B[i]) { B[i].exp = e; B[i].trust = t; } }); g.save(); }, LV);
 for (let i = 0; i < 4; i++) { await run(1); await p.evaluate(() => window.__farm.gameUI().close()); }
 await p.evaluate(() => window.__farm.showsSheet()); await run(0.3);
-await p.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }));
 await p.screenshot({ path: `${OUT}/shows_${fr ? 'fr' : 'en'}.png` });
 const sc = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden]) .gsheet-b') || document.querySelector('.gsheet:not([hidden])'); return [S.scrollHeight, S.clientHeight]; });
 console.log('scroll', JSON.stringify(sc));
 if (sc[0] > sc[1] + 2) { await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden]) .gsheet-b'); S.scrollTop = S.scrollHeight; }); await p.screenshot({ path: `${OUT}/shows_${fr ? 'fr' : 'en'}_end.png` }); }
-if (process.env.PICK) { const sw = await p.$('.gsheet .gshow[data-show^="' + process.env.PICK + '"] button.gsh-bird') || await p.$('.gsheet .gshow button.gsh-bird'); if (sw) { await sw.click(); await run(0.3); await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await p.screenshot({ path: `${OUT}/pick_${fr ? 'fr' : 'en'}.png` });
+if (process.env.PICK) { const sw = await p.$('.gsheet .gshow[data-show^="' + process.env.PICK + '"] button.gsh-bird') || await p.$('.gsheet .gshow button.gsh-bird'); if (sw) { await sw.click(); await run(0.3); await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await p.screenshot({ path: `${OUT}/pick_${fr ? 'fr' : 'en'}.png` });
   const sc2 = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden]) .gsheet-b') || document.querySelector('.gsheet:not([hidden])'); return [S.scrollHeight, S.clientHeight]; }); console.log('pick scroll', JSON.stringify(sc2), await p.evaluate(() => document.querySelectorAll('[data-showpick]').length));
   const t2 = await p.$$('[data-showpick]'); if (t2[1]) { await t2[1].click(); await run(0.3); await p.screenshot({ path: `${OUT}/picked_${fr ? 'fr' : 'en'}.png` }); } } else console.log('no swap button'); }
 const hb = await p.$('.gsheet:not([hidden]) [data-showhow]'); if (hb) { await hb.click(); await run(0.2); await p.screenshot({ path: `${OUT}/shows_${fr ? 'fr' : 'en'}_how.png` }); }

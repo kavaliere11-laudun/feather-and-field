@@ -28,7 +28,7 @@ await p.evaluate(() => window.__farm.gameUI().close()); await run(1);
 await p.addStyleTag({ content: '.vignette { opacity: 0.6; }' });
 // her card, the tap
 await p.evaluate(() => { const f = window.__farm, id = f.game().data.birds.find(b => b.sex === 'h').id; window.__hen = id; f.openBirdCard(f.allBirds.find(x => x.gid === id)); });
-await film(0.8); await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await film(1.4);
+await film(0.8); await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await film(1.4);
 const at = await p.evaluate(() => { const r = document.querySelector('.gsheet button[data-worms=ask]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
 await finger(at[0], at[1]); await film(0.4);
 await p.evaluate(() => document.querySelector('.gsheet button[data-worms=ask]').click());

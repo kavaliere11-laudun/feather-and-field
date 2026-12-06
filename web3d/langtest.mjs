@@ -55,7 +55,7 @@ for (const L of LANGS) {
   ];
   for (const [tag, fn] of cards) {
     await p.evaluate(fn).catch(e => console.log('(' + tag + ': ' + e.message.split('\n')[0] + ')'));
-    await p.evaluate(() => { document.getAnimations().forEach(a => a.finish()); window.__farm.draw(); }); await p.waitForTimeout(250);
+    await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }); window.__farm.draw(); }); await p.waitForTimeout(250);
     const c = await look(); if (!c) { ok(`${L} ${tag}: open`, false); continue; }
     const left = englishIn(c.lines);
     ok(`${L} ${tag}: in ${L}, nothing English left, nothing off the card`, !left.length && !c.off.length, { title: c.title, english: left.slice(0, 3), off: c.off });

@@ -67,7 +67,7 @@ const coins = p => p.evaluate(() => window.__farm.game().data.coins);
 const setCoins = (p, n) => p.evaluate(n => { const g = window.__farm.game(); g.data.coins = n; g.save(); }, n);
 const settings = async p => { await p.evaluate(() => { window.__farm.gameUI().close(); window.__farm.gameUI().settings(); }); await p.waitForTimeout(300); };
 const card = p => p.evaluate(() => { const c = document.querySelector('.gsheet .gacct'); if (!c) return null; const r = c.getBoundingClientRect(); return { text: c.innerText, signIn: !!c.querySelector('.gacct-in'), ready: !!c.querySelector('.gacct-in:not([disabled])'), out: !!c.querySelector('.gacct-out'), del: !!c.querySelector('.gacct-del'), state: (c.querySelector('.gacct-state') || {}).textContent || '' }; });
-const shot = async (p, name) => { await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/${name}.png` }); };
+const shot = async (p, name) => { await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/${name}.png` }); };
 const scrollTo = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }, sel);
 const UID = 'fake-farmer-1';
 

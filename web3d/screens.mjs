@@ -44,7 +44,7 @@ for (const [name, w0, h0, dpr] of DEVICES) {
     const T0 = new Date('2026-11-03T11:00:00+00:00').getTime();
     await ctx.addInitScript(t0 => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); Date.now = () => window.__T; }, T0);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    const settle = () => p.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+    const settle = () => p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }));
     const shot = async scr => { await settle(); await p.waitForTimeout(200); const file = `${OUT}/${tag}_${scr}${SUF}.jpg`;
       await p.screenshot({ path: file, type: 'jpeg', quality: 80, timeout: 90000 }).then(() => shots.push([tag, scr, file])).catch(e => console.log('(picture skipped ' + tag + ' ' + scr + ')')); };
     try {

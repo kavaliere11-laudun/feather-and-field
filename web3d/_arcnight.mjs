@@ -86,7 +86,7 @@ for (let f = 0; f < 70 * 30; f++) {
     console.log('KEYCHECK', JSON.stringify({ tip, air, duck, c0, c1 }));
   }
 }
-await p.waitForTimeout(400); await p.evaluate(() => document.getAnimations().forEach(a => a.finish())); await p.screenshot({ path: `${OUT}/result.png` });
+await p.waitForTimeout(400); await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } })); await p.screenshot({ path: `${OUT}/result.png` });
 fs.writeFileSync(`${OUT}/probe.json`, JSON.stringify(rows));
 const R = rows.filter(r => r.t > 0 && r.k % 3 === 0), med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
 console.log('meshes', JSON.stringify(R.filter(r => r.meshes).map(r => r.meshes)), 'calls', JSON.stringify(R.filter((r, i) => i % 90 === 0).map(r => r.calls)));
