@@ -18,7 +18,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 export const AREAS = {
   'Start, story and settings': ['gametest', 'storytest', 'firstdaytest', 'sidewaystest', 'turntest', 'herotest', 'awaytest', 'codetest', 'agetest', 'accounttest', 'langtest', 'soundtest', 'notetest'],
   'Coops: building, moving, looks': ['movetest', 'movealwaystest', 'fittest', 'growtest', 'deluxetest', 'captest', 'upgradetest', 'looktest', 'doortest', 'dusktest', 'dechoptest', 'rarecooptest'],
-  'Seasonal buildings and dresses': ['themetest', 'wintertest', 'gingertest', 'icetest', 'lifttest', 'obstest', 'patistest', 'pavtest', 'posttest', 'dresstest', 'snowtest'],
+  'Seasonal buildings and dresses': ['themetest', 'wintertest', 'gingertest', 'icetest', 'lifttest', 'obstest', 'patistest', 'pavtest', 'posttest', 'dresstest', 'snowtest', 'snowchecktest'],
   'Hens: eggs, chicks, cuddles, breeds': ['eggtest', 'chicktest', 'cuddletest', 'breedtest', 'silktest', 'raretest', 'poltest', 'shelftest', 'booktest', 'eggbooktest', 'favtest', 'wormtest', 'appletest', 'playtest', 'tricktest'],
   'Ducks, peafowl, geese and the dog': ['calltest', 'ducklingtest', 'duckfarmertest', 'ducktest', 'peatest', 'peacocktest', 'dogplaytest'],
   'The farmer': ['farmertest', 'pentest', 'busytest', 'outfittest', 'farmjobstest'],
@@ -36,7 +36,7 @@ const APART = { emutest: 'needs the Firebase emulators', rulestest: 'needs the F
 // (their first argument is something else: how long a day, which cases or coops; they keep their pictures where they like)
 const NO_OUT = new Set(['ducktest', 'farmertest', 'replaytest', 'pentest']);
 // (slow ones: longer than the usual half hour before they're stopped)
-const LONG = { runstest: 70, duckfarmertest: 70, arctest: 50, fishtest: 50, traintest: 45, tgtest: 45, suntest: 45 };
+const LONG = { runstest: 70, snowchecktest: 60, duckfarmertest: 70, arctest: 50, fishtest: 50, traintest: 45, tgtest: 45, suntest: 45 };
 const areaOf = t => Object.keys(AREAS).find(a => AREAS[a].includes(t)) || 'Other';
 export function plan() {
   const files = fs.readdirSync(HERE).filter(f => /^[a-z0-9]+test\.mjs$/.test(f)).sort();
