@@ -163,14 +163,36 @@ export class TrainRun {
     this.hen.drive = (b, dt) => this.step(dt);
     ctx.plots.push(this.plot); ctx.allBirds.push(...this.plot.birds);
     this.farmer = new Farmer(G.group, ctx.look, ctx.grade, r); this.farmer.ownShadow();
-    if (G.farm) { this.farmer.pos.set(S.cx, 0, S.cz); this.farmer.root.rotation.y = 1.2; }      // (on the farm: in the middle of the oval, turning to watch her go round)
+    if (G.farm) {      // (on the farm: outside the oval on its far side as you look at it, turning to watch her go round. 6 Dec 2026, Audrey: "Look the farmer is on the way": in the middle of the oval he stood between you and her, and her rings, on the far side)
+      let spot = null;
+      if (ctx.eyeDir) {
+        const g = G.group; g.updateMatrixWorld(true);
+        const c = g.localToWorld(new THREE.Vector3(S.cx, 0, S.cz)), e = g.worldToLocal(c.clone().add(new THREE.Vector3(ctx.eyeDir[0], 0, ctx.eyeDir[1]))), ex = e.x - S.cx, ez = e.z - S.cz;
+        const el = Math.hypot(ex, ez) || 1, away = p => -(p.n[0] * ex + p.n[1] * ez) / el;
+        // (by the oval's far end from the start line, out of the way at the side of the picture, turned a little away from you;
+        // the ground's sign, cones and bench stand behind its far side. That end facing you (the view turned round): the side
+        // of the oval facing away from you, clear of them)
+        const props = (x, z) => z < -0.8 && x > -1.85 && x < 2.15, out = (p, d) => [p.x + p.n[0] * d, p.z + p.n[1] * d];
+        let best = -1e9;
+        for (let u = 0.42; u <= 0.581; u += 0.02) { const p = K.at(u), q = out(p, 0.62); if (props(q[0], q[1])) continue; const sc = away(p); if (sc > best) { best = sc; spot = p; } }
+        if (best < -0.3) { best = -1e9; for (let i = 0; i < 72; i++) { const p = K.at(i / 72), q = out(p, 0.62); if (props(q[0], q[1])) continue; const sc = away(p); if (sc > best) { best = sc; spot = p; } } }
+      }
+      if (spot) { this.farmer.pos.set(spot.x + spot.n[0] * 0.62, 0, spot.z + spot.n[1] * 0.62); this.farmer.root.rotation.y = Math.atan2(S.cx - this.farmer.pos.x, S.cz - this.farmer.pos.z); }
+      else { this.farmer.pos.set(S.cx, 0, S.cz); this.farmer.root.rotation.y = 1.2; }
+    }
     else { const p = K.at(0.02); this.farmer.pos.set(p.x + p.n[0] * 0.8, 0, p.z + p.n[1] * 0.8); this.farmer.root.rotation.y = -1.2; }      // (by the start line, outside the oval: clear of every hurdle)
     this.laps = Math.max(1, Math.min(6, ctx.laps || 1));
-    this.s = K.sOf(0.02); this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0;
+    // (6 Dec 2026, Audrey: "When it starts there is no time to tap for the first obstacle": on the farm's smaller oval the first
+    // one came within the ring's time at "Go!", already green. She lines up behind the start line now, far enough back that the
+    // ring comes up a moment after she sets off and grows the whole way)
+    const H0 = this.st[0], s0 = H0 ? Math.min(K.sOf(0.02), H0.s - this.leadOf(H0) - (TRAIN.cue + 0.7) * this.speed) : K.sOf(0.02);
+    { const q = K.at(K.uAt(s0)); this.hen.root.position.set(q.x, 0, q.z); this.hen.root.rotation.y = q.yaw; }
+    this.s = s0; this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0;
     this.fx = null; this.wade = 0; this.drops = []; this.held = false; this.said = {}; this.done = false;
     this.update(0);
   }
   get speed() { return this.ctx.speed || this.RUN.speed; }      // (its level's: 3 Dec 2026)
+  leadOf(H) { return H.mode === 'hop' ? 0.12 : H.mode === 'side' ? 0.3 : H.mode === 'hold' ? (H.len || 0.7) / 2 + 0.08 : H.mode === 'tip' ? 0 : H.mode === 'weave' ? (H.len || 0.86) / 2 + 0.1 : 0.2; }
   get green() { const g = this.ctx.green || this.RUN.green, t = this.ctx.tired || 0; return t ? [g[0] + 0.12 * t, g[1] - 0.04 * t] : g; }      // (tired: the green moment shorter, 3 Dec 2026)
   // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each obstacle in its way
   step(dt) {
@@ -219,10 +241,11 @@ export class TrainRun {
       const n = this.st.length, H = this.st[this.next % n], lapS = Math.floor(this.next / n) * this.K.LEN, hs = lapS + H.s, spd = this.speed;
       // (the moment she must have been told: just before a jump or a stone; as she reaches a cone's side; the tunnel's mouth; the
       // seesaw's middle; the poles as she comes up to them)
-      const lead = H.mode === 'hop' ? 0.12 : H.mode === 'side' ? 0.3 : H.mode === 'hold' ? (H.len || 0.7) / 2 + 0.08 : H.mode === 'tip' ? 0 : H.mode === 'weave' ? (H.len || 0.86) / 2 + 0.1 : 0.2;
+      const lead = this.leadOf(H);
       const to = hs - lead - this.s, win = T.cue * spd;
       if (H.mode === 'tip' && !this.fx && this.s >= hs - (H.len || 1) / 2 - 0.05) this.fx = { mode: 'tip', sC: hs, len: H.len || 1, plank: H.plank, y0: 0, H, slow: 0.7 };      // (onto the seesaw: up it she goes)
-      if (to <= win && !this.cue) this.cue = { i: this.next % n, at: H.at, k: 0, tapped: false, clean: false, mode: H.mode, side: H.side || 1, n: 0, on: H.mode !== 'weave' };
+      if (to <= win && !this.cue && this.next < this.laps * n) this.cue = {      // (none after her last: 6 Dec 2026, Audrey: "The end is confusing it looks like it's going on")
+         i: this.next % n, at: H.at, k: 0, tapped: false, clean: false, mode: H.mode, side: H.side || 1, n: 0, on: H.mode !== 'weave' };
       if (this.cue) {
         const c = this.cue; c.k = 1 - to / win;
         if (c.mode === 'weave') { if (!this.fx && to <= 0) { this.fx = { mode: 'weave', sC: hs, len: H.len || 0.86, n: 0 }; c.on = true; } if (this.fx) this.fx.n = c.n; }
@@ -233,7 +256,7 @@ export class TrainRun {
       this.drops = this.drops.filter(d => { d.t += dt; d.m.position.x += d.v[0] * dt; d.m.position.z += d.v[2] * dt; d.v[1] -= 3.2 * dt; d.m.position.y += d.v[1] * dt; if (d.t > 0.7 || d.m.position.y < 0) { d.m.removeFromParent(); return false; } return true; });
       if (this.wade > 0) this.wade -= dt;
       // (her last obstacle done: on to the start line, then over)
-      if (this.next >= this.laps * n && !this.air && !this.round && !this.fx && this.s >= this.laps * this.K.LEN + this.K.sOf(0.02)) { this.phase = 'end'; this.endAt = this.t; say(this.count().clean >= this.jumps.length * 0.75 ? 'great' : 'good'); }
+      if (this.next >= this.laps * n && !this.air && !this.round && !this.fx && this.s >= this.laps * this.K.LEN + this.K.sOf(0.02)) { this.phase = 'end'; this.endAt = this.t; this.cue = null; say(this.count().clean >= this.jumps.length * 0.75 ? 'great' : 'good'); }
       this.lap = Math.min(this.laps, Math.floor(this.next / n));
       fw = { pose: 'wave', face: 'happy', props: {}, anim: (Q, F, tt) => { Q.shR[0] += 6 * Math.sin(tt * 4); } };
     } else if (this.phase === 'end') {

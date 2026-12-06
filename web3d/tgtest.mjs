@@ -63,10 +63,18 @@ await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S
 await run(0.6);
 const on = await p.evaluate(id => { const f = window.__farm, S = f.showDay(), c = S.centre(), v = f.viewAt(), real = f.allBirds ? null : null; return { farm: !!S.G.farm, hurdles: S.hurdles.length, near: Math.hypot(v[0] - c.x, v[1] - c.z) < 2, showday: document.body.classList.contains('showday'), farmerHome: f.farmLifeShown ? f.farmLifeShown() : null }; }, picks[0]);
 ok('her laps right there on the farm: the training ground\'s own circuit (four hurdles), the view on it', on.farm && on.hurdles === 4 && on.near && on.showday, on);
+// (6 Dec 2026, Audrey: "Look the farmer is on the way": he stood in the middle of the oval, between you and her on its far side)
+const fpos = await p.evaluate(() => { const f = window.__farm, S = f.showDay(), T = S.S, P = S.farmer.pos, w = S.farmer.root.getWorldPosition(new S.farmer.root.position.constructor()), fs = f.toScreen(w.x, 0, w.z), c = S.centre(), cs = f.toScreen(c.x, 0, c.z);
+  const dx = P.x - T.cx, dz = P.z - T.cz, co = Math.cos(-T.tilt), si = Math.sin(-T.tilt), X = dx * co - dz * si, Z = dx * si + dz * co;
+  return { feet: +fs[1].toFixed(0), centre: +cs[1].toFixed(0), out: +((X / (T.a + 0.3)) ** 2 + (Z / (T.b + 0.3)) ** 2).toFixed(2) }; });
+ok('the farmer outside the oval, at its far end or its far side as you look at it: never between you and her', fpos.out > 1 && fpos.feet <= fpos.centre + 10, fpos);
 await run(1.4);
-let seen = { ring: 0 };
+let seen = { ring: 0, late: 0, firstCue: null, endRing: false };
 for (let i = 0; i < 2500; i++) {
-  const st = await p.evaluate(() => { const S = window.__farm.showDay(), R = document.querySelector('.gtrain-ring'); return S && S.tap ? { ph: S.phase, cue: S.cue ? { k: S.cue.k, tapped: S.cue.tapped } : null, n: S.jumps.length, ring: !!(R && !R.hidden) } : null; });
+  const st = await p.evaluate(() => { const S = window.__farm.showDay(), R = document.querySelector('.gtrain-ring'); return S && S.tap ? { ph: S.phase, t: S.t, cue: S.cue ? { k: S.cue.k, tapped: S.cue.tapped } : null, n: S.jumps.length, ring: !!(R && !R.hidden), after: S.next >= S.laps * S.st.length } : null; });
+  if (st && st.cue && seen.firstCue === null) seen.firstCue = +(st.t - 1.6).toFixed(2);
+  if (st && st.cue && st.after) seen.late++;
+  if (st && st.ph === 'end') { seen.endRing = st.ring; }
   if (!st || st.ph === 'end') break;
   if (st.cue && st.ring) seen.ring++;
   if (st.cue && !st.cue.tapped && st.cue.k >= 0.8) { if (!seen.shot) { seen.shot = true; await shot('4_ring'); } await p.touchscreen.tap(W / 2, H / 2); }
@@ -77,6 +85,9 @@ s = await sheet();
 const fit = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), today: g.skillToday(b, 'c'), en: g.energy(b) }; }, picks[0]);
 ok('every ring tapped green: 8 clean jumps of 8 (two laps at level 1 since 4 Dec 2026), the result, her Course level +10 (counted today), her energy 60', s && s.kind === 'trainres' && (fr ? /8 sauts nets sur 8/ : /8 clean jumps of 8/).test(s.t) && fit.pts === 10 && fit.today && fit.en === 60 && seen.ring > 20, { s, fit, seen });
 await shot('5_result');
+// (6 Dec 2026, Audrey: "When it starts there is no time to tap for the first obstacle"; "The end is confusing it looks like it's going on")
+ok('the first ring comes up a moment after "Go!" (0.6 s or more), so it grows the whole way', seen.firstCue !== null && seen.firstCue >= 0.6, seen);
+ok('after her last obstacle: no ring (none for the next lap\'s first), none at the end', seen.late === 0 && !seen.endRing, seen);
 await close(); await run(1);
 const back = await p.evaluate(() => ({ show: !!window.__farm.showDay(), cls: document.body.classList.contains('showday'), ground: !!window.__farm.deco.items().find(q => q.id === 'training_ground') }));
 ok('closed: back to the farm, the training ground still there', !back.show && !back.cls && back.ground, back);

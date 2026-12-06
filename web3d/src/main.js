@@ -9041,7 +9041,8 @@ async function startTraining(id, kind = 'course', level = 1, sun = null) {
   if (SHOWDAY) return false;
   if (tg) { tg.group.updateMatrixWorld(true); tgCourse(kind, CL.st); }      // (the training ground dressed for her run, its level's own mix)
   let PER = FETE.runs[kind].per;      // (how many things a lap: its level's own, once the run is set up)
-  SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, run: kind, layout: CL.st, ground: tg ? { group: tg.group, course: tg.group.userData.course, run: TG_RUN } : null,
+  const camD = camera.getWorldDirection(new THREE.Vector3()), camL = Math.hypot(camD.x, camD.z) || 1;      // (which way you look at it: the farmer stands on its far side, out of your way)
+  SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, run: kind, layout: CL.st, eyeDir: [-camD.x / camL, -camD.z / camL], ground: tg ? { group: tg.group, course: tg.group.userData.course, run: TG_RUN } : null,
     runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) }, speed: CL.speed, green: CL.green, tired,
     title: game.t('tr_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => k && hint(game.t(k === 'go' && kind !== 'hurdles' ? 'rn_tip_' + ({ slalom: 'side', stones: 'hop', agility: 'go' })[kind] : 'tr_' + k, { name: gb.name }).replace(/^👆 /, '')),      // (the run's own word as she sets off: 30 Nov 2026)
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / Math.max(1, laps * PER) });      // (the Sunday games: spot on out of 100, a scrambled one a quarter)
