@@ -40,7 +40,8 @@ ok('upright again: not again this visit', !(await tip(s.p)));
 const tint = await s.p.evaluate(() => ({ meta: document.querySelector('meta[name="theme-color"]').content, page: document.documentElement.style.backgroundColor }));
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const [r, g, bb] = /^#[0-9a-f]{6}$/.test(tint.meta) ? rgb(tint.meta) : [0, 0, 0];
-ok('the browser\'s bars in the farm\'s own colours (grass green by day), not just the page\'s own', tint.meta !== '#557230' && g > r && g > bb && !!tint.page, tint);
+const snowy = await s.p.evaluate(() => { try { return window.__farm.snow.state().cover > 0.5; } catch (e) { return false; } });      // (December and January: the farm white, its bars too: 6 Dec 2026)
+ok('the browser\'s bars in the farm\'s own colours (grass green by day, snow white in deep winter), not just the page\'s own', tint.meta !== '#557230' && (snowy ? r > 180 && g > 180 && bb > 180 : g > r && g > bb) && !!tint.page, { ...tint, snowy });
 ok('no page errors (phone)', s.errs.length === 0, s.errs);
 await s.ctx.close();
 // a tablet, upright: its own words; gone after a few seconds
