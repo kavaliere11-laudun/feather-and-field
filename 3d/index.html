@@ -408,7 +408,7 @@
   .gfj-t .gbk-tn { margin: 0; line-height: 1.2; }
   .gfj-l { margin: 2px 0 6px; line-height: 1.25; flex: 1 1 auto; }
   @media (max-height: 390px) { .gfj-i { aspect-ratio: 2.7; } .gfj-l { font-size: 12.5px; } }      /* (a small phone sideways: shorter pictures, so the four tiles fit with nothing to scroll: the screens test, 4 Dec 2026) */
-  .gfj-t .gbtn { margin: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; padding-right: 6px; }
+  .gfj-t .gbtn { margin: 0; width: 100%; white-space: normal; text-wrap: balance; line-height: 1.2; padding-left: 6px; padding-right: 6px; }      /* (on two lines rather than cut: "♥ Câliner tout le monde" on an iPad, the release check, 6 Dec 2026) */
   .gfar-tabs { margin-bottom: 8px; }
   .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
   .gdog-play { display: flex; gap: 8px; flex-wrap: wrap; } .gdog-play .gbtn { flex: 1 1 0; margin: 0; } .gdog-more { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; } .gdog-more .gbtn { flex: 1 1 0; margin: 0; }
@@ -1008,6 +1008,10 @@
   .gbtn.gacct-apple:not(:disabled) { background: #000; color: #fff; box-shadow: none; }
   .gbtn.gacct-apple svg { width: 1.1em; height: 1.1em; flex: none; fill: currentColor; margin-top: -3px; }
   .gacct-ins { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+  .gacct-in.gbusy { cursor: progress; }
+  .gacct-in.gbusy::after { content: ''; display: inline-block; flex: none; width: 0.9em; height: 0.9em; margin-left: 8px; vertical-align: -0.12em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: gspinw 0.8s linear infinite; }
+  @keyframes gspinw { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .gacct-in.gbusy::after { animation-duration: 2.4s; } }
   .gacct .gacct-ins .gsmallbtn { margin: 0; }
   /* the age question (age.js): the year from a list, none picked to begin with, then OK */
   .gage { flex: 1 1 100%; margin: 2px 0; }
@@ -1329,6 +1333,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796574901"></script>
+<script src="app.js?v=1796588811"></script>
 </body>
 </html>
