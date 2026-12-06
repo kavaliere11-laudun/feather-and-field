@@ -4,7 +4,8 @@
 // one in an older save moved to a good spot. Two places for it: where the game offers, and elsewhere. In each: "A tune,
 // please" on its card; he walks there on dry ground and up to its bottom step, plays about half a minute (the notes only
 // while he plays), the hens near by come to their fence, Biscuit comes and sits by the steps, then a bow, down, Biscuit
-// over for his pat, and off he goes. Late at night, a word saying when instead. Of an evening he goes on his own.
+// over for his pat, and off he goes. The village band on a Sunday afternoon. Late at night, a word saying when instead. Of
+// an evening he goes on his own.
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
 const OUT = process.argv[2] || '/tmp/claude-0/bandtest', fr = process.env.LANG === 'fr', W = +(process.env.W || 874), H = +(process.env.H || 402);
@@ -112,6 +113,36 @@ for (const [dx, dz] of [[-7, -3], [-6, 5], [6, -6], [-9, 0], [0, -8], [8, 2]]) {
 }
 ok('a spot on open ground found for it', open);
 if (open) { await run(20); await tune('on open ground'); }
+
+// a Sunday afternoon (Audrey: "Sunday afternoon, Arthur joins in"): the village band comes up the lane to its places by the
+// steps, says hello, plays with the farmer, a bow, "See you next Sunday!", and goes; once that Sunday (saved); never on a
+// Saturday, nor before 3 pm
+const sat = await p.evaluate(() => { const g = window.__farm.game(); return [g.bandDue(Date.UTC(2026, 11, 5, 15, 30)), g.bandDue(Date.UTC(2026, 11, 6, 14, 50)), g.bandDue(Date.UTC(2026, 11, 6, 15, 30))]; });
+ok('the band is due on a Sunday from 3 pm only', sat[0] === false && sat[1] === false && sat[2] === true, sat);
+await p.evaluate(() => { window.__T = Date.UTC(2026, 11, 6, 15, 0, 30); window.__farm.setHour(15.0); });
+const bl = []; let seenSay = new Set(), shotB = false;
+for (let i = 0; i < 900; i++) {
+  await run(0.5);
+  const r = await p.evaluate(() => { const f = window.__farm, v = f.bandv(); return { ph: v.phase, pl: v.playing, say: v.say, fid: f.fiddling(), m: (v.m || []).map(q => ({ x: q.x, z: q.z, vis: q.vis, s: q.s, len: q.len, dry: !q.vis || f.navFree(q.x, q.z) || f.bandDry(q.x, q.z) })) }; });
+  r.t = (i + 1) * 0.5; bl.push(r); if (r.say) seenSay.add(r.say);
+  if (r.pl && r.fid && !shotB && bl.filter(q => q.pl && q.fid).length > 10) { await shoot('band_sunday'); shotB = true; }
+  if (i > 20 && !r.ph) break;
+}
+const came = bl.some(q => q.ph === 'come' && q.m.some(m => m.vis)), placed = bl.some(q => q.m.length === 3 && q.m.every(m => Math.abs(m.s - m.len) < 0.05));
+ok('a Sunday at 3: the village band comes up the lane to its places by the steps', came && placed, { came, placed });
+const wetB = bl.flatMap(q => q.m.filter(m => !m.dry).map(m => [+m.x.toFixed(2), +m.z.toFixed(2), q.t]));
+ok('the band keeps to dry ground and open ground', wetB.length === 0, wetB.slice(0, 3));
+ok('the band plays with the farmer on his fiddle', bl.filter(q => q.pl && q.fid).length >= 40, { together: bl.filter(q => q.pl && q.fid).length });
+const sayHi = fr ? /Bonjour, .+ !/ : /Afternoon, .+!/, sayBye = fr ? /À dimanche prochain !/ : /See you next Sunday!/;
+ok('they say hello, and "See you next Sunday!" as they go', [...seenSay].some(t => sayHi.test(t)) && [...seenSay].some(t => sayBye.test(t)), [...seenSay]);
+ok('then off they go, out of sight', !bl[bl.length - 1].ph && bl[bl.length - 1].m.every(m => !m.vis), { last: bl[bl.length - 1].ph, t: bl[bl.length - 1].t, phases: [...new Set(bl.map(q => q.ph))], m: bl[bl.length - 1].m.map(m => [+m.x.toFixed(2), +m.z.toFixed(2), +m.s.toFixed(2), m.vis]), farmer: await p.evaluate(() => { const L = window.__farm.farmer(); return [+L.pos.x.toFixed(2), +L.pos.z.toFixed(2), window.__farm.farmerTask()]; }) });
+await reload();
+const again = await p.evaluate(() => { const f = window.__farm; return { due: f.game().bandDue(), saved: f.game().data.band, ph: f.bandv().phase }; });
+ok('once that Sunday: saved, not again after a reload', again.due === false && again.saved === '20261206' && !again.ph, again);
+await p.evaluate(() => { const raw = JSON.parse(localStorage.getItem('ff3d.farm')); raw.d.band = '29991231'; localStorage.setItem('ff3d.farm', JSON.stringify(raw)); window.__T = Date.UTC(2026, 11, 7, 10, 0); sessionStorage.setItem('__T', window.__T); });      // (a Monday morning: no band due to set it again)
+await p.reload({ waitUntil: 'domcontentloaded', timeout: 300000 }); await load(); await close();
+const bad = await p.evaluate(() => window.__farm.game().data.band);
+ok('the save check drops a band day ahead of today', bad === undefined || bad === null, bad);
 
 // late at night: no tune, a word saying when instead
 await p.evaluate(() => window.__farm.setHour(22.2)); await run(3);

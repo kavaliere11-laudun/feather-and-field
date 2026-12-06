@@ -11942,11 +11942,12 @@ function tickBand(dt) {
   const turnTo = (f, a, k = 6) => { const d = Math.atan2(Math.sin(a - f.root.rotation.y), Math.cos(a - f.root.rotation.y)); f.root.rotation.y += d * Math.min(1, dt * k); };
   const walkTo = (M, dir) => {
     const len = M.cum[M.cum.length - 1], F = L && !L.home && L.pos;
-    if (F && M.s > 0) { const q = bandAlong(M, Math.max(0, Math.min(len, M.s + dir * 0.3))), rx = F.x - M.f.pos.x, rz = F.z - M.f.pos.z, rd = Math.hypot(rx, rz), ax = q[0] - M.f.pos.x, az = q[1] - M.f.pos.z, al = Math.hypot(ax, az) || 1;
-      if (rd < 0.75 && (rx * ax + rz * az) / (rd * al || 1) > 0.25) return false; }      // (the farmer in the way: they wait for him to pass)
+    if (F && M.s > 0 && (M.held || 0) < 2.5) { const q = bandAlong(M, Math.max(0, Math.min(len, M.s + dir * 0.3))), rx = F.x - M.f.pos.x, rz = F.z - M.f.pos.z, rd = Math.hypot(rx, rz), ax = q[0] - M.f.pos.x, az = q[1] - M.f.pos.z, al = Math.hypot(ax, az) || 1;
+      if (rd < 0.75 && (rx * ax + rz * az) / (rd * al || 1) > 0.25) { M.held = (M.held || 0) + dt; return false; } }      // (the farmer in the way: they wait for him to pass; if he stays put, on round him after a moment)
+    if ((M.held || 0) >= 2.5) { M.held += dt; if (M.held > 5) M.held = 0; } else M.held = 0;
     let to = M.s + dir * BAND_SPEED * dt;
     const prev = BANDV.m[BANDV.m.indexOf(M) - 1];          // (one behind the other along the lane: never closer than BAND_GAP to the one in front)
-    if (prev && prev.s < BANDV.wayLen - 0.1) { if (dir > 0) to = Math.min(to, Math.max(M.s, prev.s - BAND_GAP)); else to = Math.max(to, Math.min(M.s, prev.s + BAND_GAP)); }
+    if (prev && prev.s < BANDV.wayLen - 0.1 && prev.s > -1.4) { if (dir > 0) to = Math.min(to, Math.max(M.s, prev.s - BAND_GAP)); else to = Math.max(to, Math.min(M.s, prev.s + BAND_GAP)); }
     M.s = Math.max(dir < 0 ? -1.6 : -9, Math.min(len, to));
     if (M.s < 0) { M.f.root.visible = false; return true; }
     const p = bandAlong(M, M.s); M.f.pos.set(p[0], groundY(p[0], p[1]), p[1]); turnTo(M.f, dir > 0 ? p[2] : p[2] + Math.PI, 8);
@@ -12982,7 +12983,7 @@ window.__farm = {
     live: () => FOXLIVE, rec: () => foxRec(), liveTick: now => foxLiveTick(now, true) },
   bandPlay: () => bandPlayNow(), bandSpots: () => bandSpots(), fiddling: () => !!(farmLife && farmLife.fiddling), farmerTask: () => farmLife && farmLife.task ? farmLife.task.name : null,
   listening: () => gamePlots().flatMap(q => q.birds.filter(b => b.cuddle && b.cuddle.greet && b.cuddle.greet.listen).map(b => ({ breed: q.breed, at: [b.root.position.x, b.root.position.z] }))),
-  bandStart: () => bandStart(true), bandv: () => ({ phase: BANDV.phase, playing: BANDV.playing, due: game.bandDue(), saved: game.data && game.data.band, m: BANDV.m ? BANDV.m.map(M => ({ k: M.k, x: M.f.pos.x, z: M.f.pos.z, vis: M.f.root.visible, op: M.f.opacity, s: M.s, len: M.cum[M.cum.length - 1] })) : null, spots: (bandSpots() || {}).band }),
+  bandStart: () => bandStart(true), bandv: () => ({ phase: BANDV.phase, playing: BANDV.playing, say: BANDV.sayT > 0 ? BANDV.sayText : '', due: game.bandDue(), saved: game.data && game.data.band, m: BANDV.m ? BANDV.m.map(M => ({ k: M.k, x: M.f.pos.x, z: M.f.pos.z, vis: M.f.root.visible, op: M.f.opacity, s: M.s, len: M.cum[M.cum.length - 1] })) : null, spots: (bandSpots() || {}).band }),
   choir: () => decorLife && decorLife.choir ? decorLife.choir.state() : null, onBand: (x, z) => onBand(x, z), bandDry: (x, z) => { const B = bandFloor(); if (!B) return false; if (!B.way) bandSpots(); const v = new THREE.Vector3(x, 0, z).applyMatrix4(B.inv); return B.way.ground(v.x, v.z, 0.05); },
   bandAt: (lx, lz, r = 0.2) => { const B = bandFloor(); if (!B) return null; if (!B.way) bandSpots(); const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return { h: +B.hAt(lx, lz).toFixed(3), ground: B.way.ground(lx, lz, r), free: navGrid().freeAt(q.x, q.z), way: { f: B.way.f, q: B.way.q, dog: B.way.dog, pat: B.way.pat, front: B.way.front } }; },
   band: () => { const B = bandFloor(); return B && { floor: B.floor, R: B.R, foot: B.foot, out: B.out, prof: B.prof, at: DEC.items.bandstand.prop.pos, deg: DEC.items.bandstand.prop.deg }; },
