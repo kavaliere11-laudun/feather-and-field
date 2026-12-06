@@ -76,8 +76,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1796591993") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1796591993") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1796595969") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1796595969") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -128,7 +128,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1796591993") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1796595969") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -865,6 +865,35 @@
      collection's banner, its season on each building's picture */
   .gshop-tabs .gchip[data-tab="coops"]:not(.on) { background: linear-gradient(135deg, #e6f1fc, #fbfdff 75%); box-shadow: inset 0 0 0 1.5px #cfe2f3, 0 1px 3px rgba(30, 52, 38, 0.13); }
   .gshop-tabs .gchip[data-tab="coops"].on { border-color: #5b9bd1; background: #e2effb; }
+  /* the whole winter collection bought (6 Dec 2026): thanks, and each coop as the building it can move into, to move them all
+     in or tap the ones wanted; sideways the words and buttons on the left, the coops beside them, all in view */
+  .gsheet.gwt .gsheet-body { gap: 12px; }
+  .gwt-side { display: flex; flex-direction: column; gap: 8px; }
+  .gwt-l { font-size: 15px; }
+  .gwt-pick { font-size: 13.5px; } .gwt-pick.gwt-gone { visibility: hidden; }
+  .gwt-row { display: flex; flex-direction: column; gap: 8px; } .gwt-row .gbtn { margin: 0; width: 100%; padding: 12px 16px; font-size: 17px; }
+  .gwt-tiles { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, var(--tw, 1fr))); gap: 8px; align-content: start; justify-content: center; }
+  .gwt-tile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-width: 0; padding: 4px 4px 5px; border: 0; border-radius: 14px;
+              background: linear-gradient(180deg, #eef5fd 0%, #fbfdff 100%); box-shadow: inset 0 0 0 1.5px #d3e3f3; color: #24527f; text-align: center; cursor: pointer;
+              font: inherit; transition: opacity 0.18s, box-shadow 0.18s, transform 0.12s; -webkit-tap-highlight-color: transparent; }
+  .gwt-tile:active { transform: scale(0.97); } .gwt-tile.gwt-only { cursor: default; } .gwt-tile.gwt-only:active { transform: none; }
+  .gwt-pic { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: #e3eef9; display: block; }
+  .gwt-n { font: 600 12.5px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 2px 0; color: #1f4870; }
+  .gwt-b { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #6b88a6; padding: 0 2px; }
+  .gwt-tick { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #2f6fb5; color: #fff;
+              font: 800 14px/1 system-ui, sans-serif; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+  .gwt-tiles.gwt-some .gwt-tile:not(.on) { opacity: 0.5; }
+  .gwt-tiles.gwt-small .gwt-b { display: none; } .gwt-tiles.gwt-small .gwt-n { font-size: 11.5px; } .gwt-tiles.gwt-small .gwt-tick { width: 20px; height: 20px; font-size: 12px; top: 5px; right: 5px; }
+  .gwt-tile.on { box-shadow: inset 0 0 0 2.5px #2f6fb5; } .gwt-tile.on .gwt-tick { opacity: 1; transform: none; }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+    .gsheet.gwt, .gsheet.gcenter.gwt:not(.gintro) { width: min(880px, calc(100vw - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right)))); top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); max-height: calc(100% - 2 * max(10px, env(safe-area-inset-top))); }
+    .gsheet.gwt .gsheet-head { padding: 12px 18px 2px; } .gsheet.gwt .gsheet-head h2 { font-size: 22px; }
+    .gsheet.gwt .gsheet-body { flex-direction: row; align-items: flex-start; padding-bottom: 14px; }
+    .gwt-side { flex: 0 0 min(230px, 30%); }
+    .gwt-tiles { flex: 1; min-width: 0; }
+    .gwt-side.gwt-alone { flex: 1; }
+    .gsheet.gwt:has(.gwt-alone) { width: min(440px, 62vw); }
+  }
   .gcoops-ban { grid-column: 1 / -1; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; border-radius: 12px; padding: 6px 14px; background: linear-gradient(135deg, #dcebfa 0%, #f6faff 58%, #e4effa 100%); box-shadow: inset 0 0 0 1.5px #cbdff2; color: #24527f; }      /* (27 Nov 2026: one slim line, Audrey: "we need to see products") */
   /* (4 Dec 2026: a second choice, wherever it is, with a ring, so on a pale panel or tile it still looks like a button: Audrey, "Take it off doesn't look like a CTa"; the screens test found Settings' and the shop's the same) */
   .gbtn.galt:not(:disabled), .gcode .gcode-load:not(.gdanger) { box-shadow: inset 0 0 0 2px #a9c79a; }
@@ -1335,6 +1364,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796591993"></script>
+<script src="app.js?v=1796595969"></script>
 </body>
 </html>
