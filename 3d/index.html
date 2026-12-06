@@ -32,6 +32,7 @@
           background: rgba(30, 52, 38, 0.92); color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 700; font-size: 15px; text-align: center;
           opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; z-index: 14; }      /* (over the bubbles and signs in the farm, 8 Nov 2026: a sale sign's tag sat on top of it; under the cards and the coop-placing bar) */
   #hint.on { opacity: 1; transform: translate(-50%, 0); }
+  #hint, #tag { white-space: pre-line; }      /* (a second line of its own where the words have one: eggs sold when the shelves are full) */
   #tag { position: fixed; left: 0; top: 0; padding: 7px 13px; border-radius: 999px; background: var(--meringue); font-weight: 800; font-size: 15px;
          box-shadow: 0 2px 8px rgba(30, 52, 38, 0.2); opacity: 0; transition: opacity .2s; pointer-events: none;
          width: max-content; max-width: min(340px, calc(100vw - 24px)); text-align: center; line-height: 1.25; }      /* (a long one on two lines, never off the screen) */
@@ -219,7 +220,8 @@
   .gacts { display: flex; align-items: center; gap: 8px; }
   .gstat > *, .gacts > * { pointer-events: auto; }
   .gicon { position: relative; }
-  .gpill, .gicon { -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  /* (6 Dec 2026: no blur behind them while a run goes by: the phone made it again every frame, and at 93% they're near enough solid) */
+  body:not(.showday) .gpill, body:not(.showday) .gicon { -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
   /* the farm's buttons (7 Nov, Audrey's choice of three looks: "A: corner column"): bigger, in a column in the bottom
      right corner, under your thumb; the level and coins top left, settings top right */
   .gacts { position: fixed; right: max(14px, calc(env(safe-area-inset-right) + 8px)); bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); flex-direction: column; gap: 10px; }
@@ -1296,6 +1298,8 @@
   .gbub.pop { animation: gbubpop 0.5s ease-out; }
   @keyframes gbubpop { 0% { transform: translate(-50%, calc(-100% - 7px)) scale(1); } 40% { transform: translate(-50%, calc(-100% - 7px)) scale(1.22); } 100% { transform: translate(-50%, calc(-100% - 7px)) scale(1); } }
   body.inside .gbub, body.replaying .gbub { display: none; }
+  .gcoinfly { position: fixed; z-index: 30; width: 18px; height: 18px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #fff3b0 0 18%, #f2c14e 40%, #c98b1e 100%);
+          border: 2px solid #b07a1a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }      /* (eggs that didn't fit on the shelves: sold, as coins to the coins: 6 Dec 2026) */
   .gegg { position: fixed; z-index: 30; width: 18px; height: 22px; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; pointer-events: none;
           box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.13), 0 2px 6px rgba(0, 0, 0, 0.2); }
   .gpill.gbump { animation: gbump 0.45s ease-out; }
@@ -1325,6 +1329,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796555433"></script>
+<script src="app.js?v=1796564440"></script>
 </body>
 </html>
