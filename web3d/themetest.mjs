@@ -8,7 +8,7 @@
 // room for a Deluxe garden where the coop stands: said, nothing paid; moved somewhere roomier: bought, paid, the coop is the
 // chalet at once and a Deluxe coop (its own model drawn, the Deluxe pen and fence snowed, the play things, the frozen puddle),
 // said; the card names it and its own coop's look. The birds leave footprints in the snow, which go after a while; a hen
-// slides across the puddle. A hen still lays in its nest. "Back to its own coop": the look it had reached again, free, no
+// slides across the puddle (since 6 Dec 2026 moving in and out is shown: the checks wait for the show). A hen still lays in its nest. "Back to its own coop": the look it had reached again, free, no
 // puddle; "Move into" again: free. A reload: owned, worn, Deluxe, not flagged. In July it isn't for sale but one owned can
 // still be put on. A save changed outside the game (a theme not owned; a made-up one) is put right (the coop back to its own
 // look) and flagged. No page errors.
@@ -54,7 +54,7 @@ ok('December: the coop\'s card offers the Snow Chalet for 15,000 coins; with 3,0
 await p.evaluate(() => { const g = window.__farm.game(); g.data.coins = 20000; g.save(); });
 c = await card();
 ok('with the coins: the button\'s there', c.btn && !c.btn.off, c.btn);
-await tap(); await run(0.8); s = await S(); let said = await hintT();
+await tap(); await run(2.6); s = await S(); let said = await hintT();
 if (!s.theme) {                                // no room for a Deluxe garden here: said; moved somewhere roomier
   ok('no room for a Deluxe garden where it stands: said, nothing paid, nothing owned', (fr ? /déplacez d’abord le poulailler/ : /move the coop somewhere roomier first/).test(said) && s.coins === 20000 && !s.themes.length && s.tier === own, { said, s });
   const spot = await p.evaluate(() => {
@@ -67,7 +67,7 @@ if (!s.theme) {                                // no room for a Deluxe garden he
   });
   ok('a roomier spot found, the coop moved there', !!spot, spot);
   await run(1); await close(); await run(0.5);
-  c = await card(); await tap(); await run(0.8); s = await S(); said = await hintT();
+  c = await card(); await tap(); await run(2.6); s = await S(); said = await hintT();
 }
 ok('bought: 15,000 paid, owned, the coop is the chalet at once, said', s.coins === 5000 && s.themes.join() === 'winter_rir' && s.theme === 'winter' && s.drawn.includes('theme_winter_rir') && (T.name.test(said) || /🏅/.test(said)), { s, said });      // (or the milestone its coins brought, said just after)
 ok('…and a Deluxe coop while they live in it (the look it had reached kept aside): the Deluxe pen and fence, snowed', s.tier === 4 && s.tier0 === own && s.w && s.w.tier === 4 && s.drawn.includes('fence_t4_winter#snow') && s.drawn.includes('pen_t4_winter#snow') && !s.drawn.some(n => /^(house|rustic)_rir/.test(n)), { tier: s.tier, tier0: s.tier0, drawn: s.drawn });
@@ -102,11 +102,11 @@ s = await S();
 ok('a hen lays in the chalet\'s nest', s.eggs > e0, { eggs: s.eggs, was: e0 });
 c = await card();
 ok('its card: "Back to its own coop"', c.btn && c.btn.go === 'off' && T.back.test(c.btn.t), c);
-await tap(); await run(0.6); s = await S();
+await tap(); await run(2.6); s = await S();
 ok('…its own coop again in the look it had reached, nothing paid, still owned, no snow, no puddle', !s.theme && s.tier === own && s.tier0 === undefined && s.coins === 5000 && s.themes.length === 1 && !s.drawn.includes('theme_winter_rir') && !s.drawn.some(n => /#snow/.test(n)) && !(s.w && (s.w.ice || s.w.igloo)) && !(s.w && s.w.treat !== 'cabbage'), s);
 await view(2.2); await shoot('4_own');
 c = await card(); ok('"Move into the Snow Chalet": free', c.btn && c.btn.go === 'on' && T.into.test(c.btn.t), c.btn);
-await tap(); await run(0.6); s = await S();
+await tap(); await run(2.6); s = await S();
 ok('…the chalet again, Deluxe again', s.theme === 'winter' && s.tier === 4 && s.tier0 === own && s.coins === 5000 && s.drawn.includes('theme_winter_rir') && s.w.ice && s.w.igloo && s.w.treat === 'seedball', s.drawn);
 await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await close(); await run(1);
 s = await S();

@@ -53,7 +53,7 @@ await p.evaluate(() => { window.__ci = 1; });
 await close(); await p.evaluate(() => window.__farm.coopCard(1)); await run(0.2);
 let c = await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('[data-themego]'); return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; });
 ok('its card offers the Star Observatory for 15,000 coins', c && T.name.test(c.text) && c.btn && c.btn.go === 'buy' && !c.btn.off, c);
-await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(0.8);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(2.6);
 let s = await S();
 ok('bought: the observatory, a Deluxe coop while worn, its own winter garden drawn', s.themes.join() === 'winter_ara' && s.theme === 'winter' && s.tier === 4 && s.drawn.includes('theme_winter_ara') && s.drawn.includes('pen_t4_ara_winter#snow') && s.drawn.includes('fence_t4_ara_winter#snow'), s);
 ok('its own toys: the planet roundabout, a star cookie where the cabbage hung; no slide, den or puddle', s.w && s.w.spin && s.w.treat === 'starcookie' && !s.w.chute && !s.w.ice && !s.w.igloo && !s.w.bounce, s.w);

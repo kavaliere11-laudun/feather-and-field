@@ -97,7 +97,7 @@ const INTRO_PIC = ['fr', 'de', 'es', 'pt', 'it'];
 // the cards that are messages to the player (they come by themselves, or say how things went), shown in the middle of the
 // screen sideways (Audrey, 6 Nov: "Also this should be centered", of "While you were away"); the others are about
 // something on the farm or a menu, and stay on the right so the farm's in view beside them
-const CENTER_CARDS = ['away', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro'];
+const CENTER_CARDS = ['away', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro', 'wthanks'];
 export class GameUI {
   constructor(game, o = {}) {
     this.g = game; this.o = o;                         // o: { onClose(), version, reload() }
@@ -227,6 +227,7 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
+    this.sheet.classList.toggle('gwt', kind === 'wthanks');      // (the whole winter collection bought: wide, every coop's tile in view)
     this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
@@ -2390,6 +2391,61 @@ export class GameUI {
       body.append(list);
     }
     if (onWatch) { const b = el('button', 'gbtn', this.t('up_watch')); b.type = 'button'; b.addEventListener('click', () => onWatch()); body.append(b); }
+  }
+  // ---- the whole collection bought (6 Dec 2026, Audrey: "When you buy the bundle, you need a thank you popup that also offer
+  // to move all of them to winter style or to cherry pick … it needs to be neat"): thanks; each of her coops that can move in
+  // as the building it gets (its picture, its name, the breed under it); "Move them all in", or a tap on the ones she wants
+  // (ticked, the rest faded) and "Move in · n"; Later. Every tile in view, no scrolling. coops: [{ id, key, name, breed }]
+  themeThanks(t, coops, h = {}) {
+    const g = this.g, n = THEMES[t] ? THEMES[t].breeds.length : 0, b = this.open('wthanks', this.t('wt_t'), true);
+    this.bird = null;
+    const side = el('div', 'gwt-side'), row = el('div', 'gwt-row');      // (sideways: the words and buttons on the left, the coops on the right)
+    side.append(el('p', 'gtext gwt-l', this.t('wt_l', { n }) + (coops.length ? ' ' + this.t('wt_q') : '')));
+    b.append(side);
+    if (!coops.length) {
+      side.classList.add('gwt-alone'); side.append(el('p', 'gnote gwt-pick', this.t('wt_none')));
+      const ok = el('button', 'gbtn', this.t('wt_ok')); ok.type = 'button'; ok.dataset.wt = 'ok'; ok.addEventListener('click', () => this.close()); row.append(ok); side.append(row); return;
+    }
+    const picked = new Set(), tiles = el('div', 'gwt-tiles'), note = el('p', 'gnote gwt-pick', this.t('wt_pick'));
+    const go = el('button', 'gbtn gwt-go'), later = el('button', 'gbtn galt', this.t('later'));
+    go.type = later.type = 'button'; go.dataset.wt = 'go'; later.dataset.wt = 'later';
+    const sync = () => {
+      const k = picked.size;
+      go.textContent = k ? this.t('wt_go', { n: k }) : this.t(coops.length === 1 ? 'wt_one' : 'wt_all');
+      tiles.classList.toggle('gwt-some', k > 0);
+      note.hidden = coops.length < 2;
+      note.classList.toggle('gwt-gone', k > 0);      // (its room kept: nothing jumps)
+    };
+    for (const c of coops) {
+      const tl = el('button', 'gwt-tile'), pic = el('img', 'gwt-pic'), tick = el('span', 'gwt-tick', '✓');
+      tl.type = 'button'; tl.dataset.coop = c.id; tl.setAttribute('aria-pressed', 'false');
+      pic.alt = ''; pic.src = 'themes/' + c.key + '.webp' + (this.o.bust || ''); pic.addEventListener('error', () => { pic.style.visibility = 'hidden'; });
+      tl.append(pic, tick, el('span', 'gwt-n', c.name), el('span', 'gwt-b', c.breed));
+      if (coops.length > 1) tl.addEventListener('click', () => { if (picked.has(c.id)) picked.delete(c.id); else picked.add(c.id); tl.classList.toggle('on', picked.has(c.id)); tl.setAttribute('aria-pressed', String(picked.has(c.id))); sync(); });
+      else { tl.tabIndex = -1; tl.classList.add('gwt-only'); }
+      tiles.append(tl);
+    }
+    side.append(note, row); b.append(tiles);
+    go.addEventListener('click', () => { const ids = picked.size ? coops.filter(c => picked.has(c.id)).map(c => c.id) : coops.map(c => c.id); if (h.go) h.go(ids); else this.close(); });
+    later.addEventListener('click', () => this.close());
+    row.append(go, later); sync();
+    // (every coop in view, none scrolled to: as many a row as lets the tiles be as big as they can while all of them fit)
+    const fit = () => {
+      const n2 = coops.length, Wd = tiles.clientWidth || 600, head = this.sheet.querySelector('.gsheet-head'), maxH = parseFloat(getComputedStyle(this.sheet).maxHeight) || window.innerHeight - 20, Hd = Math.max(160, maxH - (head ? head.offsetHeight : 50) - 24 - (matchMedia('(orientation: portrait)').matches ? 220 : 0));      // (the card's own height, in its own size: a tablet's cards are a third bigger)
+      const small = n2 > 8, txt = small ? 26 : 44; tiles.classList.toggle('gwt-small', small);      // (many: the building's name only)
+      let best = n2, tw = 0, score = -1e9;
+      for (let cols = 1; cols <= n2; cols++) {      // (the biggest tiles that all fit; a row left half empty counts a little against it)
+        const rows = Math.ceil(n2 / cols), w = Math.min(230, (Wd - (cols - 1) * 8) / cols, ((Hd - (rows - 1) * 8) / rows - txt) * 16 / 9), sc = w - (rows * cols - n2) * 6;
+        if (sc > score) { score = sc; best = cols; tw = Math.floor(w); }
+      }
+      tiles.style.setProperty('--cols', best); tiles.style.setProperty('--tw', tw + 'px');
+      // (then as it really lays out: still scrolling (a tablet's bigger words, say): a little smaller, as many a row as fit, till none scrolls)
+      for (let k = 0; k < 24 && b.scrollHeight > b.clientHeight + 1 && tw > 56; k++) {
+        tw = Math.floor(tw * 0.93); best = Math.max(1, Math.min(n2, Math.floor((Wd + 8) / (tw + 8))));
+        tiles.style.setProperty('--cols', best); tiles.style.setProperty('--tw', tw + 'px');
+      }
+    };
+    fit();
   }
   decorCard(id, onMove, onPick, onPlay) {
     const g = this.g, body = this.open('decor', g.decorName(id));

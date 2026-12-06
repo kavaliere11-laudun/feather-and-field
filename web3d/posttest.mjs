@@ -46,7 +46,7 @@ await p.evaluate(() => { window.__ci = 1; });
 await close(); await p.evaluate(() => window.__farm.coopCard(1)); await run(0.2);
 let c = await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('[data-themego]'); return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; });
 ok('its card offers the Village Post Office for 15,000 coins', c && T.name.test(c.text) && c.btn && c.btn.go === 'buy' && !c.btn.off, c);
-await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(0.8);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(2.6);
 let s = await S();
 ok('bought: the post office, a Deluxe coop while worn, its own winter garden drawn', s.themes.join() === 'winter_sus' && s.theme === 'winter' && s.tier === 4 && s.drawn.includes('theme_winter_sus') && s.drawn.includes('pen_t4_sus_winter#snow') && s.drawn.includes('fence_t4_sus_winter#snow'), s);
 ok('its own toys: the parcel slide, a stocking where the cabbage hung; no igloo, puddle, roundabout or gumdrop', s.w && s.w.chute && s.w.treat === 'stocking' && !s.w.igloo && !s.w.ice && !s.w.spin && !s.w.bounce, s.w);

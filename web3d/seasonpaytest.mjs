@@ -1,8 +1,9 @@
 // The winter buildings for money in the shop (4 Dec 2026; Audrey: "I am missing the option to buy all of them", "Once I bought it
 // it should focus on the coop and offer me to change the design"): ./withserver.sh node seasonpaytest.mjs [OUT] (LANG=fr; W, H)
 // Apple's store stood in for by window.__fakeStore. Level 1: the Seasonal coops banner with ⏳, no "All 13". Level 3 in December:
-// "All 13 · £9.99" on it, whole on screen, blue on white; Apple failing: nothing owned; bought: all 13 owned, the view to the coop
-// and its card offering "Put it on", the banner then without it; one building for money from the shop: in it, the view to the coop,
+// "All 13 · £9.99" on it, whole on screen, blue on white; Apple failing: nothing owned; bought: all 13 owned, the thank-you card
+// offering to move the coop in (6 Dec 2026, Audrey: "I am redirected to a random one … you need a thank you popup"), nothing
+// moved in till asked, the banner then without it; one building for money from the shop: in it, the view to the coop,
 // its card with "Move out"; the same for coins; in July: no "All 13". No page errors.
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
@@ -72,13 +73,14 @@ await shoot('1_banner');
 await shop({ __how: 'failed' }); await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gcoops-all').click()); await run(1); await p.waitForTimeout(500); await run(0.5);
 let own = await p.evaluate(() => { const g = window.__farm.game(); return { left: g.themeLeft('winter'), paid: (g.data.paid || []).length }; });
 ok('"All 13" when Apple fails: nothing owned, all 13 still to have', own.left === 13 && own.paid === 0, own);
-// 4. "All 13" bought: every winter building owned, the view to the farm's coop and its card offering "Put it on"
+// 4. "All 13" bought: every winter building owned, the thank-you card offering to move the coop in, nothing moved in yet
 await shop({ __how: 'bought' }); await coopsShelf();
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gcoops-all').click()); await run(1);
-let c = await waitCard(); own = await p.evaluate(() => { const g = window.__farm.game(); return { left: g.themeLeft('winter'), owned: JSON.parse(sessionStorage.getItem('__owned') || '[]') }; });
-let xz = await coopXZ(), v = await p.evaluate(() => window.__farm.viewAt());
-ok('"All 13" bought: all 13 owned (none left), the view at the coop, its card open offering "Put it on"', own.left === 0 && c && c.kind === 'coop' && c.go.includes('on') && Math.hypot(v[0] - xz[0], v[1] - xz[1]) < 3, { own, c: c && { kind: c.kind, go: c.go }, v, xz });
-await shoot('2_after_all');
+let c = null; for (let i = 0; i < 12; i++) { await p.waitForTimeout(300); await run(0.1); c = await card(); if (c && c.kind === 'wthanks') break; }
+own = await p.evaluate(() => { const g = window.__farm.game(); return { left: g.themeLeft('winter'), owned: JSON.parse(sessionStorage.getItem('__owned') || '[]'), th: g.data.coops[0].theme || null, tiles: document.querySelectorAll('.gsheet:not([hidden]) .gwt-tile').length }; });
+let xz = await coopXZ(), v;
+ok('"All 13" bought: all 13 owned (none left), the thank-you card with her coop to move in, nothing moved in yet', own.left === 0 && c && c.kind === 'wthanks' && own.tiles === 1 && !own.th, { own, c: c && { kind: c.kind, t: c.t.slice(0, 120) } });
+await shoot('2_after_all'); await close();
 await coopsShelf(); B = await ban();
 ok('…the banner then without "All 13" (nothing left to have)', B && B.all === null, B);
 // 5. one building for money from the shop: the shop closes, the view goes to the coop, it stands in its new building, its card

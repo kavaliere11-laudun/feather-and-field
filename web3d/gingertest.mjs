@@ -47,7 +47,7 @@ await p.evaluate(() => { window.__ci = 1; });
 const cardOf = async i => { await close(); await p.evaluate(i => window.__farm.coopCard(i), i); await run(0.2); return p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) .gtheme-r'), b = r && r.querySelector('[data-themego]');      /* (its picture is a button too, first, since 16 Nov 2026) */ return r ? { text: r.innerText, btn: b ? { t: b.textContent, off: b.disabled, go: b.dataset.themego } : null } : null; }); };
 let c = await cardOf(1);
 ok('its card offers the Gingerbread Cottage for 15,000 coins', c && T.name.test(c.text) && c.btn && c.btn.go === 'buy' && !c.btn.off && /15[,.\s  ]?000/.test(c.btn.t), c);
-await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(0.8);
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(2.6);
 let s = await S();
 ok('bought: the cottage, a Deluxe coop while worn, its own winter garden drawn', s.themes.join() === 'winter_orp' && s.theme === 'winter' && s.tier === 4 && s.drawn.includes('theme_winter_orp') && s.drawn.includes('pen_t4_orp_winter#snow') && s.drawn.includes('fence_t4_orp_winter#snow'), s);
 ok('its own toys: the roundabout, the gumdrop, a doughnut where the cabbage hung; no igloo, no puddle', s.w && s.w.spin && s.w.bounce && s.w.treat === 'doughnut' && !s.w.igloo && !s.w.ice, s.w);
@@ -73,7 +73,7 @@ ok('footprints in its snow', s.w.prints > 3, s.w);
 // the Reds' coop still gets the Snow Chalet with its igloo
 await p.evaluate(() => { window.__ci = 0; const g = window.__farm.game(); g.data.coins = 20000; g.save(); });
 c = await cardOf(0);
-await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(0.8); s = await S();
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gtheme-r [data-themego="buy"]').click()); await run(2.6); s = await S();
 ok('the Reds\' coop: the Snow Chalet, with its igloo and puddle, a seed ball', s.theme === 'winter' && s.themes.includes('winter_rir') && s.drawn.includes('theme_winter_rir') && s.w && s.w.igloo && s.w.ice && !s.w.spin && s.w.treat === 'seedball', { theme: s.theme, w: s.w, c, hint: await p.evaluate(() => document.getElementById('hint').textContent), farmer: await p.evaluate(() => { const L = window.__farm.farmer(); return L && L.task && L.task.name; }) });
 await close();
 await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await close(); await run(1);

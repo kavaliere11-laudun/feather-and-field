@@ -80,7 +80,7 @@ await tap('pay'); await run(1); s = await S();
 ok('a purchase cancelled: nothing changes, nothing said wrong', !s.theme && s.paid.length === 0 && s.coins === 3000, { s, said: await hintT() });
 await shop({ __how: 'pending' }); await card(); await tap('pay'); await run(1); s = await S(); let said = await hintT();
 ok('waiting for a parent\'s yes: said, not owned yet', !s.theme && s.paid.length === 0 && (fr ? /En attente/ : /Waiting for approval/).test(said), said);
-await shop({ __how: 'bought' }); await card(); await tap('pay'); await run(1.5); s = await S(); said = await hintT();
+await shop({ __how: 'bought' }); await card(); await tap('pay'); await run(2.8); s = await S(); said = await hintT();      // (moving in shown since 6 Dec 2026: thanked once it stands there)
 ok('bought with money: Apple confirms, owned, the coop is the chalet at once, no coins taken, thanked', s.theme === 'winter' && s.tier === 4 && s.paid.join() === 'winter_rir' && s.themes.length === 0 && s.coins === 3000 && s.drawn.includes('theme_winter_rir') && (fr ? /Merci/ : /Thank you/).test(said), { s, said });
 await view(1.6); await shoot('2_bought');
 c = await card();
@@ -95,11 +95,11 @@ await p.evaluate(() => { const g = window.__farm.game(), k = g.data.coops[0]; g.
 await reload(); s = await S();
 ok('a save edited to claim some: dropped once Apple answers, flagged', !s.theme && s.paid.length === 0 && s.edited === true, s);
 // the nine together
-await card(); await tap('all'); await run(1.5); s = await S(); said = await hintT();
-ok('the whole collection together: all 13 owned, said', s.paid.length === 13 && (fr ? /Les 13 bâtiments/ : /All 13/).test(said), { paid: s.paid, said });      // (13 since 1 Dec 2026: the Post Office, the Pâtisserie, the Star Observatory, the Lantern Pavilion)
+await card(); await tap('all'); await run(1.5); s = await S(); said = await p.evaluate(() => { const u = window.__farm.gameUI(), e = document.querySelector('.gsheet:not([hidden])'); return u.kind + ': ' + (e ? e.innerText.replace(/\s+/g, ' ') : ''); });
+ok('the whole collection together: all 13 owned, the thank-you card (6 Dec 2026)', s.paid.length === 13 && /^wthanks: /.test(said) && (fr ? /Les 13 bâtiments/ : /All 13/).test(said), { paid: s.paid, said: said.slice(0, 140) });      // (13 since 1 Dec 2026: the Post Office, the Pâtisserie, the Star Observatory, the Lantern Pavilion)
 c = await card();
 ok('…its card: move in, no money buttons left', c[0].go === 'on' && !c.some(b => b.go === 'pay' || b.go === 'all'), c);
-await tap('on'); await run(1); s = await S();
+await tap('on'); await run(2.6); s = await S();
 ok('…moved in', s.theme === 'winter' && s.tier === 4, s);
 await p.evaluate(() => window.__farm.restore()); await run(1); said = await hintT(); s = await S();
 ok('"Restore purchases" (from Settings): said, all 13 still owned', (fr ? /Achats restaurés/ : /Purchases restored/).test(said) && s.paid.length === 13 && s.theme === 'winter', said);

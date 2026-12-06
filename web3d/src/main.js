@@ -39,7 +39,7 @@ import { Ads } from './ads.js';
 import { Age } from './age.js';
 import { Sound, FARM } from './sound.js';
 import { register, tr, urlLang, registered } from './lang.js';
-import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate } from './game.js';
+import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate, THEMES } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { FeteRace } from './fete.js';
 import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS, TRODDEN } from './train.js';
@@ -2467,11 +2467,14 @@ function dressedPen(plot, pen) {
 // the coops in their styles' batches (made again when one's moved; the one being moved is drawn on its own meanwhile)
 const COOP_BATCH = [];
 // (a coop being shown in its new look: drawn on its own while it springs up, out of its style's batch: upgradeShow)
-const UPG = { p: null, t: 0, ghost: null, swapped: false, cheered: false, puffIn: 0, n: null, before: [], cardIn: -1, card: null, puffs: [], mat: null };
+const UPG = { p: null, t: 0, ghost: null, swapped: false, cheered: false, puffIn: 0, n: null, before: [], cardIn: -1, card: null, puffs: [], mat: null, snowMat: null };
+// a coop moving into a seasonal building (or back to its own), shown: themeTour
+const WT_SPARK = ['#ffc93c', '#5aa6ea', '#ffffff'];      // (the winter show's sparkles: gold, ice blue, white)
+const THS = { p: null, list: [], t: 0, ghost: null, swapped: false, cheered: false, puffIn: 0, quick: false, snow: true, say: null, card: false, n: 0 };
 function batchCoops() {
   dropMeshes(COOP_BATCH);
   const lists = {};
-  for (const p of plots) if (p.kind === 'coop' && p.frame && p !== MOVE.plot && p !== UPG.p && p !== DRS.p) for (const [name, M] of coopParts(p)) (lists[name] = lists[name] || []).push(p.frame.matrixWorld.clone().multiply(M));
+  for (const p of plots) if (p.kind === 'coop' && p.frame && p !== MOVE.plot && p !== UPG.p && p !== DRS.p && p !== THS.p) for (const [name, M] of coopParts(p)) (lists[name] = lists[name] || []).push(p.frame.matrixWorld.clone().multiply(M));
   for (const name in lists) COOP_BATCH.push(...batch(name, lists[name], { cast: true }));
 }
 
@@ -7845,13 +7848,16 @@ function coopCard(p) {
 // ---- a seasonal dress (release 4: the Christmas dress) put on a coop, or taken off (id null): at once, its card closed
 // a themed building from a coop's card: bought (in its season: worn at once), moved into, or left for the coop's own look
 let themeWhy = '';
-function themeCoop(p, t, buy) {
+// (o: say: the word once it stands there; card: its card a moment after (from the shop: Audrey, 4 Dec 2026, "Once I bought it it
+// should focus on the coop and offer me to change the design"); defer: saved, its show left to the caller's tour)
+function themeCoop(p, t, buy, o = {}) {
   if (!p || !p.gc || MOVE.plot) return false;
+  if (THS.p && !o.defer) themeTourEnd();
   const gc = game.coop(p.gc.id); if (!gc) return false;
   const base = baseBreed(gc.breed), name = t ? game.themeName(t, base) : '';
   let clear = [], flip = null, off = false; themeWhy = '';
   if (t && !gc.theme && gc.tier < 4) {               // (it comes with the Deluxe garden: room for it here, as for an upgrade)
-    if (p.farmer || DMOVE.id || (inside.open && inside.plot === p)) { hint(game.t('up_busy', { farmer: farmerName() })); return false; }
+    if (p.farmer || DMOVE.id || (inside.open && inside.plot === p)) { themeWhy = 'busy'; if (!o.defer) hint(game.t('up_busy', { farmer: farmerName() })); return false; }
     if (buy === true && game.data.coins < ((game.themesFor(gc).find(x => x.id === t) || {}).price || 0)) { hint(game.t('dec_broke')); return false; }
     const room = () => {
       let S = coopSpot(spotOf(gc), { ...gc, tier: 4 }), fl = null, of = false;
@@ -7868,7 +7874,7 @@ function themeCoop(p, t, buy) {
     let R = room();
     if (!R.S.ok) { const hopped = hopDecorsFor(gc, 4, () => room().S.ok); if (hopped.length) { R = room(); hintNext(game.t('dec_hop', { name: hopped.map(id => game.decorName(id)).join(', ') })); } }      // (24 Nov 2026: a decoration in its way hops aside)
     const S = R.S; flip = R.fl; off = R.of;
-    if (!S.ok) { themeWhy = 'room'; hint(game.t('theme_room')); return false; }      // (15 Nov 2026: its card then offers "Move this coop" there and then)
+    if (!S.ok) { themeWhy = 'room'; if (!o.defer) hint(game.t('theme_room')); return false; }      // (15 Nov 2026: its card then offers "Move this coop" there and then)
     clear = S.clear;
   }
   const ids = clear.map(o => o.id);
@@ -7877,7 +7883,7 @@ function themeCoop(p, t, buy) {
     if (!store || store.busy || game.themeOwned(t, base)) return false;
     hint(game.t('pay_busy'));
     store.buy(productOf(t + '_' + base)).then(st => { payEnd();
-      if (st === 'bought') { if (themeCoop(p, t, false)) { hint(game.t('pay_done', { name })); themeShow(p); } else { gameUI.close(); hint(game.t('pay_done', { name })); } }
+      if (st === 'bought') { if (!themeCoop(p, t, false, { say: () => hint(game.t('pay_done', { name })), card: true })) { gameUI.close(); hint(game.t('pay_done', { name })); } }
       else if (st === 'pending') hint(game.t('pay_wait'));
       else if (st === 'failed') hint(game.t('pay_fail'));
     });
@@ -7888,21 +7894,48 @@ function themeCoop(p, t, buy) {
   if (flip) game.plantApple(gc.id, flip);
   if (off) { game.appleOff(gc.id); p.appleTried = 0; hintNext(game.t('apple_wait')); }
   if (ids.length) { const set = new Set(ids); V.trees = V.trees.filter(o => !set.has(o.id)); V.bushes = V.bushes.filter(o => !set.has(o.id)); V.rocks = V.rocks.filter(o => !set.has(o.id)); for (const o of clear) clearAway(o); }
-  gameUI.close(); retier(p);
-  if (buy) { hint(game.t('theme_bought', { name, c: r.price.toLocaleString(game.locale()) })); gameUI.refresh(); gameUI.bumpCoins(); }
-  else hint(t ? game.t('theme_done', { coop: game.coopName(gc), name }) : game.t('theme_gone', { coop: game.coopName(gc) }));
+  if (!o.defer) gameUI.close();
+  if (buy) { gameUI.refresh(); gameUI.bumpCoins(); }
+  if (o.defer) return true;                          // (the whole collection moved in at once: the tour shows them one after another)
+  const say = o.say || (() => hint(buy ? game.t('theme_bought', { name, c: r.price.toLocaleString(game.locale()) }) : t ? game.t('theme_done', { coop: game.coopName(gc), name }) : game.t('theme_gone', { coop: game.coopName(gc) })));
+  themeTour([p], say, { card: !!o.card, snow: !!t });      // (6 Dec 2026: moving in shown: the view to it, a flurry of snow, the building springing up)
   return true;
 }
 // the nine together, and Apple's "Restore purchases" (store.js): from a coop's card
 function payAll(t, p) {
   if (!store || store.busy) return;
   hint(game.t('pay_busy'));
-  store.buy(setOf(t)).then(st => { payEnd(); if (st === 'bought') {
-    hint(game.t('pay_all_done', { n: game.themeCount('winter') }));
-    // (4 Dec 2026: then to a coop that can put its new building on, its card offering "Put it on": the one it was bought from, or the first still in its own)
-    const q = p && p.gc ? p : gamePlots().find(x => x.gc && !x.gc.theme && game.themeOwned(t, baseBreed(x.gc.breed)));
-    if (q && q.frame) themeShow(q); else gameUI.close();
-  } else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); });
+  store.buy(setOf(t)).then(st => { payEnd(); if (st === 'bought') { gameUI.close(); gameUI.refresh(); themeThanks(t, p); }
+  else if (st === 'pending') hint(game.t('pay_wait')); else if (st === 'failed') hint(game.t('pay_fail')); });
+}
+// ---- the whole collection bought (6 Dec 2026, Audrey: "I am redirected to a random one … When you buy the bundle, you need a
+// thank you popup that also offer to move all of them to winter style or to cherry pick … people will spend money to get it so
+// it needs to be neat"): thanks, and each of her coops with the building it can move into now (its picture): "Move them all in",
+// or a tap on the ones to move in, then "Move in · n"; Later. Those picked move in one after another, each shown (themeTour)
+function themeCan(t) {      // (her coops that can move into the collection's building: placed, not in it already)
+  return gamePlots().filter(p => p.frame && p.gc && THEMES[t] && THEMES[t].breeds.includes(baseBreed(p.gc.breed)) && p.gc.theme !== t && game.themeOwned(t, baseBreed(p.gc.breed)));
+}
+function themeThanks(t, from = null) {
+  const ps = themeCan(t);
+  if (from && ps.includes(from)) ps.unshift(...ps.splice(ps.indexOf(from), 1));      // (the coop it was bought from first)
+  gameUI.themeThanks(t, ps.map(p => ({ id: p.gc.id, key: t + '_' + baseBreed(p.gc.breed), name: game.themeName(t, baseBreed(p.gc.breed)), breed: game.breedName(p.gc.breed) })), { go: ids => themeMoveIn(t, ids) });
+}
+function themeMoveIn(t, ids) {
+  gameUI.close();
+  const done = [], room = [], busy = [];
+  for (const id of ids) {
+    const p = gamePlots().find(x => x.gc && x.gc.id === id); if (!p || !p.gc || p.gc.theme === t) continue;
+    const name = game.themeName(t, baseBreed(p.gc.breed));
+    if (themeCoop(p, t, false, { defer: true })) done.push(p);
+    else (themeWhy === 'room' ? room : busy).push(name);
+  }
+  themeWhy = '';
+  const say = () => {
+    if (done.length) hint(done.length === 1 ? game.t('theme_done', { coop: game.coopName(done[0].gc), name: game.themeName(t, baseBreed(done[0].gc.breed)) }) : game.t('theme_all_in', { n: done.length }));
+    if (room.length) hintNext(game.t('theme_all_room', { names: game.andList(room) }));
+    if (busy.length) hintNext(game.t('theme_all_busy', { names: game.andList(busy), farmer: farmerName() }));
+  };
+  if (done.length) themeTour(done, say, { snow: true }); else say();
 }
 function payRestore() {
   if (!store || store.busy) return;
@@ -7952,19 +7985,19 @@ function dressShow(p, on, old, say) {
   renderer.shadowMap.needsUpdate = true; wake(4000);
 }
 // a sparkle: a little four-pointed star in a Christmas colour, out from a spot in the coop's frame, twinkling as it fades
-function dressSpark(p, local, speed = 1, col = null) {
+function dressSpark(p, local, speed = 1, col = null, flat = false) {      // (flat: not glowing, so it shows on snow: the winter show)
   if (!DRS.tex) DRS.tex = fxTexture64(64, c => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 14); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
     c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 5 : 30; c[i ? 'lineTo' : 'moveTo'](32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } c.closePath(); c.fill(); });
-  const k = col || SPARK_COLS[(Math.random() * SPARK_COLS.length) | 0];
-  if (!DRS.mats[k]) { DRS.mats[k] = new THREE.SpriteMaterial({ map: DRS.tex, color: k, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); DRS.mats[k].userData.noGrade = true; }
+  const c = col || SPARK_COLS[(Math.random() * SPARK_COLS.length) | 0], k = c + (flat ? ':f' : '');
+  if (!DRS.mats[k]) { DRS.mats[k] = new THREE.SpriteMaterial({ map: DRS.tex, color: c, transparent: true, depthWrite: false, blending: flat ? THREE.NormalBlending : THREE.AdditiveBlending }); DRS.mats[k].userData.noGrade = true; }
   const sp = new THREE.Sprite(DRS.mats[k].clone()), r = Math.random, a = r() * Math.PI * 2;
   sp.position.copy(p.frame.localToWorld(local.clone())); sp.scale.setScalar(0.01); sp.renderOrder = 6; scene.add(sp);
-  DRS.sparks.push({ sp, v: new THREE.Vector3(Math.cos(a) * (0.15 + r() * 0.45) * speed, (0.25 + r() * 0.7) * speed, Math.sin(a) * (0.15 + r() * 0.45) * speed), s: 0.05 + r() * 0.06, t: 0, life: 0.7 + r() * 0.6, tw: r() * 6 });
+  DRS.sparks.push({ sp, v: new THREE.Vector3(Math.cos(a) * (0.15 + r() * 0.45) * speed, (0.25 + r() * 0.7) * speed, Math.sin(a) * (0.15 + r() * 0.45) * speed), s: (0.05 + r() * 0.06) * (flat ? 1.6 : 1), t: 0, life: 0.7 + r() * 0.6, tw: r() * 6 });
 }
 // sparkles along the pen's fence (the garland's), round a spot (the tree, the star)
 function sparksAlong(p, n) { const B = penOf(p).pen || { min: [-1.2, 0, -0.8], max: [1.2, 0, 1.6] }, r = Math.random;
   for (let i = 0; i < n; i++) { const side = (r() * 4) | 0, u = r(), x = side < 2 ? B.min[0] + u * (B.max[0] - B.min[0]) : side === 2 ? B.min[0] : B.max[0], z = side >= 2 ? B.min[2] + u * (B.max[2] - B.min[2]) : side === 0 ? B.min[2] : B.max[2]; dressSpark(p, new THREE.Vector3(x, 0.3, z), 0.6); } }
-function sparksAt(p, at, n, speed = 1, col = null) { for (let i = 0; i < n; i++) dressSpark(p, at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15)), speed, col); }
+function sparksAt(p, at, n, speed = 1, col = null, flat = false) { for (let i = 0; i < n; i++) dressSpark(p, at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15)), speed, typeof col === 'function' ? col() : col, flat); }
 function tickDress(dt) {
   for (let i = DRS.sparks.length - 1; i >= 0; i--) {
     const S = DRS.sparks[i]; S.t += dt; const u = Math.min(1, S.t / S.life);
@@ -8122,10 +8155,11 @@ function upgradeShow(p, n) {
   renderer.shadowMap.needsUpdate = true; wake(3000);
 }
 // a puff of dust somewhere round the coop (its house and its pen's fence), rising and spreading
-function upPuff(p, big) {
+function upPuff(p, big, snow = false) {
   if (!PUFF_TEX) PUFF_TEX = fxTexture64(64, c => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(32, 32, 30, 0, Math.PI * 2); c.fill(); });
   if (!UPG.mat) UPG.mat = new THREE.SpriteMaterial({ map: PUFF_TEX, color: '#e9dfc8', transparent: true, depthWrite: false });
-  const B = penOf(p).pen || { min: [-1.2, 0, -0.8], max: [1.2, 0, 1.6] }, r = Math.random, sp = new THREE.Sprite(UPG.mat.clone());
+  if (snow && !UPG.snowMat) UPG.snowMat = new THREE.SpriteMaterial({ map: PUFF_TEX, color: '#a7c9ee', transparent: true, depthWrite: false });      // (an icy blue: white puffs vanish against the snow)      // (moving into a winter building: a flurry of snow, not dust)
+  const B = penOf(p).pen || { min: [-1.2, 0, -0.8], max: [1.2, 0, 1.6] }, r = Math.random, sp = new THREE.Sprite((snow ? UPG.snowMat : UPG.mat).clone());
   const onFence = r() < 0.55, x = onFence ? (r() < 0.5 ? B.min[0] : B.max[0]) : (r() - 0.5) * 1.3, z = onFence ? B.min[2] + r() * (B.max[2] - B.min[2]) : (r() - 0.3) * 1.1;
   const at = p.frame.localToWorld(new THREE.Vector3(onFence && r() < 0.5 ? B.min[0] + r() * (B.max[0] - B.min[0]) : x, 0.1 + r() * 0.5, onFence && r() < 0.5 ? B.max[2] : z));
   sp.position.copy(at); sp.scale.setScalar(0.01); sp.renderOrder = 5; scene.add(sp);
@@ -8180,6 +8214,87 @@ function upgradeDone(now = false) {
   UPG.card = { p, fresh: toysOf(p).filter(k => !UPG.before.includes(k)) }; UPG.cardIn = now ? -1 : 0.7;
   if (now) UPG.card = null;
 }
+// ---- moving into a seasonal building, shown (6 Dec 2026, Audrey: "the animation when you change the current coop for the winter
+// one is missing. Remember people will spend money to get it so it needs to be neat"): as a new look's (upgradeShow), the
+// winter's way: the view over to the coop; it shakes as snow swirls up round it; out of the snow it springs up as its winter
+// building, snowflakes sparkling, hearts and stars over it, a jingle; then the word (and from the shop, its card). Back to its
+// own coop: the same with dust. Several (the whole collection moved in): one after another, nearest next, a little quicker,
+// the view going from one to the next; a finger on the farm puts the rest up at once. Saved before: the show only draws it
+function themeTour(ps, say, o = {}) {
+  if (THS.p) themeTourEnd();
+  ps = ps.filter(p => p && p.gc);
+  if (!ps.length) { if (say) say(); return; }
+  const order = [], left = [...ps], at = view.target.clone(), w = new THREE.Vector3();
+  while (left.length) {      // (the nearest to the view first, then the nearest to that one)
+    let k = 0, d = Infinity;
+    left.forEach((p, i) => { if (!p.frame) { if (d > -1) { k = i; d = -1; } return; } p.frame.getWorldPosition(w); const e = (w.x - at.x) ** 2 + (w.z - at.z) ** 2; if (e < d) { d = e; k = i; } });
+    const p = left.splice(k, 1)[0]; order.push(p); if (p.frame) p.frame.getWorldPosition(at);
+  }
+  Object.assign(THS, { list: order, quick: order.length > 2, snow: o.snow !== false, say: say || null, card: !!o.card && order.length === 1, n: order.length });
+  if (SHOWDAY) { themeTourEnd(); return; }
+  themeNext();
+}
+function themeNext() {
+  let p = THS.list.shift();
+  while (p && !p.frame) { retier(p); p = THS.list.shift(); }
+  if (!p) { themeTourDone(); return; }
+  Object.assign(THS, { p, last: p, t: 0, swapped: false, cheered: false, puffIn: 0 });
+  THS.ghost = coopGhost(p); batchCoops();
+  const B = penOf(p).pen, c = p.frame.localToWorld(new THREE.Vector3(B ? (B.min[0] + B.max[0]) / 2 : 0, 0, B ? (B.min[2] + B.max[2]) / 2 : 0.4));
+  focusOn(c.x, c.z, sideways() ? 3.1 : 3.9);      // (a touch further out than for a new look: the Deluxe garden comes with it)
+  renderer.shadowMap.needsUpdate = true; wake(3000);
+}
+function tickTheme(dt) {
+  const p = THS.p; if (!p) return;
+  if (SHOWDAY || (pointers.size && THS.list.length)) { themeTourEnd(); return; }      // (a finger on the farm: the rest at once)
+  THS.t += dt; renderer.shadowMap.needsUpdate = true; wake(300);
+  const Q = THS.quick, SHAKE = Q ? 0.45 : 0.6, SWAP = Q ? 0.85 : 1.15, END = Q ? 1.45 : 1.95, G = THS.ghost;
+  if (!THS.swapped) {
+    if (THS.t > SHAKE) {
+      const k = Math.min(1, (THS.t - SHAKE) / (SWAP - SHAKE));
+      G.position.set(Math.sin(THS.t * 47) * 0.022 * k, Math.abs(Math.sin(THS.t * 31)) * 0.02 * k, Math.cos(THS.t * 41) * 0.018 * k);
+      if ((THS.puffIn -= dt) <= 0) {                        // (a swirl of snow round it: puffs, and flakes glinting in them)
+        THS.puffIn = 0.03; upPuff(p, (1 + k) * 1.4, THS.snow);
+        if (THS.snow) { const B = penOf(p).pen || { min: [-1, 0, -1], max: [1, 0, 1] }, r = Math.random; dressSpark(p, new THREE.Vector3(B.min[0] + r() * (B.max[0] - B.min[0]), 0.1 + r() * 0.6, B.min[2] + r() * (B.max[2] - B.min[2])), 0.7, WT_SPARK[(r() * 3) | 0], true); }
+      }
+    }
+    if (THS.t >= SWAP) {                                    // (its new building, out of the snow)
+      G.removeFromParent(); retier(p); THS.ghost = coopGhost(p); THS.swapped = true;
+      for (let i = 0; i < 24; i++) upPuff(p, 2.6, THS.snow);
+      if (THS.snow) { const B = penOf(p).pen || { min: [-1, 0, -1], max: [1, 0, 1] }, r = Math.random;
+        for (let i = 0; i < 26; i++) dressSpark(p, new THREE.Vector3(B.min[0] + r() * (B.max[0] - B.min[0]), 0.2 + r() * 1.1, B.min[2] + r() * (B.max[2] - B.min[2])), 0.8, WT_SPARK[i % 3], true); }
+    }
+  } else {
+    const u = Math.min(1, (THS.t - SWAP) / (END - SWAP)), e = 1 - Math.pow(1 - u, 3), over = Math.sin(u * Math.PI) * 0.14 * (1 - u * 0.5);
+    G.scale.set(1.06 - 0.06 * e - over * 0.3, 0.3 + 0.7 * e + over, 1.06 - 0.06 * e - over * 0.3); G.position.set(0, 0, 0);
+    if (!THS.cheered && u > 0.4) {                          // (stars and hearts over it, a jingle)
+      THS.cheered = true;
+      const top = p.frame.localToWorld(new THREE.Vector3(0, 1.4, 0));
+      for (let k = 0; k < 7; k++) spawnHeart(top.clone().add(new THREE.Vector3((k - 3) * 0.17, (k % 3) * 0.08, 0)), k % 2 === 0);
+      if (THS.snow) sparksAt(p, new THREE.Vector3(0, 1.5, 0), 12, 1.1, () => WT_SPARK[(Math.random() * 3) | 0], true);
+      if (sound && sound.jingle && THS.snow) sound.jingle();
+    }
+    if (u >= 1) {
+      G.removeFromParent(); THS.ghost = null; THS.p = null; batchCoops(); renderer.shadowMap.needsUpdate = true; wake(1000);
+      if (THS.list.length) themeNext(); else themeTourDone();
+    }
+  }
+}
+// cut short (a finger on the farm, a show, another tour): the one on show and the rest put up there and then
+function themeTourEnd() {
+  const cur = THS.p, rest = THS.list.filter(p => p && p.gc);
+  if (THS.ghost) THS.ghost.removeFromParent(); THS.ghost = null;
+  const todo = [...(cur && !THS.swapped ? [cur] : []), ...rest];
+  THS.p = null; THS.list = [];
+  for (const p of todo) retier(p, true);
+  if (cur || rest.length) retierFarm(cur ? [cur, ...rest] : rest);
+  themeTourDone();
+}
+function themeTourDone() {
+  const say = THS.say, card = THS.card ? THS.last : null; THS.say = null; THS.card = false;
+  if (say) say();
+  if (card) setTimeout(() => { if (!gameUI.isOpen && !MOVE.plot && !SHOWDAY && !THS.p && card.frame) coopCard(card); }, 700);
+}
 // its card: the new look and what it brings; each new play thing, how the birds play with it; "Watch them play"
 function upgradedCard(p, fresh) {
   if (!p.gc || gameUI.isOpen || MOVE.plot || DMOVE.id || SHOWDAY || SHOW_LOADING) return;
@@ -8227,7 +8342,7 @@ function playWho(p) {      // (a grown bird free to go and play now)
 }
 // a coop in its look (its tier) as the save has it now: the house, pen and fence (in their batches), its birds' yard and
 // what's in it, its play things, its feeder's grain, its lanterns, the walking grid and the grass round it
-function retier(p) {
+function retier(p, light = false) {
   p.gc = game.coop(p.gc.id) || p.gc;
   p.tier = p.gc.tier; p.rustic = p.gc.tier === 0; p.deluxe = p.gc.tier >= 4; p.dress = p.gc.dress || null; p.theme = p.gc.theme || null;
   for (const b of p.birds) if (b.play) endPlay(b, true);
@@ -8243,7 +8358,10 @@ function retier(p) {
   if (p.callPen) addCallDucks(p, p.callR);                 // (the call ducks: their new pond, raft and ball)
   p.exitWay = null;
   for (const b of p.birds) if (b.root.visible && !b.busy() && !b.cuddle && !b.free(b.root.position.x, b.root.position.z)) { b.pickTarget(); b.root.position.copy(b.target); }
-  batchCoops(); rebuildPools(); rebuildNav(); buildNature(); buildGrass(); hidePebbles(); clearWalkers(p);
+  if (!light) retierFarm([p]);
+}
+function retierFarm(ps) {      // (what every coop's look changes round it: drawn again once, for one coop or several)
+  batchCoops(); rebuildPools(); rebuildNav(); buildNature(); buildGrass(); hidePebbles(); for (const p of ps) clearWalkers(p);
   renderer.shadowMap.needsUpdate = true; wake(1000);
 }
 // (grow: the look it keeps room for wherever it goes, its outline dotted round it: Deluxe, or the biggest the farm has room
@@ -9921,14 +10039,10 @@ function shopSheet(tab = 'decor') {
 function shopCoop(id) { const p = gamePlots().find(x => x.gc && x.gc.id === id); return p || null; }
 // (4 Dec 2026, Audrey: "Once I bought it it should focus on the coop and offer me to change the design": the view to it, and as it
 // stands in its new building, its card, where it can go back to its own look or into another)
-function themeShow(p) {
-  gameUI.close(); const w = p.frame.localToWorld(new THREE.Vector3()); focusOn(w.x, w.z, Math.min(view.size, sideways() ? 2.6 : 3.4));
-  setTimeout(() => { if (!gameUI.isOpen && !MOVE.plot && !SHOWDAY) coopCard(p); }, 1600);
-}
 function shopTheme(id, t, how) {
   const p = shopCoop(id); if (!p) return;
-  if (themeCoop(p, t, how) && how !== 'pay') themeShow(p);
-  else if (themeWhy === 'room') { gameUI.close(); coopCard(p); }
+  if (themeCoop(p, t, how, { card: true })) return;
+  if (themeWhy === 'room') { gameUI.close(); coopCard(p); }
 }
 function shopHands() { return { coops: true, theme: (id, t, how) => shopTheme(id, t, how), preview: (kind, id, t) => shopPreview(kind, id, t), buy: id => buyDecor(id), move: id => { gameUI.close(); startDecor(id); }, outfits: true, shelf: b => shelfBuy(b), got: b => shelfGot(b, null), place: b => { gameUI.close(); startPlace(b); }, buyOutfit: id => buyOutfit(id), wear: id => wearOutfit(id), buyAnimal: id => buyAnimal(id), see: id => seeAnimal(id), buyDress: id => buyDress(id),
   moveKennel: () => { gameUI.close(); startDecor('kennel'); }, rename: () => { gameUI.close(); if (farmDog) openDogName(); } }; }
@@ -12866,7 +12980,7 @@ function frame(now) {
   if (poster) { tickPoster(dt); wake(100); }
   if (intro) { intro.update(dt); wake(100); }
   findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay();
-  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
+  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
   if (!frozen) { WIND.time.value = now / 1000; WATER_T.value = (now / 1000) % 3600; }
   if (now - (DAY.lastSet || 0) > 250) { DAY.lastSet = now; applyDaylight(GROOM_LIVE.on ? 12.5 : clockHour()); }      // the light follows the clock (held at midday while a bird is groomed: groomLive)
   if (GROOM_LIVE.on) { /* (the grooming game over the farm: her drawn live, the farm not) */ }
@@ -13020,7 +13134,7 @@ window.__farm = {
   freeze: (on) => { frozen = on; },
   pause: (on) => { paused = on; },                         // tests: stop drawing (the test browser draws slowly) and draw once on demand
   draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); drawFarmerShadows(renderer); renderFarm(); },
-  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
+  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
   decor: () => decorList, props: () => V.props.map(q => { const pt = parts[q.model], bx = pt ? new THREE.Box3().setFromObject(pt) : null; return { model: q.model, pos: q.pos, deg: q.deg, s: q.s || 1, h: bx ? (bx.max.y - bx.min.y) * (q.s || 1) : 1, w: bx ? Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) * (q.s || 1) : 1 }; }), sails: () => sails, decorLife: () => decorLife, decorFree: (x, z) => decorFree && decorFree(x, z), coopPlots: () => plots.filter(p => p.kind === 'coop'), penOf, penVisit: (i, kind, j = 0) => { const p = plots.filter(q => q.kind === 'coop')[i]; henBird = p && p.birds[j]; return sendToPen(kind); }, penSpec, henTap: b => henTapped(b),
   inkPass: () => INK,
   spotChar: (x, z) => { const f = fieldAt(x, z), v = new THREE.Vector3(); let bl = ''; for (const b of blockers()) { if (b.r) { if (Math.hypot(x - b.c[0], z - b.c[1]) < b.r) bl = 'o'; continue; } v.set(x, 0, z).applyMatrix4(b.inv); if (v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1) bl = (b.p.model || '?')[0]; }
@@ -13031,7 +13145,7 @@ window.__farm = {
   catchCard, stowCatch: () => stowCatch(), fishRules: () => FISH_RULES, pantrySheet: note => pantrySheet(note), bookOpen: tab => { if (tab) gameUI.bookTab = tab; bookSheet(); }, cuddleAll: i => cuddleAll(gamePlots()[i].gc.id), cuddleQueue: () => CUDDLE_ALL.slice(), nightBtn: () => nightBtn(), goodnight: () => goodnightRound(), nightBubble: () => { placeBubbles(); const b = nightBubble(); return b.hidden ? null : b.textContent; }, nightRun: () => NIGHT_RUN, frogPond: () => frogPond,
   jobList: () => JOBQ.map(q => ({ key: q.key, kind: q.kind, label: q.label })), tickJobs,
   pointersDown: () => pointers.size, wantQuality: n => { wantQ = n; },
-  foxes: () => foxes, foxLineup: () => foxLineup, dog: () => farmDog, kennel: KENNEL_AT, kennelName: () => kennelBoard && kennelBoard.mesh.userData.name, dogName: () => dogName, setDogName, cleanName, geeseLineup: () => geeseLineup, frogLineup: () => frogLineup, fishLineup: () => fishLineup, fishing: () => FISHING, fishers: () => FISHERS, fishSeq: () => FSEQ, dock: () => dockInfo(), dockGate: () => DGATE, dockCard, startFishing, fishWater, river: () => { const R = riverInfo(); return R && { stand: R.stand, face: R.face, deck: R.deck, mid: R.mid, s0: R.s0, ends: R.ends, pos: R.pos, bucket: [R.bucket.x, R.bucket.y, R.bucket.z] }; }, riverCard, riverWater, riverCast, groundAt: (x, z) => groundY(x, z), streamAt: (x, z) => { const R = riverInfo(); return R && streamNear(R.S, x, z); }, farmerLineup: () => farmerLineup, frogs: () => frogPond, ducks: () => duckFlock, farmer: () => farmLife, geese: () => geeseFlock, nav: () => navGrid(), visit: () => nightVisit, onBridge, penObstacles: () => PEN.obstacles, toys: () => plots.filter(p => p.toys), startPlay, endPlay, playFxLive, upgrade: (i, show) => { const r = tryUpgrade(gamePlots()[i]); if (!show) upgradeDone(true); return r; }, upShow: () => ({ on: !!UPG.p, t: +UPG.t.toFixed(2), swapped: UPG.swapped, puffs: UPG.puffs.length, card: !!UPG.card, scale: UPG.ghost ? +UPG.ghost.scale.y.toFixed(2) : null }), retier: i => retier(gamePlots()[i]), greetAt: (x, z) => greetFarmer([x, z]), nearHim: i => { const P = penSpec(gamePlots()[i]), b = gamePlots()[i].birds.find(x => x.train); return P && b ? P.nearHim(b) : null; }, apples: { spot: (i, side) => appleSpot(gamePlots()[i], side || (gamePlots()[i].gc.ap || {}).side), sideFor: i => appleSideFor(gamePlots()[i], game.data.coops.find(c => c.id === gamePlots()[i].gc.id)), foot: i => footOf(game.coop(gamePlots()[i].gc.id)), why: (i, side) => { const c = game.coop(gamePlots()[i].gc.id); return coopSpot(spotOf(c), { ...c, ap: { ...(c.ap || {}), side } }).why; }, of: i => gamePlots()[i].apple, part: () => !!parts.apple_tub, plant: i => appleTree(gamePlots()[i]), eggTap: i => appleEggTap(gamePlots()[i]), treeTap: i => appleTreeTap(gamePlots()[i]) }, penSpecOf: i => { const P = penSpec(gamePlots()[i]), f = gamePlots()[i].frame, L = q => { const v = f.worldToLocal(new THREE.Vector3(q[0], 0, q[1])); return [+v.x.toFixed(2), +v.z.toFixed(2)]; }; return P && { feederAt: L(P.feederAt), clear: L(P.clear), throwAt: L(P.throwAt), crouchAt: L(P.crouchAt), in: P.in.map(L), yard: penOf(gamePlots()[i]).yard }; }, doorTapAt: i => doorTap(gamePlots()[i]), doorOf: i => { const d = gamePlots()[i].door; return d && { goal: d.goal, s: d.s, badge: !!(d.badge && d.badge.visible), kind: d.kind }; }, coopLook: i => coopLook(gamePlots()[i]), footOf: i => footOf(game.data.coops[i]), coopSpotAt: (sp, tier, i = 0) => coopSpot(sp, { ...game.data.coops[i], tier }), moveCoopTo: (i, sp) => { const p = gamePlots()[i]; startMove(p); moveTo(sp.x, sp.z, sp.deg, true); return placeCoop(); },
+  foxes: () => foxes, foxLineup: () => foxLineup, dog: () => farmDog, kennel: KENNEL_AT, kennelName: () => kennelBoard && kennelBoard.mesh.userData.name, dogName: () => dogName, setDogName, cleanName, geeseLineup: () => geeseLineup, frogLineup: () => frogLineup, fishLineup: () => fishLineup, fishing: () => FISHING, fishers: () => FISHERS, fishSeq: () => FSEQ, dock: () => dockInfo(), dockGate: () => DGATE, dockCard, startFishing, fishWater, river: () => { const R = riverInfo(); return R && { stand: R.stand, face: R.face, deck: R.deck, mid: R.mid, s0: R.s0, ends: R.ends, pos: R.pos, bucket: [R.bucket.x, R.bucket.y, R.bucket.z] }; }, riverCard, riverWater, riverCast, groundAt: (x, z) => groundY(x, z), streamAt: (x, z) => { const R = riverInfo(); return R && streamNear(R.S, x, z); }, farmerLineup: () => farmerLineup, frogs: () => frogPond, ducks: () => duckFlock, farmer: () => farmLife, geese: () => geeseFlock, nav: () => navGrid(), visit: () => nightVisit, onBridge, penObstacles: () => PEN.obstacles, toys: () => plots.filter(p => p.toys), startPlay, endPlay, playFxLive, upgrade: (i, show) => { const r = tryUpgrade(gamePlots()[i]); if (!show) upgradeDone(true); return r; }, thShow: () => ({ on: !!THS.p, left: THS.list.length, n: THS.n, t: +THS.t.toFixed(2), swapped: THS.swapped, quick: THS.quick, at: THS.p ? gamePlots().indexOf(THS.p) : -1, scale: THS.ghost ? +THS.ghost.scale.y.toFixed(2) : null }), themeThanks: t => themeThanks(t), fingerDown: on => { if (on) pointers.set(-77, { x: 0, y: 0, x0: 0, y0: 0, t0: performance.now() }); else pointers.delete(-77); }, upShow: () => ({ on: !!UPG.p, t: +UPG.t.toFixed(2), swapped: UPG.swapped, puffs: UPG.puffs.length, card: !!UPG.card, scale: UPG.ghost ? +UPG.ghost.scale.y.toFixed(2) : null }), retier: i => retier(gamePlots()[i]), greetAt: (x, z) => greetFarmer([x, z]), nearHim: i => { const P = penSpec(gamePlots()[i]), b = gamePlots()[i].birds.find(x => x.train); return P && b ? P.nearHim(b) : null; }, apples: { spot: (i, side) => appleSpot(gamePlots()[i], side || (gamePlots()[i].gc.ap || {}).side), sideFor: i => appleSideFor(gamePlots()[i], game.data.coops.find(c => c.id === gamePlots()[i].gc.id)), foot: i => footOf(game.coop(gamePlots()[i].gc.id)), why: (i, side) => { const c = game.coop(gamePlots()[i].gc.id); return coopSpot(spotOf(c), { ...c, ap: { ...(c.ap || {}), side } }).why; }, of: i => gamePlots()[i].apple, part: () => !!parts.apple_tub, plant: i => appleTree(gamePlots()[i]), eggTap: i => appleEggTap(gamePlots()[i]), treeTap: i => appleTreeTap(gamePlots()[i]) }, penSpecOf: i => { const P = penSpec(gamePlots()[i]), f = gamePlots()[i].frame, L = q => { const v = f.worldToLocal(new THREE.Vector3(q[0], 0, q[1])); return [+v.x.toFixed(2), +v.z.toFixed(2)]; }; return P && { feederAt: L(P.feederAt), clear: L(P.clear), throwAt: L(P.throwAt), crouchAt: L(P.crouchAt), in: P.in.map(L), yard: penOf(gamePlots()[i]).yard }; }, doorTapAt: i => doorTap(gamePlots()[i]), doorOf: i => { const d = gamePlots()[i].door; return d && { goal: d.goal, s: d.s, badge: !!(d.badge && d.badge.visible), kind: d.kind }; }, coopLook: i => coopLook(gamePlots()[i]), footOf: i => footOf(game.data.coops[i]), coopSpotAt: (sp, tier, i = 0) => coopSpot(sp, { ...game.data.coops[i], tier }), moveCoopTo: (i, sp) => { const p = gamePlots()[i]; startMove(p); moveTo(sp.x, sp.z, sp.deg, true); return placeCoop(); },
   doorTap, setDoor, doors: DOORS,
   game: () => game, gameUI: () => gameUI, openBirdCard, busyText: () => farmerBusyText(), farmerJob: () => farmerJob(), tickBusy: () => tickBusy(), billTip: b => billTip(b), bridges: () => bridgeDecks().map(B => ({ pos: B.pos, x0: B.x0, x1: B.x1, half: B.half, s: B.s, top: Math.max(...B.prof) * B.s, inv: B.inv.elements.slice() })),
   // tests (the game's eggs and feed): the upkeep at a given time, a coop's nest collected, its feeder's card, filled
