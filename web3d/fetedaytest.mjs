@@ -100,7 +100,8 @@ ok('over the line: her score out of 100 (her play and form), the four in order w
 await shot('6_result');
 await close(); await run(1);
 const back = await p.evaluate(() => ({ sd: !!window.__farm.showDay(), body: document.body.classList.contains('showday'), v: window.__farm.viewAt(), kind: window.__farm.gameUI().kind }));
-ok('closed: back to the farm, the view where it was (or the coop\'s new-look card come, framing its coop)', !back.sd && !back.body && (JSON.stringify(back.v) === JSON.stringify(view0) || back.kind === 'upgraded'), { back, view0 });
+ok('closed: back to the fête\'s card on the farm, the view where it was (or the coop\'s new-look card come, framing its coop)', !back.sd && !back.body && ((back.kind === 'feteday' && JSON.stringify(back.v) === JSON.stringify(view0)) || back.kind === 'upgraded'), { back, view0 });
+if (back.kind === 'feteday') { await close(); await run(1); }
 if (upOk) { await run(1); const k = await p.evaluate(() => window.__farm.gameUI().kind); ok('a coop\'s new look just before the race: its card not over the race, after it', !upMid && k === 'upgraded', { upMid, k }); await close(); await run(0.3); }
 else ok('a coop\'s new look just before the race (its button)', false, 'no upgrade button');
 await shot('7_back');

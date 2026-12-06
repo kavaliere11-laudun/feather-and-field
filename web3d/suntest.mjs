@@ -83,6 +83,10 @@ for (let i = 0; i < 200; i++) { const k = await p.evaluate(() => window.__farm.g
 const rs = await p.evaluate(() => { const g = window.__farm.game(), S = document.querySelector('.gsheet:not([hidden])'); return { kind: window.__farm.gameUI().kind, t: S ? S.innerText.replace(/\s+/g, ' ') : '', rows: S ? S.querySelectorAll('.gsg-tr').length : 0, e: g.data.fd.sg.dash[0], coins: g.data.coins }; });
 ok('no finger: her score out of 100 (her play, her form), the four in order, a low place, paid a little, saved', rs.kind === 'sunres' && rs.e && rs.e.b === B2 && rs.e.c === 'c' && rs.rows === 4 && rs.e.pl >= 3 && rs.e.s === Math.round(0.6 * rs.e.p + 0.4 * rs.e.f) && rs.coins === c1 - 50 + rs.e.pay && (fr ? /Votre jeu \d+ · sa forme \d+/ : /Your play \d+ · her form \d+/).test(rs.t) && !(await scrolls()), rs);
 await shot('4_result');
+// its OK: back to the fête's card, not the farm (6 Dec 2026, Audrey)
+await p.evaluate(() => document.querySelector('[data-sunok]').click()); await run(0.6);
+const back = await p.evaluate(() => ({ kind: window.__farm.gameUI().kind, show: !!window.__farm.showDay() }));
+ok('OK on the result: back to the fête\'s card (not the farm)', back.kind === 'feteday' && !back.show, back);
 await close(); await run(1);
 // the Triple crown: A first in all three (Village, played spot on)
 const crown = await p.evaluate(id => { const g = window.__farm.game(), c0 = g.data.coins, out = [];

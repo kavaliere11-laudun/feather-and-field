@@ -300,7 +300,7 @@ const DAY_KEYS = [
 ].map(k => STORY_LOOK && k[0] >= 7.5 && k[0] <= 17.2 ? [k[0], STORY_SUN[k[0]] || k[1], k[2] * 1.06, k[3], k[4], '#9db7e2', '#57603f', k[7] * 0.9, k[8], k[9]] : k)      // (the story look: a warmer sun, the shade cooler and a little deeper)
   .map(k => [k[0], new THREE.Color(k[1]), k[2], k[3], k[4], new THREE.Color(k[5]), new THREE.Color(k[6]), k[7], new THREE.Color(k[8]), k[9]]);
 // (farm moments' rainy day, below: how much it's raining now, 0..1, for the light; the rest of it with tickRain)
-const SNOWF = { on: false, k: 0, t: 0, pts: null, flakes: null, sky: new THREE.Color('#dfe6ec'), bg: new THREE.Color('#cdd6de') };      // (a snowy day's snowfall: tickSnow)
+const SNOWF = { on: false, k: 0, fl: 0, t: 0, pts: null, flakes: null, sky: new THREE.Color('#dfe6ec'), bg: new THREE.Color('#cdd6de') };      // (a snowy day's snowfall: tickSnow)
 const RAIN = { on: false, k: 0, wet: 0, lines: null, drops: null, pud: [], worms: [], next: 0, t: 0, spawned: 0, sky: new THREE.Color('#b9c6cf'), bg: new THREE.Color('#93a6b4') };
 const DAY = { hour: 12, glow: { value: 0 }, warm: { value: new THREE.Color('#ffc46e') }, shadowDir: SUN_DIR.clone(), shadowAt: 0 };
 const NOON_FROM = new THREE.Vector3(-SUN_DIR.x, 0, -SUN_DIR.z).normalize();                // where the midday sun is, seen from above
@@ -5691,7 +5691,10 @@ function openBirdCard(b) {
   const size = Math.min(view.size, 1.35), up = 0.32 * size / PITCH_SIN;      // (upright: her feet a third of the way up the screen, her head under the top bar)
   focusOn(w.x + VIEW_DIR.x / hz * up, w.z + VIEW_DIR.z / hz * up, size);
 }
-function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'trainres' && ARC_NEXT) { const N = ARC_NEXT; ARC_NEXT = null; arcadeAgain(N.id, N.n, !!N.course); } else if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay(); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
+function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'trainres' && ARC_NEXT) { const N = ARC_NEXT; ARC_NEXT = null; arcadeAgain(N.id, N.n, !!N.course); } else if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay();
+  // a Sunday game's result closed: back to the fête's card, not the farm (6 Dec 2026, Audrey: "after a run of the Sunday fete,
+  // let's not go back to the farm but to the Sunday fete panel"); not if its trophy's being put down
+  if (k === 'sunres') setTimeout(() => { if (!gameUI.isOpen && !SHOWDAY && !DMOVE.id && game.feteDayOn()) feteDaySheet(); }, 0); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
 
 // ---- the game's eggs and feed (game.js has the rules; here they're seen). Once a second: the lays that are due. A hen
 // whose time has just come walks in and lays (the egg counts when it's in the straw, gameLaid); one that can't go yet
@@ -5909,7 +5912,9 @@ function collectAll() {
     const r = game.collect(plot.gc.id); if (!r) continue;
     n += r.n; coins += r.coins; kept += r.kept; xp += r.xp; if (r.done) done.push(...[].concat(r.done)); news.push(r);
     plot.gc = game.coop(plot.gc.id); plot.nest.count = 0; showEggs(plot); bubbleText(Date.now(), plot);
-    gameUI.flyEggs(at ? { x: at.left + at.width / 2, y: at.top + at.height / 2 } : { x: canvas.clientWidth / 2, y: canvas.clientHeight * 0.6 }, r.n, eggColourOf(plot.breed));
+    const from = at ? { x: at.left + at.width / 2, y: at.top + at.height / 2 } : { x: canvas.clientWidth / 2, y: canvas.clientHeight * 0.6 };
+    if (r.kept || !r.sold) gameUI.flyEggs(from, r.kept || r.n, eggColourOf(plot.breed));
+    if (r.sold) setTimeout(() => gameUI.flyEggs(from, r.sold, null, null, 'gcoinfly'), r.kept ? 260 : 0);
   }
   if (n) { hint(game.soldText({ kept, sold: n - kept, coins, xp })); guideDid('eggs'); }
   news.forEach(eggNews);
@@ -6265,7 +6270,9 @@ function collectAt(plot) {
   if (at) from = { x: at.left + at.width / 2, y: at.top + at.height / 2 };
   else { const G = nestOf(plot); bubV.set(G.seat[0], G.win[1] + 0.1, 0.5); plot.frame.localToWorld(bubV); bubV.project(camera); from = { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; }
   plot.gc = game.coop(plot.gc.id); plot.nest.count = 0; showEggs(plot); bubbleText(Date.now(), plot);
-  gameUI.flyEggs(from, r.n, eggColourOf(plot.breed));
+  if (r.kept) gameUI.flyEggs(from, r.kept, eggColourOf(plot.breed));          // (to the pantry; those that didn't fit, sold: coins to the coins)
+  if (r.sold) setTimeout(() => gameUI.flyEggs(from, r.sold, null, null, 'gcoinfly'), r.kept ? 260 : 0);
+  if (!r.kept && !r.sold) gameUI.flyEggs(from, r.n, eggColourOf(plot.breed));
   hint(game.soldText(r)); eggNews(r);
   jobsDone(r.done); guideDid('eggs');
 }
@@ -11630,14 +11637,16 @@ function tickSnow(dt) {
   else if (SNOWF.on && snowing && now >= m.until) { game.snowOver(now, true); SNOWF.on = false; if (!document.hidden) hintNext(game.t('mom_snow_end')); }
   else if (SNOWF.on && !snowing) SNOWF.on = false;
   const want = SNOWF.on ? 1 : 0; SNOWF.k += Math.sign(want - SNOWF.k) * Math.min(Math.abs(want - SNOWF.k), dt / 5);
+  const fw = game.snowFlurry(now) && !RAIN.on ? 1 : 0; SNOWF.fl = (SNOWF.fl || 0) + Math.sign(fw - (SNOWF.fl || 0)) * Math.min(Math.abs(fw - (SNOWF.fl || 0)), dt / 8);      // (deep winter's light flurries: flakes only, the light as it is)
   SNOW_U.value = game.snowCover(now);      // (how white the farm is: settling, lying, melting; by the clock, so a reload finds it as it was)
   for (const band of TRODDEN) { if (!band.parent) { TRODDEN.delete(band); continue; } const o = Math.min(0.85, SNOW_U.value * 1.2); band.material.opacity = o; band.visible = o > 0.02; }      // (each circuit's lane trodden through the snow)
   // footprints in every coop's yard while the snow lies (a winter garden's own all winter)
   const white = SNOW_U.value > 0.3;
   for (const p of gamePlots()) if (p.kind === 'coop' && p.frame) { if (white !== !!p.snowP) snowPrints(p, white); if (p.snowP) tickSnowPrints(p, dt); }
   // the flakes: round the view, drifting down and swaying a little, each in a new place every time round
-  if (!SNOWF.k) { if (SNOWF.pts) SNOWF.pts.visible = false; return; }
-  const P = snowFlakes(); P.visible = !inside.open; P.material.opacity = 0.85 * SNOWF.k; SNOWF.t += dt;
+  const fk = Math.max(SNOWF.k, 0.6 * SNOWF.fl);
+  if (!fk) { if (SNOWF.pts) SNOWF.pts.visible = false; return; }
+  const P = snowFlakes(); P.visible = !inside.open && !(SHOWDAY && SHOWDAY.arcade); P.material.opacity = 0.85 * fk; SNOWF.t += dt * (SNOWF.k ? 1 : 0.75);
   P.material.size = camera.isOrthographicCamera ? Math.max(1.6, Math.min(4.2, 12 / view.size)) * renderer.getPixelRatio() : 0.05;      // (the farm's lens is flat: a flake's size in dots, a little bigger as the view comes closer; half what it was since 1 Dec 2026, Audrey: "the snow is too big it's annoying on the screen")
   if (P.visible) {
     const A = P.geometry.attributes.position.array, c = view.target, H = view.size * 2.4 + 2, top = 5;
@@ -12812,10 +12821,16 @@ function frame(now) {
     // the sharpness, and it only came back by zooming well in. Now a stretch while sounds are being unpacked doesn't count,
     // and the sharpness comes back by itself after a smooth while (12 s, then twice as long each time it had to drop again))
     if (sound && sound.decoding && sound.decoding()) meter.slow = 0;
+    // (6 Dec 2026, Audrey: "I ran arcade obstacle run and fps was probably low as the image was not smooth": a run's first seconds
+    // are its heaviest (its things made, the view moved), and two slow stretches stepped the quality down in the middle of it, the
+    // grass and the shadows made again there and then (a hitch), and back up a little later (another). Now the quality holds
+    // through a run, whatever it was as it began; it may change once she's back)
+    if (SHOWDAY) { meter.slow = 0; meter.good = 0; }
     if (meter.slow) meter.good = 0; else if (meter.frames >= 20 && meter.late <= meter.frames * 0.15) meter.good = (meter.good || 0) + 1;      // (a smooth stretch; one with hardly a frame drawn, the farm at rest, neither counts nor resets)
     meter.rest = meter.idle > meter.frames * 0.5;      // (the farm at rest: its fewer frames a second are on purpose, not slowness)
     meter.frames = 0; meter.late = 0; meter.idle = 0; meter.since = now;
-    if (meter.slow >= 2 && q < QUALITY.length - 1 && !params.has('q')) { stepDown(); meter.slow = 0; meter.good = 0; }
+    if (SHOWDAY) { /* (held through a run) */ }
+    else if (meter.slow >= 2 && q < QUALITY.length - 1 && !params.has('q')) { stepDown(); meter.slow = 0; meter.good = 0; }
     else if (q > START_Q && !params.has('q') && meter.good * 2000 >= 12000 * Math.pow(2, Math.min(4, upTries))) { upTries++; meter.good = 0; slowAt = Infinity; wantQ = q - 1; }
     // back up again once the view is clearly lighter than where it got slow (zoomed in), a few times at most
     else if (q > START_Q && !meter.slow && view.size < slowAt * 0.7 && stepUps < 4 && !params.has('q')) stepUp();
@@ -12905,7 +12920,7 @@ window.__farm = {
     return { phase: VISIT.phase, ok: VISIT.ok, at: p ? [+p.x.toFixed(2), +p.z.toFixed(2)] : null, spot: VISIT.spot, s: +VISIT.s.toFixed(2), len: VISIT.cum ? +VISIT.cum[VISIT.cum.length - 1].toFixed(2) : 0, visible: !!(f && f.root.visible), opacity: f ? f.opacity : 0, screen: sc,
       bub: VISIT.bub && !VISIT.bub.hidden ? VISIT.bub.textContent : null, say: VISIT.say && !VISIT.say.hidden ? VISIT.say.textContent : null, words: VISIT.sayT > 0 ? VISIT.sayText : null, handed: VISIT.handed, basket: !!(f && f.rig.B.basket && f.rig.B.basket.scale.x > 0.5), pose: f ? f.want.pose : null, moment: m && m.k === 'visit' ? { ...m } : null }; },
     way: () => VISIT.way, card: () => visitCard(), give: () => visitGive(), no: () => visitNo(), tap: () => { const f = VISIT.f; if (!f) return null; bubV.set(f.pos.x, f.pos.y + 0.7, f.pos.z).project(camera); return { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; } },
-  snow: { start: () => snowStart(), state: () => ({ on: SNOWF.on, k: +SNOWF.k.toFixed(2), cover: +SNOW_U.value.toFixed(2), flakes: !!(SNOWF.pts && SNOWF.pts.visible), prints: gamePlots().filter(p => p.snowP).length, steps: gamePlots().reduce((a, p) => a + (p.snowP ? p.snowP.live : 0), 0) }) },
+  snow: { start: () => snowStart(), state: () => ({ on: SNOWF.on, k: +SNOWF.k.toFixed(2), fl: +(SNOWF.fl || 0).toFixed(2), cover: +SNOW_U.value.toFixed(2), flakes: !!(SNOWF.pts && SNOWF.pts.visible), prints: gamePlots().filter(p => p.snowP).length, steps: gamePlots().reduce((a, p) => a + (p.snowP ? p.snowP.live : 0), 0) }) },
   rain: { start: () => rainStart(), penWorm: () => { const pen = penWormSpot(); if (!pen) return null; const W = makeWorm(pen.at[0], pen.at[1], 0); W.pen = pen; W.turn = 0; W.still = true; W.henIn = 1.3; RAIN.worms.push(W); RAIN.spawned++; return pen.q; }, state: () => ({ on: RAIN.on, k: +RAIN.k.toFixed(2), wet: +RAIN.wet.toFixed(2), pud: RAIN.pud.length, worms: RAIN.worms.filter(W => !W.pop && !W.eaten && W.t < W.life).map(W => { W.g.updateMatrixWorld(true); const w = W.segs[5].getWorldPosition(new THREE.Vector3()), q = w.clone().project(camera); return { at: [w.x, w.z], x: (q.x + 1) / 2 * canvas.clientWidth, y: (1 - q.y) / 2 * canvas.clientHeight, t: W.t, pen: !!W.pen, hen: W.hen ? W.hen.gid || W.hen.name : null }; }), spawned: RAIN.spawned, eaten: RAIN.eaten || 0, lines: !!(RAIN.lines && RAIN.lines.visible) }), fieldOf: (x, z) => fieldAt(x, z) },
   moment: { seat: STRAY_SEAT, start: id => startHenOut(id), orchard: id => startOrchardThief(id), orchAt: (lx, lz) => orchardAt(lx, lz), reach: (x, z, r) => navGrid().nearestIn(farmReach(), x, z, r), free: (x, z) => navGrid().freeAt(x, z), chick: coopId => startChickOut(coopId), roll: () => { STRAY.roll = true; }, why: () => ({ roll: STRAY.roll, open: gameUI.isOpen, kind: gameUI.kind, inside: inside.open, guide: GUIDE_UI.on, intro: GUIDE_UI.intro, hint: hintLeft, news: performance.now() - newsFrom, home: farmLife && farmLife.home, run: farmLife && farmLife.running, show: !!SHOWDAY }), bird: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); return { gid: b.gid, name: b.name, at: [w.x, w.z], y: w.y, why: STRAY.why || null, orchard: !!b.stray.orchard, flee: !!b.stray.flee, dodged: !!b.stray.dodged, called: b.stray.called, fade: b.stray.fade, carry: b.stray.carry ? b.stray.carry.k : 0, spot: b.stray.at, chick: !!b.stray.chick, kidI: b.kidI, peeps: b.stray.peeps || 0, mum: b.mum && b.mum.worry ? (() => { const q = b.mum.root.getWorldPosition(new THREE.Vector3()), c = b.mum.plot.frame.localToWorld(new THREE.Vector3((penOf(b.mum.plot).yard.min[0] + penOf(b.mum.plot).yard.max[0]) / 2, 0, (penOf(b.mum.plot).yard.min[2] + penOf(b.mum.plot).yard.max[2]) / 2)); return { calls: b.mum.worry.calls || 0, at: [q.x, q.z], mid: [c.x, c.z] }; })() : null }; },
     screen: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.hitY, w.z).project(camera); return { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight, z: bubV.z }; },

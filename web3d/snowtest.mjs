@@ -32,22 +32,40 @@ await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = {
 await reload();
 let r = await p.evaluate(() => !!window.__farm.snow.start());
 ok('23 November: no snowy day (its season is 1 December to 28 February)', !r, r);
+// (6 Dec 2026, Audrey: "the snow should be more present … It will be Christmas soon it should be full on"): deep winter from
+// 1 December, the farm white all through as it opens; snowy days on it; light flurries now and then besides
+const at = (iso) => p.evaluate(t => { window.__T = t; sessionStorage.setItem('__T', t); }, new Date(iso).getTime());
 await p.evaluate(dec => { window.__T = dec; sessionStorage.setItem('__T', dec); }, DEC);
-await reload();
-r = await p.evaluate(() => !!window.__farm.snow.start()); await run(4);
+await reload(); await run(2);
 let s = await st();
-ok('10 December: a snowy day: "❄️ It\'s snowing!" beside the coins, the flakes falling, the farm starting to turn white', r && s.on && s.moment === 'snow' && s.flakes && s.k > 0.5 && s.cover > 0 && s.cover < 0.3 && (fr ? /Il neige/ : /snowing/).test(s.pill), s);
+ok('10 December: the farm white as it opens, without a snowfall; the hens\' footprints in their yard', s.cover === 1 && !s.on && s.prints >= 1, s);
+r = await p.evaluate(() => !!window.__farm.snow.start()); await run(4);
+s = await st();
+ok('a snowy day on it: "❄️ It\'s snowing!" beside the coins, the flakes falling, the farm white (not settling again from nothing)', r && s.on && s.moment === 'snow' && s.flakes && s.k > 0.5 && s.cover === 1 && (fr ? /Il neige/ : /snowing/).test(s.pill), s);
 await shoot('1_falling');
 await run(60); s = await st();
-ok('…a minute on: whiter as it settles; the hens\' footprints in their yard', s.cover > 0.35 && s.prints >= 1 && s.steps > 0, s);
+ok('…a minute on: the hens\' footprints in their yard', s.prints >= 1 && s.steps > 0, s);
 await shoot('2_settling');
 await jump(130 * 1000); await run(2); s = await st();
-ok('three minutes on: the snowfall over, its word; the farm white', !s.on && !s.moment && s.cover > 0.95 && s.lying && (fr ? /Il ne neige plus/ : /snow has stopped/).test(s.hint), s);
+ok('three minutes on: the snowfall over, its word; the farm white', !s.on && !s.moment && s.cover > 0.95 && (fr ? /Il ne neige plus/ : /snow has stopped/).test(s.hint), s);
 await run(6); await shoot('3_white');
 const rawBefore = await p.evaluate(() => localStorage.getItem('ff3d.farm'));
 await reload(); s = await st();
 if (s.edited) console.log('DIFF', JSON.stringify(await p.evaluate(raw => { const r = JSON.parse(raw).d, c = window.__farm.game().data, out = []; for (const k of Object.keys(r)) if (JSON.stringify(r[k]) !== JSON.stringify(c[k])) out.push([k, String(JSON.stringify(r[k])).slice(0, 300), String(JSON.stringify(c[k])).slice(0, 300)]); return out; }, rawBefore)));
 ok('a reload: still white, unflagged', s.cover > 0.95 && !s.edited && !s.on, s);
+await jump(5 * 3600e3); await run(2); s = await st();
+ok('five hours on: still white (December)', s.cover === 1, s);
+// a light flurry now and then (7 minutes of every 20, by the clock): flakes, the light as it is; none between
+await at('2026-12-11T10:01:30+00:00'); await p.evaluate(() => { const g = window.__farm.game(); g.data.moment = null; g.save(); }); await reload(); await run(10); s = await st();
+ok('a flurry now and then: light flakes falling, no snowy day, the light as it is', s.fl > 0.9 && s.flakes && !s.on && s.k === 0 && s.cover === 1, s);
+await shoot('3b_flurry');
+await at('2026-12-11T10:12:30+00:00'); await reload(); await run(10); s = await st();
+ok('…and none between flurries', s.fl === 0 && !s.flakes, s);
+// February: a snowy day melts after its three hours (deep winter's done)
+await at('2027-02-10T11:00:00+00:00'); await p.evaluate(() => { const g = window.__farm.game(); g.data.moment = null; g.data.snow = null; g.data.moments = { ...(g.data.moments || {}), last: 0 }; g.save(); }); await reload();
+s = await st(); ok('10 February: no snow lying', s.cover === 0, s);
+r = await p.evaluate(() => !!window.__farm.snow.start()); await jump(200 * 1000); await run(2); s = await st();
+ok('a February snowy day: it falls and lies', r && s.cover > 0.95, s);
 await jump(3 * 3600e3); await run(2); s = await st();
 ok('three hours on: melted, the footprints gone', s.cover === 0 && s.prints === 0, s);
 // a save with the snow lying longer than a snowy day allows
@@ -56,7 +74,6 @@ await reload(); s = await st();
 ok('a save with the snow lying ten hours: none', s.cover === 0 && !s.lying, s);
 // (1 Dec 2026, Audrey's "Longer mid-winter"): from 20 December to the end of January the snow stays, white till 1 February, then
 // thaws over a day and a half; the first fall then for sure; a fresh fall on what lies there doesn't start it again
-const at = (iso) => p.evaluate(t => { window.__T = t; sessionStorage.setItem('__T', t); }, new Date(iso).getTime());
 await at('2026-12-22T11:00:00+00:00'); await p.evaluate(() => { const g = window.__farm.game(); g.data.moment = null; g.data.snow = null; g.data.moments = { ...(g.data.moments || {}), last: 0, hen: 1, snowAt: window.__T - 5 * 864e5 }; g.save(); }); await reload();
 const due = await p.evaluate(() => { const d = window.__farm.game().momentDue(11); return d && { firstSnow: d.firstSnow, odds: d.snowOdds }; });
 ok('22 December: deep winter: the next farm moment a snowfall for sure, the rain all snow', due && due.firstSnow && due.odds === 1, due);
@@ -75,8 +92,8 @@ await at('2027-02-02T13:00:00+00:00'); await reload(); s = await st();
 ok('2 February, after lunch: thawed', s.cover === 0, s);
 // save checks for deep winter's snow
 const bad = await p.evaluate(() => { const f = window.__farm, d = JSON.parse(JSON.stringify(f.game().data)), c = x => f.check({ ...d, snow: x }).snow, D = t => new Date(t).getTime();
-  return [c({ t: D('2026-12-25T10:00:00Z'), until: D('2027-02-02T12:00:00Z'), d: 1 }), c({ t: D('2026-12-10T10:00:00Z'), until: D('2027-02-02T12:00:00Z'), d: 1 }), c({ t: D('2026-12-25T10:00:00Z'), until: D('2027-02-20T12:00:00Z'), d: 1 })]; });
-ok('save checks: deep winter\'s snow kept (fallen 20 Dec to 31 Jan, lying till 1 February and its thaw at most); fallen early December, or lying longer: none', bad[0] && bad[0].d === 1 && bad[1] === undefined && bad[2] === undefined, bad);
+  return [c({ t: D('2026-12-25T10:00:00Z'), until: D('2027-02-02T12:00:00Z'), d: 1 }), c({ t: D('2026-11-28T10:00:00Z'), until: D('2027-02-02T12:00:00Z'), d: 1 }), c({ t: D('2026-12-25T10:00:00Z'), until: D('2027-02-20T12:00:00Z'), d: 1 })]; });
+ok('save checks: deep winter\'s snow kept (fallen 1 Dec to 31 Jan, lying till 1 February and its thaw at most); fallen in November, or lying longer: none', bad[0] && bad[0].d === 1 && bad[1] === undefined && bad[2] === undefined, bad);
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await b.close();
