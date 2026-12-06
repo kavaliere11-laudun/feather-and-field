@@ -26,7 +26,7 @@ import { FishLineup } from './fish.js';
 import { Fishing } from './fishing.js';
 import { DuckFlock } from './ducks.js';
 import { CallPen } from './callpen.js';
-import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded, drawFarmerShadows, SHADOW as FARMER_SHADOW, addLook } from './farmer.js';
+import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded, drawFarmerShadows, SHADOW as FARMER_SHADOW, addLook, POSES, fullPose } from './farmer.js';
 import { FarmLife } from './farmlife.js';
 import { Corn } from './penvisit.js';
 import { DecorLife, Butterflies, balloonSway, GreenTomatoes } from './decorlife.js';
@@ -3010,7 +3010,8 @@ function buildFarmer() {
     kennel: kd && (HAS_DOG || (GAME_MODE && farmDog)) ? [kd[0], kd[1]] : null, dog: () => farmDog, visit: () => nightVisit, dogName: () => dogName, fetch: L => dogFetch(L, false),
     band: () => bandSpots(), bandListen: (L, B) => bandListen(L, B), onBand: (x, z) => onBand(x, z),      // (his fiddle at the bandstand, and who comes to listen: 5 Dec 2026)
     others: () => [...(geeseFlock ? geeseFlock.geese : []), ...(duckFlock ? duckFlock.ducks.filter(d => d.wet < 0.3) : []), ...(farmDog && farmDog.group.visible ? [farmDog.dog] : []),
-      ...(VISIT.f && VISIT.f.root.visible && VISIT.phase ? [{ pos: VISIT.f.pos, root: VISIT.f.root, R: 0.5, noPush: true }] : [])],      // (a visitor: he goes round her)
+      ...(VISIT.f && VISIT.f.root.visible && VISIT.phase ? [{ pos: VISIT.f.pos, root: VISIT.f.root, R: 0.5, noPush: true }] : []),      // (a visitor: he goes round her)
+      ...(BANDV.phase && BANDV.m ? BANDV.m.filter(M => M.f.root.visible).map(M => ({ pos: M.f.pos, root: M.f.root, R: 0.5, noPush: true })) : [])],      // (the village band: round them too)
     toCamera: (x, z) => Math.atan2(camera.position.x - x, camera.position.z - z), inView: (x, z) => inView(x, z, 2.2) }, rng(71));
   farmLife.f.ownShadow();                      // (his own shadow, following him: the farm's are kept, drawn only now and then)
 }
@@ -9459,7 +9460,7 @@ function bandSpots() {
   const w = B.way, at = B.foot - 0.22;                    // (he plays from its bottom step: from the middle of its floor its roof hid him, 5 Dec)
   const up = w.front ? [W(0, at)] : [W(...w.f), W(0, at)];
   return { foot: W(...w.q), up, face, down: [W(...w.f), W(...w.q)], dog: W(...w.dog), dogVia: w.dogVia && W(...w.dogVia), pat: w.pat && W(...w.pat),
-    centre: c, at: W(0, at) };
+    centre: c, at: W(0, at), band: w.band.map(o => { if (!o) return null; const p = W(...o.at), t = W(o.at[0] * 0.4, o.at[1] + 3); return { at: p, via: o.via && W(...o.via), face: Math.atan2(t[0] - p[0], t[1] - p[1]) }; }) };      // (each facing out, a touch to the middle)
 }
 function bandWay(B, W, nav) {
   const wet = (x, z) => (nearLines(V.streams, x, z, V.streamHalf + 0.1) && !nearLines(V.paths, x, z, V.pathHalf)) || inPondAt(x, z, 0.1);
@@ -9480,11 +9481,24 @@ function bandWay(B, W, nav) {
   for (const d of [0.35, 0.25, 0.15]) { if (!ground(0, B.foot + d, 0.15)) continue; const g = from([0, B.foot + d], 0.17); if (g) { f = [0, B.foot + d]; q = g; break; } }
   if (!f) { f = [0, B.foot + 0.35]; q = [0, B.foot + 0.6]; }      // (none found: as before, straight out)
   const front = Math.abs(q[0]) < 0.3 && q[1] >= f[1] - 0.01;
+  const segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t); };
+  // the village band's places (Sunday afternoons: Old Tom, Lily, Marco), either side of its steps, each on dry ground clear
+  // of the farmer's way, with its own way in (via: the open ground it comes from)
+  const band = [];
+  for (const cands of [[[-1.2, B.foot - 0.3], [-1.3, B.foot + 0.15], [-1.0, B.foot + 0.7], [-0.95, B.foot + 1.35]], [[1.05, B.foot - 0.3], [1.2, B.foot + 0.1], [0.95, B.foot + 0.75], [0.9, B.foot + 1.4]], [[1.75, B.foot + 0.25], [1.6, B.foot + 0.75], [0.0, B.foot + 1.6], [-1.6, B.foot + 0.75]]]) {
+    let got = null;
+    for (const c of cands) {
+      if (!ground(c[0], c[1], 0.27) || segD(c, q, f) < 0.5 || segD(c, f, [0, B.foot]) < 0.5 || band.some(o => Math.hypot(o.at[0] - c[0], o.at[1] - c[1]) < 0.7)) continue;
+      const p = W(c[0], c[1]), via = nav.freeAt(p[0], p[1]) ? null : from(c, 0.18);
+      if (nav.freeAt(p[0], p[1]) || via) { got = { at: c, via }; break; }
+    }
+    band.push(got || null);
+  }
   // Biscuit: beside the foot of its steps, a little out, sat looking up at him (seen in the usual view: 5 Dec)
   let dog = null, dogVia = null;
-  const sd = q[0] < -0.3 ? 1 : -1, segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t); };
+  const sd = q[0] < -0.3 ? 1 : -1;
   for (const [lx, lz] of [[sd * 1.05, B.foot + 0.2], [-sd * 1.05, B.foot + 0.2], [sd, B.foot + 0.5], [-sd, B.foot + 0.5], [sd * 0.75, B.foot + 0.75], [-sd * 0.75, B.foot + 0.75]]) {
-    if (!ground(lx, lz, 0.25) || segD([lx, lz], q, f) < 0.55) continue;        // (not where he walks in and out)
+    if (!ground(lx, lz, 0.25) || segD([lx, lz], q, f) < 0.55 || band.some(o => o && Math.hypot(o.at[0] - lx, o.at[1] - lz) < 0.65)) continue;        // (not where he walks in and out, nor the band's places)
     const p = W(lx, lz); if (nav.freeAt(p[0], p[1])) { dog = [lx, lz]; break; }
     const g = from([lx, lz], 0.2); if (g) { dog = [lx, lz]; dogVia = g; break; }
   }
@@ -9505,7 +9519,7 @@ function bandWay(B, W, nav) {
       if (fine && okAt(...route[0], 0.08)) { frogs.push({ route }); break; }
     }
   }
-  return { nav, f, q, front, dog, dogVia, pat: patOk ? pat : null, ground, frogs };
+  return { nav, f, q, front, dog, dogVia, pat: patOk ? pat : null, ground, frogs, band };
 }
 // up its steps and on its floor (the farmer, going to play: farmlife.js moveTo lets him there then), and the way he came in
 function onBand(x, z) {
@@ -9869,7 +9883,7 @@ function decorLifeAgain(skip = null) {
   const list = decorList.filter(d => d.model !== skip);
   if (!list.length || params.has('nolife')) return;
   DEC.lifeRoot = new THREE.Group(); scene.add(DEC.lifeRoot);
-  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState(), choir: () => { const B = GAME_MODE && game.data ? bandFloor() : null; if (B && !B.way) bandSpots(); return { u: farmLife && farmLife.fiddling ? farmLife.bandU : null, frogs: B && B.way ? B.way.frogs : null }; }, fiddling: () => !!(farmLife && farmLife.fiddling) }, rng(91));
+  decorLife = new DecorLife(DEC.lifeRoot, list, { grade: nightGrade, hour: () => DAY.hour, toCam: VIEW_DIR, tomatoes: () => game.tomatoState(), choir: () => { const B = GAME_MODE && game.data ? bandFloor() : null; if (B && !B.way) bandSpots(); return { u: farmLife && farmLife.fiddling ? farmLife.bandU : null, frogs: B && B.way ? B.way.frogs : null }; }, fiddling: () => !!(farmLife && farmLife.fiddling) || BANDV.playing }, rng(91));
 }
 // the duck house bought: the ducks' house from tonight, its raft for whoever swims to keep clear of
 function duckHouseOn() {
@@ -11856,6 +11870,140 @@ function visitStart() {
   visitLoad(); strayPill(); wake(1500);
   return m;
 }
+// ---- the village band on Sunday afternoons (5 Dec 2026, Audrey's pick "A village band on Sundays"; their look "Yes, this
+// look (Recommended)"; "Sunday afternoon, Arthur joins in (Recommended)"). With a bandstand on the farm, once a Sunday from
+// 3 pm till 5 (game.js bandDue; bandDone saves that Sunday), Old Tom (tuba), Lily (cornet) and Marco (drum), in their band's
+// uniform, come up the farm's lane one behind the other to their places either side of its steps (bandSpots().band, each
+// on dry ground clear of the farmer's way): "Afternoon, {farmer}!". The farmer comes to play his fiddle on its bottom step
+// (farmlife.js playBand: the hens to their fence, Biscuit by the steps, as for his own tunes) and they play with him: Tom
+// bobbing on the beat, Lily swaying, Marco's beater on each stroke of the bow (his bandU). Then a bow, "See you next
+// Sunday!", and back down the lane they go, one after another. The farmer busy or indoors: they play by themselves. Their
+// model (band.glb) is loaded when they come; the farmer goes round them.
+const BANDV = { load: null, ok: false, fs: null, m: null, phase: null, t: 0, B: null, say: null, sayT: 0, sayText: '', sayWho: 0, solo: 0, playing: false, waitT: 0 };
+const BAND_LOOKS = ['t', 'l', 'k'], BAND_GAP = 1.3, BAND_SPEED = 0.8, BAND_SECS = 80;
+const BAND_POSE = { t: 'tuba', l: 'cornet', k: 'drum' }, BAND_PROPS = { t: { tuba: true }, l: { cornet: true }, k: { drum: true, beater: true } };
+function bandLoad() {
+  if (!BANDV.load && performance.now() > (BANDV.retry || 0)) BANDV.load = Promise.all([loadGLB('band.glb'), loadJSON('band.json')]).then(([g, j]) => { addLook(g, j); BANDV.ok = true; return true; }).catch(() => { BANDV.load = null; BANDV.retry = performance.now() + 15000; return false; });
+  return BANDV.load;
+}
+// their way in: along the farm's paths from the end of one a good walk off (as Mrs Potts comes) to the open ground in front
+// of the bandstand, then each to its own place (by the open ground it's reached from: via)
+function bandRoute(B) {
+  const nav = navGrid(), reach = farmReach(); pathCosts(nav);
+  const q = nav.nearestIn(reach, B.foot[0], B.foot[1], 0.5); if (!q) return null;
+  let best = null;
+  for (const l of V.paths) for (const e of [l[0], l[l.length - 1]]) {
+    const d = Math.hypot(e[0] - q[0], e[2] - q[1]); if (d < 9 || d > 40 || !nav.nearestIn(reach, e[0], e[2], 0.6)) continue;
+    const way = nav.find(e[0], e[2], q[0], q[1], true); if (!way || way.length < 2) continue;
+    let len = 0; for (let i = 1; i < way.length; i++) len += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
+    const score = Math.abs(len - 22); if (!best || score < best.score) best = { way: way.map(p => [p[0], p[1]]), score };
+  }
+  if (!best) { const way = farmExit(q[0], q[1]); if (way.length > 1) best = { way: way.map(p => [p[0], p[1]]).reverse() }; }
+  if (!best) return null;
+  best.way[best.way.length - 1] = q.slice();
+  return best.way;
+}
+const bandCum = pts => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return c; };
+function bandAlong(M, s) {
+  const W = M.pts, C = M.cum; let i = 1; while (i < W.length - 1 && C[i] < s) i++;
+  const a = W[i - 1], b = W[i], u = Math.max(0, Math.min(1, (s - C[i - 1]) / Math.max(1e-6, C[i] - C[i - 1])));
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1])];
+}
+// they're due (or asked for, a test or a film: force): their model first, then on their way
+function bandStart(force = false) {
+  if (!GAME_MODE || !game.data || BANDV.phase) return false;
+  if (!force && !game.bandDue()) return false;
+  const B = bandSpots();
+  if (!B || B.band.some(o => !o) || !bandRoute(B)) { if (!force) game.bandDone(); return false; }      // (no room for them there: not this Sunday)
+  game.bandDone(); BANDV.phase = 'load'; BANDV.t = 0; bandLoad(); wake(1500);
+  return true;
+}
+function bandMake() {
+  const B = BANDV.B = bandSpots(), way = B && bandRoute(B); if (!way || B.band.some(o => !o)) { BANDV.phase = null; return false; }
+  if (!BANDV.fs) BANDV.fs = BAND_LOOKS.map((k, i) => { const f = new Farmer(scene, k, nightGrade, rng(80 + i)); f.ownShadow(); f.root.visible = false; return f; });
+  BANDV.wayLen = bandCum(way).pop();
+  BANDV.m = BAND_LOOKS.map((k, i) => {
+    const o = B.band[i], pts = way.map(p => p.slice()); if (o.via) pts.push(o.via.slice()); pts.push(o.at.slice());
+    const f = BANDV.fs[i]; f.root.visible = false; f.fade(0);
+    return { k, f, pts, cum: bandCum(pts), s: -i * BAND_GAP, face: o.face, st: 'come', wait: 0 };
+  });
+  BANDV.phase = 'come'; BANDV.t = 0; BANDV.playing = false; BANDV.solo = 0; BANDV.played = false;
+  hint(game.t('band_here'));
+  return true;
+}
+function bandSay(i, key, secs = 2.8) { BANDV.sayWho = i; BANDV.sayText = game.t(key, { farmer: farmerName() }); BANDV.sayT = secs; }
+function tickBand(dt) {
+  if (!GAME_MODE || !game.data) return;
+  if (!BANDV.phase && DAY.hour >= 6.5 && DAY.hour < 21 && game.bandDue()) bandStart();
+  if (BANDV.phase === 'load') { if (BANDV.ok) bandMake(); else if ((BANDV.t += dt) > 60) BANDV.phase = null; return; }
+  const ph = BANDV.phase; if (!ph || !BANDV.m) { if (BANDV.say) BANDV.say.hidden = true; return; }
+  BANDV.t += dt;
+  const L = farmLife, fid = !!(L && L.fiddling), u = fid ? L.bandU : BANDV.t;
+  const turnTo = (f, a, k = 6) => { const d = Math.atan2(Math.sin(a - f.root.rotation.y), Math.cos(a - f.root.rotation.y)); f.root.rotation.y += d * Math.min(1, dt * k); };
+  const walkTo = (M, dir) => {
+    const len = M.cum[M.cum.length - 1], F = L && !L.home && L.pos;
+    if (F && M.s > 0) { const q = bandAlong(M, Math.max(0, Math.min(len, M.s + dir * 0.3))), rx = F.x - M.f.pos.x, rz = F.z - M.f.pos.z, rd = Math.hypot(rx, rz), ax = q[0] - M.f.pos.x, az = q[1] - M.f.pos.z, al = Math.hypot(ax, az) || 1;
+      if (rd < 0.75 && (rx * ax + rz * az) / (rd * al || 1) > 0.25) return false; }      // (the farmer in the way: they wait for him to pass)
+    let to = M.s + dir * BAND_SPEED * dt;
+    const prev = BANDV.m[BANDV.m.indexOf(M) - 1];          // (one behind the other along the lane: never closer than BAND_GAP to the one in front)
+    if (prev && prev.s < BANDV.wayLen - 0.1) { if (dir > 0) to = Math.min(to, Math.max(M.s, prev.s - BAND_GAP)); else to = Math.max(to, Math.min(M.s, prev.s + BAND_GAP)); }
+    M.s = Math.max(dir < 0 ? -1.6 : -9, Math.min(len, to));
+    if (M.s < 0) { M.f.root.visible = false; return true; }
+    const p = bandAlong(M, M.s); M.f.pos.set(p[0], groundY(p[0], p[1]), p[1]); turnTo(M.f, dir > 0 ? p[2] : p[2] + Math.PI, 8);
+    M.f.root.visible = true; M.f.fade(Math.min(1, M.s / 1.5));
+    return true;
+  };
+  let allSet = true, allGone = true;
+  BANDV.m.forEach((M, i) => {
+    const f = M.f, W = f.want = { pose: BAND_POSE[M.k], face: 'happy', props: BAND_PROPS[M.k], walk: 0, keepArms: true, anim: null };
+    const len = M.cum[M.cum.length - 1];
+    if (ph === 'come') {
+      if (M.s < len) { if (walkTo(M, 1)) { W.walk = M.s > 0 ? 1 : 0; W.phase = M.s * 6.6; } allSet = false; }
+      else turnTo(f, L && !L.home && L.pos ? Math.atan2(L.pos.x - f.pos.x, L.pos.z - f.pos.z) : M.face, 3);
+    } else if (ph === 'go') {
+      if ((M.wait -= dt) > 0) { turnTo(f, M.face, 3); allGone = false; }
+      else if (M.s > -1.5) { if (walkTo(M, -1)) { W.walk = M.s > 0 ? 1 : 0; W.phase = M.s * 6.6; } allGone = false; }
+      else { f.root.visible = false; }
+    } else {
+      turnTo(f, ph === 'wait' && L && !L.home && L.pos && Math.hypot(L.pos.x - f.pos.x, L.pos.z - f.pos.z) > 1.2 ? Math.atan2(L.pos.x - f.pos.x, L.pos.z - f.pos.z) : M.face, 3);
+      if (ph === 'play') {
+        const bow = u * 3.0 + 0.7 * Math.sin(u * 1.15);
+        if (M.k === 't') W.anim = (P, F) => { P.chest[0] += 3 * Math.sin(bow * 2); P.head[0] += 3 * Math.sin(bow * 2 + 0.5); P.rootZ -= 0.006 * Math.max(0, Math.sin(bow * 2)); };
+        else if (M.k === 'l') W.anim = (P, F) => { P.chest[2] += 5 * Math.sin(u * 1.5); P.head[2] += 4 * Math.sin(u * 1.5 + 0.4); P.chest[0] -= 4 * Math.max(0, Math.sin(u * 3)); };
+        else { const k = Math.pow(Math.abs(Math.cos(bow)), 10), I = fullPose(POSES.drum), O = fullPose(POSES.drumHit); W.anim = (P, F) => { for (const j of ['shR', 'elR', 'wrR']) for (let a = 0; a < 3; a++) P[j][a] += (O[j][a] - I[j][a]) * k; P.head[0] += 3 * k; }; }
+      } else if (ph === 'bow') W.anim = (P, F) => { const k = Math.sin(Math.min(1, BANDV.t / 1.6) * Math.PI); P.chest[1] += 16 * k; P.head[1] += 12 * k; };
+      else if (ph === 'bye') { W.face = 'cuddle'; turnTo(f, Math.atan2(camera.position.x - f.pos.x, camera.position.z - f.pos.z), 2); }
+    }
+    if (BANDV.sayT > 0 && BANDV.sayWho === i) { const a0 = W.anim; W.anim = (P, F, t) => { if (a0) a0(P, F, t); F.mouth = Math.sin(t * 13) > 0 ? 'talk' : 'smile'; }; }
+    if (!frozen && f.root.visible) f.update(dt);
+  });
+  BANDV.playing = ph === 'play';
+  if (ph === 'come' && allSet) {
+    BANDV.phase = 'wait'; BANDV.t = 0; bandSay(0, 'band_hi');
+    const t = L && !L.home && !L.running && DAY.hour < 21.6 ? L.playBand(BANDV.B, BAND_SECS, true) : null;
+    if (!t) { BANDV.phase = 'play'; BANDV.solo = 60; }
+  } else if (ph === 'wait') { if (fid) { BANDV.phase = 'play'; BANDV.t = 0; } else if (BANDV.t > 60) { BANDV.phase = 'play'; BANDV.t = 0; BANDV.solo = 50; } }
+  else if (ph === 'play') {
+    if (fid) BANDV.played = true;
+    if (BANDV.solo > 0 ? (BANDV.solo -= dt) <= 0 : (!fid && (BANDV.played || BANDV.t > 5))) { BANDV.phase = 'bow'; BANDV.t = 0; }
+  }
+  else if (ph === 'bow' && BANDV.t > 1.8) { BANDV.phase = 'bye'; BANDV.t = 0; bandSay(1, 'band_bye'); }
+  else if (ph === 'bye' && BANDV.t > 2.8) { BANDV.phase = 'go'; BANDV.t = 0; BANDV.m.forEach((M, i) => { M.wait = i * 1.8; }); }
+  else if (ph === 'go' && allGone) { BANDV.phase = null; BANDV.m.forEach(M => { M.f.root.visible = false; }); }
+  // their words, over the one speaking
+  const SY = BANDV.say || (BANDV.say = (() => { const e = document.createElement('div'); e.className = 'fsay'; e.hidden = true; document.body.append(e); return e; })());
+  if (BANDV.sayT > 0) BANDV.sayT -= dt;
+  const sp = BANDV.m[BANDV.sayWho] && BANDV.m[BANDV.sayWho].f;
+  if (BANDV.sayT > 0 && sp && sp.root.visible && !inside.open) {
+    bubV.set(sp.pos.x, sp.pos.y + 1.74, sp.pos.z).project(camera);
+    const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight;
+    if (bubV.z < 1 && sx > -40 && sx < canvas.clientWidth + 40 && sy > 20) {
+      if (SY.textContent !== BANDV.sayText) SY.textContent = BANDV.sayText;
+      SY.hidden = false; SY.style.transform = `translate(${sx.toFixed(1)}px, ${(sy - 4).toFixed(1)}px) translate(-50%, -100%)`; SY.style.opacity = Math.min(1, BANDV.sayT * 3).toFixed(2);
+    } else SY.hidden = true;
+  } else SY.hidden = true;
+  wake(200);
+}
 // ---- village orders (7 Nov 2026, Audrey: "Just feeding the chickens is not enough"; "Village orders"): the farm stall by
 // the farmhouse (the village's egg stall, the one nearest the farmhouse) is where they're kept: a tap on it (or the basket
 // button) opens them; a basket ready, "🧺 Ready!" over it. Delivered: the farmer takes the basket to the stall (the pail
@@ -12640,7 +12788,7 @@ function frame(now) {
   if (poster) { tickPoster(dt); wake(100); }
   if (intro) { intro.update(dt); wake(100); }
   findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay();
-  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); placeBubbles(); tickTurnTip(now); }
+  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
   if (!frozen) { WIND.time.value = now / 1000; WATER_T.value = (now / 1000) % 3600; }
   if (now - (DAY.lastSet || 0) > 250) { DAY.lastSet = now; applyDaylight(GROOM_LIVE.on ? 12.5 : clockHour()); }      // the light follows the clock (held at midday while a bird is groomed: groomLive)
   if (GROOM_LIVE.on) { /* (the grooming game over the farm: her drawn live, the farm not) */ }
@@ -12788,7 +12936,7 @@ window.__farm = {
   freeze: (on) => { frozen = on; },
   pause: (on) => { paused = on; },                         // tests: stop drawing (the test browser draws slowly) and draw once on demand
   draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); drawFarmerShadows(renderer); renderFarm(); },
-  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
+  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
   decor: () => decorList, props: () => V.props.map(q => { const pt = parts[q.model], bx = pt ? new THREE.Box3().setFromObject(pt) : null; return { model: q.model, pos: q.pos, deg: q.deg, s: q.s || 1, h: bx ? (bx.max.y - bx.min.y) * (q.s || 1) : 1, w: bx ? Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) * (q.s || 1) : 1 }; }), sails: () => sails, decorLife: () => decorLife, decorFree: (x, z) => decorFree && decorFree(x, z), coopPlots: () => plots.filter(p => p.kind === 'coop'), penOf, penVisit: (i, kind, j = 0) => { const p = plots.filter(q => q.kind === 'coop')[i]; henBird = p && p.birds[j]; return sendToPen(kind); }, penSpec, henTap: b => henTapped(b),
   inkPass: () => INK,
   spotChar: (x, z) => { const f = fieldAt(x, z), v = new THREE.Vector3(); let bl = ''; for (const b of blockers()) { if (b.r) { if (Math.hypot(x - b.c[0], z - b.c[1]) < b.r) bl = 'o'; continue; } v.set(x, 0, z).applyMatrix4(b.inv); if (v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1) bl = (b.p.model || '?')[0]; }
@@ -12834,6 +12982,7 @@ window.__farm = {
     live: () => FOXLIVE, rec: () => foxRec(), liveTick: now => foxLiveTick(now, true) },
   bandPlay: () => bandPlayNow(), bandSpots: () => bandSpots(), fiddling: () => !!(farmLife && farmLife.fiddling), farmerTask: () => farmLife && farmLife.task ? farmLife.task.name : null,
   listening: () => gamePlots().flatMap(q => q.birds.filter(b => b.cuddle && b.cuddle.greet && b.cuddle.greet.listen).map(b => ({ breed: q.breed, at: [b.root.position.x, b.root.position.z] }))),
+  bandStart: () => bandStart(true), bandv: () => ({ phase: BANDV.phase, playing: BANDV.playing, due: game.bandDue(), saved: game.data && game.data.band, m: BANDV.m ? BANDV.m.map(M => ({ k: M.k, x: M.f.pos.x, z: M.f.pos.z, vis: M.f.root.visible, op: M.f.opacity, s: M.s, len: M.cum[M.cum.length - 1] })) : null, spots: (bandSpots() || {}).band }),
   choir: () => decorLife && decorLife.choir ? decorLife.choir.state() : null, onBand: (x, z) => onBand(x, z), bandDry: (x, z) => { const B = bandFloor(); if (!B) return false; if (!B.way) bandSpots(); const v = new THREE.Vector3(x, 0, z).applyMatrix4(B.inv); return B.way.ground(v.x, v.z, 0.05); },
   bandAt: (lx, lz, r = 0.2) => { const B = bandFloor(); if (!B) return null; if (!B.way) bandSpots(); const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(B.m); return { h: +B.hAt(lx, lz).toFixed(3), ground: B.way.ground(lx, lz, r), free: navGrid().freeAt(q.x, q.z), way: { f: B.way.f, q: B.way.q, dog: B.way.dog, pat: B.way.pat, front: B.way.front } }; },
   band: () => { const B = bandFloor(); return B && { floor: B.floor, R: B.R, foot: B.foot, out: B.out, prof: B.prof, at: DEC.items.bandstand.prop.pos, deg: DEC.items.bandstand.prop.deg }; },
