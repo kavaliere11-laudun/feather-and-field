@@ -3065,20 +3065,41 @@ function dogFetch(L, now) {
   const D = farmDog; if (!D || !D.group.visible || D.asleep || D.guard || D.bedtime || !farmLife) return null;
   const d = D.dog, nav = L.o.nav || navGrid(); if (!now && !inView(d.pos.x, d.pos.z, 1.5)) return null;
   const cam = Math.atan2(camera.position.x - d.pos.x, camera.position.z - d.pos.z);
-  let at = null;
+  // (7 Dec 2026, Audrey, of the livelier game: "make sure when they start playing they go to a place with enough room": a spot
+  // the farmer can get to with open grass round it for the long throws (how many ways out of sixteen are clear for 7 m, and
+  // there free ground): beside the dog if there's room there, else the roomiest near him, within 16 m; he trots over to it)
+  const R = nav ? farmReach() : null, reach = (x, z) => { if (!R) return true; const i = nav.ix(x), k = nav.iz(z); return !!(R[k * nav.nx + i] || R[k * nav.nx + i + 1] || R[(k + 1) * nav.nx + i]); };
+  const room = (x, z) => { if (!nav) return 16; let n = 0; for (let j = 0; j < 16; j++) { const a = j / 16 * Math.PI * 2, ex = x + Math.sin(a) * 7, ez = z + Math.cos(a) * 7; if (nav.clearLine(x, z, ex, ez, 0.3) && nav.freeAt(ex, ez)) n++; } return n; };
+  let at = null, best = -1;
   for (const t of [1.25, -1.25, 0.85, -0.85, 1.7, -1.7, 0.45, -0.45, 2.3, -2.3]) {      // (beside him as the player sees them: both in sight)
     const x = d.pos.x + Math.sin(cam + t) * 1.3, z = d.pos.z + Math.cos(cam + t) * 1.3;
-    if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2))) { at = [x, z]; break; }
+    if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2) && reach(x, z))) { const n = room(x, z); if (n >= 4) { at = [x, z]; break; } if (n > best) { best = n; at = [x, z]; } }
+  }
+  if (nav && best >= 0 && best < 4) {                     // (cramped by him: the roomiest spot near him, the nearer the better)
+    let score = best - 99;
+    for (let r = 2; r <= 16; r += 1.5) for (let k = 0; k < 16; k++) {
+      const a = cam + k / 16 * Math.PI * 2, x = d.pos.x + Math.sin(a) * r, z = d.pos.z + Math.cos(a) * r;
+      if (!nav.freeAt(x, z) || !reach(x, z)) continue;
+      const n = room(x, z), sc = Math.min(n, 8) - r * 0.15; if (n >= 3 && sc > score) { score = sc; at = [x, z]; }
+    }
   }
   // (2 Dec 2026: him in his kennel or tucked by it, no clear line out of it: a free spot a little further off, he comes out to it)
   if (!at && nav) for (const r of [1.8, 2.4, 3.0]) { for (const t of [1.25, -1.25, 0.6, -0.6, 0, 1.9, -1.9, Math.PI]) { const x = d.pos.x + Math.sin(cam + t) * r, z = d.pos.z + Math.cos(cam + t) * r; if (nav.freeAt(x, z)) { at = [x, z]; break; } } if (at) break; }
   if (!at) return null;
   const st = { over: false, given: false };
-  const throwTo = Lf => {      // (out over clear grass, about 3 m: the way he's facing first, then round)
-    for (let k = 0; k < 14; k++) { const h = Lf.heading + Math.PI + (k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.45), x = Lf.pos.x + Math.sin(h) * 3.2, z = Lf.pos.z + Math.cos(h) * 3.2;
-      if (!nav || (nav.clearLine(Lf.pos.x, Lf.pos.z, x, z, 0.25) && nav.freeAt(x, z))) return h; }
-    return Lf.heading;
+  // (7 Dec 2026, Audrey: "the ball doesn't go very far and the dog is slow catching it … not entertaining": each throw its own: a
+  // long one (about 7 m with its bounces), a high lob he can leap for, a long low one skipping off the grass; out over clear grass
+  // the way he's facing first, then round; no room that far: a little shorter, then shorter still)
+  const KINDS = [{ fwd: 6.0, up: 3.0, far: 7 }, { fwd: 2.6, up: 7.0, far: 4.6 }, { fwd: 6.6, up: 2.2, far: 7.5 }];
+  const throwTo = (Lf, k = 0) => {
+    const K = KINDS[k % KINDS.length];
+    for (const sc of [1, 0.78, 0.55, 0.4]) for (let j = 0; j < 14; j++) {
+      const h = Lf.heading + Math.PI + (j === 0 ? 0 : (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.45), far = K.far * sc, x = Lf.pos.x + Math.sin(h) * far, z = Lf.pos.z + Math.cos(h) * far;
+      if (!nav || (nav.clearLine(Lf.pos.x, Lf.pos.z, x, z, 0.25) && nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2))) return { h, fwd: K.fwd * Math.sqrt(sc), up: K.up * (0.75 + 0.25 * sc) };      // (a clear run for him to it too)
+    }
+    return { h: Lf.heading, fwd: 3.2, up: 2.6 };
   };
+  D.onCatch = () => spawnHeart(new THREE.Vector3(d.pos.x, 0.85, d.pos.z), true);      // (caught in the air: a heart)
   return L.playDog({ at, dog: D, st, throws: 3, throwTo, start: () => !!D.playWith(L, st), heart: () => spawnHeart(new THREE.Vector3(d.pos.x, 0.75, d.pos.z)), end: () => {} }, now);
 }
 // ------------------------------------------------------------------ the farmer in a pen: a cuddle, or filling the feeder

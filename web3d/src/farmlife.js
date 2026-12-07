@@ -657,8 +657,10 @@ export class FarmLife {
       return (st.given && B.state === 'ground') || this.t > max || st.over; } });
     const pick = TK.act('pick', 0.8, (W, u, Lf) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.5]; if (u > 0.45 && B.state === 'ground' && st.given) { st.given = false; D.holdBall(() => Lf.handTip()); } });
     const thrown = { k: 0 };
-    const toss = () => { let h = null; return [{ name: 'aim', t: 0, run(Lf, dt) { this.t += dt; if (h === null) h = o.throwTo(Lf); return Lf.turnTo(h, dt, 5) < 0.1 || this.t > 1.2; } },
-      TK.act('throw', 0.8, (W, u, Lf) => { W.pose = 'feed'; W.face = 'happy'; W.scatter = u; if (u > 0.42 && B.state === 'hand') { D.throwBall(Lf.handTip(), h ?? Lf.heading); thrown.k++; } }),
+    // (o.throwTo: a heading, or since 7 Dec 2026 { h, fwd, up }: each throw its own, long, a high lob, a long low one)
+    const toss = () => { let h = null, T = null; return [{ name: 'aim', t: 0, run(Lf, dt) { this.t += dt; if (T === null) { T = o.throwTo(Lf, thrown.k); h = typeof T === 'object' && T ? T.h : T; } return Lf.turnTo(h, dt, 5) < 0.1 || this.t > 1.2; } },
+      TK.act('throw', 0.8, (W, u, Lf) => { W.pose = 'feed'; W.face = 'happy'; W.scatter = u; if (B.state === 'hand' && !B.aim && D.windUp) { if (T && typeof T === 'object') D.windUp(Lf.pos.x, Lf.pos.z, h ?? Lf.heading, T.fwd, T.up); else D.windUp(Lf.pos.x, Lf.pos.z, h ?? Lf.heading); }
+        if (u > 0.42 && B.state === 'hand') { if (T && typeof T === 'object') D.throwBall(Lf.handTip(), h ?? Lf.heading, T.fwd, T.up); else D.throwBall(Lf.handTip(), h ?? Lf.heading); thrown.k++; } }),
       TK.act('watch', 1.0, W => { W.pose = 'hips'; W.face = 'happy'; W.look = [0, 0]; })]; };
     const L = [TK.path(o.at[0], o.at[1], 'hurry'), () => TK.face(toDog(this)), TK.say('fetch'), () => { if (!o.start || !o.start()) { st.fail = true; st.over = true; } return null; }, TK.act('call', 1.0, STAND.wave)];
     for (let i = 0; i < (o.throws || 3); i++) L.push(waitBall(25), () => st.given && !st.over ? TK.seq('fetch1', [pick, ...toss()]) : null);
