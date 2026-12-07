@@ -28,6 +28,15 @@ export function openGroom(o) {
   const root = el('section', 'groom'), stage = el('div', 'groom-stage'), tip = el('p', 'groom-tip'), prog = el('div', 'groom-time'), progFill = el('i'), clock = el('span', 'groom-clock');
   const pic = el('div', 'groom-pic'), fx = el('div', 'groom-fx'), tool = el('div', 'groom-tool'), card = el('div', 'groom-card'), top = el('div', 'groom-top');
   prog.append(progFill); top.append(prog, clock); pic.append(o.img, ...(o.live ? [o.live.el] : []), fx, tool); stage.append(tip, top, pic);
+  // (7 Dec 2026, Audrey: "The grooming of the chicken for a show could be smoother": the tool was moved by its left and top, which
+  // lays the page out again and repaints its shadow at every move of the finger; now moved by a transform, on the phone's
+  // graphics chip, never laid out again)
+  const place = (x, y) => { tool.style.setProperty('--x', x.toFixed(1) + 'px'); tool.style.setProperty('--y', y.toFixed(1) + 'px'); };
+  const rest = () => {      // (its place by her feet between strokes: once the card is on screen; the first time without gliding there)
+    if (S.closed) return; const r = pic.getBoundingClientRect(); if (!r.width) { requestAnimationFrame(rest); return; }
+    const first = !tool.style.getPropertyValue('--x'); if (first) tool.style.transition = 'none';
+    place(0.12 * r.width, 0.88 * r.height); if (first) { void tool.offsetWidth; tool.style.transition = ''; }
+  };
   o.img.classList.add('groom-img');
   const live = o.live || null, tell = (k, d) => { if (live) live.ev(k, d); };
   if (live) { root.classList.add('groom-alive'); live.start(() => o.img.classList.add('groom-under')); }
@@ -77,7 +86,7 @@ export function openGroom(o) {
     for (const e of fx.querySelectorAll('.groom-spot')) e.remove();
     S.spots = pickSpots(); const k = STEPS[S.step];
     for (const sp of S.spots) { const e = el('i', 'groom-spot groom-' + (k === 'wash' ? 'mud' : k === 'brush' ? 'tuft' : 'dull')); e.style.left = sp.u * 100 + '%'; e.style.top = sp.v * 100 + '%'; e.style.setProperty('--r', (rnd() * 60 - 30).toFixed(0) + 'deg'); if (k === 'brush') e.innerHTML = SVG.tuft; sp.e = e; fx.append(e); }
-    tool.innerHTML = SVG[k]; tool.dataset.tool = k; tool.classList.remove('held'); tool.style.left = '12%'; tool.style.top = '88%';
+    tool.innerHTML = SVG[k]; tool.dataset.tool = k; tool.classList.remove('held'); rest();
   };
   const score = () => Math.round(100 * (S.scores[0] + S.scores[1] + S.scores[2]) / 3);
   const show = () => {
@@ -111,7 +120,7 @@ export function openGroom(o) {
   let down = false;
   const move = e => {
     if (S.done || !down) return; const P = at(e);
-    tool.style.left = P.u * 100 + '%'; tool.style.top = P.v * 100 + '%'; tell('tool', { u: P.u, v: P.v });
+    place(P.x, P.y); tell('tool', { u: P.u, v: P.v });
     // (5 Dec 2026, Audrey: "Review the brushing it's a bit buggy", stuck at 99%: a finger's little wobbles each judged on their
     // own lost a brush stroke's way; the moves now taken a few pixels at a time)
     const L = S.last; if (!L) { S.last = P; return; }
@@ -136,7 +145,7 @@ export function openGroom(o) {
       }
     }
   };
-  pic.addEventListener('pointerdown', e => { e.preventDefault(); down = true; try { pic.setPointerCapture(e.pointerId); } catch (x) { /* */ } const P = at(e); S.last = P; tool.classList.add('held'); tool.style.left = P.u * 100 + '%'; tool.style.top = P.v * 100 + '%'; if (!S.done) tell('tool', { u: P.u, v: P.v }); });
+  pic.addEventListener('pointerdown', e => { e.preventDefault(); down = true; try { pic.setPointerCapture(e.pointerId); } catch (x) { /* */ } const P = at(e); S.last = P; tool.classList.add('held'); place(P.x, P.y); if (!S.done) tell('tool', { u: P.u, v: P.v }); });
   pic.addEventListener('pointermove', move);
   const up = () => { down = false; S.last = null; tool.classList.remove('held'); tell('tool', null); };
   pic.addEventListener('pointerup', up); pic.addEventListener('pointercancel', up);

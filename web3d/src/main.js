@@ -429,6 +429,33 @@ function snowCapped(mat, max) {
   c = mat.clone(); const P = mat.preGrade; if (P) { if (P[0]) c.onBeforeCompile = P[0]; if (P[1]) c.customProgramCacheKey = P[1]; }
   c.userData.graded = false; c.userData.snowMax = max; nightGrade(c); SNOW_CAP.set(k, c); return c;
 }
+// the faces of a mesh the snow never reaches (under a roof: 7 Dec 2026, Audrey: "With the snow the dog house should not look
+// white inside"): drawn apart, with a copy of its material that takes no snow. inside(x, y, z, up): a face's middle and how much
+// it looks up, in the mesh's own space. Each shape split once
+const UNSNOW = new WeakMap();
+function unsnowFaces(mesh, inside) {
+  const g = mesh.geometry, P = g && g.attributes.position; if (!P || Array.isArray(mesh.material)) return null;
+  let S = UNSNOW.get(g);
+  if (!S) {
+    const ix = g.index, n = ix ? ix.count : P.count, keep = [], off = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nm = new THREE.Vector3();
+    for (let i = 0; i + 2 < n; i += 3) {
+      const i0 = ix ? ix.getX(i) : i, i1 = ix ? ix.getX(i + 1) : i + 1, i2 = ix ? ix.getX(i + 2) : i + 2;
+      a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2);
+      nm.subVectors(c, b).cross(a.clone().sub(b)).normalize();
+      ((inside((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3, nm.y)) ? off : keep).push(i0, i1, i2);
+    }
+    S = { keep: null, off: null };
+    if (off.length) { S.keep = g.clone(); S.keep.setIndex(keep); S.off = g.clone(); S.off.setIndex(off); }
+    UNSNOW.set(g, S);
+  }
+  if (!S.off) return null;
+  mesh.geometry = S.keep;
+  const m = new THREE.Mesh(S.off, snowCapped(mesh.material, 0)); m.matrixAutoUpdate = mesh.matrixAutoUpdate; m.matrix.copy(mesh.matrix); m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale);
+  m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow; if (mesh.parent) mesh.parent.add(m);
+  return m;
+}
+// (the kennel: its floor inside, under the roof, never white; the roof and the ground round it as snowy as the rest)
+const KENNEL_DRY = (x, y, z, up) => up > 0.5 && ((y < 0.2 && Math.abs(x) < 0.63 && Math.abs(z) < 0.54) || (y < 0.12 && x > 0.7));      // (inside the walls, the doorway's sill too; and his bowls, food and water still seen)
 function gradeScene() { scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) nightGrade(m); }); }
 
 // warm pools of light on the ground under the lamps and lanterns (soft discs, added on top, only at night)
@@ -2762,6 +2789,7 @@ function buildDog(joints) {
   if (parts.kennel) {
     const k = part('kennel'); k.position.set(KENNEL_AT[0], 0, KENNEL_AT[1]); k.rotation.y = KENNEL_AT[2] - Math.PI / 2;
     still(k, true, true);
+    for (const m of meshesOf(k)) unsnowFaces(m, KENNEL_DRY);
     V.tufts = V.tufts.filter(t => { const dx = t[0] - KENNEL_AT[0], dz = t[2] - KENNEL_AT[1]; return Math.hypot(dx, dz) > 1.15; });     // no grass through it
     kennelBoard = nameBoard(); const [bx, by] = KENNEL.board;
     kennelBoard.mesh.position.set(bx + 0.003, by, 0); kennelBoard.mesh.rotation.y = Math.PI / 2; k.add(kennelBoard.mesh);
@@ -8720,7 +8748,7 @@ function groomLive(gb, img) {
     B.update(dt); B.root.position.set(0, 0.015, 0); B.root.rotation.y = -1.0;      // (her body where it is: the marks stay on her)
     G.updateMatrixWorld(true);
   };
-  const L = { on: true, raf: 0, last: performance.now(), drawn: 0, frames: 0, manual: false, w: 0, h: 0, dpr: 0, first: null };
+  const L = { on: true, raf: 0, last: performance.now(), drawn: 0, frames: 0, manual: false, w: 0, h: 0, dpr: 0, first: null, fps: 60, n: 0, since: 0, slow: 0 };
   const fit = () => {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);      // (23 Nov 2026, Audrey: "improve a bit the quality of the chicken": the phone's full sharpness, 3x; it was kept to 2x and stretched)
@@ -8731,8 +8759,11 @@ function groomLive(gb, img) {
   const draw = () => { if (!L.on || !fit()) return; R2.render(sc, cam); L.frames++; if (L.frames === 1 && L.first) { const f = L.first; L.first = null; f(); } };
   const frame = now => {
     if (!L.on) return; L.raf = requestAnimationFrame(frame); if (L.manual) return;
-    if (now - L.drawn < 1000 / 30 - 3) return;      // (30 pictures a second are plenty)
+    // (7 Dec 2026, Audrey: "The grooming of the chicken for a show could be smoother": as many pictures as the screen shows, 60 a
+    // second, where it was 30; a phone that can't keep up (fewer than 45 over a second) steps back to an even 30, steadier than an uneven 45)
+    if (now - L.drawn < 1000 / L.fps - 3) return;
     const dt = Math.min(0.1, Math.max(0, (now - L.last) / 1000)); L.last = now; L.drawn = now; step(dt); draw();
+    L.n++; if (!L.since) L.since = now; else if (now - L.since >= 1000) { if (L.fps === 60 && L.n * 1000 / (now - L.since) < 45 && ++L.slow >= 2) L.fps = 30; else if (L.fps === 60) L.slow = 0; L.n = 0; L.since = now; }
   };
   // (her shut-eyed look and her own light made ready before the first picture: no stall at her first blink)
   try { step(1 / 30); B.rig.sleepy(true); R2.compile(sc, cam); B.rig.sleepy(false); R2.compile(sc, cam); } catch (e) { /* (drawn as it comes) */ }
@@ -8754,7 +8785,7 @@ function groomLive(gb, img) {
   };
   return { el: cv, ev, dispose, start: onFirst => { L.first = onFirst || null; L.last = performance.now(); L.raf = requestAnimationFrame(frame); },
     // (tests and films: her clock stepped by hand)
-    manual: on => { L.manual = !!on; }, step: dt => { step(dt); draw(); }, state: () => ({ on: L.on, frames: L.frames, yaw: +D.yaw.toFixed(3), tilt: +D.tilt.toFixed(3), blink: D.blink > 0, ruffle: D.rfT > 0, wag: D.wagT > 0, proud: +D.proud.toFixed(2), hop: D.hopT >= 0, hopped: !!D.hopped, tool: D.tool }) };
+    manual: on => { L.manual = !!on; }, step: dt => { step(dt); draw(); }, state: () => ({ on: L.on, frames: L.frames, fps: L.fps, yaw: +D.yaw.toFixed(3), tilt: +D.tilt.toFixed(3), blink: D.blink > 0, ruffle: D.rfT > 0, wag: D.wagT > 0, proud: +D.proud.toFixed(2), hop: D.hopT >= 0, hopped: !!D.hopped, tool: D.tool }) };
 }
 // ---- the shop's things in 3D (23 Nov 2026, Audrey of the shop's Coops shelf: "when you click on it you should have a bigger
 // picture ideally 3D/ 360 and some copy"; then "This 360 view works very well. Offer it for all items ... For the chickens if
@@ -9881,7 +9912,8 @@ function decorModel(id) {
   for (const m of meshesOf(parts[id])) {
     if (m.material && m.material.name === 'glass') { m.material.transparent = true; m.material.opacity = 0.2; m.material.depthWrite = false; }      // (0.34 till 29 Nov 2026: clearer, so the tomatoes inside are seen)
     nightGrade(m.material);
-    const k = new THREE.Mesh(m.geometry, id === 'flowers' ? snowCapped(m.material, 0.3) : m.material); k.matrixAutoUpdate = false; k.matrix.copy(m.matrixWorld); k.castShadow = true; k.receiveShadow = true; g.add(k);      // (the flower bed's flowers seen under snow: 6 Dec 2026)
+    const k = new THREE.Mesh(m.geometry, id === 'flowers' ? snowCapped(m.material, 0.3) : m.material); k.matrixAutoUpdate = false; k.matrix.copy(m.matrixWorld); k.castShadow = true; k.receiveShadow = true; g.add(k);
+    if (id === 'kennel') unsnowFaces(k, KENNEL_DRY);      // (7 Dec 2026: no snow on his floor inside)      // (the flower bed's flowers seen under snow: 6 Dec 2026)
   }
   if (id === 'windmill' && parts.sails && DECOR_INFO.hub) {
     const w = new THREE.Group(), s = part('sails'); w.add(s); w.position.fromArray(DECOR_INFO.hub);
@@ -12892,10 +12924,36 @@ function tintBars(now) {
     if (barTint.top) { barTint.top = barTint.bottom = ''; if (barTint.meta) barTint.meta.setAttribute('content', document.documentElement.classList.contains('gtall') ? '#5d8fb6' : '#557230'); document.documentElement.style.backgroundColor = ''; document.body.style.backgroundColor = ''; }
     return;
   }
-  const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, P = barTint.px;
-  const avg = y => { let r = 0, g = 0, b = 0; for (const fx of [0.12, 0.5, 0.88]) { gl.readPixels(Math.floor(W * fx), y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, P); r += P[0]; g += P[1]; b += P[2]; }
-    const h = v => Math.round(v / 3).toString(16).padStart(2, '0'); return '#' + h(r) + h(g) + h(b); };
-  const top = avg(Math.max(0, H - 2));
+  // (7 Dec 2026, Audrey: "Played arcade level 4 and I still have this non smooth frame … coming and going": reading the picture
+  // back made the phone wait there and then for its graphics chip to finish drawing, a hitch every second and a half. Now the
+  // few points are copied aside as it's drawn and read a frame or two later, once the chip says they're ready: no waiting)
+  const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, xs = [0.12, 0.5, 0.88], y = Math.max(0, H - 2);
+  let top = null;
+  if (typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext && gl.fenceSync) {
+    if (barTint.fence) return;                     // (the last one not read yet)
+    if (!barTint.pbo) { barTint.pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, barTint.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, 12, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); barTint.buf = new Uint8Array(12); }
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, barTint.pbo);
+    xs.forEach((fx, i) => gl.readPixels(Math.floor(W * fx), y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4));
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    barTint.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+    return;
+  } else {
+    const P = barTint.px; let r = 0, g = 0, b = 0;
+    for (const fx of xs) { gl.readPixels(Math.floor(W * fx), y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, P); r += P[0]; g += P[1]; b += P[2]; }
+    top = barHex(r, g, b);
+  }
+  barApply(top);
+}
+const barHex = (r, g, b) => { const h = v => Math.round(v / 3).toString(16).padStart(2, '0'); return '#' + h(r) + h(g) + h(b); };
+function barRead() {      // (the points copied aside, read once ready: each frame till then)
+  const gl = renderer.getContext(), F = barTint.fence; if (!F) return;
+  const st = gl.clientWaitSync(F, 0, 0);
+  if (st === gl.TIMEOUT_EXPIRED) { if (performance.now() - barTint.at > 3000) { gl.deleteSync(F); barTint.fence = null; } return; }      // (never ready: given up, asked again later)
+  gl.deleteSync(F); barTint.fence = null; if (st === gl.WAIT_FAILED) return;
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, barTint.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, barTint.buf); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  const B = barTint.buf; barApply(barHex(B[0] + B[4] + B[8], B[1] + B[5] + B[9], B[2] + B[6] + B[10]));
+}
+function barApply(top) {
   if (top !== barTint.top && barTint.meta) { barTint.top = top; barTint.meta.setAttribute('content', top); }
   if (top !== barTint.bottom) { barTint.bottom = top; document.documentElement.style.backgroundColor = top; document.body.style.backgroundColor = top; }      // (the page's colour the top's too: an iPhone's Home Screen app paints the strip under the clock in it)
 }
@@ -12972,6 +13030,9 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (paused) return;
   if (replay && replay.on) { replayFrame(now); return; }
+  // (a bird being groomed: the farm hidden behind her waits, the game's clock ticking four times a second, so the phone gives her
+  // all it has: 7 Dec 2026, "could be smoother")
+  if (GROOM_LIVE.on) { if (now - lastFrame < 250) return; lastFrame = now; lastSim = now; meter.since = 0; meter.frames = 0; if (GAME_MODE) gameTick(); return; }
   const busy = now < awakeUntil || pointers.size > 0;
   if (!busy && now - lastFrame < 1000 / 30 - 3) return;              // idle: every other screen refresh is enough
   const dt = Math.min(0.1, (now - (lastSim || now)) / 1000); lastSim = now;
@@ -12987,7 +13048,7 @@ function frame(now) {
   else if (inside.open) { updateInside(dt); renderFarm(inside.scene, inside.camera); }
   else { drawFarmerShadows(renderer); renderFarm(); }
   redrawNow = false;
-  if (GAME_MODE && now - barTint.at > 1500) tintBars(now);
+  if (GAME_MODE) { if (barTint.fence) barRead(); else if (now - barTint.at > 1500 && !SHOWDAY) tintBars(now); }      // (not during a run: its own sky over the track; 7 Dec 2026)
   const gap = now - lastFrame;
   // a frame counts as late below 25 a second (it used to be below 37 while touched, which lowered the quality on phones
   // that were still smooth)
@@ -13075,7 +13136,7 @@ window.__farm = {
   accountSync: why => account && (why === 'save' ? account.upNow() : account.sync(why)),
   accountMark: () => account && (account.mark = account.snap()),
   fete: () => feteSheet(), feteNews: () => feteNews(), apFit: (i, side, soft, tier) => { const c = game.data.coops[i]; return { fit: apFits(c, tier ?? c.tier, side, soft), bare: coopSpot(spotOf(c), { ...c, tier: tier ?? c.tier, ap: { ...(c.ap || {}), side: null } }).ok }; },      // (apple tree test: a coop's tree corner)
-  train: (id, k, n) => startTraining(id, k, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgLevel: n => { const C = FETE.course[n - 1]; return C ? (C.run === 'hurdles' ? (tgCourse(null), true) : !!tgCourse(C.run, C.st)) : false; }, tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), sweepStars: () => { const T = DEC.items.clean_sweep; return T && T.group.userData.stars ? T.group.userData.stars.list.filter(x => x.visible).length : null; }, fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
+  train: (id, k, n) => startTraining(id, k, n), arcGo: (id, n) => startArcade(id, n), runGo: (id, k) => runGo(id, k), trainStart: id => trainStart(id), trainPick: () => trainPick(), tgCourse: k => !!tgCourse(k), tgLevel: n => { const C = FETE.course[n - 1]; return C ? (C.run === 'hurdles' ? (tgCourse(null), true) : !!tgCourse(C.run, C.st)) : false; }, tgRun: () => TG_RUN ? TG_RUN.stations.length : 0, dogCard: () => dogCard(), sweepStars: () => { const T = DEC.items.clean_sweep; return T && T.group.userData.stars ? T.group.userData.stars.list.filter(x => x.visible).length : null; }, fillAll: () => fillAll(), cuddleEveryone: () => cuddleCoops(game.data.coops.map(c => c.id), true), farmerCard: () => farmerCard(), fetch: () => dogFetch(farmLife, true), feteDay: () => feteDaySheet(), runners: () => runnerSheet(), race: id => startFeteRace(id), bisDay: r => startBisDay(r), check: d => checkFarm(JSON.parse(JSON.stringify(d)), Date.now()),      // (fetetest: the save's checks on a farm as given)
   trickPlan: i => { const P = penSpec(gamePlots()[i]); if (!P) return null; const at = trickSpot(P, 1.25); return { at, come: trickSpot(P, 3.6), loop: at && trickLoop(P, at) }; },      // (tricks out on the farm: where he'd wait, and Follow me's walk)
   basketCard: () => gameUI.basketCard({ take: takeBasket }),
   eggNews: r => eggNews(r),
