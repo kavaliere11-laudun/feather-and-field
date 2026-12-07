@@ -52,6 +52,10 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
+      # 18 at a time, not 20: a free account runs 20 jobs at once in all, so two places stay free for the iPhone app's
+      # Mac jobs (the simulator and TestFlight). With all twenty here, a TestFlight build waited for the whole suite
+      # and was given up (7 Dec 2026).
+      max-parallel: 18
       matrix:
         part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
