@@ -128,61 +128,62 @@ export class Replay {
     const card = (key, secs = 2.2, ff = null, sub = null) => S.push({ kind: 'card', key, secs, ff, sub });
     const scene = (name, o) => S.push(Object.assign({ kind: 'scene', name, speed: () => 1, max: 5 }, o));
 
-    card('open', 2.2);
-    scene('den', { start: () => { if (!V.start(rec.coop)) this.close(); }, speed: () => 1.25, max: 3.4,
+    // (7 Dec 2026, Audrey: "The movie is a touch long", her choice "Shorter cut, ~30 s": about half its minute. The cards shorter
+    // and fewer ("Nothing could possibly go wrong" under the plan's card, no "Run, Rusty, run!" card: the chase says it), the
+    // walking and running quicker, cut sooner; the peck in slow motion and the chase kept. A tap: on to the next scene)
+    card('open', 1.6);
+    scene('den', { start: () => { if (!V.start(rec.coop)) this.close(); }, speed: () => 1.6, max: 2.0,
       cam: () => fox.root.visible && dist(fox, doorway[0], doorway[1]) > 0.6 ? [[[fox.pos.x, fox.pos.z], [doorway[0], doorway[1]]], 2.0] : [[[doorway[0], doorway[1]]], 2.0],
       until: () => fox.root.visible && dist(fox, doorway[0], doorway[1]) > 2.2 });
-    card('plan', 2.2, () => (V.phase === 'jumpIn' && V.way && fox.root.visible && dist(fox, V.way.take.x, V.way.take.z) < 4.2) || /^(toRamp|climb|atDoor|recoil|again|shutDoor|leave|leaveFor)$/.test(V.phase || '') || !V.active());
-    scene('approach', { speed: () => 1.2, max: 5.5, ffTo: true, cam: () => [[P(fox), [door.x, door.z]], 2.2], until: () => /^(poke|scratch)$/.test(tname()) || !V.active() });
-    card('sneak', 2.0);
+    card('plan', 2.6, () => (V.phase === 'jumpIn' && V.way && fox.root.visible && dist(fox, V.way.take.x, V.way.take.z) < 4.2) || /^(toRamp|climb|atDoor|recoil|again|shutDoor|leave|leaveFor)$/.test(V.phase || '') || !V.active(), 'sneak');
+    scene('approach', { speed: () => 1.8, max: 2.2, ffTo: true, cam: () => [[P(fox), [door.x, door.z]], 2.2], until: () => /^(poke|scratch)$/.test(tname()) || !V.active() });
     const eggs = rec.open && rec.eggs > 0 && !guards;
     if (eggs) {
       // the eggs: a sniff, then in slow motion the flurry, his head in, and out with an egg; back down the ramp, pleased
-      scene('grab', { max: 12, cam: () => [[P(fox), [door.x, door.z]], 1.5],
-        speed: () => { const t = task(), n = t ? t.name : ''; return n === 'poke' ? (t.t > 0.95 ? 0.35 : 1) : n === 'grab' ? 0.35 : 1; },
+      scene('grab', { max: 8, cam: () => [[P(fox), [door.x, door.z]], 1.5],
+        speed: () => { const t = task(), n = t ? t.name : ''; return n === 'poke' ? (t.t > 0.95 ? 0.45 : 1.5) : n === 'grab' ? 0.45 : 1.5; },
         until(s) { const n = tname(); if (n === 'backDown') s.seen = true; return (s.seen && n !== 'backDown') || !V.active(); } });
-      card('took', 2.2);
+      card('took', 1.8);
     } else if (rec.open) {
       // the peck: a sniff, then in slow motion the flurry, the peck on the nose and the leap back; the sneeze as it was
-      scene('peck', { max: 14, cam: () => [[P(fox), [door.x, door.z]], 1.55],
-        speed: () => { const t = task(), n = t ? t.name : ''; return n === 'poke' ? (t.t > 0.95 ? 0.32 : 1) : n === 'recoil' ? 0.32 : 1; },
+      scene('peck', { max: 8, cam: () => [[P(fox), [door.x, door.z]], 1.55],
+        speed: () => { const t = task(), n = t ? t.name : ''; return n === 'poke' ? (t.t > 0.95 ? 0.42 : 1.5) : n === 'recoil' ? 0.42 : 1.5; },
         until(s) { const n = tname(); if (n === 'recoil') s.seen = true; return (s.seen && n !== 'recoil' && n !== 'sneeze' && n !== 'poke') || !V.active(); } });
-      card('pecked', 2.2);
+      card('pecked', 1.8);
     } else {
       // (with someone to hear him, the scene ends as he sits back puzzled under his "?", and goes on after the card)
-      scene('scratch', { max: 9, ffTo: true, cam: () => [[P(fox), [door.x, door.z]], 1.6],
+      scene('scratch', { max: 5, speed: () => 1.5, ffTo: true, cam: () => [[P(fox), [door.x, door.z]], 1.6],
         until: () => (guards && tname() === 'sit' && task().t > 1.1) || /^(jumpOut|jumpOutFor|trotHome|in)$/.test(V.phase || '') || !V.active() });
-      card('shut', 2.4);
+      card('shut', 1.9);
     }
     if (guards) {
-      scene('puzzled', { max: 1.6, cam: () => [[P(fox)], 1.7] });
-      card('heard', 2.0);
-      if (F) scene('geese', { start: () => { this.alarm = true; }, max: 2.4, cam: () => [F.geese.map(P), 1.7] });
-      if (D) scene('dog', { start: () => { this.dogAlarm = true; this.alarm = true; }, max: 4.2, cam: () => [[P(dog)], 1.8],
+      scene('puzzled', { max: 1.0, cam: () => [[P(fox)], 1.7] });
+      card('heard', 1.7);
+      if (F) scene('geese', { start: () => { this.alarm = true; }, max: 1.4, cam: () => [F.geese.map(P), 1.7] });
+      if (D) scene('dog', { start: () => { this.dogAlarm = true; this.alarm = true; }, max: 2.2, speed: () => 1.4, cam: () => [[P(dog)], 1.8],
         until(s) { if (dst() === 'charge') s.go = (s.go || 0) + 1; return s.go > 12; } });
-      scene('race', { speed: () => 1.7, max: 4.5, ffTo: true, cam: () => [[P(lead()), ...(near(lead(), 5) ? [P(fox)] : [])], 2.0], until: () => V.state === 'fleeing' || !V.active() });
-      card('run', 1.6);
+      scene('race', { speed: () => 2.2, max: 2.2, ffTo: true, cam: () => [[P(lead()), ...(near(lead(), 5) ? [P(fox)] : [])], 2.0], until: () => V.state === 'fleeing' || !V.active() });
       // (the game: the geese behind the pond's fence can't get to him, their alarm sends him off: the view on him running)
-      scene('chase', { speed: () => 1.9, max: 5, ffTo: true,
+      scene('chase', { speed: () => 2.3, max: 2.8, ffTo: true,
         cam: () => !near(lead(), 6) && fox.root.visible ? [[P(fox)], 2.0] : [[P(lead()), ...(near(lead(), 6) ? [P(fox)] : []), ...(F ? F.geese.filter(g => dist(g, lead().pos.x, lead().pos.z) < 3.5).map(P) : [])], 2.0],
-        until: s => (D ? !/^(wake|out|charge|pursue)$/.test(dst()) : !/^(wake|charge|hiss|pursue)$/.test(gst())) && (near(lead(), 6) || s.t > 3.2 || !V.active()) });
-      if (D) scene('stand', { max: 2.6, cam: () => [[P(dog), ...(near(dog, 6) ? [P(fox)] : [])], 1.9], until: () => dst() !== 'stand' });
+        until: s => (D ? !/^(wake|out|charge|pursue)$/.test(dst()) : !/^(wake|charge|hiss|pursue)$/.test(gst())) && (near(lead(), 6) || s.t > 2.2 || !V.active()) });
+      if (D) scene('stand', { max: 1.4, cam: () => [[P(dog), ...(near(dog, 6) ? [P(fox)] : [])], 1.9], until: () => dst() !== 'stand' });
       if (F) {
-        card('heroes', 2.2, () => /^(victory|lap|tada|home|face)$/.test(gst()) || !F.guarding);
-        scene('parade', { max: 8, speed: () => gst() === 'lap' ? 2.1 : 1.1, cam: () => [[...F.geese.map(P), ...(dog && dist(dog, G.pos.x, G.pos.z) < 6 ? [P(dog)] : [])], 1.8],
+        card('heroes', 1.8, () => /^(victory|lap|tada|home|face)$/.test(gst()) || !F.guarding);
+        scene('parade', { max: 3.0, speed: () => gst() === 'lap' ? 2.8 : 1.5, cam: () => [[...F.geese.map(P), ...(dog && dist(dog, G.pos.x, G.pos.z) < 6 ? [P(dog)] : [])], 1.8],
           until: () => !F.guarding || /^(home|face)$/.test(gst()) });
       } else {
-        card('hero', 2.2);
-        scene('proud', { max: 2.6, cam: () => [[P(dog)], 1.8] });
+        card('hero', 1.8);
+        scene('proud', { max: 1.6, cam: () => [[P(dog)], 1.8] });
       }
     } else {
-      if (rec.open) scene('again', { speed: () => 1.5, max: 9, ffTo: true, cam: () => [[P(fox), [door.x, door.z]], 1.8], until: () => /^(jumpOut|trotHome|in)$/.test(V.phase || '') || !V.active() });
-      scene('home', { speed: () => 2.2, max: 3.2, cam: () => [[P(fox)], 2.0] });
-      card(eggs ? 'eggsHome' : rec.open ? 'feather' : 'empty', 2.6, () => !V.active() || (fox.root.visible && dist(fox, doorway[0], doorway[1]) < 3.2));
-      scene('den', { max: 6, ffTo: true, speed: () => 1.3, cam: () => [[[doorway[0], doorway[1]], ...(fox.root.visible ? [P(fox)] : [])], 1.9], until: () => !V.active() });
+      if (rec.open) scene('again', { speed: () => 2.2, max: 3.5, ffTo: true, cam: () => [[P(fox), [door.x, door.z]], 1.8], until: () => /^(jumpOut|trotHome|in)$/.test(V.phase || '') || !V.active() });
+      scene('home', { speed: () => 2.6, max: 2.0, cam: () => [[P(fox)], 2.0] });
+      card(eggs ? 'eggsHome' : rec.open ? 'feather' : 'empty', 2.0, () => !V.active() || (fox.root.visible && dist(fox, doorway[0], doorway[1]) < 3.2));
+      scene('den', { max: 2.6, ffTo: true, speed: () => 2.0, cam: () => [[[doorway[0], doorway[1]], ...(fox.root.visible ? [P(fox)] : [])], 1.9], until: () => !V.active() });
     }
-    S.push({ kind: 'iris', secs: 1.4 });
-    card('end', 2.8, null, eggs ? 'safeEggs' : 'safe');
+    S.push({ kind: 'iris', secs: 1.0 });
+    card('end', 2.4, null, eggs ? 'safeEggs' : 'safe');
     return S;
   }
 
@@ -219,6 +220,13 @@ export class Replay {
     }
   }
   next() { this.i++; }
+  // a tap on the film: on to the next scene (the night run on to where that scene starts, as when a scene runs its full time)
+  tapNext() {
+    const s = this.steps && this.steps[this.i]; if (!this.on || !s || !s.begun || s.t < 0.25) return;
+    if (s.kind === 'card') { if (s.ff && !s.ff()) this.skipTo(s.ff, 160); if (s.key === 'end') { this.close(); return; } }
+    else if (s.kind === 'scene' && s.ffTo && s.until) this.skipTo(() => s.until(s));
+    this.next();
+  }
   focus() {             // the iris closes on whoever the last scene was about (the middle of the picture)
     return [window.innerWidth / 2, window.innerHeight / 2];
   }

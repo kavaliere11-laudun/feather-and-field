@@ -5070,7 +5070,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 // is over, lost or cancelled is forgotten; and so are all of them when no finger is on the screen or the game is put away)
 function dropPointers() { if (!pointers.size) return; pointers.clear(); drag = null; pinch = 0; twist = null; tilt = null; MOVE.drag = null; DMOVE.drag = null; }
 canvas.addEventListener('pointerdown', e => {
-  if (replay && replay.on) return;                       // (the morning replay films itself)
+  if (replay && replay.on) { replay.tapNext(); return; }      // (the morning replay films itself; a tap: on to its next scene, 7 Dec 2026)
   if (SHOWDAY && SHOWDAY.press && !gameUI.isOpen) { SHOWDAY.press(trainSide(e.clientX, e.clientY)); wake(300); }      // (training: as the finger comes down, not up; 30 Nov 2026)
   if (e.isPrimary !== false && pointers.size && !pointers.has(e.pointerId)) dropPointers();
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* (a pointer the page made itself, in a test) */ }
