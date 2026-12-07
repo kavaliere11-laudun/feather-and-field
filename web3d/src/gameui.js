@@ -69,6 +69,29 @@ const BASKET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ROS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><circle cx="12" cy="9" r="2.4"/><path d="M8.9 14.1L7.4 21.5l2.9-1.4 1.7 2M15.1 14.1l1.5 7.4-2.9-1.4-1.7 2"/></svg>';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+// (the celebration's showpieces, 7 Dec 2026: a golden rosette with green ribbon tails, its number laid over it; an egg)
+const ROSETTE_SVG = (() => {
+  const ring = (R, r, n, rot = 0) => Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2 + rot, q = i % 2 ? r : R; return (100 + Math.sin(a) * q).toFixed(1) + ',' + (100 - Math.cos(a) * q).toFixed(1); }).join(' ');
+  return `<svg class="gce-ros" viewBox="0 0 200 250" aria-hidden="true"><defs><radialGradient id="gceG1" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff0a8"/><stop offset="0.55" stop-color="#f5c542"/><stop offset="1" stop-color="#d99a12"/></radialGradient>
+<radialGradient id="gceG2" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ffe08a"/></radialGradient><linearGradient id="gceR" x1="0" x2="1"><stop offset="0" stop-color="#3d7a4b"/><stop offset="0.5" stop-color="#4f9460"/><stop offset="1" stop-color="#3d7a4b"/></linearGradient></defs>
+<path d="M78 150 L52 240 L66 230 L76 246 L100 160 Z" fill="url(#gceR)"/><path d="M122 150 L148 240 L134 230 L124 246 L100 160 Z" fill="url(#gceR)"/>
+<polygon points="${ring(94, 80, 18)}" fill="url(#gceG1)" stroke="#b9800c" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="${ring(78, 68, 18, Math.PI / 18)}" fill="#ffe59a" stroke="#d4a020" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="100" cy="100" r="58" fill="url(#gceG2)" stroke="#c99212" stroke-width="4"/><circle cx="100" cy="100" r="50" fill="none" stroke="#e8b93a" stroke-width="1.5" stroke-dasharray="3 4"/></svg>`;
+})();
+const EGG_SVG_LOOK = { sp: ['#e2c19a', '#c49668'], dy: ['#e6bd8f', '#c99a68'], fy: ['#f6eedd', '#dccbaa'], gold: ['#ffe58a', '#e2a92a'], apple: ['#ff8a7a', '#d23f2c'], ht: ['#fbefe2', '#e8d2bd'] };
+function eggSvg(k) {
+  const L = EGG_SVG_LOOK[k] || (EGG_LOOK[k] ? [EGG_LOOK[k].c || EGG_LOOK[k], EGG_LOOK[k].c || EGG_LOOK[k]] : ['#f3e6d6', '#ddc9b2']), c0 = typeof L[0] === 'string' ? L[0] : '#f3e6d6', c1 = typeof L[1] === 'string' ? L[1] : '#ddc9b2';
+  const s = k === 'dy' ? 1.12 : k === 'fy' ? 0.72 : 1;
+  let extra = '';
+  if (k === 'sp') extra = [[40, 52, 4], [70, 44, 3], [58, 80, 5], [84, 92, 3.5], [36, 98, 3], [66, 116, 4], [48, 128, 2.5], [88, 120, 3], [76, 66, 2.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7a4a2c" opacity="0.85"/>`).join('');
+  if (k === 'ht') extra = `<path d="M60 116 C 28 94 26 70 44 64 C 53 61 59 67 60 72 C 61 67 67 61 76 64 C 94 70 92 94 60 116 Z" fill="#e46a86"/><path d="M45 72 C 49 68 54 69 56 72" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>`;
+  if (k === 'apple') extra = `<path d="M60 8 C 66 0 78 0 82 4 C 76 10 68 12 60 10 Z" fill="#5c9a3c"/>`;
+  if (k === 'gold' || k === 'fy') extra = `<path d="M90 34 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 z" fill="#fff" opacity="0.9"/>`;
+  return `<svg class="gce-eggsvg" viewBox="0 0 120 170" aria-hidden="true" style="--es:${s}"><defs><radialGradient id="gceE" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.22" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></radialGradient></defs>
+<ellipse cx="60" cy="158" rx="38" ry="7" fill="#000" opacity="0.18"/><path d="M60 8 C 92 8 112 62 112 96 C 112 130 90 150 60 150 C 30 150 8 130 8 96 C 8 62 28 8 60 8 Z" fill="url(#gceE)"/>${extra}
+<ellipse cx="42" cy="44" rx="10" ry="16" fill="#fff" opacity="0.35" transform="rotate(-20 42 44)"/></svg>`;
+}
 // a garden swing, drawn (the upgrade card's "New in the garden"): a wooden A-frame, two ropes, a red seat
 const SWING_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true" class="gicon-swing"><g stroke="#8b5a2b" stroke-width="2.6" stroke-linecap="round"><path d="M6 6 2.8 29.5M6 6l3.2 23.5M26 6l-3.2 23.5M26 6l3.2 23.5"/></g><rect x="2.5" y="3.6" width="27" height="3.6" rx="1.6" fill="#a8703a"/><g stroke="#c9a46a" stroke-width="1.5" stroke-linecap="round"><path d="M12.2 7.2v14.6M19.8 7.2v14.6"/></g><rect x="9.6" y="21" width="12.8" height="3.6" rx="1.6" fill="#d9483b"/><rect x="9.6" y="21" width="12.8" height="1.4" rx="0.7" fill="#ef7a6c"/></svg>';
 // Sign in with Apple's button (the app's My account): Apple's logo on it, as Apple asks of that button
@@ -654,6 +677,66 @@ export class GameUI {
     lc.append(lh, el('p', 'gtext', !n ? this.t('land_all') : g.level >= n.level ? this.t('land_new', { c: n.price }) : this.t('level_next_land', { n: n.level })));
     b.append(lc);
   }
+  // ---- a moment to celebrate, over the farm (7 Dec 2026, Audrey: "Create an animation for when a new level is reached", her
+  // choice "Both" (this, and the farmer cheering on the farm: main.js); and "One of my chicken layed a special heart egg. I
+  // need it to have an animation / statement too"): in the middle a showpiece, golden rays turning slowly behind it, a burst
+  // of confetti and feathers (hearts for a heart egg), its title and a line, a little fanfare; a tap, or a few seconds, and
+  // on (o.then). A level: a golden rosette flies in from the level ring at the top, growing, and its number turns over from
+  // the last level to the new one. An egg: it drops in with a bounce and a wobble. o: { kind: 'level' | 'egg', from, to,
+  // fromEl, egg (its id: sp dy fy gold apple ht, or a breed's), title, line, secs, sound(), then() }
+  celebrate(o = {}) {
+    if (this.cele) this.cele.end(true);
+    const lv = o.kind === 'level', root = el('div', 'gcele ' + (lv ? 'gcele-lv' : 'gcele-egg')), rays = el('div', 'gce-rays'), burst = el('div', 'gce-burst'), piece = el('div', 'gce-piece');
+    const title = el('div', 'gce-t', o.title || ''), line = el('div', 'gce-s', o.line || ''), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.setAttribute('role', 'status'); root.setAttribute('aria-live', 'polite'); root.dataset.cele = o.kind || '';
+    let num = null;
+    if (lv) { piece.innerHTML = ROSETTE_SVG; num = el('span', 'gce-num', String(o.from != null ? o.from : o.to)); piece.append(num); }
+    else { piece.innerHTML = eggSvg(o.egg); piece.classList.add('gce-egg-' + (o.egg || 'x')); }
+    root.append(rays, burst, piece, title, line); document.body.append(root);
+    const timers = [], later = (ms, f) => timers.push(setTimeout(f, reduce ? Math.min(ms, 120) : ms));
+    const pop = () => {                                    // (the burst, the words, the sound)
+      root.classList.add('gce-on');
+      if (!reduce) {
+        const cols = o.kind === 'egg' && o.egg === 'ht' ? ['#e46a86', '#f59ab0', '#ffd1dc', '#ffffff'] : ['#ffc93c', '#f08a5d', '#7fc1e8', '#8cc084', '#f59ab0', '#ffffff'];
+        const n = window.innerWidth < 500 ? 26 : 38;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + Math.random() * 0.3, d = 110 + Math.random() * 150, heart = o.egg === 'ht' && i % 3 === 0, feather = !heart && i % 4 === 0;
+          const c = el('span', 'gce-c' + (heart ? ' gce-heart' : feather ? ' gce-feather' : ''), heart ? '❤' : undefined);
+          c.style.setProperty('--x', (Math.cos(a) * d).toFixed(0) + 'px'); c.style.setProperty('--y', (Math.sin(a) * d * 0.62 - 40).toFixed(0) + 'px');
+          c.style.setProperty('--r', ((Math.random() - 0.5) * 540).toFixed(0) + 'deg'); c.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's');
+          c.style.setProperty('--c', cols[i % cols.length]); burst.append(c);
+        }
+      }
+      if (o.sound) try { o.sound(); } catch (e) { /* */ }
+    };
+    if (lv) {
+      const from = o.fromEl && o.fromEl.getBoundingClientRect(), p = piece.getBoundingClientRect();
+      if (from && from.width && !reduce && piece.animate) {
+        const dx = from.left + Math.min(from.width, from.height) / 2 - (p.left + p.width / 2), dy = from.top + from.height / 2 - (p.top + p.height / 2), sc = Math.max(0.12, from.height / p.height);
+        piece.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sc})`, opacity: 0.5 }, { transform: 'translate(0, 0) scale(1.1)', opacity: 1, offset: 0.78 }, { transform: 'none', opacity: 1 }], { duration: 720, easing: 'cubic-bezier(0.25, 0.8, 0.3, 1)', fill: 'both' });
+      }
+      later(820, () => {                                   // (the number turns over to the new level)
+        if (!num) return;
+        if (reduce || !num.animate) { num.textContent = String(o.to); pop(); return; }
+        num.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(90deg)' }], { duration: 150, fill: 'forwards' }).onfinish = () => {
+          num.textContent = String(o.to); num.animate([{ transform: 'rotateX(-90deg) scale(1.3)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.2, 1.6, 0.4, 1)', fill: 'forwards' });
+          piece.animate && piece.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
+          pop();
+        };
+      });
+    } else later(560, pop);                               // (the egg: as it lands)
+    let done = false;
+    const end = (now) => {
+      if (done) return; done = true; timers.forEach(clearTimeout); this.cele = null;
+      const out = () => { root.remove(); if (o.then) o.then(); };
+      if (now || reduce) out(); else { root.classList.add('gce-out'); setTimeout(out, 260); }
+    };
+    root.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (root.classList.contains('gce-on')) end(); }, { passive: false });
+    later((o.secs || (lv ? 3.3 : 3.8)) * 1000, () => end());
+    this.cele = { end, kind: o.kind };
+    return this.cele;
+  }
+  get celebrating() { return !!this.cele; }
   // ---- a new level: what it brings (the next patch of land for sale; onShow: the view to it, the player's tap)
   levelUpCard(L, sale, onShow, trios = [], onPlace = null) {
     const body = this.open('levelup', '🎉 ' + this.t('level_up', { n: L }));

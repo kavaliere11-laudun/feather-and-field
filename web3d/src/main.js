@@ -5958,9 +5958,34 @@ function placeBubbles() {
     put(B.brood, !!B.b, G.win[0] - 0.55, G.win[2] - 0.05, 0.52);
   }
 }
+// a new level (7 Dec 2026): the farmer, where he is, both arms up, "Hooray!", then a wave (not at a job: it goes on); the hens
+// near him hop and flap as the number turns over
+function levelCheer() {      // (true: he's cheering on the screen)
+  if (!farmLife) return false;
+  const ok = farmLife.levelCheer && farmLife.levelCheer(), at = farmLife.pos;
+  setTimeout(() => {
+    for (const p of livePlots()) for (const b of p.birds) {
+      if (!b.root.visible || b.busy() || b.cuddle || Math.random() < 0.35) continue;
+      const w = b.root.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - at.x, w.z - at.z) > 10) continue;
+      b.act = { type: 'flap', left: 0.9 }; b.wait = 1.2; b.hopT = 0;
+    }
+    wake(3000);
+  }, ok ? 500 : 300);
+  if (!ok) return false;
+  const v = new THREE.Vector3(at.x, 1, at.z).project(camera);
+  return Math.abs(v.x) < 0.85 && Math.abs(v.y) < 0.85 && v.z < 1;
+}
 // the egg collection (28 Nov 2026): a breed's first egg collected, a rare find: said after the sale
 function eggNews(r) {
   if (!r) return;
+  // (a rare egg, 7 Dec 2026, Audrey: "One of my chicken layed a special heart egg. I need it to have an animation / statement
+  // too": the egg shown big over the farm, its name, who laid it and what it brought; a breed's first egg said after it)
+  if (r.rare && CELE && !gameUI.celebrating) {
+    const k = r.rare.k, what = game.t('rare_found' + (r.rare.first ? '_new' : ''), { hen: r.rare.hen, what: game.t('rare_' + k + '_a'), c: r.rare.coins.toLocaleString(game.locale()) }).replace(/^✨\s*/, '');
+    gameUI.celebrate({ kind: 'egg', egg: k, title: game.t('cele_egg', { egg: game.t('rare_' + k) }), line: what, sound: () => sound && sound.chime && sound.chime(),
+      then: () => { if (r.newEgg) hintNext(game.t('egg_new', { breed: game.kindName(r.newEgg), egg: game.t('egg_' + r.newEgg) })); } });
+    return;
+  }
   if (r.rare) hintNext(game.t(r.rare.first ? 'rare_found_new' : 'rare_found', { hen: r.rare.hen, what: game.t('rare_' + r.rare.k + '_a'), c: r.rare.coins.toLocaleString(game.locale()) }));
   if (r.newEgg) hintNext(game.t('egg_new', { breed: game.kindName(r.newEgg), egg: game.t('egg_' + r.newEgg) }));
 }
@@ -6711,6 +6736,10 @@ function sellRare(id) {
 let newsFrom = Infinity, openedAt = 0, AWAY = null, hiddenAt = 0;
 const AWAY_MIN = 3600e3;
 // Mrs Potts' basket (28 Nov 2026): taken, the card goes and the gift is said
+// (a new level and a rare egg celebrated over the farm, 7 Dec 2026: the automated checks none unless ?cele, their cards and
+// words straight away as before)
+const CELE = !navigator.webdriver || params.has('cele');
+let LV_CELE = 0, LV_HOLD = 0;
 let BASKET_SHOWN = !!navigator.webdriver && !params.has('basket');      // (the automated checks: none unless ?basket, as the farm moments)
 let FETE_SHOWN = !!navigator.webdriver && !params.has('fete');      // (the Sunday fête's new week, as the farm opens: the automated checks none unless ?fete)
 // ---- the Sunday fête (28 Nov 2026, Audrey's "Yes, as drawn"; game.js FETE): its card (from the Jobs clipboard, and by
@@ -6731,7 +6760,7 @@ function takeBasket() {
   if (r) { hint(game.t('bk_got', { what: game.basketWords(r) })); gameUI.refresh(); if (FISHING && FISHING.on) FISHING.refreshBar(); }
 }
 function showNews() {
-  if (!GAME_MODE || !game.data || gameUI.isOpen || inside.open || MOVE.plot || DMOVE.id || SHOWDAY || GUIDE_UI.intro || performance.now() < newsFrom) return;
+  if (!GAME_MODE || !game.data || gameUI.isOpen || gameUI.celebrating || performance.now() < LV_HOLD || inside.open || MOVE.plot || DMOVE.id || SHOWDAY || GUIDE_UI.intro || performance.now() < newsFrom) return;
   if (AWAY) {
     const sum = game.awaySummary(AWAY.from); AWAY = null;
     if (sum.items.length || sum.paused) { holdBird(null); henOff(); gameUI.awayCard(sum, { collectAll: () => collectAll() }); return; }
@@ -6748,7 +6777,16 @@ function showNews() {
   const L = game.levelNews();                                               // (then a new level's card: what it brings)
   if (L && !gamePlots().some(p => p.fw)) {
     holdBird(null); syncLand(); gameUI.refresh();
-    gameUI.levelUpCard(L, game.landForSale(), () => { if (SALE.at) focusOn(SALE.at.x, SALE.at.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); }, game.newAt(L, game.data.lvSeen || 1), b => startPlace(b));
+    const card = () => gameUI.levelUpCard(L, game.landForSale(), () => { if (SALE.at) focusOn(SALE.at.x, SALE.at.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); }, game.newAt(L, game.data.lvSeen || 1), b => startPlace(b));
+    // (first, once for each new level, the celebration over the farm, the farmer cheering on it: 7 Dec 2026, Audrey's "Both")
+    // (the rosette over the farm first; then, as it goes, the farmer cheering where he is, the hens near him flapping, a moment to
+    // see it if he's on the screen; then the card)
+    if (CELE && LV_CELE !== L && L > (game.data.lvSeen || 1)) {
+      LV_CELE = L;
+      gameUI.celebrate({ kind: 'level', from: Math.max(1, Math.min(L - 1, game.data.lvSeen || L - 1)), to: L, fromEl: gameUI.lvl, title: game.t('level_up', { n: L }), line: game.t('level_up_sub'),
+        sound: () => sound && sound.fanfare && sound.fanfare(),
+        then: () => { const seen = levelCheer(); const go = () => { LV_HOLD = 0; if (!gameUI.isOpen && game.levelNews() === L) card(); }; if (seen) { LV_HOLD = performance.now() + 2200; setTimeout(go, 2100); } else go(); } });
+    } else card();
   }
   else if (game.fishOpen('pond') && !(game.data.fish && game.data.fish.gift)) { const w = game.fishGift(); if (w) hint('🎣 ' + game.t('fish_new') + ' · 🪱 ' + game.t('fish_gift', { n: w })); }      // (a farm the pond's opened for without a new level, 7 Nov 2026: its tin of worms)
   else if (!ARRIVED_SHOWN && game.rareCoops().some(l => game.coopFree(l))) arrivedNext();      // (a bought rare trio still waiting for its Pagoda: offered as the farm opens)

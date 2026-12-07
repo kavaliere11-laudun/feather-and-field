@@ -338,6 +338,16 @@ export class Sound {
     [[784, 0], [988, 0.13], [1319, 0.26]].forEach(([f, d]) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.16, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.55); o.connect(g); g.connect(this.fx); o.start(t0 + d); o.stop(t0 + d + 0.6); });
     return true;
   }
+  // a little fanfare (a new level: 7 Dec 2026): four rising notes, the last one held as a chord, soft and bright; made here
+  fanfare() {
+    if (!this.ctx || this.hidden || this.ctx.state !== 'running' || (this.o.sounds && !this.o.sounds())) return false;
+    const t0 = this.ctx.currentTime + 0.03, note = (f, d, len, vol, type) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(vol, t0 + d + 0.025); g.gain.setValueAtTime(vol, t0 + d + len * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + len);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t0 + d); o.stop(t0 + d + len + 0.05); };
+    [[523.25, 0], [659.25, 0.12], [783.99, 0.24]].forEach(([f, d]) => { note(f, d, 0.16, 0.09, 'triangle'); note(f * 2, d, 0.12, 0.025, 'sine'); });
+    [1046.5, 1318.5, 1568].forEach((f, i) => { note(f, 0.38, 0.9, i ? 0.05 : 0.08, 'triangle'); note(f / 2, 0.38, 0.9, 0.03, 'sine'); });
+    return true;
+  }
   // what the sound has to play with, in a line (Settings shows it under the test, for telling Claude)
   diag() {
     if (!this.ctx) return 'no engine';

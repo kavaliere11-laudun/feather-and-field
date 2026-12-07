@@ -29,6 +29,7 @@ export const FARMER_TEXT = register('say', {
   cuddle: ['There, there…', 'Là, là…'],
   chicks: ['Off to your new home, little ones!', 'En route pour votre nouvelle maison, mes petits !'],
   farewell: ['Off you go, and good luck!', 'Allez, bonne route !'],
+  levelup: ['Hooray! Well done!', 'Youpi\u00a0! Bravo\u00a0!'],
   sow: ['Grow tall and golden!', 'Pousse bien, mon blé !'],
   harvest: ['What a harvest!', 'Quelle belle récolte !'],
   honey: ['Thank you, bees!', 'Merci, les abeilles !'],
@@ -525,6 +526,14 @@ export class FarmLife {
   // turning to keep watching them as they go (watch(): where they are, [x, z]), till done() or half a minute. (Named
   // 'pen': he isn't called away meanwhile; a visit asked for waits till after.) Audrey: "The farmer is not looking at
   // the chickens anymore to say goodbye that's odd"
+  // ---- a new level (7 Dec 2026, main.js levelCheer): where he stands, both arms up, "Hooray! Well done!", then a wave and a look
+  // about; not while he's at a job, in the farmhouse or on his way out or in (false then)
+  levelCheer() {
+    if (this.home || this.running || (this.task && (this.task.job || /^(home|cheer)$/.test(this.task.name)))) return false;
+    const seq = TK.seq('cheer', [TK.face('camera'), TK.say('levelup'), TK.act('cheer', 2.6, STAND.cheer), TK.act('wave', 1.2, STAND.wave), TK.act('about', 1.0, STAND.about)]);
+    if (this.task && /^(out|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;      // (coming out of the farmhouse, or at a gate: straight after)
+    return true;
+  }
   cheerAt(at, face, ready, done, watch) {
     if (this.home || this.running) return false;
     const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - at[0], Lf.pos.z - at[1]) > 0.7) seq.aborted = true; return true; } };
