@@ -1,0 +1,25 @@
+// The arcade's steady pacing on a machine that can't keep up (7 Dec 2026): node _arcpace.mjs
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 874, height: 402 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London' });
+ctx.setDefaultTimeout(180000);
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 }); await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.guide = { step: 5, done: true }; g.data.first = null; g.fishBag().gift = true; g.data.xp = f.xpFor(10) + 5; g.data.lvSeen = g.level; g.data.runSeen = ['arcade']; g.data.trainSeen = true; g.save(); f.gameUI().close(); });
+await p.waitForTimeout(3000);
+const id = await p.evaluate(() => { const f = window.__farm, g = f.game(), h = g.raceHens()[0]; h.trust = 3; h.sk = { d: 100 }; h.en = 100; g.save(); return h.id; });
+const L0 = await p.evaluate(() => { const L = window.__farm.farmLife(); return [L.pos.x, L.pos.z]; });
+await p.evaluate(id => window.__farm.arcGo(id, 2), id);
+await p.evaluate(() => { window.__gaps = []; let last = 0; const f = t => { if (last) window.__gaps.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+await p.waitForTimeout(6000);
+const st = await p.evaluate(() => window.__farm.arcPace());
+const L1 = await p.evaluate(() => { const L = window.__farm.farmLife(); return [L.pos.x, L.pos.z]; });
+console.log('pace', JSON.stringify(st), 'farmer still during run', JSON.stringify(L0), JSON.stringify(L1));
+await p.evaluate(() => window.__farm.showDay().skip());
+await p.waitForTimeout(6000);
+const L2 = await p.evaluate(() => { const L = window.__farm.farmLife(); return [L.pos.x, L.pos.z, L.task && L.task.name]; });
+console.log('farmer after', JSON.stringify(L2), 'showday', await p.evaluate(() => !!window.__farm.showDay()));
+console.log('errs', errs.length, errs.slice(0, 3));
+await b.close();

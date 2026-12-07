@@ -623,7 +623,7 @@ function birdMaterial(indoor, goose) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef EYES_SHUT\nif (eyeAt.w > 0.5 && dot(eyeAt.xyz, eyeAt.xyz) > 1e-8) transformed = mix(transformed, eyeAt.xyz, eyeAt.w > 1.5 ? 0.94 : 0.2);\n#endif')
       .replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef EYES_SHUT\nif (eyeAt.w > 0.5 && eyeAt.w < 1.5 && dot(eyeAt.xyz, eyeAt.xyz) > 1e-8) vColor.rgb = vec3(0.42, 0.075, 0.055);\n#endif')
-      .replace('#include <common>', '#include <common>\n#ifdef GOOSE\nattribute vec3 gooseN;\nvarying vec3 vGN;\n#endif\n#ifdef EYES_SHUT\nattribute vec4 eyeAt;\n#endif\nuniform float furSpan;\nattribute float furT;\nattribute float furLen;\nattribute float featherSize;\nattribute float featherHead;\nattribute float furComb;\nattribute vec4 furStyle;\nvarying vec4 vStyle;\nvarying vec3 vRestN;\nattribute vec4 featherPattern;\nattribute float featherMode;\nvarying vec4 vPat;\nvarying float vMode;\nvarying float vFur;\nvarying float vFurLen;\nvarying vec3 vRest;\nvarying float vFeather;\nvarying float vHead;\nvarying float vComb;\nattribute vec3 featherUV;\nvarying vec3 vFUV;\n#ifdef INDOOR\nvarying vec3 vWorldIn;\n#endif')
+      .replace('#include <common>', '#include <common>\n#ifdef GOOSE\nattribute vec3 gooseN;\nvarying vec3 vGN;\n#endif\n#ifdef EYES_SHUT\nattribute vec4 eyeAt;\n#endif\nuniform float furSpan;\nattribute float furT;\nattribute float furLen;\nattribute float featherSize;\nattribute float featherHead;\nattribute float furComb;\nattribute vec4 furStyle;\nvarying vec4 vStyle;\nvarying vec3 vRestN;\nattribute vec4 featherPattern;\nattribute float featherMode;\nvarying vec4 vPat;\nflat varying float vMode;\nvarying float vFur;\nvarying float vFurLen;\nvarying vec3 vRest;\nvarying float vFeather;\nvarying float vHead;\nvarying float vComb;\nattribute vec3 featherUV;\nvarying vec3 vFUV;\n#ifdef INDOOR\nvarying vec3 vWorldIn;\n#endif')
       .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef INDOOR\nvWorldIn = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif')
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>
         // painted hair (Silkies, chicks): when zoomed out and fewer layers are drawn, they are spread over the hair's full
@@ -632,6 +632,8 @@ function birdMaterial(indoor, goose) {
         #ifdef GOOSE
         vGN = gooseN;
         #endif
+        // (vMode flat: each triangle one kind of feather. Smoothed from one region's kind to the next it passed through the
+        // kinds between: 7 Dec 2026, a Brahma's cape edged by a glowing white line at night, the call ducks' "never dark" in it)
         vFUV = featherUV; vFur = fT; vFurLen = furLen; vRest = position; vFeather = featherSize; vHead = featherHead; vComb = furComb; vStyle = furStyle; vRestN = normal; vPat = featherPattern; vMode = featherMode;
         if (fT > 0.0) {
           vec3 nn = normalize(objectNormal), back = mix(vec3(0.0, -0.45, -1.0), vec3(0.0, -1.0, -0.2), smoothstep(0.1, 0.6, featherHead));
@@ -640,7 +642,7 @@ function birdMaterial(indoor, goose) {
         }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float furDensity; uniform float furCut; varying float vFur; varying float vFurLen; varying vec3 vRest; varying float vFeather; varying float vHead; varying float vComb; varying vec4 vStyle; varying vec3 vRestN; uniform sampler2D hairTex; varying vec4 vPat; varying float vMode;
+        uniform float furDensity; uniform float furCut; varying float vFur; varying float vFurLen; varying vec3 vRest; varying float vFeather; varying float vHead; varying float vComb; varying vec4 vStyle; varying vec3 vRestN; uniform sampler2D hairTex; varying vec4 vPat; flat varying float vMode;
         float fh13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
         vec3 fh33(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
         varying vec3 vFUV;
@@ -795,11 +797,22 @@ function birdMaterial(indoor, goose) {
             vec3 hp = vRest / (-vStyle.z), hw = pow(abs(normalize(vRestN)), vec3(4.0)); hw /= (hw.x + hw.y + hw.z);
             vec3 hair = texture2D(hairTex, vec2(hp.z, -hp.y), -0.5).rgb * hw.x + texture2D(hairTex, vec2(hp.x, -hp.z), -0.5).rgb * hw.y + texture2D(hairTex, vec2(hp.x, -hp.y), -0.5).rgb * hw.z;
             float facing = abs(dot(normalize(vNormal), normalize(vViewPosition)));
-            float reach = mix(1.0, 0.75, smoothstep(0.3, 0.8, facing));         // seen face-on, a shorter soft fuzz
+            // (7 Dec 2026, Audrey, a Cochin seen close in the arcade at night: "This chicken has like a transparent layer of
+            // feathers around her": round her outline the outer layers are seen edge on, their strands blurred together (the
+            // far blend) into a half-there veil the snow showed through, widest under the fluffiest breeds. Now the outline's
+            // fuzz is a little shorter than face-on's, and its strands solid, with a soft edge: a soft outline, no veil)
+            float rim = 1.0 - smoothstep(0.12, 0.5, facing);
+            float reach = mix(0.75, 0.6, rim);                                   // seen face-on, a shorter soft fuzz; edge on, shorter still
             float lt = log2(max(length(fwidth(hp)) * 512.0, 1.0)), spread = sqrt(max(hair.b - hair.g * hair.g, 0.0)) * 3.46;
-            float near = clamp((hair.g * reach - vFur) / (0.06 + 0.05 * min(lt, 5.0)) + 0.5, 0.0, 1.0);
-            float far = clamp((hair.g * reach - vFur) / max(spread * reach, 0.07) + 0.5, 0.0, 1.0);
+            // (7 Dec 2026, Audrey, a Cochin seen close in the arcade at night: "This chicken has like a transparent layer of
+            // feathers around her": close up, each strand faded out over a wide band of its length, so the fluff's outer layers
+            // were mostly half-there, a veil the snow showed through. Now a strand is whole up to its tip, its edge softened
+            // over about a pixel: the same reach, solid)
+            float hx = hair.g * reach - vFur;
+            float near = clamp(hx / max(fwidth(hx) * 1.2, 0.004 + 0.012 * min(lt, 5.0)) + 0.5, 0.0, 1.0);
+            float far = clamp(hx / max(spread * reach, 0.07) + 0.5, 0.0, 1.0);
             float cov = mix(near, far, smoothstep(2.5, 4.0, lt));
+            cov = mix(cov, smoothstep(0.3, 0.6, cov), rim);
             if (cov < furCut) discard;
             #ifdef SOFT_FUR
             diffuseColor.a = cov;

@@ -3541,6 +3541,14 @@ function buildNightVisit() {
   if (farmerBtn) { farmerBtn.textContent = nightVisit.T('send'); farmerBtn.addEventListener('click', () => { nightVisit.sendFarmer(); wake(800); }); }
 }
 function tickFoxes(dt) {
+  // (7 Dec 2026, Audrey, the arcade: "Still cutting and slow ish in and out": while she runs on her track, far off the farm, the
+  // farm's life waits (the dog, the geese, the ducks, the farmer, the foxes): none of it is in sight, and their now-and-then
+  // planning of a walk across the farm was a frame's work that could make a run jolt; it all carries on when she's back)
+  if (SHOWDAY && SHOWDAY.arcade) {
+    SHOWDAY.update(dt); wake(100);
+    if (!shadowAt || !shadowAt.arc) aimShadows(true); renderer.shadowMap.needsUpdate = true;
+    raceTag(); trainRing(); return;
+  }
   if (farmDog) farmDog.update(dt, clockHour());
   if (geeseFlock && geeseFlock.geese.length) geeseFlock.update(dt, clockHour());
   if (frogPond) frogPond.update(dt, clockHour());
@@ -13094,6 +13102,9 @@ function frame(now) {
   if (GROOM_LIVE.on) { if (now - lastFrame < 250) return; lastFrame = now; lastSim = now; meter.since = 0; meter.frames = 0; if (GAME_MODE) gameTick(); return; }
   const busy = now < awakeUntil || pointers.size > 0;
   if (!busy && now - lastFrame < 1000 / 30 - 3) return;              // idle: every other screen refresh is enough
+  // an arcade run on a phone that can't draw every frame: every other one, evenly (ARC_PACE)
+  const arcOn = !!(SHOWDAY && SHOWDAY.arcade);
+  if (arcOn && ARC_PACE.half && now - lastFrame < 1000 / 30 - 4) return;
   const dt = Math.min(0.1, (now - (lastSim || now)) / 1000); lastSim = now;
   if (wantQ !== null) { const n = wantQ; wantQ = null; setQuality(n); }
   if (!frozen) { for (const p of livePlots()) { if (p === inside.plot) continue; for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt, now); tickFoxes(dt); if (foxGroups().length) wake(100); }
@@ -13109,6 +13120,7 @@ function frame(now) {
   redrawNow = false;
   if (GAME_MODE) { if (barTint.fence) barRead(); else if (now - barTint.at > 1500 && !SHOWDAY) tintBars(now); }      // (not during a run: its own sky over the track; 7 Dec 2026)
   const gap = now - lastFrame;
+  if (arcOn) arcPace(now, gap); else ARC_PACE.since = 0;
   // a frame counts as late below 25 a second (it used to be below 37 while touched, which lowered the quality on phones
   // that were still smooth)
   if (lastFrame && gap < 1000 && gap > 40) meter.late++;
@@ -13140,6 +13152,19 @@ function frame(now) {
   }
 }
 
+// (7 Dec 2026, Audrey: "The screen is still lagging for the arcade game. Still cutting and slow ish in and out": a run is the
+// country scrolling by side-on, where any frame the phone misses shows as a jolt, and the jolts came and went as the phone kept
+// up or didn't. Now, from a second into a run, each second is checked: more than one frame in ten late and the run goes to
+// every other screen refresh, evenly (30 a second, steady, which a scroll shows smoothly); it stays so for the rest of her
+// visit, so the next run starts that way too. A phone that keeps up keeps every frame)
+const ARC_PACE = { half: params.has('arc30'), since: 0, n: 0, late: 0, t0: 0 };
+function arcPace(now, gap) {
+  const P = ARC_PACE;
+  if (!P.since) { P.since = now; P.t0 = now; P.n = 0; P.late = 0; return; }
+  if (P.half || now - P.t0 < 1200) { P.since = now; P.n = 0; P.late = 0; return; }      // (its first moments: things being made, the view set)
+  P.n++; if (gap > 21 && gap < 500) P.late++;
+  if (now - P.since >= 1000) { if (P.n >= 20 && P.late > P.n * 0.1) P.half = true; P.since = now; P.n = 0; P.late = 0; }
+}
 // a slow stretch steps the quality down (fewer shadows, less grass and fur; the sharpness itself never drops); it used to stay down for the
 // rest of the visit, so one heavy zoomed-out look left everything blurry afterwards
 const START_Q = q;
@@ -13237,6 +13262,18 @@ window.__farm = {
     const kinds = { birds: allBirds.map(b => b.root).concat(plots.flatMap(p => p.birds.map(b => b.root))), grass: grassTiles.map(t => t.mesh).concat(LAND.grass || [], LAND.wild || []), nature: NATURE.map(n => n.mesh || n).filter(o => o && o.isObject3D), coops: COOP_BATCH.filter(o => o && o.isObject3D), decor: decorList.map(d => d.group || d.mesh).filter(o => o && o.isObject3D) };
     for (const [k, list] of Object.entries(kinds)) { const was = list.map(o => o.visible); list.forEach(o => { o.visible = false; }); const m = measure(); list.forEach((o, i) => { o.visible = was[i]; }); out[k] = { tri: all.tri - m.tri, calls: all.calls - m.calls, n: list.length }; }
     return out; },
+  profFrame: (dt = 1 / 60) => { const T = performance.now.bind(performance), o = {}; let t = T();      // (where one frame's time goes, in parts: 7 Dec 2026)
+    for (const p of livePlots()) { if (p === inside.plot) continue; for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } o.birds = T() - t; t = T();
+    tickNotes(dt); tickPenFx(dt); tickDoors(dt, T()); o.pens = T() - t; t = T();
+    tickFoxes(dt); o.life = T() - t; t = T();
+    if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); placeBubbles(); } o.game = T() - t; t = T();
+    findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay(); o.ui = T() - t; t = T();
+    scene.updateMatrixWorld(); o.matrices = T() - t; t = T();
+    drawFarmerShadows(renderer); renderFarm(); renderer.getContext().finish(); o.draw = T() - t;
+    let n = 0; scene.traverse(() => n++); o.objects = n; return o; },
+  arcPace: () => Object.assign({}, ARC_PACE),
+  sceneTop: () => scene.children.map(o => { let n = 0; o.traverse(() => n++); return { name: o.name || '', type: o.type, n, vis: o.visible, inst: o.isInstancedMesh ? o.count : undefined, arc: !!(SHOWDAY && SHOWDAY.group === o) }; }).sort((a, b) => b.n - a.n),      // (what the scene holds at its top: 7 Dec 2026)
+  drawCost: (shadows) => { const I = renderer.info; I.autoReset = false; I.reset(); renderer.shadowMap.needsUpdate = !!shadows; renderFarm(); const out = { calls: I.render.calls, tri: I.render.triangles, px: renderer.getDrawingBufferSize(new THREE.Vector2()).toArray(), post: !!LOOK_POST, geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs ? I.programs.length : 0 }; I.autoReset = true; return out; },      // (what one frame draws: 7 Dec 2026, the arcade's stutter)
   costBy: () => { const out = []; renderer.render(scene, camera); renderer.render(scene, camera); const shadowPass = renderer.shadowMap.needsUpdate; const all = renderer.info.render.triangles, calls = renderer.info.render.calls;      // (the art style mocks, 8 Nov 2026: what each of the scene's parts costs to draw, hidden one at a time)
     scene.children.forEach((o, i) => { if (!o.visible) return; o.visible = false; renderer.render(scene, camera); const t = all - renderer.info.render.triangles, c = calls - renderer.info.render.calls; o.visible = true;
       let name = o.name || o.type; if (!o.name) { const m = []; o.traverse(x => { if (x.isMesh && m.length < 3) m.push((x.name || x.geometry && x.geometry.name || '?') + (x.isInstancedMesh ? '×' + x.count : '')); }); name += ' ' + m.join(','); }

@@ -1,0 +1,14 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 874, height: 402 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London' });
+ctx.setDefaultTimeout(180000);
+const p = await ctx.newPage();
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 }); await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
+await p.evaluate(() => { const f = window.__farm, g = f.game(); f.pause(true); g.data.guide = { step: 5, done: true }; g.data.first = null; g.fishBag().gift = true; g.data.xp = f.xpFor(30) + 5; g.data.lvSeen = g.level; for (let i = 0; i < 14; i++) { g.data.coins = 300000; f.buyLand(); for (let k = 0; k < 30; k++) f.step(1 / 30, 1); } g.save(); f.gameUI().close(); });
+for (const br of ['orp', 'leg', 'bra', 'sil', 'aya', 'pol', 'sus', 'mar']) await p.evaluate(b => { const f = window.__farm; if (f.place(b)) f.move.place(); for (let k = 0; k < 40; k++) f.step(1 / 30, 1); const u = f.gameUI(); for (let i = 0; i < 5 && u.isOpen; i++) u.close(); }, br);
+const top = await p.evaluate(() => window.__farm.sceneTop());
+console.log('top-level', top.length, 'objects', top.reduce((a, x) => a + x.n, 0));
+console.log(top.slice(0, 40).map(x => `${x.n}\t${x.type}\t${x.name}\t${x.inst ?? ''}\t${x.vis ? '' : 'hidden'}`).join('\n'));
+await b.close();
