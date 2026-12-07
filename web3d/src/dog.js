@@ -173,13 +173,19 @@ export class FarmDog {
       this.t += dt; if (st.over || this.t > 150) return true;
       if (sub) { if (!sub.run(f, dt)) return false; sub = null; }
       const fp = farmer.pos, toF = Math.atan2(fp.x - f.pos.x, fp.z - f.pos.z);
+      if (B.state === 'hand' && B.aim) {                                   // (the farmer winding up: off already, flat out the way it's going: 7 Dec 2026)
+        const [ax, az] = B.aim, dd = Math.hypot(ax - f.pos.x, az - f.pos.z);
+        if (dd > 0.3 && (!self.nav || self.nav.clearLine(f.pos.x, f.pos.z, ax, az, 0.15))) f.moveTo(ax, az, dt, 'sprint', true);
+        playFace(f, 0.8); f.A.earsGoal = -0.3; f.A.tailUpGoal = 0.35; f.A.wagGoal = 0.6;
+        return false;
+      }
       if (B.state === 'hand' || (B.state === 'ground' && st.given)) {      // (his or at his feet: sit, eyes on it, tail going)
         f.turnTo(toF, dt, 4); f.A.sitGoal = B.state === 'hand' ? 0 : 1; f.A.crouchGoal = B.state === 'hand' ? 0.35 : 0; f.A.earsGoal = 1; f.A.wagGoal = 1; f.A.wideGoal = 0.5; f.A.lookPitchGoal = -0.2; playFace(f, 0.6);
         return false;
       }
-      if (B.state === 'air' || B.state === 'roll') { sub = self.chaseBall(); return false; }
+      if (B.state === 'air' || B.state === 'roll') { sub = self.chaseBall(true); return false; }
       if (B.state === 'ground' && B.lost) { st.over = true; return true; }      // (a ball he can't get to: the game over, the farmer's pat to end it)
-      if (B.state === 'ground') { sub = self.fetch(this.t > 2); return false; }
+      if (B.state === 'ground') { sub = self.fetch(this.t > 2, true); return false; }
       if (B.state === 'mouth') {                                           // (to him with it: in front of him, facing him)
         const bring = { name: 'bring', t: 0, run(f, dt) {      // (straight back to him across the grass, proud, tail going)
           // (to his side as the player sees them, so neither hides the other: the side nearer the dog)
@@ -188,7 +194,7 @@ export class FarmDog {
           const a = this.a, x = fp.x + Math.sin(a) * 0.62, z = fp.z + Math.cos(a) * 0.62, dd = Math.hypot(x - f.pos.x, z - f.pos.z);
           if (dd < 0.1 || this.t > 12) return true;
           if (self.nav && !self.nav.clearLine(f.pos.x, f.pos.z, x, z, 0.12)) { if (!this.g) this.g = self.go(x, z, 'trot'); return this.g.run(f, dt); }
-          f.moveTo(x, z, dt, dd > 0.45 ? 'trot' : 'walk', true); f.A.wagGoal = 1; f.A.earsGoal = 0.7; f.A.tailUpGoal = 0.2; return false;
+          f.moveTo(x, z, dt, dd > 1.6 ? 'run' : dd > 0.45 ? 'trot' : 'walk', true); f.A.wagGoal = 1; f.A.earsGoal = 0.7; f.A.tailUpGoal = 0.35; playFace(f, 0.7); return false;      // (back at a lope, pleased with himself: 7 Dec 2026)
         } };
         sub = seq(bring, { name: 'faceF', t: 0, run(f, dt) { this.t += dt; return f.turnTo(Math.atan2(fp.x - f.pos.x, fp.z - f.pos.z), dt, 5) < 0.08 || this.t > 2; } }, self.dropBall(), { name: 'given', run() { st.given = true; return true; } });
         return false;
@@ -199,8 +205,11 @@ export class FarmDog {
     return task;
   }
   // the ball in the farmer's hand (where(): its place each frame), and thrown from there along `heading`
-  holdBall(where) { const B = this.ball; this.group.add(B.mesh); B.state = 'hand'; B.lost = false; B.where = where; B.vel.set(0, 0, 0); }
-  throwBall(from, heading, fwd = 3.2, up = 2.6) { const B = this.ball; B.lost = false; this.group.add(B.mesh); B.mesh.position.copy(from); B.vel.set(Math.sin(heading) * fwd, up, Math.cos(heading) * fwd); B.state = 'air'; B.where = null; }
+  holdBall(where) { const B = this.ball; this.group.add(B.mesh); B.state = 'hand'; B.lost = false; B.aim = null; B.where = where; B.vel.set(0, 0, 0); }
+  // (the farmer's throws: 6 m or more since 7 Dec 2026, main.js dogFetch)
+  // (as the farmer winds up: where it'll come down, so the dog's off already, as a dog is: 7 Dec 2026)
+  windUp(x, z, heading, fwd = 3.2, up = 2.6, h0 = 0.9) { const t = (up + Math.sqrt(up * up + 2 * 9.8 * (h0 - 0.42))) / 9.8, far = fwd * t + 0.35; this.ball.aim = [x + Math.sin(heading) * far, z + Math.cos(heading) * far]; }
+  throwBall(from, heading, fwd = 3.2, up = 2.6) { const B = this.ball; B.lost = false; B.aim = null; B.thrown = true; this.group.add(B.mesh); B.mesh.position.copy(from); B.vel.set(Math.sin(heading) * fwd, up, Math.cos(heading) * fwd); B.state = 'air'; B.where = null; }
 
   // ---- getting about
   // along the village grid to (x, z): trotting, walking or running; sniff: nose down along the ground, stopping now and then
@@ -389,8 +398,8 @@ export class FarmDog {
       if (N.freeAt(nx, nz)) { const p = N.find(x0, z0, nx, nz); if (p) return [...p, [x, z]]; } }
     return null;
   }
-  fetch(pounce) {
-    const self = this, B = this.ball;
+  fetch(pounce, fast = false) {      // (fast: a game with the farmer: flat out to it, a quick pounce: 7 Dec 2026)
+    const self = this, B = this.ball, bow = fast ? 0.42 : 0.7;
     return { name: 'fetch', t: 0, stage: 0, run(f, dt) {
       this.t += dt; const bp = B.mesh.position, d = Math.hypot(bp.x - f.pos.x, bp.z - f.pos.z), reach = 0.34 * f.q.S;
       if (B.state !== 'ground' && B.state !== 'roll' && !(B.state === 'mouth' && this.got !== undefined)) return this.t > 8;      // (once he has it in his mouth: on with the rest of it, not a wait)
@@ -410,7 +419,7 @@ export class FarmDog {
           let tx = bp.x - Math.sin(h) * (reach - 0.07), tz = bp.z - Math.cos(h) * (reach - 0.07);
           if (this.path && this.pi < this.path.length - 1) { [tx, tz] = this.path[this.pi]; if (Math.hypot(tx - f.pos.x, tz - f.pos.z) < 0.15) this.pi++; }
           if (this.far === undefined) this.far = d;
-          f.moveTo(tx, tz, dt, d > 6 ? 'run' : d > 1.5 ? 'trot' : 'walk', true); f.A.lookPitchGoal = 0.5; f.A.earsGoal = 0.8; f.A.wagGoal = 0.6; self.onDeck(f);
+          f.moveTo(tx, tz, dt, fast ? (d > 1.4 ? 'sprint' : d > 0.6 ? 'run' : 'trot') : d > 6 ? 'run' : d > 1.5 ? 'trot' : 'walk', true); f.A.lookPitchGoal = 0.5; f.A.earsGoal = 0.8; f.A.wagGoal = 0.6; self.onDeck(f);
           if (this.t > 25 + this.far) { B.lost = true; return true; }      // (a long way to it: the more time)
           return false;
         }
@@ -418,20 +427,20 @@ export class FarmDog {
         this.stage = 1; this.t0 = this.t;
       }
       const u = this.t - this.t0;
-      if (pounce && u < 0.7 && !this.woofed) { this.woofed = true; self.woof(); }      // (got it!)
-      if (pounce && u < 0.7) { f.A.bowGoal = 1; f.A.wagGoal = 1; f.A.lookPitchGoal = 1.3; playFace(f, 0.7); return false; }      // paws on it!
-      const v = u - (pounce ? 0.7 : 0);
+      if (pounce && u < bow && !this.woofed) { this.woofed = true; self.woof(); }      // (got it!)
+      if (pounce && u < bow) { f.A.bowGoal = 1; f.A.wagGoal = 1; f.A.lookPitchGoal = 1.3; playFace(f, 0.7); return false; }      // paws on it!
+      const v = u - (pounce ? bow : 0);
       // down to it, mouth open wide, and right round it: the jaws close on it, head up with it (Audrey: "he needs to
       // literally grab it with his mouth")
       f.A.wagGoal = 0.8; f.A.earsGoal = 0.7; f.A.crouchGoal = 0.15;
       if (B.state !== 'mouth') {
         f.A.reachGoal = 1; f.A.reachAt = (f.A.reachAt || new THREE.Vector3()).copy(bp); f.A.mouthGoal = 0.85; f.A.lidSoftGoal = 0.15;
         const m = f.q.mouthWorld(_mw), gap = m.distanceTo(bp);
-        if ((gap < 0.03 && v > 0.35) || v > 1.4) { self.grab(); this.got = v; }
+        if ((gap < 0.03 && v > (fast ? 0.2 : 0.35)) || v > (fast ? 0.9 : 1.4)) { self.grab(); this.got = v; }
         return false;
       }
       f.A.mouthGoal = 0.42; f.A.reachGoal = v - this.got < 0.25 ? 1 : 0;      // (a moment with it, then up)
-      return v - this.got > 0.75;
+      return v - this.got > (fast ? 0.45 : 0.75);
     } };
   }
   // a flick of the head: the ball flies off in front of him, somewhere with room
@@ -457,14 +466,49 @@ export class FarmDog {
       return u > 0.9;
     } };
   }
-  chaseBall() {
+  // (fast, 7 Dec 2026, Audrey: "the ball doesn't go very far and the dog is slow catching it it's a bit unfinished and not
+  // entertaining": flat out to where it'll come down, not where it is; and as it drops (or comes up off a bounce) within reach, a
+  // leap and a catch in his jaws, a woof; a miss now and then, and on after it)
+  chaseBall(fast = false) {
     const self = this, B = this.ball;
-    return { name: 'chase', t: 0, run(f, dt) {
-      this.t += dt; const bp = B.mesh.position, d = Math.hypot(bp.x - f.pos.x, bp.z - f.pos.z);
-      if (d < 0.75 && B.state !== 'air') return true;
-      const ok = !self.nav || self.nav.clearLine(f.pos.x, f.pos.z, bp.x, bp.z, 0.15);
-      if (ok) f.moveTo(bp.x, bp.z, dt, d > 1.0 ? 'run' : 'trot', true);
-      playFace(f, 0.8); f.A.earsGoal = 0.2; f.A.tailUpGoal = 0.35;
+    return { name: 'chase', t: 0, leaps: 0, run(f, dt) {
+      this.t += dt; const bp = B.mesh.position, S = f.q.S, A = f.A;
+      if (this.lp !== undefined) {                          // in the air after it
+        this.lp += dt; const u = Math.min(1, this.lp / (this.snap ? 0.38 : 0.55));
+        A.lift = Math.sin(u * Math.PI) * (this.snap ? 0.16 : 0.42) * S; A.air = A.airGoal = Math.min(1, Math.min(u, 1 - u) * 6); A.airPh = u; A.crouch = A.crouchGoal = 0;
+        A.pitch = -0.5 + 0.9 * Math.min(1, u * 1.3); A.lookPitchGoal = -0.5 + u; A.mouthGoal = u < 0.45 ? 0.9 : 0.45; A.earsGoal = -0.2; A.tailUpGoal = 0.6; A.wideGoal = 1;
+        f.pos.x += Math.sin(f.heading) * dt * 1.6 * S; f.pos.z += Math.cos(f.heading) * dt * 1.6 * S;
+        if (!this.caught && u > 0.25 && u < 0.7 && B.state !== 'mouth') {
+          const m = f.q.mouthWorld(_mw);
+          if (m.distanceTo(bp) < 0.55 * S + 0.2) { self.grab(); this.caught = true; self.woof(); if (self.onCatch) self.onCatch(f); }
+        }
+        if (u >= 1) { this.lp = undefined; A.lift = 0; if (this.caught) return true; }
+        return false;
+      }
+      let tx = bp.x, tz = bp.z;
+      if (fast && B.state === 'air') {                      // (where it'll come down: there first)
+        const g = 9.8, y = bp.y - BALL_R, vy = B.vel.y, tl = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * Math.max(0, y)))) / g;
+        tx = bp.x + B.vel.x * tl; tz = bp.z + B.vel.z * tl;
+      }
+      const d = Math.hypot(tx - f.pos.x, tz - f.pos.z), near = Math.hypot(bp.x - f.pos.x, bp.z - f.pos.z);
+      if (fast && B.thrown && B.state === 'air' && this.leaps < 2 && B.vel.y < 0.5) {      // (only a ball the farmer threw: not one he's just let go of)
+        // (when it'll be at his jaws' height, a leap's middle from now, and where: near enough, up he goes)
+        const yc = 0.42, g = 9.8, vy = B.vel.y, disc = vy * vy + 2 * g * (bp.y - yc);
+        if (disc >= 0) { const tc = (vy + Math.sqrt(disc)) / g, cx = bp.x + B.vel.x * tc, cz = bp.z + B.vel.z * tc;
+          if (tc < 0.32 && Math.hypot(cx - f.pos.x, cz - f.pos.z) < 0.6 + 2 * S * tc) { this.leaps++; this.lp = 0; this.snap = false; this.caught = false; f.heading = Math.atan2(cx - f.pos.x, cz - f.pos.z); return false; } }      // (up and at it)
+      }
+      // (caught up with it still bouncing, low by him: a snatch at it, a little hop)
+      if (fast && B.thrown && B.state === 'air' && this.leaps < 3 && near < 0.55 && bp.y > 0.1 && bp.y < 0.65) { this.leaps++; this.lp = 0; this.snap = true; this.caught = false; f.heading = Math.atan2(bp.x - f.pos.x, bp.z - f.pos.z); return false; }
+      if (fast && B.state === 'air' && d < 0.35) { A.lookPitchGoal = -0.9; A.crouchGoal = 0.35; A.wagGoal = 1; A.earsGoal = 0.8; f.turnTo(Math.atan2(bp.x - f.pos.x, bp.z - f.pos.z), dt, 6); return this.t > 10; }      // (under it, waiting, eyes up)
+      if (near < 0.75 && B.state !== 'air') return true;
+      let ok = !self.nav || self.nav.clearLine(f.pos.x, f.pos.z, tx, tz, 0.15);
+      if (!ok && fast && self.nav) {                       // (something in the way: round it, the way worked out again as it moves on)
+        if (!this.way || Math.hypot(tx - this.wx, tz - this.wz) > 0.6 || this.t - this.wt > 0.6) { this.way = self.wayNear(f.pos.x, f.pos.z, tx, tz); this.wi = 1; this.wx = tx; this.wz = tz; this.wt = this.t; }
+        if (this.way && this.wi < this.way.length) { const [px, pz] = this.way[this.wi]; if (Math.hypot(px - f.pos.x, pz - f.pos.z) < 0.25) this.wi++; else { tx = px; tz = pz; } ok = true; }
+      }
+      if (!ok && self.nav && self.nav.clearLine(f.pos.x, f.pos.z, bp.x, bp.z, 0.15)) { tx = bp.x; tz = bp.z; ok = true; }
+      if (ok) f.moveTo(tx, tz, dt, fast ? (d > 0.9 ? 'sprint' : 'run') : d > 1.0 ? 'run' : 'trot', true);
+      playFace(f, 0.8); A.earsGoal = fast ? -0.3 : 0.2; A.tailUpGoal = 0.35;
       return this.t > 10 || !ok;
     } };
   }
@@ -475,7 +519,7 @@ export class FarmDog {
   // the ball into his mouth (on his jaw), and out again flying (speed forward, speed up)
   grab() {
     const B = this.ball, jaw = this.dog.q.bones.jaw;
-    jaw.add(B.mesh); B.state = 'mouth'; B.lost = false;
+    jaw.add(B.mesh); B.state = 'mouth'; B.lost = false; B.thrown = false;
     B.mesh.position.copy(this.dog.q.mouthSpot()); B.mesh.rotation.set(0, 0, 0);
   }
   release(fwd, up) {

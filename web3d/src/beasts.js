@@ -424,7 +424,7 @@ class Fox {
   // down smoothly, slowing to arrive unless more of the way follows (through); true when there
   moveTo(x, z, dt, pace = 'trot', through = false) {
     const p = this.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-    const sp = { walk: 0.35, trot: 0.75, run: 1.8 }[pace] * (this.kind === 'cub' ? 0.82 : 1) * this.scale;
+    const sp = { walk: 0.35, trot: 0.75, run: 1.8, sprint: 4.2 }[pace] * (this.kind === 'cub' ? 0.82 : 1) * this.scale;      // (sprint: the dog after his ball, 7 Dec 2026)
     if (d < 0.06) { this.pace = 0; return true; }
     // another fox in the way (not one he's playing with): he bends his path round it in good time, and slows or waits if
     // it's right in front; strolling to a spot where a fox already stands: near enough is there
@@ -443,13 +443,13 @@ class Fox {
       const c = Math.cos(th), sn = Math.sin(th); [ax, az] = [ax * c - az * sn, ax * sn + az * c];
       if (rd < R * 1.2 && ahead > 0.6) slow = Math.min(slow, 0.25 + 0.75 * Math.max(0, (rd - R) / (R * 0.2)));
     }
-    const off = this.turnTo(Math.atan2(ax, az), dt, pace === 'run' ? 6 : 4.5);
+    const off = this.turnTo(Math.atan2(ax, az), dt, pace === 'sprint' ? 8 : pace === 'run' ? 6 : 4.5);
     let want = sp * (off > 1.2 ? 0.25 : off > 0.6 ? 0.6 : 1) * slow;
     if (!through) want = Math.min(want, Math.sqrt(2 * 2.2 * Math.max(0, d - 0.04)) + 0.06);
-    this.spd += Math.max(-4.5 * dt, Math.min(2.8 * dt, want - this.spd)); this.moved = true;
+    this.spd += Math.max(-(pace === 'sprint' ? 8 : 4.5) * dt, Math.min((pace === 'sprint' ? 9 : 2.8) * dt, want - this.spd)); this.moved = true;
     const s = Math.min(d, Math.max(0, this.spd) * dt);
     p.x += Math.sin(this.heading) * s; p.z += Math.cos(this.heading) * s;
-    this.pace = pace === 'run' ? 2 : pace === 'trot' ? 1 : 0.5;
+    this.pace = pace === 'run' || pace === 'sprint' ? 2 : pace === 'trot' ? 1 : 0.5;
     return false;
   }
   update(dt) {
