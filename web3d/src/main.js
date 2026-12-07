@@ -3065,10 +3065,23 @@ function dogFetch(L, now) {
   const D = farmDog; if (!D || !D.group.visible || D.asleep || D.guard || D.bedtime || !farmLife) return null;
   const d = D.dog, nav = L.o.nav || navGrid(); if (!now && !inView(d.pos.x, d.pos.z, 1.5)) return null;
   const cam = Math.atan2(camera.position.x - d.pos.x, camera.position.z - d.pos.z);
-  let at = null;
+  // (7 Dec 2026, Audrey, of the livelier game: "make sure when they start playing they go to a place with enough room": a spot
+  // the farmer can get to with open grass round it for the long throws (how many ways out of sixteen are clear for 7 m, and
+  // there free ground): beside the dog if there's room there, else the roomiest near him, within 16 m; he trots over to it)
+  const R = nav ? farmReach() : null, reach = (x, z) => { if (!R) return true; const i = nav.ix(x), k = nav.iz(z); return !!(R[k * nav.nx + i] || R[k * nav.nx + i + 1] || R[(k + 1) * nav.nx + i]); };
+  const room = (x, z) => { if (!nav) return 16; let n = 0; for (let j = 0; j < 16; j++) { const a = j / 16 * Math.PI * 2, ex = x + Math.sin(a) * 7, ez = z + Math.cos(a) * 7; if (nav.clearLine(x, z, ex, ez, 0.3) && nav.freeAt(ex, ez)) n++; } return n; };
+  let at = null, best = -1;
   for (const t of [1.25, -1.25, 0.85, -0.85, 1.7, -1.7, 0.45, -0.45, 2.3, -2.3]) {      // (beside him as the player sees them: both in sight)
     const x = d.pos.x + Math.sin(cam + t) * 1.3, z = d.pos.z + Math.cos(cam + t) * 1.3;
-    if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2))) { at = [x, z]; break; }
+    if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2) && reach(x, z))) { const n = room(x, z); if (n >= 4) { at = [x, z]; break; } if (n > best) { best = n; at = [x, z]; } }
+  }
+  if (nav && best >= 0 && best < 4) {                     // (cramped by him: the roomiest spot near him, the nearer the better)
+    let score = best - 99;
+    for (let r = 2; r <= 16; r += 1.5) for (let k = 0; k < 16; k++) {
+      const a = cam + k / 16 * Math.PI * 2, x = d.pos.x + Math.sin(a) * r, z = d.pos.z + Math.cos(a) * r;
+      if (!nav.freeAt(x, z) || !reach(x, z)) continue;
+      const n = room(x, z), sc = Math.min(n, 8) - r * 0.15; if (n >= 3 && sc > score) { score = sc; at = [x, z]; }
+    }
   }
   // (2 Dec 2026: him in his kennel or tucked by it, no clear line out of it: a free spot a little further off, he comes out to it)
   if (!at && nav) for (const r of [1.8, 2.4, 3.0]) { for (const t of [1.25, -1.25, 0.6, -0.6, 0, 1.9, -1.9, Math.PI]) { const x = d.pos.x + Math.sin(cam + t) * r, z = d.pos.z + Math.cos(cam + t) * r; if (nav.freeAt(x, z)) { at = [x, z]; break; } } if (at) break; }
