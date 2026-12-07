@@ -1,0 +1,11 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 874, height: 402 } });
+await ctx.addInitScript(() => { try { localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } });
+const p = await ctx.newPage();
+await p.goto(`http://localhost:${process.env.PORT}/play.html?q=0&time=11:00`, { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
+await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
+console.log(JSON.stringify(await p.evaluate(() => { const f = window.__farm, g = f.game(), h = g.data.birds.find(x => x.sex === 'h'); const B = f.allBirds.find(x => x.gid === h.id), P = f.penSpec(B.plot, true); P.enter(); const L = P.followLoop(); return { L: L && L.map(q => q.map(v => +v.toFixed(2))), dbg: P.dbg }; })));
+await b.close();

@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { BED_CROPS, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BED_CROPS, SUNFIELD, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -526,7 +526,7 @@ export class GameUI {
       rc.append(this.formEl(b, true));      // (her form for the Sunday games: 30 Nov 2026)
       if (lv < FETE.train.trust) rc.append(el('p', 'gnote', this.t('tr_need')));
       else if (state === 'night') rc.append(el('p', 'gnote', this.t('tr_day')));
-      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t(g.skillToday(b, 'd') && g.skillToday(b, 'c') ? 'sk_both' : 'sk_counts'))); row.append(tt);
+      else { const row = el('div', 'gtrick'), tt = el('div', 'gtrick-t'); tt.append(el('p', 'gnote', this.t('sk_counts'))); row.append(tt);      // (every run counts: 7 Dec 2026)
         const go = el('button', 'gbtn gsmallbtn', this.t('tr_btn')); go.type = 'button'; go.dataset.train = b.id; go.addEventListener('click', () => { if (this.o.train) this.o.train(b.id); }); row.append(go); rc.append(row); }
       P.train.append(rc);
     }
@@ -1565,7 +1565,8 @@ export class GameUI {
     const top = el('div', 'gtg-top'); top.append(el('p', 'gnote gfete-sub', list.some(x => g.trustLevel(x) >= FETE.train.trust) ? this.t('tg_tap') : this.t('tg_none', { level: this.t('trust_lv' + FETE.train.trust) }))); b.append(top);      // (Move beside it: room for a row more of hens)
     // (4 Dec 2026, Audrey: "Add simple filters there": All, the dash still to do today, the course still to do today, rested (half
     // her energy or more); the one picked kept while the game's open)
-    const F = { all: () => true, d: bd => !g.skillToday(bd, 'd'), c: bd => !g.skillToday(bd, 'c'), e: bd => g.energy(bd) >= FETE.skill.tired }, pick = F[this.tgPick] ? this.tgPick : 'all';
+    // (7 Dec 2026: every run counts now, so no "to do today": all, or the rested)
+    const F = { all: () => true, e: bd => g.energy(bd) >= FETE.skill.tired }, pick = F[this.tgPick] ? this.tgPick : 'all';
     const row = el('div', 'gchips ghens-pills gtg-pills');
     for (const k of Object.keys(F)) { const c = el('button', 'gchip' + (pick === k ? ' on' : ''), k === 'all' ? this.t('hens_all') : this.t('tg_f_' + k)); c.type = 'button'; c.dataset.tgf = k; c.addEventListener('click', () => { if (this.tgPick !== k) { this.tgPick = k; this.trainPickSheet(h); } }); row.append(c); }
     b.append(row);
@@ -1575,7 +1576,7 @@ export class GameUI {
     for (const bd of shown) {
       const can = g.canTrain(bd), friendly = g.trustLevel(bd) >= FETE.train.trust, t = el(friendly ? 'button' : 'div', 'gtg-hen' + (can ? '' : ' gtg-off')); t.dataset.trainee = bd.id;      // (trained today: still tapped, for the arcade run's practice)
       const info = el('span', 'gtg-i'), e = g.energy(bd), sk = el('span', 'gtg-sk'), en = el('span', 'gtg-en' + (e < FETE.skill.tired ? ' low' : '')), ei = el('i');      // (her two levels and her energy: 3 Dec 2026)
-      sk.append('🏃 ' + g.skillLv(bd, 'd') + (g.skillToday(bd, 'd') ? '✓' : '') + '  🚧 ' + g.skillLv(bd, 'c') + (g.skillToday(bd, 'c') ? '✓' : ''));
+      sk.append('🏃 ' + g.skillLv(bd, 'd') + '  🚧 ' + g.skillLv(bd, 'c'));
       const eb = el('span', 'gtg-enb'); ei.style.setProperty('--w', Math.max(3, e) + '%'); eb.append(ei); en.append('🔋', eb);
       info.append(el('span', 'gtg-n', bd.name), can ? sk : el('span', 'gtg-why', '🔒 ' + this.t('trust_lv' + FETE.train.trust)));
       if (can) info.append(en);      // (🕹️: the arcade run still, for practice)
@@ -1605,9 +1606,11 @@ export class GameUI {
       return t;
     };
     // (3 Dec 2026, "Yes, as drawn": the Dash and the Obstacle course, each her level in it and whether today's first run is done)
-    const tiles = el('div', 'grun-tiles grun-two'), day = k => g.skillToday(bd, k) ? '✓ ' + this.t('sk_done') : this.t('sk_first');
-    tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'easy', '🏃 ' + this.t('ar_lv', { n: g.skillLv(bd, 'd') }), this.t('ar_lvs', { n: g.skillLv(bd, 'd') }), day('d'), true, () => h.go && h.go('arcade')));
-    tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', '🚧 ' + this.t('ar_lv', { n: g.skillLv(bd, 'c') }), this.t('ar_lvs', { n: g.skillLv(bd, 'c') }), day('c'), true, () => h.go && h.go('course')));
+    // (7 Dec 2026: each its energy a run; not enough left for a whole one: said, she'd run out on the way; none left: resting till tomorrow)
+    const e = g.energy(bd), tiles = el('div', 'grun-tiles grun-two'), meta = k => e <= 0 ? this.t('rn_worn_s') : e < g.runCost(bd, k) ? this.t('rn_low') : this.t('rn_cost', { c: g.runCost(bd, k) });
+    tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'easy', '🏃 ' + this.t('ar_lv', { n: g.skillLv(bd, 'd') }), this.t('ar_lvs', { n: g.skillLv(bd, 'd') }), meta('d'), e > 0, () => h.go && h.go('arcade')));
+    tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', '🚧 ' + this.t('ar_lv', { n: g.skillLv(bd, 'c') }), this.t('ar_lvs', { n: g.skillLv(bd, 'c') }), meta('c'), e > 0, () => h.go && h.go('course')));
+    tiles.querySelectorAll('.grun').forEach((t, i) => { const k = i ? 'c' : 'd'; if (e > 0 && e < g.runCost(bd, k)) t.classList.add('grun-low'); });
     b.append(tiles);
   }
   // her form (game.js FORM): "Form 78" and its five parts as little bars (♥ ⚡ 🌾 🥕 🛡️; a part not open yet left out, a low one
@@ -1625,9 +1628,15 @@ export class GameUI {
   skillEl(b) {
     const g = this.g, w = el('div', 'gsk');
     const row = (ic, name, val, frac, tag, low) => { const r = el('div', 'gsk-row' + (low ? ' gsk-low' : '')), bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(frac * 100)) + '%'); bar.append(i); r.append(el('span', 'gsk-i', ic), el('span', 'gsk-n', name), el('span', 'gsk-v', val), bar, el('span', 'gsk-t', tag)); return r; };
-    for (const [k, ic, nk] of [['d', '🏃', 'rn_arcade'], ['c', '🚧', 'sg_course']]) w.append(row(ic, this.t(nk), this.t('ar_lv', { n: g.skillLv(b, k) }), g.skillTo(b, k), g.skillToday(b, k) ? '✓' : '', false));
+    for (const [k, ic, nk] of [['d', '🏃', 'rn_arcade'], ['c', '🚧', 'sg_course']]) w.append(row(ic, this.t(nk), this.t('ar_lv', { n: g.skillLv(b, k) }), g.skillTo(b, k), '', false));
     const e = g.energy(b); w.append(row('🔋', this.t('en_t'), e + '%', e / 100, '', e < FETE.skill.tired));
     return w;
+  }
+  // (7 Dec 2026) her level in a run and her way to the next ("🏃 Level 3 · 24 to level 4"); not enough energy for a whole run: the warning
+  skillLine(bd, k) {
+    const g = this.g, L = g.skillLv(bd, k), e = g.energy(bd);
+    const s = (k === 'd' ? '🏃 ' : '🚧 ') + this.t('ar_lv', { n: L }) + ' · ' + (L >= FETE.skill.max ? this.t('sk_top') : this.t('sk_next', { n: g.skillLeft(bd, k), m: L + 1 }));
+    return e > 0 && e < g.runCost(bd, k) ? s + ' · ' + this.t('rn_low') : s;
   }
   // the obstacle course's ten levels (3 Dec 2026, "Yes, as drawn"): as the arcade's, each its run, her best out of 100; up to her
   // Course level open, the others a padlock and the level she needs (h: { go(n), back })
@@ -1635,7 +1644,7 @@ export class GameUI {
     const g = this.g, b = this.open('crslv', '🚧 ' + this.t('ar_pick_t', { name: bd.name })), open = g.skillLv(bd, 'c');
     this.bird = null;
     this.backTo(h.back);
-    b.append(el('p', 'gnote gfete-sub', this.t(g.skillToday(bd, 'c') ? 'sk_today_y' : 'sk_today_n')));
+    b.append(el('p', 'gnote gfete-sub', this.skillLine(bd, 'c')));      // (her way to her next level; not enough energy for a whole run: said)
     const tiles = el('div', 'garc-tiles');
     for (let n = 1; n <= 10; n++) {
       const ok = n <= open, rate = g.courseBest(bd, n), run = FETE.course[n - 1].run, t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
@@ -1651,7 +1660,7 @@ export class GameUI {
     const g = this.g, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen(bd);
     this.bird = null;
     this.backTo(h.back);
-    b.append(el('p', 'gnote gfete-sub', this.t(g.skillToday(bd, 'd') ? 'sk_today_y' : 'sk_today_n') + ' ' + this.t('ar_note')));      // (her first run of the day counts; out of 100: 3 Dec 2026)
+    b.append(el('p', 'gnote gfete-sub', this.skillLine(bd, 'd') + ' ' + this.t('ar_note')));      // (her way to her next level; out of 100: 3 Dec 2026)
     const tiles = el('div', 'garc-tiles');
     for (let n = 1; n <= 10; n++) {      // (each: her best out of 100; locked: her Dash level it needs, 3 Dec 2026)
       const ok = n <= open, rate = g.arcRated(n, bd), t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
@@ -1700,13 +1709,17 @@ export class GameUI {
     if (S) {      // (3 Dec 2026, as drawn: her medal and the XP; then her level (a bar to the next, +points; a new level said) and her energy after it)
       if (S.medal || S.xp) b.append(el('p', 'gcenter gtrain-medal', (S.medal ? ['', '🥉', '🥈', '🥇'][S.medal] + ' ' + this.t('rn_m' + S.medal) : '') + (S.medal && S.xp ? ' · ' : '') + (S.xp ? '+' + S.xp + ' XP' : '')));
       const row = el('div', 'gtrain-sk'), a = el('span', 'gsk-chip' + (S.lv > S.lv0 ? ' up' : ''));
-      if (!S.counted) a.append(el('span', 'gsk-f', this.t('sk_fun')));
-      else { const bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(S.to * 100)) + '%'); bar.append(i);
-        a.append(el('span', 'gsk-l', (S.k === 'd' ? '🏃 ' : '🚧 ') + (S.lv > S.lv0 ? this.t('sk_up', { n: S.lv }) : this.t('ar_lv', { n: S.lv }))), bar, el('span', 'gsk-g', '+' + S.gain)); }
+      // (7 Dec 2026, Audrey: "The progression needs to be clear": every run's points, "Level 3 → 4!" when she goes up, a bar and how
+      // far to the next; her love's bonus; run out of energy on the way: said, with what it cost)
+      { const bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(S.to * 100)) + '%'); bar.append(i);
+        a.append(el('span', 'gsk-l', (S.k === 'd' ? '🏃 ' : '🚧 ') + (S.lv > S.lv0 ? this.t('sk_upto', { a: S.lv0, b: S.lv }) : this.t('ar_lv', { n: S.lv }))), bar, el('span', 'gsk-g', '+' + S.gain));
+        a.append(el('span', 'gsk-next', S.lv >= FETE.skill.max ? this.t('sk_top') : this.t('sk_next', { n: S.left, m: S.lv + 1 })));
+        if (S.bonus > 0) a.append(el('span', 'gsk-love', this.t('sk_love', { n: S.bonus }))); }
       // (her energy, big and in its colour: 3 Dec 2026, Audrey: "the energy left for the chicken is a critical information it needs to be more dominant")
       const e = el('span', 'gsk-chip gsk-en ' + (S.e1 >= 50 ? 'ok' : S.e1 >= 25 ? 'mid' : 'low')), eb = el('span', 'gsk-bar'), ei = el('i'); ei.style.setProperty('--w', Math.max(3, S.e1) + '%'); eb.append(ei);
       e.append(el('span', 'gsk-l', '🔋 ' + S.e1 + '%'), eb); if (S.e1 < FETE.skill.tired) { const z = el('span', 'gsk-tired', '😴'); z.title = this.t('en_low'); e.append(z); }
       row.append(a, e); b.append(row);
+      if (S.out) b.append(el('p', 'gnote gsk-out', this.t('sk_out')));
     }
     b.append(this.trainBtns(r));
   }
@@ -2383,6 +2396,21 @@ export class GameUI {
       const broke = g.data.coins < WHEAT.sow, go = el('button', 'gbtn' + (broke ? ' galt' : ''), broke ? this.t('wheat_broke') : this.t('wheat_sow', { c: WHEAT.sow })); go.type = 'button'; go.disabled = broke;
       go.addEventListener('click', () => { if (!go.disabled) h.sow(); }); b.append(go);
     } else if (st === 'ripe') { const go = el('button', 'gbtn', this.t('wheat_harvest')); go.type = 'button'; go.addEventListener('click', () => { if (!go.disabled) h.harvest(); }); b.append(go); }
+  }
+  // ---- the sunflower field (7 Dec 2026, game.js SUNFIELD): how far it's grown, its seeds in the pantry; Sow (its price) or Cut them
+  sunfSheet(h) {
+    const g = this.g, st = g.sunfStage(), b = this.open('sunfield', '🌻 ' + this.t('sunf_title'));
+    this.bird = null;
+    b.append(el('p', 'gtext gwheat-s', this.t('sunf_' + st)));
+    if (st !== 'soil' && st !== 'ripe') {
+      const left = g.sunfLeft(), u = 1 - left / SUNFIELD.grow, bar = el('div', 'gbar-xp gfeedbar'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(100 * Math.max(0.03, u)) + '%'; bar.append(fill);
+      b.append(bar, el('p', 'gtext', this.t('sunf_left', { t: this.dur(left) })));
+    }
+    b.append(el('p', 'gnote gfound', '🌻 ' + this.t('sunf_store', { n: g.vegBasket().sunf || 0, max: g.shelf('sunf') })));
+    if (st === 'soil') {
+      const broke = g.data.coins < SUNFIELD.sow, go = el('button', 'gbtn' + (broke ? ' galt' : ''), broke ? this.t('sunf_broke') : this.t('sunf_sow', { c: SUNFIELD.sow })); go.type = 'button'; go.disabled = broke; go.dataset.sunfsow = '1';
+      go.addEventListener('click', () => { if (!go.disabled) h.sow(); }); b.append(go);
+    } else if (st === 'ripe') { const go = el('button', 'gbtn', this.t('sunf_cut')); go.type = 'button'; go.dataset.sunfcut = '1'; go.addEventListener('click', () => { if (!go.disabled) h.cut(); }); b.append(go); }
   }
   // ---- the vegetable garden (7 Nov 2026): each bed, what's in it and how far it's grown (empty: sow carrots, strawberries
   // or pumpkins, h.sow(i, crop); ripe: Pick, h.pick(i)); the basket; Move the garden (h.move). o.busy: the farmer's at work

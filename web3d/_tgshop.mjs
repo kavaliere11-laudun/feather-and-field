@@ -1,0 +1,16 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const L = process.env.L || 'de';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 874, height: 402 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: L, timezoneId: 'Europe/London' });
+await ctx.addInitScript(() => { try { localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } });
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 }); await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
+await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 120000 });
+await p.evaluate(() => { const f = window.__farm, g = f.game(); f.pause(true); g.data.guide = { step: 5, done: true }; g.data.first = null; g.data.xp = f.xpFor(4) + 5; g.data.lvSeen = g.level; g.save(); const u = f.gameUI(); for (let i = 0; i < 6 && u.isOpen; i++) u.close(); f.deco.shop('decor'); });
+await p.waitForTimeout(800);
+console.log('ERRS', errs, await p.evaluate(() => { const g = window.__farm.game(); return [g.level, g.feteOpen(), g.keepWon('training_ground'), new Date(Date.now()).toISOString()]; }), await p.evaluate(() => [...document.querySelectorAll('.gdec[data-decor]')].map(c => c.dataset.decor).join(',')));
+const r = await p.evaluate(() => { const c = document.querySelector('.gdec[data-decor="training_ground"]'); c.scrollIntoView({ block: 'center' }); const bt = c.querySelector('button'); return { t: c.innerText.replace(/\s+/g, ' '), bw: bt && [bt.scrollWidth, bt.clientWidth, bt.textContent] }; });
+await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/claude-0/tgpics/shop_' + L + '.png' });
+console.log(JSON.stringify(r), errs);
+await b.close();

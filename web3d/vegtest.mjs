@@ -47,8 +47,9 @@ ok('level 50: beds bought up to ten, the last four 3,000 to 6,000 coins', nb ===
 await p.evaluate(() => window.__farm.gameUI().close());
 // ---- every vegetable sown, grown, picked
 const IDS = ['lettuce', 'peas', 'corn', 'beet', 'sunf', 'carrot', 'straw', 'pump', 'lettuce', 'corn'];
-const sown = await p.evaluate(ids => { const g = window.__farm.game(); return ids.map((k, i) => !!g.sowBed(i, k)); }, IDS);
-ok('each of the eight vegetables sown, one to a bed', sown.every(Boolean), sown);
+// (7 Dec 2026: the sunflowers have their own field now; a bed sown with them before it came still grows them: one put there as from before)
+const sown = await p.evaluate(ids => { const g = window.__farm.game(), G = g.garden(); return ids.map((k, i) => k === 'sunf' ? (g.sowBed(i, k) === null && (G.beds[i] = { crop: 'sunf', ripe: Math.round(Date.now() + 6 * 3600e3) }, true)) : !!g.sowBed(i, k)); }, IDS);
+ok('each of the eight vegetables in a bed (the sunflowers no longer sown in one: one from before)', sown.every(Boolean), sown);
 await run(2); await look(4, 1.9); await shoot('2_sown');
 await jump(2.2 * 3600e3); await look(4, 1.9); await shoot('3_growing');
 await jump(8 * 3600e3); await look(4, 1.9); await shoot('4_ripe');

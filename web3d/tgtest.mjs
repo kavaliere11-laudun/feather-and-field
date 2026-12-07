@@ -93,7 +93,7 @@ const back = await p.evaluate(() => ({ show: !!window.__farm.showDay(), cls: doc
 ok('closed: back to the farm, the training ground still there', !back.show && !back.cls && back.ground, back);
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);
 const again = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) [data-trainee]')].map(t => [t.dataset.trainee, t.matches('[data-train]') || !!t.querySelector('[data-train]'), t.innerText.replace(/\s+/g, ' '), (t.querySelector('img') || {}).src || '']));      // (30 Nov 2026: the tile itself the button, her own picture)
-ok('the picker after: both still tapped; hers says her course counted today (🚧 1✓)', again.length === 2 && again.some(x => x[0] === picks[0] && x[1] && /🚧 1✓/.test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
+ok('the picker after: both still tapped; hers her course level (🚧 1, no tick: every run counts since 7 Dec 2026)', again.length === 2 && again.some(x => x[0] === picks[0] && x[1] && /🚧 1\b/.test(x[2]) && !/✓/.test(x[2])) && again.some(x => x[0] !== picks[0] && x[1]), again);
 await close();
 // (30 Nov 2026, Audrey: "a photo of the single chicken", "for how long is the training going on?", "When I train the chicken
 // jumps even when I don't tap this is not ok" (her choice "Runs round it, no ⚡"), "if the player decides to skip it the

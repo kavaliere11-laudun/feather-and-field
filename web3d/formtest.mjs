@@ -38,7 +38,7 @@ ok('her card: "Form 42", five little bars (two low), the line to raise her lowes
 await shot('1_card');
 await close();
 // at her best: a Best friend, ⚡⚡⚡⚡, her favourite feed and a treat today
-await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), c = g.coop(b.coop); b.trust = 15; b.sk = { d: 210, c: 210 };      /* (her two levels at 8: her training part 78, 3 Dec 2026) */ c.fav = { t: window.__T, crop: 'carrot' }; c.treat = { t: window.__T, crop: 'carrot' }; g.save(); }, hen.id);
+await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id), c = g.coop(b.coop); b.trust = 15; b.sk = { d: g.skillPtsAt(8), c: g.skillPtsAt(8) };      /* (her two levels at 8: her training part 78, 3 Dec 2026) */ c.fav = { t: window.__T, crop: 'carrot' }; c.treat = { t: window.__T, crop: 'carrot' }; g.save(); }, hen.id);
 f = await F();
 ok('a Best friend, ⚡⚡⚡⚡, her favourite feed and a treat today: Form 96', f.form === 96 && f.parts.love === 100 && f.parts.food === 100 && f.parts.treat === 100, f);
 // three nights left open, no geese or dog

@@ -213,7 +213,10 @@ export class ArcadeRun {
   }
   // a tap: a hop (and, held, higher); the finger up: no higher. A swipe down: duck, or down at once from the air
   press() { this.held = true; this.swiped = false; if (!(this.phase === 'run' || (this.phase === 'end' && this.endAt === null)) || this.air || this.pend !== null) return false; this.pend = this.t; return true; }      // (the hop a moment later: hop())
-  hop() { this.pend = null; this.air = true; this.vy = ARCADE.hop; this.boost = ARCADE.boostT; this.duck = 0; this.pressT = this.t; }
+  hop() { this.pend = null; this.air = true; this.vy = ARCADE.hop * (this.worn ? 0.9 : 1); this.boost = this.worn ? ARCADE.boostT * 0.6 : ARCADE.boostT; this.duck = 0; this.pressT = this.t; }      // (worn out: lower, a shorter boost)
+  // (7 Dec 2026, Audrey: "If the chicken runs out of energy during the race, it will make mistake become clumsy"): a trip over her own
+  // feet now and then, a puff of dust, slowed a moment (never hurt)
+  stumble() { this.bump = ARCADE.bumpT * 0.8; this.boost = 0; this.dust(); }
   release() { this.held = false; this.boost = 0; this.swiped = false; }
   // (a swipe starts with the finger coming down, which hops: a swipe begun just now is a duck, not a hop)
   down() { if (!(this.phase === 'run' || (this.phase === 'end' && this.endAt === null))) return false; this.boost = 0;      // (the finger still down: she stays low till it's up)
@@ -240,7 +243,10 @@ export class ArcadeRun {
     else if (this.phase === 'run' || this.phase === 'end') {
       const T = this.t - this.t0;
       const Lv = this.L;
-      if (this.pend !== null && this.t - this.pend >= A.wait + 0.09 * (this.ctx.tired || 0)) this.hop();      // (tired: she's a beat slower off the ground, 3 Dec 2026)
+      // her energy as she goes (7 Dec 2026): ctx.energy at the start, ctx.cost the whole run's; gone before the end: worn out, clumsy
+      if (this.phase === 'run' && typeof ctx.energy === 'number' && ctx.cost) { const e = Math.max(0, ctx.energy - ctx.cost * Math.min(1, T / Lv.secs)); this.en = Math.ceil(e); if (e <= 0 && !this.worn) { this.worn = true; this.stumbleAt = this.t + 0.5; say('worn'); } }
+      if (this.worn && this.phase === 'run' && !this.air && this.bump <= 0 && this.t >= this.stumbleAt) { this.stumble(); this.stumbleAt = this.t + 2.2 + this.r() * 1.6; }
+      if (this.pend !== null && this.t - this.pend >= A.wait + 0.09 * (this.worn ? 2 : this.ctx.tired || 0)) this.hop();      // (tired: she's a beat slower off the ground, 3 Dec 2026; worn out, slower still)
       if (this.swiped && this.held && !this.air) this.duck = Math.max(this.duck, 0.12);      // (low while the finger stays down)
       if (this.phase === 'run') { this.v = (Lv.v0 + (Lv.v1 - Lv.v0) * Math.min(1, T / Lv.secs)) * (this.bump > 0 ? 0.45 + 0.55 * (1 - this.bump / A.bumpT) : 1); }
       else { const left = this.fin ? this.fin.x - (ARCADE.x0 - 0.9) : 0; this.v = Math.max(0, Math.min(this.v, left * 2.2)); fw = { pose: 'clap', face: 'happy', props: {} }; }

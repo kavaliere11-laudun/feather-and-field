@@ -187,13 +187,13 @@ export class TrainRun {
     // ring comes up a moment after she sets off and grows the whole way)
     const H0 = this.st[0], s0 = H0 ? Math.min(K.sOf(0.02), H0.s - this.leadOf(H0) - (TRAIN.cue + 0.7) * this.speed) : K.sOf(0.02);
     { const q = K.at(K.uAt(s0)); this.hen.root.position.set(q.x, 0, q.z); this.hen.root.rotation.y = q.yaw; }
-    this.s = s0; this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0;
+    this.s = s0; this.s0 = s0; this.t = 0; this.phase = 'ready'; this.jumps = []; this.next = 0; this.lap = 0; this.cue = null; this.air = null; this.round = null; this.off = 0;
     this.fx = null; this.wade = 0; this.drops = []; this.held = false; this.said = {}; this.done = false;
     this.update(0);
   }
   get speed() { return this.ctx.speed || this.RUN.speed; }      // (its level's: 3 Dec 2026)
   leadOf(H) { return H.mode === 'hop' ? 0.12 : H.mode === 'side' ? 0.3 : H.mode === 'hold' ? (H.len || 0.7) / 2 + 0.08 : H.mode === 'tip' ? 0 : H.mode === 'weave' ? (H.len || 0.86) / 2 + 0.1 : 0.2; }
-  get green() { const g = this.ctx.green || this.RUN.green, t = this.ctx.tired || 0; return t ? [g[0] + 0.12 * t, g[1] - 0.04 * t] : g; }      // (tired: the green moment shorter, 3 Dec 2026)
+  get green() { const g = this.ctx.green || this.RUN.green, t = this.worn ? 1.4 : this.ctx.tired || 0; return t ? [g[0] + 0.12 * t, g[1] - 0.04 * t] : g; }      // (tired: the green moment shorter, 3 Dec 2026; worn out, shorter still)
   // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each obstacle in its way
   step(dt) {
     const b = this.hen, o = { walking: false, peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0 };
@@ -225,6 +225,7 @@ export class TrainRun {
     if (c.mode === 'weave') { if (c.on || c.k >= 0.6) { c.n++; c.tapped = true; return true; } return false; }
     if (c.tapped) return false;
     c.tapped = true; c.clean = c.k >= this.green[0] && c.k <= this.green[1];
+    if (c.clean && this.worn && (this.ctx.r || Math.random)() < 0.45) c.clean = false;      // (worn out: clumsy, a good tap and still a scramble now and then: 7 Dec 2026)
     if (c.mode === 'side') { c.go = side || c.side; c.clean = c.go === c.side; }
     if (c.mode === 'hold') c.hold = c.clean;
     return true;
@@ -238,6 +239,8 @@ export class TrainRun {
     let fw = { pose: 'hips', face: 'happy', props: {} };
     if (this.phase === 'ready') { if (this.t > 0.2) say('ready'); if (this.t >= T.ready) { this.phase = 'run'; say('go'); } }
     else if (this.phase === 'run') {
+      // her energy as she goes (7 Dec 2026): ctx.energy at the start, ctx.cost the whole run's; gone before the end: worn out, clumsy
+      if (typeof ctx.energy === 'number' && ctx.cost) { const k = Math.max(0, Math.min(1, (this.s - this.s0) / (this.laps * this.K.LEN))), e = Math.max(0, ctx.energy - ctx.cost * k); this.en = Math.ceil(e); if (e <= 0 && !this.worn) { this.worn = true; say('worn'); } }
       const n = this.st.length, H = this.st[this.next % n], lapS = Math.floor(this.next / n) * this.K.LEN, hs = lapS + H.s, spd = this.speed;
       // (the moment she must have been told: just before a jump or a stone; as she reaches a cone's side; the tunnel's mouth; the
       // seesaw's middle; the poles as she comes up to them)

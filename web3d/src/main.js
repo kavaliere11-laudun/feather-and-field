@@ -30,7 +30,8 @@ import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded
 import { FarmLife } from './farmlife.js';
 import { Corn } from './penvisit.js';
 import { DecorLife, Butterflies, balloonSway, GreenTomatoes } from './decorlife.js';
-import { checkFarm, FARM_JOBS, GROOM, SHOWS, FIXED, GARDEN, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
+import { checkFarm, FARM_JOBS, GROOM, SHOWS, FIXED, GARDEN, SUNFIELD, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
+const BED_GROWN = CROP_IDS.filter(k => !CROPS[k].gh);      // (what a bed's drawn growing: the sunflowers too, one sown in a bed before their field came, 7 Dec 2026)
 import { GameUI } from './gameui.js';
 import { Account } from './account.js';
 import { Notes } from './notify.js';
@@ -714,6 +715,7 @@ async function start() {
     loadGLB('beasts.glb'), loadJSON('beasts.json'), loadGLB('fauna.glb'), loadGLB('geese.glb'), loadJSON('geese.json'), loadGLB('farmer.glb'), loadJSON('farmer.json'), loadGLB('decor.glb'), loadJSON('decor.json')]);
   if (welcome) game.newFarm(await welcome);
   if (GAME_MODE && game.data && game.gardenOpen()) await loadGarden().catch(() => null);      // (the vegetable garden's models, once it's open)
+  if (GAME_MODE) await loadSunfield().catch(() => null);      // (the sunflower field's stages, 7 Dec 2026)
   if (GAME_MODE) { LANG = game.lang; FARMER_LOOK = game.data.farmer.look; document.documentElement.lang = LANG; dogName = game.dogName(); setBeastLang(LANG); }
   V = plan; PEN = PEN0 = pen; COOPS = coopsInfo;      // (PEN0: the Snug pen, under any name)
   tagNature();
@@ -722,6 +724,7 @@ async function start() {
     V.paths = V.paths.filter(l => l.length > 3);
     VILLAGE_VEG = V.props.filter(p => p.model === 'veg_patch').map(p => [p.pos[0], p.pos[2]]);      // (where the vegetable garden goes first)
     V.props = V.props.filter(p => p.model !== 'wheat_field' && p.model !== 'veg_patch');      // (the village's wheat field and vegetable patch: the farm has its own, on its land)
+    for (const p of V.props) if (p.model === 'sunflowers') p.own = true;      // (the sunflower bed: the farm's own field, drawn as it grows: sunfield, 7 Dec 2026)
     BENCHES = V.props.filter(p => p.model === 'bench');
     fillPlotGaps();
     edgeTufts();
@@ -752,7 +755,7 @@ async function start() {
   if (GAME_MODE && DECOR_INFO) DECOR_INFO.foot.garden = GARDEN_FOOT;      // (the vegetable garden's: its three beds, the can and the trug)
   if (GAME_MODE && DECOR_INFO) DECOR_INFO.foot.kennel = [KENNEL.x0 - 0.06, -KENNEL.half - 0.06, 1.45, KENNEL.food[1] + KENNEL.r + 0.02];      // (the dog's kennel: it, his bowls, the grass in front of his door)
   if (GAME_MODE) { settleCoops(); settleDecor(); hidePebbles(); }        // (each coop and decoration where it can stand, what's under it cleared)
-  buildProps(); if (GAME_MODE) syncDecor(); else buildDecor();
+  buildProps(); if (GAME_MODE) { syncDecor(); buildSunfield(); } else buildDecor();
   buildNature();
   if (GAME_MODE) outerWoods();
   buildPlots(Math.max(0, Math.min(40, parseInt(params.get('coops') || '10', 10))));
@@ -5395,6 +5398,8 @@ function tapAt(x, y) {
     if (GAME_MODE && game.data && riverInfo()) { const R = riverInfo(); loc.copy(ray.ray).applyMatrix4(R.inv); nb.min.set(-0.75, -0.05, -1.45); nb.max.set(JETTY.x1 + 0.05, 1.7, 1.5); if (loc.intersectBox(nb, hitP)) { riverCard(); return; } }
     // the game: the farmhouse, the Breed Book on its shelf (after the birds and the coops, before the land behind it); a
     // decoration or the wheat field in front of it: theirs (the field's card, or the harvest; the hives' honey)
+    // (the sunflower field: a tap on it, unless a decoration stands in front: 7 Dec 2026)
+    if (GAME_MODE && game.data && SUNF.inv) { loc.copy(ray.ray).applyMatrix4(SUNF.inv); nb.min.set(-1.9, 0, -1.0); nb.max.set(1.9, 1.5, 1.0); if (loc.intersectBox(nb, hitP) && !(gdc && gdd < hitP.applyMatrix4(SUNF.m).distanceTo(ray.ray.origin))) { sunfTap(); return; } }
     const hd = GAME_MODE && game.data && farmhouseAt(ray.ray) ? farmhouseAt.dist : Infinity;
     if (GAME_MODE && game.data && game.ordersOpen() && stallAt(ray.ray) && stallAt.dist < hd && !(gdc && gdd < stallAt.dist)) { ordersSheet(); return; }      // (the farm stall: the village orders)
     if (GAME_MODE && game.data && !game.data.wheat2 && !(gdc && gdd < hd)) { const gp = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()); if (gp && Math.abs(gp.x - FIXED.wheat2.x) < 2.3 && Math.abs(gp.z - FIXED.wheat2.z) < 1.3) { holdBird(null); henOff(); gameUI.wheat2Sheet({ buy: () => buyWheat() }); return; } }      // (the second wheat field, still wild: the first one's card offers it)
@@ -9252,6 +9257,8 @@ async function startTraining(id, kind = 'course', level = 1, sun = null) {
   const gb0 = game.bird(id); if (SHOWDAY || !gb0) return false;
   if (!sun) level = Math.max(1, Math.min(game.skillLv(gb0, 'c'), level | 0 || 1));
   const CL = FETE.course[Math.max(1, Math.min(10, level)) - 1], laps = CL.laps, tired = sun ? sun.tired || 0 : game.tired(game.energy(gb0));
+  const energy = sun ? null : Math.round(game.energy(gb0)), cost = sun ? 0 : game.runCost(gb0, 'c');      // (her energy going down as she goes: 7 Dec 2026)
+  if (!sun && energy <= 0) { hint(game.t('rn_worn', { name: gb0.name })); return false; }
   kind = CL.run;
   // (29 Nov 2026, Audrey's "Right there on the farm": with the training ground on her land, her laps there, the view on it;
   // else on the show field as before)
@@ -9265,7 +9272,7 @@ async function startTraining(id, kind = 'course', level = 1, sun = null) {
   let PER = FETE.runs[kind].per;      // (how many things a lap: its level's own, once the run is set up)
   const camD = camera.getWorldDirection(new THREE.Vector3()), camL = Math.hypot(camD.x, camD.z) || 1;      // (which way you look at it: the farmer stands on its far side, out of your way)
   SHOWDAY = new TrainRun({ scene, grade: nightGrade, newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at, look: FARMER_LOOK, laps, run: kind, layout: CL.st, eyeDir: [-camD.x / camL, -camD.z / camL], ground: tg ? { group: tg.group, course: tg.group.userData.course, run: TG_RUN } : null,
-    runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) }, speed: CL.speed, green: CL.green, tired,
+    runner: { breed: baseBreed(gb.breed), kind: gb.sex === 'r' ? 'rooster' : 'hen', colour: real ? real.colour : lineColour(gb.breed) }, speed: CL.speed, green: CL.green, tired, energy, cost,
     title: game.t('tr_sign'), sub: game.t('fd_sign_sub'), name: gb.name, hearts: w => spawnHeart(w), say: k => k && hint(game.t(k === 'go' && kind !== 'hurdles' ? 'rn_tip_' + ({ slalom: 'side', stones: 'hop', agility: 'go' })[kind] : 'tr_' + k, { name: gb.name }).replace(/^👆 /, '')),      // (the run's own word as she sets off: 30 Nov 2026)
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / Math.max(1, laps * PER) });      // (the Sunday games: spot on out of 100, a scrambled one a quarter)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }      // (skipped: nothing counted, her laps kept; 30 Nov 2026)
@@ -9309,10 +9316,11 @@ function arcadeAgain(id, n, course = false) {
 function startArcade(id, level = 1, sun = null) {
   const gb = game.bird(id), real = allBirds.find(x => x.gid === id); if (SHOWDAY || !gb) return false;
   if (!sun) level = Math.max(1, Math.min(game.arcOpen(gb), level | 0 || 1));      // (a level open to her: up to her Dash level; the Sunday games: her class's level)
-  const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb)), energy = sun ? null : Math.round(game.energy(gb));      // (her energy as she sets off: 3 Dec 2026; shown at the top as she runs)
+  const tired = sun ? sun.tired || 0 : game.tired(game.energy(gb)), energy = sun ? null : Math.round(game.energy(gb)), cost = sun ? 0 : game.runCost(gb, 'd');      // (her energy as she sets off: 3 Dec 2026; shown at the top as she runs, going down as she goes: 7 Dec 2026)
+  if (!sun && energy <= 0) { hint(game.t('rn_worn', { name: gb.name })); return false; }      // (worn out: she rests till tomorrow)
   holdBird(null); henOff();
   SHOWDAY = new ArcadeRun({ scene, grade: nightGrade, compile: g => { try { if (LOOK_POST && INK) renderer.setRenderTarget(INK.rt); renderer.compile(g, camera, scene); } catch (e) { /* */ } renderer.setRenderTarget(null); },      /* (made ready for the picture they're drawn into: the look's own, linear: 2 Dec 2026, else made again mid-run) */ newBird: (...a) => new Bird(...a), plots, allBirds, r: Math.random, at: ARCADE_AT, look: FARMER_LOOK, level, target: sun ? 0 : game.arcRated(level, gb),      /* (her best on this level to beat, 3 Dec 2026; was the pass mark) */ perfect: FETE.arcade.perfect[level - 1],
-    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired, energy, night: () => DAY.glow.value,      /* (the street lamps along it by night: 3 Dec 2026) */
+    runner: { breed: baseBreed(gb.breed), kind: 'hen', colour: real ? real.colour : lineColour(gb.breed) }, tired, energy, cost, night: () => DAY.glow.value,      /* (the street lamps along it by night: 3 Dec 2026) */
     say: k => k && hint(game.t(k === 'go' ? 'ar_go' : 'tr_' + k, { name: gb.name })), hearts: w => spawnHeart(w),
     onEnd: r => { if (sun) return sunEnd(id, sun, r.skipped ? { skipped: true } : { play: arcRate(level, r.score) });      // (the Sunday games: her run out of 100)
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
@@ -9391,7 +9399,7 @@ function raceTag() {
   if (S && S.arcade) { arcHud(S, T); B.hidden = true; return; }      // (the arcade run: her energy, what to do, then the level, the time and her score)
   if (T.dataset.k !== undefined) { delete T.dataset.k; T.classList.remove('garc-hud', 'cue'); T.textContent = ''; }
   const md = S && S.st && S.phase === 'run' ? (S.cue ? S.cue.mode : S.st[S.next % S.st.length].mode) : null, TIPS = { side: 'rn_tip_side', hop: 'rn_tip_hop', hold: 'rn_tip_hold', tip: 'rn_tip_tip', weave: 'rn_tip_weave' };      // (what to do at the next one: 30 Nov 2026)
-  const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t(TIPS[md] || 'tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
+  const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? (typeof S.en === 'number' ? '🔋 ' + S.en + '%' + (S.worn ? ' 😵' : '') + ' · ' : '') + game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t(TIPS[md] || 'tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
     : !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
   if (T.textContent !== tip) T.textContent = tip; T.hidden = !tip;
   if (!u || gameUI.isOpen) { B.hidden = true; return; }
@@ -9407,12 +9415,12 @@ function raceTag() {
 const KEYS = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const hel = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
 function arcHud(S, T) {
-  const on = !gameUI.isOpen && (S.phase === 'ready' || S.phase === 'run'), H = on && S.phase === 'run' ? S.hud() : null, e = S.ctx.energy, k = KEYS ? '_k' : '';
+  const on = !gameUI.isOpen && (S.phase === 'ready' || S.phase === 'run'), H = on && S.phase === 'run' ? S.hud() : null, e = typeof S.en === 'number' ? S.en : S.ctx.energy, k = KEYS ? '_k' : '';
   const mode = !on ? '' : S.phase === 'ready' ? 'ready' : H && H.cue ? 'cue_' + H.cue : S.t - S.t0 < 5 ? 'ctrl' : 'run';
-  const key = mode + '|' + (H && mode === 'run' ? [H.lv, H.left, H.sc, H.best].join(',') : '') + '|' + e;
+  const key = mode + '|' + (H && mode === 'run' ? [H.lv, H.left, H.sc, H.best].join(',') : '') + '|' + e + (S.worn ? 'w' : '');
   T.hidden = !mode; T.classList.toggle('garc-hud', !!mode); T.classList.toggle('cue', mode.startsWith('cue')); if (!mode || T.dataset.k === key) return;
   T.dataset.k = key; T.replaceChildren();
-  if (typeof e === 'number') { const E = hel('span', 'gah-en ' + (e >= 50 ? 'ok' : e >= 25 ? 'mid' : 'low')), bar = hel('span', 'gah-bar'), i = document.createElement('i'); i.style.width = Math.max(4, e) + '%'; bar.append(i); E.append(hel('span', 'gah-ei', '🔋'), hel('b', '', e + '%'), bar); T.append(E); }
+  if (typeof e === 'number') { const E = hel('span', 'gah-en ' + (e >= 50 ? 'ok' : e >= 25 ? 'mid' : 'low')), bar = hel('span', 'gah-bar'), i = document.createElement('i'); i.style.width = Math.max(4, e) + '%'; bar.append(i); E.append(hel('span', 'gah-ei', '🔋'), hel('b', '', e + '%'), bar); if (S.worn) E.append(hel('span', 'gah-worn', '😵')); T.append(E); }
   const M = hel('span', 'gah-m');
   if (mode === 'ready') M.textContent = game.t('ar_tip_ready' + k);
   else if (mode === 'ctrl') M.textContent = game.t('ar_tip_ctrl' + k);
@@ -10476,6 +10484,7 @@ function tickWheat() {
   tickOrders();
   tickGarden();
   for (const k of [0, 1]) if (game.wheat(k)) showWheat(FIELD.f[k].hold || game.wheatStage(undefined, k), k);
+  showSunfield();
   wheatMarks(); tomatoMarks();
   if (FIELD.work && performance.now() > FIELD.work.until) FIELD.work.seq.finish();      // (he never got there: it's done anyway)
 }
@@ -10564,6 +10573,58 @@ function buyWheat() {
   gameUI.close(); gameUI.refresh(); gameUI.bumpCoins(); focusOn(f.x, f.z, Math.min(view.size, sideways() ? 2.6 : 3.4));
   hint(game.t('wheat2_bought', { c: r.price.toLocaleString(game.locale()) })); wake(1500);
   return true;
+}
+// ---- the sunflower field (7 Dec 2026, Audrey: "There is a sunflower field so let's use that instead of the beds for sunflower"; her
+// "Like the wheat field", "Wild, padlock sign", and her yes to the stages' picture; game.js SUNFIELD): the village's sunflower bed by the
+// farmhouse, drawn as the farm has it: gone wild with a padlock sign before level 24 (sunfield.glb), then raked soil, shoots, leafy
+// stems with green buds, and in flower (the village's own model); ready: gold stars over it. A tap: its card (sow it), or in flower cut
+// at once (a shower of petals, their seeds to the pantry), as the wheat
+const SUNF = { group: null, P: null, shown: '', inv: null, m: null, stars: null, loading: null };
+function loadSunfield() {
+  if (!SUNF.loading) SUNF.loading = loadGLB('sunfield.glb').then(glb => {
+    for (const child of [...glb.scene.children]) { child.updateMatrixWorld(true); for (const m of meshesOf(child)) { richer(m.geometry, SAT, 1); ambientShade(m.geometry); if (m.material) { m.material.vertexColors = true; m.material.needsUpdate = true; lightUp(m.material); } } parts[child.name] = child; }
+    return true;
+  }).catch(e => { SUNF.loading = null; throw e; });
+  return SUNF.loading;
+}
+function buildSunfield() {
+  const p = V.props.find(q => q.model === 'sunflowers'); if (!p || SUNF.group) return;
+  const g = SUNF.group = new THREE.Group(), m = SUNF.m = place(p.pos[0], 0, p.pos[2], p.deg, p.s || 1);
+  g.matrixAutoUpdate = false; g.matrix.copy(m); scene.add(g); g.updateMatrixWorld(true); SUNF.inv = m.clone().invert();
+  const piece = name => { const k = markerOf(name); k.visible = false; g.add(k); return k; };
+  SUNF.P = { wild: piece('sunfield_wild'), soil: piece('sunfield_soil'), sprouts: piece('sunfield_1'), growing: piece('sunfield_2'), ripe: piece('sunflowers') };
+  if (!parts.sunfield_soil) { SUNF.P.ripe.visible = true; SUNF.shown = 'ripe'; }      // (its stages not loaded: as the village has it)
+  g.traverse(o => { if (o.material) for (const mm of [].concat(o.material)) if (mm.userData.snowMax === undefined) mm.userData.snowMax = 0.3; });      // (dusted with snow in winter, not buried: its stages still seen)
+  SUNF.stars = glowStars(9, 3.2, 1.4, 1.6, 0.3); SUNF.stars.visible = false; g.add(SUNF.stars);
+  showSunfield();
+}
+function showSunfield() {
+  if (!SUNF.group || !parts.sunfield_soil || !game.data) return;
+  const st = game.sunfStage(), want = st === 'sown' ? 'soil' : st;
+  if (SUNF.shown !== want) { SUNF.shown = want; for (const [k, o] of Object.entries(SUNF.P)) o.visible = k === want; renderer.shadowMap.needsUpdate = true; wake(300); }
+  if (SUNF.stars.visible !== (st === 'ripe')) { SUNF.stars.visible = st === 'ripe'; wake(300); }
+}
+function sunfTap() {
+  holdBird(null); henOff();
+  const st = game.sunfStage();
+  if (st === 'wild') { hint(game.t('sunf_wild', { n: SUNFIELD.level })); return; }
+  if (st === 'ripe' && cutSunf()) return;
+  gameUI.sunfSheet({ sow: () => sowSunf(), cut: () => cutSunf() });
+}
+function sunfBits(colour, n, opts) { if (!SUNF.m) return; const v = new THREE.Vector3(); for (let i = 0; i < 5; i++) { v.set((i - 2) * 0.7, 0.9, 0).applyMatrix4(SUNF.m); bitsAt(v, n, colour, opts); } }
+function sowSunf() {
+  const r = game.sowSunf(); if (!r) return false;
+  if (r.broke) { hint(game.t('sunf_broke')); return false; }
+  gameUI.close(); gameUI.refresh(); gameUI.bumpCoins();
+  sunfBits('#c9a46a', 4, { speed: 0.5, up: 1.2, life: 0.8, size: 0.03, g: 5 }); showSunfield();
+  hint(game.t('sunf_sowed', { c: r.cost })); return true;
+}
+function cutSunf() {
+  const r = game.cutSunf(); if (!r) return false;
+  gameUI.close(); gameUI.refresh();
+  if (!r.n) { hint(game.t('sunf_full')); return true; }
+  sunfBits('#f6c221', 5, { speed: 0.8, up: 1.8, life: 1.0, size: 0.05, g: 5 }); sunfBits('#5d3b1f', 2, { speed: 0.6, up: 1.4, life: 0.9, size: 0.03, g: 5 });
+  showSunfield(); hint(game.t('sunf_done', { n: r.n, xp: r.xp })); return true;
 }
 // ---- the greenhouse's tomatoes (29 Nov 2026, Audrey: "It gives the impression that you can grow tomatoes", her choice "Grow
 // tomatoes in it"; game.js GREENHOUSE): its plants ripen them (decorlife.js GreenTomatoes); while some are ripe a little wicker
@@ -10660,11 +10721,11 @@ function gardenBeds(g) {
       B.frame = new THREE.Group(); B.frame.position.set(GARDEN_BEDX[i], 0, GARDEN_BEDZ[i]); B.frame.visible = true; g.add(B.frame);
       for (const o of gardenBedAlone()) { nightGrade(o.material); const k = new THREE.Mesh(o.geometry, o.material); k.matrixAutoUpdate = false; k.matrix.copy(o.matrix); k.castShadow = true; k.receiveShadow = true; B.frame.add(k); }
     }
-    for (const k of BED_CROPS) { B.sign[k] = gardenPiece('garden_sign_' + k, i, g); B.crop[k] = [1, 2, 3].map(st => gardenPiece('garden_' + k + '_' + st, i, g)); }
+    for (const k of BED_GROWN) { B.sign[k] = gardenPiece('garden_sign_' + k, i, g); B.crop[k] = [1, 2, 3].map(st => gardenPiece('garden_' + k + '_' + st, i, g)); }
     B.wild = gardenPiece('garden_wild', i, g); B.ready = gardenPiece('garden_ready', i, g); B.free = gardenPiece('garden_free', i, g); B.ready.add(glowStars(5, 0.6, 1.2, 0.42));
     // (16 Nov 2026, Audrey: the little signs "a bit bigger so you immediately know what's in there. Same way, make it obvious when the bed is available and empty")
     const big = (g, s, px, pz) => { g.scale.setScalar(s); g.position.set(GARDEN_BEDX[i] + px * (1 - s), 0.16 * (1 - s), GARDEN_BEDZ[i] + pz * (1 - s)); };
-    for (const k of BED_CROPS) big(B.sign[k], 2.0, 0.22, 0.65); big(B.free, 2.6, 0, 0.63);      // (not yours yet; ready to pick; free to sow)
+    for (const k of BED_GROWN) big(B.sign[k], 2.0, 0.22, 0.65); big(B.free, 2.6, 0, 0.63);      // (not yours yet; ready to pick; free to sow)
     if (i === 0) for (const nm of ['garden_yard', 'potting_shed']) { const y = gardenPiece(nm, 0, g); y.position.set(0, 0, 0); y.visible = true; }
     return B;
   });
@@ -10706,7 +10767,7 @@ function tickGarden() {
     if (GARDEN_UI.shown[i] === key) return;
     GARDEN_UI.shown[i] = key; changed = true;
     const B = beds[i], n = { shoots: 1, growing: 2, ripe: 3 }[st] || 0;
-    for (const k of BED_CROPS) { B.sign[k].visible = st !== 'empty' && k === crop; B.crop[k].forEach((g, j) => { g.visible = k === crop && j + 1 === n; }); }
+    for (const k of BED_GROWN) { B.sign[k].visible = st !== 'empty' && k === crop; B.crop[k].forEach((g, j) => { g.visible = k === crop && j + 1 === n; }); }
   });
   if (changed) { renderer.shadowMap.needsUpdate = true; wake(300); }
   if (GARDEN_UI.work && performance.now() > GARDEN_UI.work.until) GARDEN_UI.work.seq.finish();      // (he never got there: it's done anyway)
@@ -13266,7 +13327,7 @@ window.__farm = {
   xpFor: L => xpFor(L),                            // (tests: the XP a level needs)
   garden: { bedCard: i => gardenCard(i), bedTap: i => bedTap(i), tap: b => gardenTap(b), sow: (i, k) => sowBed(i, k), pick: i => pickBed(i), work: () => GARDEN_UI.work && GARDEN_UI.work.kind, open: () => openGarden(), move: () => startDecor('garden'),
     state: () => { const it = DEC.items.garden; return { at: it ? it.d.pos : null, deg: it ? it.d.deg : null, shown: GARDEN_UI.shown.slice(), loaded: !!parts.garden, bub: GARDEN_UI.bub && !GARDEN_UI.bub.hidden ? GARDEN_UI.bub.textContent : null, bubs: (GARDEN_UI.bubs || []).map(B => B.hidden ? null : B.textContent), owned: it ? owned(fieldAt(it.d.pos[0], it.d.pos[1])) : null,
-      visible: it ? it.group.userData.beds.map(B => BED_CROPS.flatMap(k => [B.sign[k].visible ? 'sign_' + k : null, ...B.crop[k].map((g, j) => g.visible ? k + '_' + (j + 1) : null)]).filter(Boolean)) : null }; },
+      visible: it ? it.group.userData.beds.map(B => BED_GROWN.flatMap(k => [B.sign[k].visible ? 'sign_' + k : null, ...B.crop[k].map((g, j) => g.visible ? k + '_' + (j + 1) : null)]).filter(Boolean)) : null }; },
     spot: i => { const S = bedSpot(i); return S && S.at; }, mid: i => { const it = DEC.items.garden; if (!it) return null; const v = new THREE.Vector3(GARDEN_BEDX[i], 0.2, GARDEN_BEDZ[i]).applyMatrix4(it.d.m); return [v.x, v.y, v.z]; }, buyBed: () => buyBed(), foot: () => GARDEN_FOOT.slice(), frames: () => { const it = DEC.items.garden; return it ? it.group.userData.beds.map(B => B.frame ? B.frame.visible : true) : null; } },
   treat: { card: id => treatCard(id), give: (id, k) => giveTreat(id, k), corn: i => { const C = gamePlots()[i].corn; return C ? C.g.filter(q => !q.eaten).map(q => q.kind) : []; } },
   visitor: { start: () => visitStart(), state: () => { const f = VISIT.f, m = game.moment(), p = f ? f.pos : null; let sc = null; if (p) { bubV.set(p.x, p.y + 0.7, p.z).project(camera); sc = { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; }
@@ -13298,6 +13359,7 @@ window.__farm = {
     drawFarmerShadows(renderer); renderFarm(); renderer.getContext().finish(); o.draw = T() - t;
     let n = 0; scene.traverse(() => n++); o.objects = n; return o; },
   arcPace: () => Object.assign({}, ARC_PACE),
+  sunfield: { tap: () => sunfTap(), sow: () => sowSunf(), cut: () => cutSunf(), shown: () => SUNF.shown, stars: () => !!(SUNF.stars && SUNF.stars.visible), at: () => SUNF.m ? new THREE.Vector3().setFromMatrixPosition(SUNF.m).toArray() : null },
   sceneTop: () => scene.children.map(o => { let n = 0; o.traverse(() => n++); return { name: o.name || '', type: o.type, n, vis: o.visible, inst: o.isInstancedMesh ? o.count : undefined, arc: !!(SHOWDAY && SHOWDAY.group === o) }; }).sort((a, b) => b.n - a.n),      // (what the scene holds at its top: 7 Dec 2026)
   drawCost: (shadows) => { const I = renderer.info; I.autoReset = false; I.reset(); renderer.shadowMap.needsUpdate = !!shadows; renderFarm(); const out = { calls: I.render.calls, tri: I.render.triangles, px: renderer.getDrawingBufferSize(new THREE.Vector2()).toArray(), post: !!LOOK_POST, geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs ? I.programs.length : 0 }; I.autoReset = true; return out; },      // (what one frame draws: 7 Dec 2026, the arcade's stutter)
   costBy: () => { const out = []; renderer.render(scene, camera); renderer.render(scene, camera); const shadowPass = renderer.shadowMap.needsUpdate; const all = renderer.info.render.triangles, calls = renderer.info.render.calls;      // (the art style mocks, 8 Nov 2026: what each of the scene's parts costs to draw, hidden one at a time)

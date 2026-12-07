@@ -2024,6 +2024,85 @@ def sunflowers_v(seed=145, name='sunflowers', w=3.6, d=1.8):
     return finish(objs, name)
 
 
+
+def sunfield_v(stage, name, seed=145, w=3.6, d=1.8):
+    """The farm's sunflower field (7 Dec 2026, Audrey: "There is a sunflower field so let's use that instead of the beds for
+    sunflower"; her "Like the wheat field" and "Wild, padlock sign"): the village's sunflower bed at each stage, its plants in
+    the same places throughout: 'soil' (raked rows: sown, or just cut), 1 (shoots), 2 (growing: leafy stems, green buds
+    nodding), 3 (in flower, as sunflowers_v), 'wild' (still to open: long grass, docks and a few small self-sown sunflowers
+    over it, a weathered board, a padlock sign at its front)."""
+    from mathutils import Quaternion
+    random.seed(seed); objs = []
+    soil = C('vsfsoil', '#5a3f2c', rough=0.95, var=0.06); wood = C('vsfwood', '#8a5d3a', rough=0.75, var=0.1)
+    ridge = C('vsfridge', '#6a4a33', rough=0.95, var=0.06)
+    stem = C('vsfstem', '#4f7f2e', rough=0.7); leaf = [C('vsfleaf%d' % i, h, rough=0.75, var=0.06) for i, h in enumerate(('#467f2f', '#55923a', '#64a443'))]
+    petal = [C('vsfpetal%d' % i, h, rough=0.5) for i, h in enumerate(('#f2b51e', '#f7c531', '#eaa514', '#fbd04a'))]
+    centre = C('vsfcentre', '#3f220e', rough=0.85); seeds = C('vsfseeds', '#5c3416', rough=0.85); rim = C('vsfrim', '#7a4a1e', rough=0.85)
+    bud = C('vsfbud', '#6f9e3c', rough=0.7); shoot = C('vsfshoot', '#7cbf4a', rough=0.7)
+    # the plants' places and sizes, the same at every stage
+    spots = []
+    for r in range(int(d / 0.45)):
+        for i in range(int(w / 0.42)):
+            spots.append(dict(x=-w / 2 + 0.25 + i * 0.42 + random.uniform(-0.05, 0.05), y=-d / 2 + 0.25 + r * 0.45 + random.uniform(-0.04, 0.04),
+                              h=random.uniform(0.85, 1.2) + r * 0.05, sz=random.uniform(0.88, 1.12), tilt=math.radians(random.uniform(8, 30)), i=i, r=r,
+                              lean=[(random.uniform(-0.45, 0.45), random.uniform(-32, -10), random.uniform(-0.3, 0.3)) for _ in range(3)], pc=[random.randrange(3), random.randrange(2)]))
+    old = stage == 'wild'
+    objs.append(box('vsfbed', (w, d, 0.06), (0, 0, 0.03), m=soil, bevel=0.0))
+    edge = C('vsfwoodold', '#7d6c59', rough=0.9, var=0.1) if old else wood
+    for sy in (-1, 1): objs.append(box('vsfedge', (w + 0.04, 0.035, 0.09), (0, sy * d / 2, 0.045), (random.uniform(-0.03, 0.03) if old else 0, 0, random.uniform(-0.02, 0.02) if old else 0), m=edge, bevel=0.005, segs=1))
+    for sx in (-1, 1): objs.append(box('vsfedge', (0.035, d, 0.09), (sx * w / 2, 0, 0.045), m=edge, bevel=0.005, segs=1))
+    if stage in ('soil', 1, 2):                         # raked rows along each line of plants
+        for r in range(int(d / 0.45)):
+            y = -d / 2 + 0.25 + r * 0.45
+            objs.append(box('vsfridge', (w - 0.16, 0.16, 0.05), (0, y, 0.07), m=ridge, bevel=0.025, segs=2))
+    def leaves(S, z0, h, n, size):
+        for k in range(n):
+            sd = 1 if (k + S['i']) % 2 else -1; z = z0 + h * (0.26 + 0.2 * k); L = size * (0.2 - 0.025 * k)
+            a, droop, roll = S['lean'][k % 3]; yaw = (0 if sd > 0 else math.pi) + a
+            q = Quaternion((0, 0, 1), yaw - math.pi / 2) @ Quaternion((1, 0, 0), math.radians(droop)) @ Quaternion((0, 1, 0), roll)
+            objs.append(flat_leaf('vsfleaf', (S['x'], S['y'], z), q, L, L * 0.38, leaf[(S['pc'][0] + k) % 3], shape='heart', fold=0.012))
+    if stage == 1:                                      # shoots: a short stem, two seed leaves and the first true pair
+        for S in spots:
+            h = 0.09 * S['sz']; objs.append(cyl('vsfstem', 0.008, h, (S['x'], S['y'], 0.06 + h / 2), m=stem, verts=6, r2=0.006, bevel=0.0))
+            for k, (sd, L) in enumerate(((1, 0.045), (-1, 0.045), (0.3, 0.06), (-0.3, 0.06))):
+                yaw = (0 if sd > 0 else math.pi) + (math.pi / 2 if k > 1 else 0)
+                q = Quaternion((0, 0, 1), yaw - math.pi / 2) @ Quaternion((1, 0, 0), math.radians(-18 if k > 1 else -8))
+                objs.append(flat_leaf('vsfshoot', (S['x'], S['y'], 0.06 + h * (1.0 if k < 2 else 0.85)), q, L * S['sz'], L * 0.5 * S['sz'], shoot if k < 2 else leaf[2], shape='heart' if k > 1 else 'diamond', fold=0.004))
+    elif stage == 2:                                    # growing: leafy stems about half their height, a green bud nodding at the top
+        for S in spots:
+            h = S['h'] * 0.6; objs.append(cyl('vsfstem', 0.019, h, (S['x'], S['y'], h / 2), m=stem, verts=7, r2=0.013, bevel=0.0))
+            leaves(S, 0.0, h, 3, 0.85)
+            c = Vector((S['x'], S['y'] - 0.02, h + 0.03)); Rt = Matrix.Rotation(S['tilt'] * 1.6, 4, 'X')
+            objs.append(sphere('vsfbud', 0.055 * S['sz'], tuple(c), (1, 0.7, 1), (S['tilt'] * 1.6, 0, 0), m=bud, seg=10, rings=6))
+            for k in range(6):                          # its pointed green bracts round it
+                a = k / 6 * math.tau; dv = Rt @ Vector((math.cos(a), -0.35, math.sin(a)))
+                objs.append(flat_leaf('vsfbract', tuple(c + Rt @ Vector((math.cos(a) * 0.035, 0.0, math.sin(a) * 0.035))), dv.to_track_quat('Y', 'Z'), 0.045 * S['sz'], 0.018 * S['sz'], leaf[1], shape='diamond', both=True, fold=0.002))
+    elif stage in (3, 'wild'):                          # in flower (as the village's bed); wild: a few small ones self-sown in the grass
+        for S in (spots if stage == 3 else [S for k, S in enumerate(spots) if k % 7 == 3]):
+            sc = 1.0 if stage == 3 else 0.62; x, y = S['x'], S['y']; h = S['h'] * sc; sz = S['sz'] * (1.0 if stage == 3 else 0.7)
+            objs.append(cyl('vsfstem', 0.022 * sc ** 0.5, h, (x, y, h / 2), m=stem, verts=7, r2=0.015, bevel=0.0))
+            leaves(S, 0.0, h, 3, sc)
+            tilt = S['tilt']; c = Vector((x, y - 0.03, h + 0.02)); Rt = Matrix.Rotation(tilt, 4, 'X')
+            objs.append(star_disc('vsfpetals', 0.18 * sz, 0.1 * sz, 15, c, tilt, petal[S['pc'][0]], cup=0.05 * sz))
+            q = star_disc('vsfpetals2', 0.15 * sz, 0.09 * sz, 15, Vector((0, 0, 0)), 0.0, (petal[2], petal[3])[S['pc'][1]], cup=0.035 * sz)
+            q.matrix_world = Matrix.Translation(c + Rt @ Vector((0, -0.008, 0))) @ Rt @ Matrix.Rotation(math.pi / 15, 4, 'Y'); objs.append(q)
+            objs.append(cyl('vsfrim', 0.085 * sz, 0.02, tuple(c + Rt @ Vector((0, -0.01, 0))), (math.radians(90) + tilt, 0, 0), m=rim, verts=16, bevel=0.0))
+            objs.append(sphere('vsfcentre', 0.072 * sz, tuple(c + Rt @ Vector((0, -0.016, 0))), (1, 0.42, 1), (tilt, 0, 0), m=centre, seg=14, rings=7))
+            objs.append(sphere('vsfseeds', 0.04 * sz, tuple(c + Rt @ Vector((0, -0.038, 0))), (1, 0.4, 1), (tilt, 0, 0), m=seeds, seg=10, rings=5))
+            objs.append(sphere('vsfback', 0.07 * sz, tuple(c + Rt @ Vector((0, 0.02, 0))), (1, 0.35, 1), (tilt, 0, 0), m=leaf[S['pc'][0]], seg=10, rings=5))
+    if old:                                             # long grass, docks and a dandelion or two over it all; the padlock sign at its front
+        grass = [C('gwgrass%d' % i, h, rough=0.8, var=0.06) for i, h in enumerate(('#7fa64a', '#93b457', '#6c9440', '#a9b866'))]; bram = C('gwbramble', '#3f6a33', rough=0.8, var=0.06); yel = C('gwdand', '#f2c62e', rough=0.6)
+        objs.append(box('gwcover', (w - 0.06, d - 0.06, 0.02), (0, 0, 0.065), m=C('gwcover', '#6f9640', rough=0.9, var=0.08), bevel=0.0))      # (gone to grass all over)
+        for k in range(480):
+            x = random.uniform(-w / 2 + 0.06, w / 2 - 0.06); y = random.uniform(-d / 2 + 0.06, d / 2 - 0.06); a = random.uniform(0, math.tau)
+            ribbon_leaf(objs, 'gwblade', (x, y, 0.06), (math.cos(a) * 0.35, math.sin(a) * 0.35, 1), random.uniform(0.18, 0.42), 0.022, random.choice(grass), up=1.2)
+        for k in range(8): objs.append(sphere('gwbramble', random.uniform(0.12, 0.18), (random.uniform(-w / 2 + 0.2, w / 2 - 0.2), random.uniform(-d / 2 + 0.2, d / 2 - 0.2), random.uniform(0.1, 0.16)), (1, 1, 0.7), m=bram, ico=1, disp=0.3, seed=k + 3))
+        for k in range(8): objs.append(sphere('gwflower', 0.035, (random.uniform(-w / 2 + 0.2, w / 2 - 0.2), random.uniform(-d / 2 + 0.2, d / 2 - 0.2), random.uniform(0.24, 0.36)), (1, 1, 0.6), m=yel, ico=1))
+        stake = C('gsstake', '#8a5d3a', rough=0.85); board = C('gsboard', '#efe4c8', rough=0.8, var=0.03); Y = d / 2 + 0.12
+        objs.append(box('gwstake', (0.04, 0.04, 0.5), (0, -Y + 0.02, 0.25), m=stake, bevel=0.0)); objs.append(box('gwboard', (0.32, 0.02, 0.26), (0, -Y, 0.56), m=board, bevel=0.006, segs=1))
+        _padlock(objs, (0, -Y - 0.014, 0.56), 2.0, (0, -1, 0))
+    return finish(objs, name)
+
 # ------------------------------------------------------------------ the pasture and its shelter
 def pasture_v(seed=146, name='pasture', W=6.0, D=4.6, gate=0.9):
     """The pasture's fence: split rails between weathered posts with rounded tops (the posts each a little different), and

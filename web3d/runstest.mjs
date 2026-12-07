@@ -48,7 +48,8 @@ const at = placed.it.at;
 const S0 = () => p.evaluate(() => window.__farm.showDay());
 const hen = await p.evaluate(() => { const g = window.__farm.game(), b = g.raceHens()[0]; b.trust = 3; g.save(); return b.id; });
 // (3 Dec 2026, "Yes, as drawn": her Course level opens the course's ten levels; her first run of the day adds to it; every run uses energy)
-const setLv = (L, more = {}) => p.evaluate(([id, L, more]) => { const g = window.__farm.game(), b = g.bird(id); b.sk = { c: (L - 1) * 30 }; delete b.skd; delete b.en; delete b.end; Object.assign(b, more); g.save(); }, [hen, L, more]);
+const AT = await p.evaluate(() => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(L => L ? window.__farm.game().skillPtsAt(L) : 0));      // (where each level starts: the new levels, 7 Dec 2026)
+const setLv = (L, more = {}) => p.evaluate(([id, P, more]) => { const g = window.__farm.game(), b = g.bird(id); b.sk = { c: P }; delete b.skd; delete b.en; delete b.end; Object.assign(b, more); g.save(); }, [hen, AT[L], more]);
 const tp = await p.evaluate(at => window.__farm.toScreen(at[0], 0.3, at[1]), at);
 const openRuns = async () => { await close(); await p.touchscreen.tap(tp[0], tp[1]); await run(0.3); await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train="${id}"]`).click(), hen); await run(0.3);
   await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-run="course"]').click()); await run(0.2);      // (the Dash and the Obstacle course first; the course's ten levels)
@@ -94,13 +95,14 @@ async function play(n, act = true) {
   const res = await sheet(), b = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), lv: g.skillLv(b, 'c'), today: g.skillToday(b, 'c'), crs: b.crs || [], en: g.energy(b) }; }, hen);
   return { res, b, seen };
 }
-const seenHelp = {};
+const seenHelp = {}; let last = 0;
 for (const k of ['slalom', 'stones', 'agility']) {
   const L = LEVEL[k]; await setLv(L); rp = await openRuns();
   const r = await play(L);
   const n = MOVES[k], want = fr ? new RegExp(`${n} sur ${n} parfaits`) : new RegExp(`${n} of ${n} spot on`), cost = Math.round(40 - (L - 1) * 29 / 9);
   ok(`level ${L} (${k}): How it works first (its own lines)`, !!seenHelp[k] && (fr ? /par tour|à chaque tour/ : /a lap|each lap/).test(seenHelp[k]), seenHelp[k]);
-  ok(`level ${L} (${k}): played through real taps: ${n} of ${n} spot on, 100 / 100, gold, +6 XP; her Course level +10 (her first run today), her energy 100 → ${100 - cost}; "▶ Level ${L + 1}" not yet (her level ${L})`, r.res && r.res.kind === 'trainres' && want.test(r.res.t) && (fr ? /Or/ : /Gold/).test(r.res.t) && /100\s*\/\s*100/.test(r.res.t) && r.b.pts === (L - 1) * 30 + 10 && r.b.today && r.b.crs[L - 1] === 100 && r.b.en === 100 - cost && /\+10/.test(r.res.t) && /↻/.test(r.res.t), { res: r.res, b: r.b, marks: r.seen.marks });
+  ok(`level ${L} (${k}): played through real taps: ${n} of ${n} spot on, 100 / 100, gold, +6 XP; her Course level +${10 + 2 * (L - 1)} (100 at level ${L}), her energy 100 → ${100 - cost}; "▶ Level ${L + 1}" not yet (her level ${L})`, r.res && r.res.kind === 'trainres' && want.test(r.res.t) && (fr ? /Or/ : /Gold/).test(r.res.t) && /100\s*\/\s*100/.test(r.res.t) && r.b.pts === AT[L] + 10 + 2 * (L - 1) && r.b.today && r.b.crs[L - 1] === 100 && r.b.en === 100 - cost && new RegExp('\\+' + (10 + 2 * (L - 1)) + '\\b').test(r.res.t) && /↻/.test(r.res.t), { res: r.res, b: r.b, marks: r.seen.marks });
+  last = r.b.pts;
   if (k === 'agility') ok('agility: each obstacle its way (a jump, the tunnel held: out of sight in it, the seesaw, the poles)', r.seen.modes.jump && r.seen.modes.hold && r.seen.modes.tip && r.seen.modes.weave && r.seen.hid > 0, r.seen);
   await shot('5_res_' + k);
   await close(); await run(1);
@@ -110,13 +112,13 @@ for (const k of ['slalom', 'stones', 'agility']) {
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.en = 20; g.save(); }, hen);
 rp = await openRuns();
 const nr = await play(4, false);
-ok('level 4 again, no tap, tired (energy 20): the green moment shorter; 0 of 24, "counted already today", her level and best kept, energy 20 → less', nr.res && (fr ? /0 sur 24/ : /0 of 24/).test(nr.res.t) && (fr ? /Déjà compté/ : /Counted already today/).test(nr.res.t) && nr.seen.drops > 10 && nr.seen.green[0] > 0.74 && nr.b.pts === 8 * 30 + 10 && nr.b.crs[3] === 100 && nr.b.en < 20, { res: nr.res, b: nr.b, green: nr.seen.green });
+ok('level 4 again, no tap, tired (energy 20): the green moment shorter; 0 of 24, counted (every run, 7 Dec 2026) for nothing: +0, her level and best kept, energy 20 → less', nr.res && (fr ? /0 sur 24/ : /0 of 24/).test(nr.res.t) && !/(Déjà compté|Counted already)/.test(nr.res.t) && /\+0\b/.test(nr.res.t) && nr.seen.drops > 10 && nr.seen.green[0] > 0.74 && nr.b.pts === last && nr.b.crs[3] === 100 && nr.b.en < 20, { res: nr.res, b: nr.b, green: nr.seen.green, last });
 await close(); await run(1);
 // save checks
 const chk = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)), b = d.birds.find(x => x.id === id);
   b.sk = { c: 9999, d: -5, x: 3 }; b.crs = [100, 120, 'x', 50, 0, 70, 0, 0, 90, 0]; b.en = 150; b.end = '20991231'; b.skd = { c: '20991231', d: 'nope' }; d.runSeen = ['slalom', 'nope', 'agility', 'slalom'];
   const o = f.check(d), ob = o.birds.find(x => x.id === id); return { sk: ob.sk, crs: ob.crs, en: ob.en, end: ob.end, skd: ob.skd, seen: o.runSeen, lv: g.skillLv(ob, 'c') }; }, hen);
-ok('save checks: her levels capped (no more than she could have earned), only levels open to her keep a best, no energy dated ahead, the runs seen (known, once each)', chk.sk && chk.sk.c <= 270 && !('d' in chk.sk) && !('x' in chk.sk) && chk.en === undefined && chk.skd === undefined && JSON.stringify(chk.seen) === JSON.stringify(['slalom', 'agility']) && (!chk.crs || chk.crs.every((v, i) => Number.isInteger(v) && v <= 100 && (i < chk.lv || v === 0))), chk);
+ok('save checks: her levels capped (no more than she could have earned), only levels open to her keep a best, no energy dated ahead, the runs seen (known, once each)', chk.sk && chk.sk.c <= AT[10] && !('d' in chk.sk) && !('x' in chk.sk) && chk.en === undefined && chk.skd === undefined && JSON.stringify(chk.seen) === JSON.stringify(['slalom', 'agility']) && (!chk.crs || chk.crs.every((v, i) => Number.isInteger(v) && v <= 100 && (i < chk.lv || v === 0))), chk);
 ok('no page errors', errs.length === 0, errs);
 console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
 await b.close();
