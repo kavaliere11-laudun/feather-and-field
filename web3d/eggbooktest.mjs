@@ -56,35 +56,46 @@ ok('the card whole on the screen, nothing cut', B.on && !B.cut.length, { on: B.o
 await p.screenshot({ path: `${OUT}/${LANG}_${W}x${H}_book1.png` });
 await p.evaluate(() => document.querySelector('.gxegg:not(.miss)').click()); await p.waitForTimeout(400);
 ok('a tap on the brown egg says what it is', /Rhode Island Red/.test(await said()) && /(Brown|bruns)/.test(await said()), await said());
-// 3. the rare finds
+// 3. the rare finds (7 Dec 2026, Audrey: "Rare eggs need to actually be rare and each one of them will be layed in different
+// circumstances"; her "About one a week" and each from its own moment)
 const rr = await p.evaluate(() => {
   const g = window.__farm.game(), c = g.data.coops[0], hens = g.birdsIn(c.id).filter(b => b.sex === 'h');
-  const zero = () => 0, now = Date.now();
-  hens.forEach(h => { h.trust = 0; h.since = now - 10 * 86400e3; });
+  const zero = () => 0, D = 86400e3, now = Date.now();
+  hens.forEach(h => { h.trust = 0; h.since = now - 10 * D; h.happy = 0; }); delete c.fav; g.data.moment = null; g.data.moments = { last: 0, hen: 0 };
+  const plain = g.rareRoll(c, 12, now, zero);                                  // (no moment of any kind: never)
+  hens[0].trust = 15; g.cuddle(hens[0].id, now);                            // (a best friend, just cuddled)
   const coins0 = g.data.coins, xp0 = g.data.xp;
-  const a = g.rareRoll(c, 1, now, () => 0.02);                          // (no best friend, no young hen: 0.02 is under the speckled egg's 1 in 40, over the fairy egg's 1 in 150 and the double yolk's 1 in 50)
+  const bf = g.rareRoll(c, 1, now, zero);
   const coins1 = g.data.coins, xp1 = g.data.xp;
-  hens[0].trust = 15; const bf = g.rareRoll(c, 1, now, zero);           // (a best friend: a heart egg first)
-  hens[0].trust = 0; hens[1].since = now - 3600e3; const yo = g.rareRoll(c, 1, now, () => 0.05);      // (a young hen: a fairy egg, one time in twelve)
-  hens[1].since = now - 10 * 86400e3;
-  const none = g.rareRoll(c, 1, now, () => 0.99);                       // (nothing this time)
-  return { a, paid: [coins1 - coins0, xp1 - xp0], bf, yo, none, counts: { sp: g.rareFound('sp'), ht: g.rareFound('ht'), fy: g.rareFound('fy') }, mile: g.mileValue('rarefind') };
+  const H = hens[0].happy - now; hens[0].happy = now + 2 * D + H - 60e3; const soon = g.rareRoll(c, 12, now + 2 * D, zero);      // (cuddled again a minute before)                         // (two days later, a best friend cuddled again: not yet)
+  hens[0].happy = now - 2 * D;                                               // (her cuddle long gone)
+  const t2 = now + 6 * D; hens[1].since = t2 - 3600e3;                        // (six days on: a new hen, just arrived)
+  const yo = g.rareRoll(c, 1, t2, zero);
+  hens[1].since = now - 10 * D;
+  const t3 = now + 12 * D; g.data.moments.rainAt = t3 - 60e3;          // (twelve days on: it's raining, the Reds lay brown eggs)
+  const wet = g.rareRoll(c, 1, t3, zero);
+  const none = g.rareRoll(c, 1, now + 20 * D, () => 0.99);                   // (nothing this time)
+  delete g.data.moments.rainAt; hens.forEach(h => { h.happy = 0; }); const tFound = g.data.eg.t; g.data.eg.t = now;      // (the farm's clock back to now for what follows)
+  return { plain, bf, soon, yo, wet, none, tFound, paid: [coins1 - coins0, xp1 - xp0], counts: { sp: g.rareFound('sp'), ht: g.rareFound('ht'), fy: g.rareFound('fy') }, mile: g.mileValue('rarefind'), t: g.data.eg.t };
 });
-ok('a rare find: paid (its worth in eggs, XP) and counted; speckled from the brown-egg Reds', rr.a && rr.a.k === 'sp' && rr.a.first && rr.paid[0] === rr.a.coins && rr.paid[1] === rr.a.xp && rr.counts.sp === 1, rr);
-ok('a heart egg only with a best friend; a fairy egg from a young hen; nothing most of the time', rr.bf && rr.bf.k === 'ht' && rr.yo && rr.yo.k === 'fy' && rr.none === null && rr.mile === 3, { bf: rr.bf, yo: rr.yo, none: rr.none, mile: rr.mile });
-await p.evaluate(r => window.__farm.eggNews({ rare: r }), rr.a);
+ok('a rare egg only at its moment: none with no moment; a best friend cuddled today, a heart egg; paid (its worth in eggs, XP) and counted', rr.plain === null && rr.bf && rr.bf.k === 'ht' && rr.bf.first && rr.paid[0] === rr.bf.coins && rr.paid[1] === rr.bf.xp && rr.counts.ht === 1, rr);
+ok('none for a while after one; then a new hen\'s fairy egg; a brown-egg hen on a rainy day, a speckled egg; nothing most of the time', rr.soon === null && rr.yo && rr.yo.k === 'fy' && rr.wet && rr.wet.k === 'sp' && rr.wet.wet === 'rain' && rr.none === null && rr.mile === 3, { soon: rr.soon, yo: rr.yo, wet: rr.wet, none: rr.none, mile: rr.mile });
+await p.evaluate(r => window.__farm.eggNews({ rare: r }), rr.wet);
 words = ''; for (let i = 0; i < 12 && !/(speckled|tacheté)/i.test(words); i++) { await p.evaluate(() => window.__farm.step(1 / 10, 60)); words = await said(); }
-ok('said: "… laid a speckled egg! +… coins · new in your egg collection"', /(speckled egg|œuf tacheté)/.test(words) && /(new in your egg collection|nouveau dans votre collection)/.test(words), words);
+ok('said: "… laid a speckled egg on a rainy day! +… coins · new in your egg collection"', /(speckled egg on a rainy day|œuf tacheté un jour de pluie)/.test(words) && /(new in your egg collection|nouveau dans votre collection)/.test(words), words);
 const ducks = await p.evaluate(() => { const g = window.__farm.game(); return g.rareRoll({ id: 'x', breed: 'call' }, 5, Date.now(), () => 0); });
 ok('the ducks: no rare eggs', ducks === null, ducks);
-// the odds, 20,000 collections of 2 eggs from a coop of grown hens (no best friend)
+// the odds: eight weeks of someone who plays every day, eight collections a day of five eggs from coops with a best friend she
+// cuddles each morning: about one a week
 const odds = await p.evaluate(() => {
-  const g = window.__farm.game(), c = g.data.coops[0], keep = JSON.stringify(g.data.eg), coins = g.data.coins, xp = g.data.xp; let n = 0; const by = {};
-  for (let i = 0; i < 20000; i++) { const r = g.rareRoll(c, 2, Date.now()); if (r) { n++; by[r.k] = (by[r.k] || 0) + 1; } }
-  g.data.eg = JSON.parse(keep); g.data.coins = coins; g.data.xp = xp;
-  return { per: n / 20000, by };
+  const g = window.__farm.game(), c = g.data.coops[0], keep = JSON.stringify(g.data.eg), coins = g.data.coins, xp = g.data.xp, hens = g.birdsIn(c.id).filter(b => b.sex === 'h'), D = 86400e3;
+  const runs = []; for (let k = 0; k < 40; k++) { delete g.data.eg.t; let n = 0; const t0 = new Date('2027-01-04T07:00:00').getTime();
+    for (let d = 0; d < 56; d++) { const day = t0 + d * D; hens[0].trust = 15; hens[0].happy = day + 6 * 3600e3; for (let i = 0; i < 8; i++) if (g.rareRoll(c, 5, day + 3600e3 + i * 1.5 * 3600e3)) n++; }
+    runs.push(n); }
+  g.data.eg = JSON.parse(keep); g.data.coins = coins; g.data.xp = xp; hens[0].happy = 0;
+  const avg = runs.reduce((a, b) => a + b, 0) / runs.length; return { perWeek: +(avg / 8).toFixed(2), min: Math.min(...runs), max: Math.max(...runs) };
 });
-ok('the odds: a rare egg about one collection of 2 eggs in 12 (Reds, no best friend)', odds.per > 0.05 && odds.per < 0.13 && !odds.by.ht, odds);
+ok('the odds: about one a week for a daily player (0.7 to 1.2)', odds.perWeek >= 0.7 && odds.perWeek <= 1.2, odds);
 // 4. the golden egg and the apple egg counted from where they're found; the page with them
 await p.evaluate(() => { const g = window.__farm.game(); g.data.hunt = { last: '', streak: 0, n: 2 }; g.tallyAdd('apple', 1); g.data.eg.b.push('orp', 'sil'); });
 B = await book();
@@ -96,8 +107,11 @@ const { checkFarm } = await import(process.cwd() + '/src/game.js');
 await p.evaluate(() => window.__farm.game().save());
 const raw = await p.evaluate(() => JSON.parse(localStorage.getItem('ff3d.farm')));
 const test = eg => { const d = JSON.parse(JSON.stringify(raw.d)); d.eg = eg; const out = checkFarm(d); return out ? out.eg || null : 'refused'; };
-const chk = { never: test({ b: ['rir', 'mar', 'zzz'], r: { sp: 2, dy: -3, xx: 9 } }), junk: test('x'), good: test({ b: ['rir'], r: { ht: 4 } }) };
+const chk = { never: test({ b: ['rir', 'mar', 'zzz'], r: { sp: 2, dy: -3, xx: 9 } }), junk: test('x'), good: test({ b: ['rir'], r: { ht: 4 }, t: Date.now() - 3600e3 }), ahead: test({ b: ['rir'], r: { ht: 4 }, t: Date.now() + 9 * 86400e3 }), noneFound: test({ b: ['rir'], t: Date.now() - 3600e3 }) };
 ok('save checks: a breed the farm never had and junk dropped, the rare counts kept', chk.never && chk.never.b.join() === 'rir' && chk.never.r.sp === 2 && !('dy' in chk.never.r) && !('xx' in chk.never.r) && chk.junk === null && chk.good.r.ht === 4, chk);
+ok('save checks: the last rare egg\'s time kept, never ahead of now (a day at most, time zones), only with one found', chk.good.t > 0 && chk.ahead.t <= Date.now() + 86400e3 && !('t' in chk.noneFound), { good: chk.good, ahead: chk.ahead, none: chk.noneFound });
+const rain = (ra) => { const d = JSON.parse(JSON.stringify(raw.d)); d.moments = { last: 0, hen: 0, rain: 1, rainAt: ra }; const out = checkFarm(d); return out && out.moments ? out.moments.rainAt : null; };
+ok('save checks: the last rainy day kept, never ahead of now (a day at most)', rain(Date.now() - 3600e3) > 0 && rain(Date.now() + 9 * 86400e3) <= Date.now() + 86400e3 && !rain('x'), [rain(Date.now() - 3600e3), rain(Date.now() + 9 * 86400e3), rain('x')]);
 // a farm from before (its eggs collected, no collection yet): its breeds' eggs filled in quietly as it opens
 const was = await p.evaluate(() => { const g = window.__farm.game(); delete g.data.eg; delete g.data.hunt; if (g.data.tally) delete g.data.tally.apple; g.data.tally = { ...(g.data.tally || {}), eggs: 40 }; g.save(); return g.data.coops.map(c => c.breed); });
 await p.reload({ waitUntil: 'domcontentloaded' });

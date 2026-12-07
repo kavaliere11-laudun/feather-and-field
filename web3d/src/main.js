@@ -42,7 +42,7 @@ import { register, tr, urlLang, registered } from './lang.js';
 import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate, THEMES } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { FeteRace } from './fete.js';
-import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS, TRODDEN } from './train.js';
+import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS, TRODDEN, track } from './train.js';
 import { ArcadeRun, ARCADE } from './arcade.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
@@ -476,7 +476,11 @@ const lampPools = {
     this.mesh.computeBoundingSphere(); this.mesh.renderOrder = 2; this.mesh.visible = false;
     still(this.mesh);
   },
-  update() { if (!this.mesh) return; const g = DAY.glow.value; this.mesh.material.opacity = 0.42 * g; this.mesh.visible = g > 0.01; },
+  update() {
+    const g = DAY.glow.value;
+    if (TG_POOLS && TG_POOLS.mat) { TG_POOLS.mat.opacity = 0.42 * g; for (const pl of TG_POOLS) { if (!pl.parent) { TG_POOLS.delete(pl); continue; } pl.visible = g > 0.01; } }      // (the training ground's: tgLamps)
+    if (!this.mesh) return; this.mesh.material.opacity = 0.42 * g; this.mesh.visible = g > 0.01;
+  },
 };
 
 // (the canvas sized by its page, filling the whole screen; the picture drawn to the size it really is. It used to be given
@@ -5988,13 +5992,15 @@ function eggNews(r) {
   if (!r) return;
   // (a rare egg, 7 Dec 2026, Audrey: "One of my chicken layed a special heart egg. I need it to have an animation / statement
   // too": the egg shown big over the farm, its name, who laid it and what it brought; a breed's first egg said after it)
+  // (each its own moment, said with it: 7 Dec 2026, "each one of them will be layed in different circumstances")
+  const why = r.rare ? game.t('rare_why_' + r.rare.k + (r.rare.k === 'sp' && r.rare.wet === 'snow' ? '_snow' : '')) : '';
   if (r.rare && CELE && !gameUI.celebrating) {
-    const k = r.rare.k, what = game.t('rare_found' + (r.rare.first ? '_new' : ''), { hen: r.rare.hen, what: game.t('rare_' + k + '_a'), c: r.rare.coins.toLocaleString(game.locale()) }).replace(/^✨\s*/, '');
+    const k = r.rare.k, what = game.t('rare_found' + (r.rare.first ? '_new' : ''), { hen: r.rare.hen, what: game.t('rare_' + k + '_a'), why, c: r.rare.coins.toLocaleString(game.locale()) }).replace(/^✨\s*/, '');
     gameUI.celebrate({ kind: 'egg', egg: k, title: game.t('cele_egg', { egg: game.t('rare_' + k) }), line: what, sound: () => sound && sound.chime && sound.chime(),
       then: () => { if (r.newEgg) hintNext(game.t('egg_new', { breed: game.kindName(r.newEgg), egg: game.t('egg_' + r.newEgg) })); } });
     return;
   }
-  if (r.rare) hintNext(game.t(r.rare.first ? 'rare_found_new' : 'rare_found', { hen: r.rare.hen, what: game.t('rare_' + r.rare.k + '_a'), c: r.rare.coins.toLocaleString(game.locale()) }));
+  if (r.rare) hintNext(game.t(r.rare.first ? 'rare_found_new' : 'rare_found', { hen: r.rare.hen, what: game.t('rare_' + r.rare.k + '_a'), why, c: r.rare.coins.toLocaleString(game.locale()) }));
   if (r.newEgg) hintNext(game.t('egg_new', { breed: game.kindName(r.newEgg), egg: game.t('egg_' + r.newEgg) }));
 }
 // the welcome-back card's "Collect all eggs": every nest's eggs fly to the coins at once, sold
@@ -9991,10 +9997,30 @@ function decorModel(id) {
   if (id === 'tree_house') g.userData.swing = treeSwing(g, nightGrade);      // (its swing, swaying: tickDecor)
   if (id === 'fete_bunting') g.userData.flags = feteFlags(g, nightGrade);      // (its strings of bunting, in the breeze)
   if (id === 'clean_sweep') g.userData.stars = sweepStars(g, nightGrade);      // (a gold star for each Clean sweep, up to five)
-  if (id === 'training_ground') g.userData.course = trainCourse(g, nightGrade, FARM_TRAIN);      // (its circuit: chalk, cones, the start line and flag, four hurdles)
+  if (id === 'training_ground') { g.userData.course = trainCourse(g, nightGrade, FARM_TRAIN); tgLamps(g); }      // (its circuit: chalk, cones, the start line and flag, four hurdles; its lamps)
   if (id === 'hot_air_balloon') g.userData.balloon = balloonParts(g, nightGrade);      // (its balloon bobbing, its pennant: tickDecor)
   if (id === 'clock_tower') g.userData.clock = clockParts(g, nightGrade);      // (its hands at the farm's time, its bell on the hour: tickDecor)
   return g;
+}
+// the training ground's lamps (7 Dec 2026, Audrey: "Add light to the obstacle course too by night"): four of the farm's own lamp
+// posts round the oval, a little smaller, at its two ends and halfway along each side, outside the lane, their arms over it; by
+// night their lanterns glow (lightUp) and a warm pool of light lies on the lane under each (TG_POOLS, with the farm's: lampPools)
+var TG_POOLS = new Set();      // (var: the daylight runs before this line as the page starts)
+function tgLamps(g) {
+  if (!parts.lamp_post) return;
+  const { at } = track(FARM_TRAIN), K = 0.72, out = [];
+  for (const [u, off] of [[0, 0.7], [0.25, 0.55], [0.5, 0.7], [0.75, 0.47]]) {
+    const p = at(u), x = p.x + p.n[0] * off, z = p.z + p.n[1] * off, L = markerOf('lamp_post');
+    L.position.set(x, 0, z); L.rotation.y = Math.atan2(p.n[1], -p.n[0]); L.scale.setScalar(K); g.add(L);
+    out.push([p.x + p.n[0] * 0.18, p.z + p.n[1] * 0.18]);      // (its pool over the lane beside it, the post's foot at its edge)
+  }
+  if (!TG_POOLS.mat) {      // (the same soft warm disc as the farm's pools: lampPools.build)
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+    const m = TG_POOLS.mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: '#ffb25a', transparent: true, opacity: 0.42 * DAY.glow.value, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    m.userData.noGrade = true; m.userData.noSnow = true;
+  }
+  for (const [x, z] of out) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), TG_POOLS.mat); pl.position.set(x, 0.014, z); pl.scale.set(1.05, 1, 1.05); pl.renderOrder = 2; pl.visible = DAY.glow.value > 0.01; g.add(pl); TG_POOLS.add(pl); }
 }
 // the Tree House's swing (decor.glb tree_house_swing, about the point it hangs from: grand.py SWING_AT), put in its group;
 // swayed in the breeze, a little more in the gusts (swingSway)

@@ -305,7 +305,7 @@ export const TEXT = {
     vis_say_hi: 'Yoo-hoo! Anyone home?', vis_say_thanks: 'Thank you, dear!', vis_say_bye: 'Never mind, dear. Another time!',
     // the daily egg hunt (7 Nov 2026)
     bk_title: 'Mrs Potts’ basket', bk_text: 'Mrs Potts left a basket by your stall: “A little something for you, dear!”', bk_day: 'Day {n}', bk_take: 'Take {what}', bk_note: 'One basket each day you play. Missed a day? The next one waits for you.', bk_got: '🧺 From Mrs Potts: {what}', bk_t_gold: 'Golden egg', bk_w_coins: '{n} coins', bk_w_worms: '{n} worms', bk_w_carrot: '{n} carrots', bk_w_straw: '{n} strawberries', bk_w_grain: 'a sack of grain (+{n})', bk_w_gold: 'a golden egg (+{n} coins)',
-    book_tab_eggs: 'Eggs', eggs_hens: 'Your hens’ eggs · {n} of {all}', eggs_rare: 'Rare finds · {n} of {all}', eggs_rare_note: 'Now and then a rare egg turns up in a nest.', eggs_keep: 'Every egg you find counts towards two milestones, with keepsakes for your shelf.', egg_new: '🥚 New in your egg collection: {breed} · {egg}', rare_found: '✨ {hen} laid {what}! +{c} coins', cele_egg: '{egg}!', rare_found_new: '✨ {hen} laid {what}! +{c} coins · new in your egg collection', rare_sp: 'Speckled', rare_dy: 'Double yolk', rare_fy: 'Fairy egg', rare_gold: 'Golden', rare_apple: 'Apple egg', rare_ht: 'Heart egg', rare_sp_a: 'a speckled egg', rare_dy_a: 'a double-yolk egg', rare_fy_a: 'a tiny fairy egg', rare_ht_a: 'a heart egg', rare_sp_d: 'Now and then from the brown-egg breeds', rare_dy_d: 'Two yolks in one big egg', rare_fy_d: 'A tiny egg, most often a young hen’s first', rare_gold_d: 'Found in the daily egg hunt', rare_apple_d: 'From the apple tree of a Glutton hen', rare_ht_d: 'Now and then from a best friend', mile_eggbook: 'Egg collector', mile_eggbook_d: 'Breeds’ eggs in your collection', mile_rarefind: 'Rare finds', mile_rarefind_d: 'Kinds of rare egg found',
+    book_tab_eggs: 'Eggs', eggs_hens: 'Your hens’ eggs · {n} of {all}', eggs_rare: 'Rare finds · {n} of {all}', eggs_rare_note: 'About once a week a rare egg turns up in a nest, each at its own special moment.', eggs_keep: 'Every egg you find counts towards two milestones, with keepsakes for your shelf.', egg_new: '🥚 New in your egg collection: {breed} · {egg}', rare_found: '✨ {hen} laid {what}{why}! +{c} coins', cele_egg: '{egg}!', rare_found_new: '✨ {hen} laid {what}{why}! +{c} coins · new in your egg collection', rare_sp: 'Speckled', rare_dy: 'Double yolk', rare_fy: 'Fairy egg', rare_gold: 'Golden', rare_apple: 'Apple egg', rare_ht: 'Heart egg', rare_sp_a: 'a speckled egg', rare_dy_a: 'a double-yolk egg', rare_fy_a: 'a tiny fairy egg', rare_why_ht: ' after her cuddle', rare_why_sp: ' on a rainy day', rare_why_sp_snow: ' on a snowy day', rare_why_dy: ' on her favourite feed', rare_why_fy: ', one of her very first', rare_ht_a: 'a heart egg', rare_sp_d: 'From a brown-egg hen on a rainy or snowy day', rare_dy_d: 'From a hen on her favourite feed', rare_fy_d: 'From a new hen, in her first days on the farm', rare_gold_d: 'Found in the daily egg hunt', rare_apple_d: 'From the apple tree of a Glutton hen', rare_ht_d: 'From a best friend, on a day she’s had a cuddle', mile_eggbook: 'Egg collector', mile_eggbook_d: 'Breeds’ eggs in your collection', mile_rarefind: 'Rare finds', mile_rarefind_d: 'Kinds of rare egg found',
     tricks_t: 'Tricks', trick_follow: 'Follow me', trick_follow_d: 'Follows {farmer} on a walk round the farm', trick_hop: 'Hop up', trick_hop_d: 'Hops up onto {farmer}’s arms', trick_come: 'Come here', trick_come_d: 'Runs over when {farmer} calls', trick_try: 'Try it', trick_lock: '🔒 {level}', trick_new: '🎓 {name} has learned a new trick: {trick}! +{xp} XP', trick_well: '{name}: {trick} ✓', busy_trick: '{farmer} is doing a trick with {name}.', next_trick: 'a trick with {name}',
     arr_t: '✨ New on your farm: {line}', arr_l: '{names} are waiting in the basket by the fire. Put down their Pagoda and they move straight in.', arr_go: 'Put down their Pagoda', arr_more: 'Then: {n} more trios to put down',
     fete_title: 'Sunday fête', fete_sub: 'This week’s goals, for the village fête on Sunday.', fete_left: '{n} days left', fete_last: 'Last day: until midnight', fete_keep_t: 'This week’s keepsake: {name}', fete_keep_l: 'For your farm, to keep: {n} of the 5 goals win it.', fete_won: 'Won! Yours to keep.', fete_put: 'Put it down', fete_prize_t: 'This week’s prize: {c} coins', fete_prize_l: '{n} of the 5 goals win it.', fete_note: 'Missed a week? Nothing lost: new goals every Monday.', fete_goal: '🎪 {goal}: done! {n} of 5', fete_got_keep: '🎪 Four goals done! {name}: yours to keep.', fete_got_coins: '🎪 Four goals done: +{c} coins!', fete_jobs: 'Sunday fête · {n} of 5 goals', fete_see: 'See the goals', fete_win_it: '🎪 Win it at the Sunday fête', fete_kept: '🎪 Won at the Sunday fête', fete_new: 'New goals for this week!', fete_eggs: 'Collect {n} eggs', fete_cuddle_all: 'Cuddle every bird once', fete_cuddle: 'Cuddle {n} different birds', fete_groom: 'Groom a bird for a show', fete_fish: 'Catch {n} fish', fete_orders: 'Deliver {n} village orders', fete_veg: 'Pick {n} vegetables', fete_wheat: 'Harvest the wheat {n} times', fete_hunt: 'Find the golden egg on {n} days', fete_trick: 'Do {n} tricks with your birds', fete_feed: 'Fill a feeder {n} times', dec_fete_bunting: 'Fête bunting', decl_fete_bunting: 'Ribboned maypole posts, bunting in the fête’s colours and a cake on a straw bale. Won at the Sunday fête.', fete_placed: '🎪 {name}: up on your farm!',
@@ -714,7 +714,7 @@ export const TEXT = {
     vis_say_hi: 'Ohé\u00a0! Il y a quelqu’un\u00a0?', vis_say_thanks: 'Merci, mon petit\u00a0!', vis_say_bye: 'Tant pis, mon petit. Une autre fois\u00a0!',
     // la chasse à l’œuf du jour (7 nov. 2026)
     bk_title: 'Le panier de Mme Potts', bk_text: 'Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! »', bk_day: 'Jour {n}', bk_take: 'Prendre {what}', bk_note: 'Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.', bk_got: '🧺 De la part de Mme Potts : {what}', bk_t_gold: 'Œuf d’or', bk_w_coins: '{n} pièces', bk_w_worms: '{n} vers', bk_w_carrot: '{n} carottes', bk_w_straw: '{n} fraises', bk_w_grain: 'un sac de grain (+{n})', bk_w_gold: 'un œuf d’or (+{n} pièces)',
-    book_tab_eggs: 'Œufs', eggs_hens: 'Les œufs de vos poules · {n} sur {all}', eggs_rare: 'Trouvailles rares · {n} sur {all}', eggs_rare_note: 'De temps en temps, un œuf rare apparaît dans un nid.', eggs_keep: 'Chaque œuf trouvé compte pour deux objectifs, avec des souvenirs pour votre étagère.', egg_new: '🥚 Nouveau dans votre collection d’œufs : {breed} · {egg}', rare_found: '✨ {hen} a pondu {what} ! +{c} pièces', cele_egg: '{egg}\u00a0!', rare_found_new: '✨ {hen} a pondu {what} ! +{c} pièces · nouveau dans votre collection', rare_sp: 'Tacheté', rare_dy: 'Double jaune', rare_fy: 'Œuf de fée', rare_gold: 'Œuf d’or', rare_apple: 'Œuf du pommier', rare_ht: 'Œuf cœur', rare_sp_a: 'un œuf tacheté', rare_dy_a: 'un œuf à double jaune', rare_fy_a: 'un minuscule œuf de fée', rare_ht_a: 'un œuf cœur', rare_sp_d: 'De temps en temps, chez les races aux œufs bruns', rare_dy_d: 'Deux jaunes dans un gros œuf', rare_fy_d: 'Un tout petit œuf, souvent le premier d’une jeune poule', rare_gold_d: 'Trouvé lors de la chasse à l’œuf du jour', rare_apple_d: 'Du pommier d’une poule gourmande', rare_ht_d: 'De temps en temps, chez une meilleure amie', mile_eggbook: 'Collection d’œufs', mile_eggbook_d: 'Œufs de races dans votre collection', mile_rarefind: 'Trouvailles rares', mile_rarefind_d: 'Sortes d’œufs rares trouvées',
+    book_tab_eggs: 'Œufs', eggs_hens: 'Les œufs de vos poules · {n} sur {all}', eggs_rare: 'Trouvailles rares · {n} sur {all}', eggs_rare_note: 'Environ une fois par semaine, un œuf rare apparaît dans un nid, chacun à un moment bien à lui.', eggs_keep: 'Chaque œuf trouvé compte pour deux objectifs, avec des souvenirs pour votre étagère.', egg_new: '🥚 Nouveau dans votre collection d’œufs : {breed} · {egg}', rare_found: '✨ {hen} a pondu {what}{why} ! +{c} pièces', cele_egg: '{egg}\u00a0!', rare_found_new: '✨ {hen} a pondu {what}{why} ! +{c} pièces · nouveau dans votre collection', rare_sp: 'Tacheté', rare_dy: 'Double jaune', rare_fy: 'Œuf de fée', rare_gold: 'Œuf d’or', rare_apple: 'Œuf du pommier', rare_ht: 'Œuf cœur', rare_sp_a: 'un œuf tacheté', rare_dy_a: 'un œuf à double jaune', rare_fy_a: 'un minuscule œuf de fée', rare_why_ht: ' après son câlin', rare_why_sp: ' un jour de pluie', rare_why_sp_snow: ' un jour de neige', rare_why_dy: ' avec son mélange préféré', rare_why_fy: ', l’un de ses tout premiers', rare_ht_a: 'un œuf cœur', rare_sp_d: 'D’une poule aux œufs bruns, un jour de pluie ou de neige', rare_dy_d: 'D’une poule nourrie avec son mélange préféré', rare_fy_d: 'D’une nouvelle poule, dans ses premiers jours à la ferme', rare_gold_d: 'Trouvé lors de la chasse à l’œuf du jour', rare_apple_d: 'Du pommier d’une poule gourmande', rare_ht_d: 'D’une meilleure amie, un jour où elle a eu un câlin', mile_eggbook: 'Collection d’œufs', mile_eggbook_d: 'Œufs de races dans votre collection', mile_rarefind: 'Trouvailles rares', mile_rarefind_d: 'Sortes d’œufs rares trouvées',
     tricks_t: 'Tours', trick_follow: 'Suis-moi', trick_follow_d: 'Suit {farmer} en promenade sur la ferme', trick_hop: 'Hop, dans les bras', trick_hop_d: 'Saute dans les bras de {farmer}', trick_come: 'Viens ici', trick_come_d: 'Accourt quand {farmer} appelle', trick_try: 'Essayer', trick_lock: '🔒 {level}', trick_new: '🎓 {name} a appris un nouveau tour : {trick} ! +{xp} XP', trick_well: '{name} : {trick} ✓', busy_trick: '{farmer} fait un tour avec {name}.', next_trick: 'un tour avec {name}',
     arr_t: '✨ Nouveau sur votre ferme : {line}', arr_l: '{names} attendent dans le panier près du feu. Posez leur Pagode et ils s’y installent aussitôt.', arr_go: 'Poser leur Pagode', arr_more: 'Ensuite : encore {n} trios à poser',
     fete_title: 'La fête du dimanche', fete_sub: 'Les objectifs de la semaine, pour la fête du village dimanche.', fete_left: 'Encore {n} jours', fete_last: 'Dernier jour : jusqu’à minuit', fete_keep_t: 'Le souvenir de la semaine : {name}', fete_keep_l: 'Pour votre ferme, à garder : {n} des 5 objectifs le gagnent.', fete_won: 'Gagné ! À garder pour toujours.', fete_put: 'L’installer', fete_prize_t: 'Le prix de la semaine : {c} pièces', fete_prize_l: '{n} des 5 objectifs le gagnent.', fete_note: 'Une semaine manquée ? Rien de perdu : de nouveaux objectifs chaque lundi.', fete_goal: '🎪 {goal} : fait ! {n} sur 5', fete_got_keep: '🎪 Quatre objectifs atteints ! {name} : à vous pour toujours.', fete_got_coins: '🎪 Quatre objectifs atteints : +{c} pièces !', fete_jobs: 'La fête du dimanche · {n} objectifs sur 5', fete_see: 'Voir les objectifs', fete_win_it: '🎪 À gagner à la fête du dimanche', fete_kept: '🎪 Gagné à la fête du dimanche', fete_new: 'De nouveaux objectifs cette semaine !', fete_eggs: 'Ramasser {n} œufs', fete_cuddle_all: 'Câliner chaque oiseau une fois', fete_cuddle: 'Câliner {n} oiseaux différents', fete_groom: 'Pomponner un oiseau pour un concours', fete_fish: 'Pêcher {n} poissons', fete_orders: 'Livrer {n} commandes du village', fete_veg: 'Récolter {n} légumes', fete_wheat: 'Moissonner le blé {n} fois', fete_hunt: 'Trouver l’œuf d’or {n} jours', fete_trick: 'Faire {n} tours avec vos oiseaux', fete_feed: 'Remplir une mangeoire {n} fois', dec_fete_bunting: 'Guirlande de fête', decl_fete_bunting: 'Des mâts enrubannés, des fanions aux couleurs de la fête et un gâteau sur une botte de paille. Gagnée à la fête du dimanche.', fete_placed: '🎪 {name} : installée sur votre ferme !',
@@ -1664,7 +1664,13 @@ export const XPV = { egg: 1, fill: 2, hatch: 2, chick: 3, star: 0.5, job: 3.5, j
 export const EGG_LOOK = { rir: { c: '#b97a4f' }, orp: { c: '#dcae7f' }, sil: { c: '#efe4cf', s: 0.85 }, leg: { c: '#a9d4ca' }, bra: { c: '#d9b48c' }, pol: { c: '#f3f0e9' }, aya: { c: '#ecdcc3' }, sus: { c: '#e8d6b6' }, mar: { c: '#6e3f26', dots: '#3e2114' }, ara: { c: '#8fd0c8' }, coc: { c: '#d9b48c' }, call: { c: '#d3e8de' }, pea: { c: '#eadcbc', s: 1.25 } };
 const eggLevel = k => BREED_LEVEL[k] || (SHELF[k] && SHELF[k].level) || 99;
 export const EGG_IDS = Object.keys(EGG_LOOK).sort((a, b) => eggLevel(a) - eggLevel(b));
-export const RARE_EGGS = { sp: { odds: 1 / 40, eggs: 2, xp: 2 }, dy: { odds: 1 / 50, eggs: 3, xp: 3 }, fy: { odds: 1 / 150, young: 1 / 12, eggs: 1, xp: 5 }, gold: {}, apple: {}, ht: { odds: 1 / 30, eggs: 4, xp: 5 } };
+export const RARE_EGGS = { sp: { eggs: 2, xp: 2 }, dy: { eggs: 3, xp: 3 }, fy: { eggs: 1, xp: 5 }, gold: {}, apple: {}, ht: { eggs: 4, xp: 5 } };
+// (7 Dec 2026, Audrey: "Rare eggs need to actually be rare and each one of them will be layed in different circumstances"; her
+// choices "About one a week" and each from its own moment: a fairy egg, a new hen's first days on the farm; a double yolk, a hen
+// on her favourite feed; a speckled egg, a brown-egg hen on a rainy or snowy day; a heart egg, a best friend cuddled that day.
+// A big farm used to find several a day. Now none for five days after one, then a chance with each egg collected where one of
+// those moments is: for someone who plays every day, about one a week)
+export const RARE_EGG = { gap: 5 * 86400e3, per: 0.015 };
 export const RARE_IDS = Object.keys(RARE_EGGS);
 const BROWN_EGGS = ['rir', 'orp', 'bra', 'sus', 'mar', 'coc'];      // (26 Oct, with the Silkie colours and the rare ones' coops: a year to level 30 once a day still)
 // rewards for coming back during the day (Audrey, 26 Oct: "people playing multiple times a day should be rewarded a bit
@@ -2053,7 +2059,8 @@ export function checkFarm(d, now = Date.now()) {
     const had = new Set([...out.coops.map(c => baseBreed(c.breed)), ...(out.basket || []).map(b => baseBreed(b.breed))]);
     const b = Array.isArray(eg.b) ? [...new Set(eg.b.filter(k => typeof k === 'string' && EGG_LOOK[k] && had.has(k)))] : [];
     const r = {}; if (eg.r && typeof eg.r === 'object') for (const k of ['sp', 'dy', 'fy', 'ht']) { const v = int(eg.r[k], 0, 1e6, 0); if (v) r[k] = v; }
-    if (b.length || Object.keys(r).length) out.eg = { b, ...(Object.keys(r).length ? { r } : {}) };
+    const t = Object.keys(r).length ? int(eg.t, 0, now + TZ_SLACK, 0) : 0;      // (when the last rare egg was found: never ahead of now, only with one found)
+    if (b.length || Object.keys(r).length) out.eg = { b, ...(Object.keys(r).length ? { r } : {}), ...(t ? { t } : {}) };
   }
   const bk = d.bk;                                                     // (Mrs Potts' basket: the day the last was taken, never ahead of today, and the next of the seven)
   if (bk && typeof bk === 'object' && typeof bk.d === 'string' && /^\d{8}$/.test(bk.d) && bk.d <= dayKey(now + TZ_SLACK) && Number.isInteger(bk.i) && bk.i >= 0 && bk.i < BASKET.gifts.length) out.bk = { d: bk.d, i: bk.i };
@@ -2191,7 +2198,7 @@ export function checkFarm(d, now = Date.now()) {
     out.moment = { k: 'visit', who: mo.who, item: mo.item, n: mo.n, t: mo.t, until: mo.until };
   const ms = d.moments && typeof d.moments === 'object' ? d.moments : null;
   if (ms) { out.moments = { last: int(ms.last, 0, now + TZ_SLACK, 0), hen: int(ms.hen, 0, 1e6, 0) }; const rn = int(ms.rain, 0, 1e6, 0); if (rn) out.moments.rain = rn; const ck = int(ms.chick, 0, 1e6, 0); if (ck) out.moments.chick = ck; const vi = int(ms.visit, 0, 1e6, 0); if (vi) out.moments.visit = vi; }
-  if (ms && out.moments) { const oc = int(ms.orchard, 0, 1e6, 0); if (oc) out.moments.orchard = oc; const sn = int(ms.snow, 0, 1e6, 0); if (sn) out.moments.snow = sn; const sa = int(ms.snowAt, 0, now + TZ_SLACK, 0); if (sa) out.moments.snowAt = sa; }      // (the snowy days: how many; when the last began)
+  if (ms && out.moments) { const oc = int(ms.orchard, 0, 1e6, 0); if (oc) out.moments.orchard = oc; const sn = int(ms.snow, 0, 1e6, 0); if (sn) out.moments.snow = sn; const sa = int(ms.snowAt, 0, now + TZ_SLACK, 0); if (sa) out.moments.snowAt = sa; const ra = int(ms.rainAt, 0, now + TZ_SLACK, 0); if (ra) out.moments.rainAt = ra; }      // (the snowy days: how many; when the last began)
   return out;
 }
 
@@ -2843,26 +2850,39 @@ export class Game {
     const E = this.eggBook(); if (E.b.includes(k)) return null;
     E.b.push(k); return k;
   }
+  // (RARE_EGG: each kind only at its own moment, about one a week; one never found yet three times likelier than one already had)
+  rareMoments(c, now = Date.now()) {
+    const k = baseBreed(c.breed), hens = this.birdsIn(c.id).filter(b => b.sex === 'h'), today = dayKey(now), out = [];
+    const young = hens.filter(b => now - (b.since || 0) < 3 * 86400e3);
+    const hugged = hens.filter(b => this.trustLevel(b) >= 3 && b.happy && dayKey(b.happy - UPGRADE.happyH[lookOf(this.coop(b.coop))] * 3600e3) === today);      // (cuddled today: her contentment runs that long from a cuddle)
+    const fav = this.favState(c, now), wet = this.wetDay(now);
+    if (young.length) out.push(['fy', young]);
+    if (fav && fav.state === 'on') out.push(['dy', hens]);
+    if (wet && BROWN_EGGS.includes(k)) out.push(['sp', hens]);
+    if (hugged.length) out.push(['ht', hugged]);
+    return out;
+  }
+  // a rainy or snowy day today ('rain', 'snow' or '')
+  wetDay(now = Date.now()) {
+    const m = this.data.moment, M = this.data.moments || {}, d = dayKey(now);
+    if (m && (m.k === 'rain' || m.k === 'snow') && m.t <= now) return m.k;
+    if (M.snowAt && dayKey(M.snowAt) === d) return 'snow';
+    if (M.rainAt && dayKey(M.rainAt) === d) return 'rain';
+    return '';
+  }
   rareRoll(c, n, now = Date.now(), r = Math.random) {
     const k = baseBreed(c.breed); if (kindOf(c.breed) || !EGG_LOOK[k]) return null;      // (the ducks' and the peafowl's eggs: none rare)
     if (typeof window !== 'undefined' && window.__noRare) return null;      // (an automated check counting coins to the egg: none rare)
-    const hens = this.birdsIn(c.id).filter(b => b.sex === 'h');
-    const young = hens.filter(b => now - (b.since || 0) < 3 * 86400e3), friend = hens.filter(b => this.trustLevel(b) >= 3);
-    for (let i = 0; i < Math.min(n, 12); i++) {
-      const pick = [];
-      if (friend.length) pick.push(['ht', RARE_EGGS.ht.odds, friend]);
-      pick.push(['fy', young.length ? RARE_EGGS.fy.young : RARE_EGGS.fy.odds, young.length ? young : hens]);
-      if (BROWN_EGGS.includes(k)) pick.push(['sp', RARE_EGGS.sp.odds, hens]);
-      pick.push(['dy', RARE_EGGS.dy.odds, hens]);
-      for (const [id, odds, who] of pick) if (r() < odds) {
-        const R = RARE_EGGS[id], E = this.eggBook(), first = !(E.r && E.r[id]);
-        E.r = E.r || {}; E.r[id] = (E.r[id] || 0) + 1;
-        const coins = R.eggs * this.eggPrice(c), hen = who.length ? who[Math.floor(r() * who.length)] : null;
-        this.data.coins += coins; this.data.xp += R.xp;
-        return { k: id, coins, xp: R.xp, first, hen: hen ? hen.name : '' };
-      }
-    }
-    return null;
+    const E0 = this.data.eg; if (E0 && E0.t && now - E0.t < RARE_EGG.gap && now >= E0.t) return null;      // (one lately)
+    const pick = this.rareMoments(c, now); if (!pick.length) return null;
+    if (r() >= 1 - Math.pow(1 - RARE_EGG.per, Math.min(Math.max(1, n | 0), 12))) return null;
+    const E = this.eggBook(), w = pick.map(([id]) => (E.r && E.r[id] ? 1 : 3)); let x = r() * w.reduce((a, b) => a + b, 0), j = 0;
+    while (j < pick.length - 1 && x >= w[j]) { x -= w[j]; j++; }
+    const [id, who] = pick[j], R = RARE_EGGS[id], first = !(E.r && E.r[id]);
+    E.r = E.r || {}; E.r[id] = (E.r[id] || 0) + 1; E.t = now;
+    const coins = R.eggs * this.eggPrice(c), hen = who.length ? who[Math.floor(r() * who.length)] : null;
+    this.data.coins += coins; this.data.xp += R.xp;
+    return { k: id, coins, xp: R.xp, first, hen: hen ? hen.name : '', ...(id === 'sp' ? { wet: this.wetDay(now) } : {}) };
   }
   // ---- the daily egg hunt: open from level 2; today's (its day, found or not, the hen who hid it, the days in a row it
   // would make, how many found in all); found (paid, counted)
@@ -2935,7 +2955,7 @@ export class Game {
   rainOn(now = Date.now()) {
     if (!this.data || this.data.moment || this.level < MOMENTS.level || !this.fishOpen('pond')) return null;
     this.data.moment = { k: 'rain', t: now, until: now + MOMENTS.rain.secs * 1000, got: 0 };
-    const M = this.data.moments || (this.data.moments = { last: 0, hen: 0 }); M.last = now; M.rain = (M.rain || 0) + 1;
+    const M = this.data.moments || (this.data.moments = { last: 0, hen: 0 }); M.last = now; M.rain = (M.rain || 0) + 1; M.rainAt = now;      // (rainAt: a rainy day, for the speckled eggs)
     this.save(); return this.data.moment;
   }
   rainWorm(now = Date.now()) {
