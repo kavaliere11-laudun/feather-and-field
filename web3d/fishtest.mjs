@@ -123,7 +123,7 @@ ok('a tap too soon: "Not yet", still waiting, no harm done', s.state === 'wait' 
 ok('then the bite', await until(() => window.__farm.fishing().state === 'bite', 20));
 await shoot('2_bite');
 const bar = await p.evaluate(() => { const F = window.__farm.fishing(), g = document.querySelector('.fishgauge'), tr = g.querySelector('.fishtrack'), gr = g.querySelector('.fishgreen').getBoundingClientRect(), t = tr.getBoundingClientRect(); return { up: !g.hidden && !tr.hidden && t.width > 100, green: +(gr.width / t.width).toFixed(2), inside: gr.left >= t.left - 1 && gr.right <= t.right + 1, tries: F.tries, way: g.querySelector('.fishway').hidden, tip: document.querySelector('.fishtip').textContent }; });
-ok('the bar up: its green part (the first catch: a wide one, 42%), the marker, three tries, "Tap when the marker is in the green!"', bar.up && bar.inside && Math.abs(bar.green - 0.42) < 0.03 && bar.tries === 3 && bar.way && (fr ? /dans le vert/ : /in the green/).test(bar.tip), bar);
+ok('the bar up: its green part (the first catch: a wide one, half the bar), the marker, three tries, "Tap when the marker is in the green!"', bar.up && bar.inside && Math.abs(bar.green - 0.5) < 0.03 && bar.tries === 3 && bar.way && (fr ? /dans le vert/ : /in the green/).test(bar.tip), bar);
 const mv = await p.evaluate(() => { const f = window.__farm, F = f.fishing(), xs = []; for (let i = 0; i < 180; i++) {      /* (6 s: a slower machine's sweep, 5 Dec) */ window.__T += 1000 / 30; f.step(1 / 30, 1); xs.push(F.cursor()); } return { min: Math.min(...xs), max: Math.max(...xs), state: F.state }; });
 ok('the marker goes to and fro along the whole bar', mv.state === 'bite' && mv.min < 0.08 && mv.max > 0.92, mv);
 await miss(); s = await st();
@@ -135,6 +135,7 @@ await run(0.6); await shoot('3_reel');
 const c0 = (await st()).coins, x0 = (await st()).xp;
 let end = await reel('good');
 ok('kept in the green: landed', end === 'lift', end);
+ok('this trip: one fish landed (the next a little harder)', await p.evaluate(() => window.__farm.fishing().trip) === 1, await p.evaluate(() => window.__farm.fishing().trip));
 let sawTrophy = false, sawRodDown = false, sawUnhook = false;
 for (let i = 0; i < 40; i++) { await run(0.2); const q = await p.evaluate(() => window.__farm.fishing().state); if (q === 'unhook') sawUnhook = true; if (await p.evaluate(() => { const F = window.__farm.fishing(); return F.deckRod.visible && F.state !== 'lift'; })) sawRodDown = true; if (q === 'show' && i === 4) await shoot('4_show'); if (q === 'trophy') { if (!sawTrophy) { await run(0.6); await shoot('5_trophy'); } sawTrophy = true; } if (q === 'card') break; }
 s = await st(); sh = await sheet();
@@ -159,6 +160,14 @@ ok('three taps outside the green: "Last try" after two, then off with the worm, 
 // rarer fish: a smaller green, still there to hit
 const greens = await p.evaluate(() => { const F = window.__farm.fishing(), was = [F.easy, F.bite]; const out = []; for (const rare of [0, 1, 2]) { F.easy = false; F.bite = { rare }; const G = F.fight(); out.push([G.green, G.sweep, +(G.green * G.sweep).toFixed(2)]); } F.easy = was[0]; F.bite = was[1]; return out; });
 ok('the green smaller for a rarer fish, the marker in it at least a fifth of a second each pass', greens[0][0] > greens[1][0] && greens[1][0] > greens[2][0] && greens.every(g => g[2] >= 0.2), greens);
+// harder fish by fish in a trip (8 Dec 2026, Audrey: "fish 1 super easy, fish 2 a little less … If I stop fishing, and start
+// again, it resets"): the green smaller and the marker quicker with each fish landed, never below a fifth of a second in the
+// green a pass, a rarer fish still harder at each point; this trip's count; a new trip back to the first fish's
+const ramp = await p.evaluate(() => { const F = window.__farm.fishing(), was = [F.easy, F.bite, F.trip], out = { trip: was[2] };
+  for (const rare of [0, 1, 2]) { out[rare] = []; for (let k = 0; k <= 14; k++) { F.easy = false; F.bite = { rare }; F.trip = k; const G = F.fight(); out[rare].push([+G.green.toFixed(3), +G.sweep.toFixed(2), +(G.green * G.sweep).toFixed(3)]); } }
+  F.easy = was[0]; F.bite = was[1]; F.trip = was[2]; return out; });
+const down = a => a.every((g, i) => !i || (g[0] <= a[i - 1][0] && g[1] <= a[i - 1][1])) && a[0][0] > a[3][0] && a[3][0] > a[8][0];
+ok('harder fish by fish: the green smaller, the marker quicker each one; still a fifth of a second in the green at the hardest; rarer still harder', [0, 1, 2].every(r => down(ramp[r]) && ramp[r].every(g => g[2] >= 0.2)) && ramp[0].every((g, k) => g[0] > ramp[1][k][0] && ramp[1][k][0] >= ramp[2][k][0]) && ramp[0][0][0] === 0.5 && ramp[0][1][0] < 0.5, { first: ramp[0].slice(0, 4), hard: [ramp[0][14], ramp[1][14], ramp[2][14]], trip: ramp.trip });
 // the bite left alone: off with the worm
 await castOut(); await until(() => window.__farm.fishing().state === 'bite', 25);
 ok('the bite left alone 15 s: off with the worm', await until(() => window.__farm.fishing().state === 'ready', 17, 0.5) && (fr ? /parti avec le ver/ : /got away/).test((await st()).hint), await st());
@@ -193,6 +202,12 @@ ok('a reload: the catches kept, unflagged', again.got === got && !again.edited, 
 await p.evaluate(() => window.__farm.dockCard()); await run(0.2); sh = await sheet();
 ok('the dock\'s card: the fish caught in colour now', sh && sh.got >= 2, sh && sh.got);
 await shoot('8_dockcard');
+// a new trip: easy again (8 Dec 2026)
+const go2 = await p.evaluate(() => { const f = window.__farm; f.gameUI().close(); f.game().data.fish.worms = 3; f.fishing().trip = 4; return f.startFishing(); });      /* (as if four had been landed on the last trip) */
+for (let i = 0; i < 120; i++) { await run(1); if ((await st()).state === 'ready') break; }
+const trip1 = await p.evaluate(() => { const F = window.__farm.fishing(); return { trip: F.trip, state: F.state, green: +F.fight.call({ easy: false, bite: { rare: 0 }, trip: F.trip }).green.toFixed(2) }; });
+ok('out fishing again: a new trip, its first fish the easiest again (half the bar green)', trip1.state === 'ready' && trip1.trip === 0 && trip1.green === 0.5, { go2, trip1 });
+await p.evaluate(() => window.__farm.fishing().stop()); await run(8);
 // late in the evening
 await p.evaluate(() => { window.__T += 12 * 3600e3; const f = window.__farm; f.gameUI().close(); f.setHour(22.3); });
 await run(0.5);

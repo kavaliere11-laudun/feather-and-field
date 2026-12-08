@@ -468,6 +468,22 @@ export class GameUI {
     body.append(acts);
     // (no busy note here since 10 Nov 2026: a cuddle or worms asked while he works are simply done at once)
     const TK = g.tricksOf(b), lv = g.trustLevel(b), trainOn = f && !g.kindOf(b.breed) && g.feteOpen();
+    // her tricks in sight on the card's front, each a button (8 Dec 2026, Audrey: "We also created this thing where the farmer
+    // could teach tricks to the chickens, that needs to be more visible on the chicken popup"): 🎓, then each trick's picture
+    // and name: tap and the farmer does it with her (✓ once learned); not yet: greyed, with the hearts of trust it needs; at
+    // night: greyed, 💤. What each is: on the Tricks tab
+    if (TK.length) {
+      const bar = el('div', 'gtrickbar'); bar.append(el('span', 'gtrickbar-l', '🎓'));
+      for (const T2 of TK) {
+        const k = el('button', 'gtk' + (T2.learned ? ' gtk-done' : '')); k.type = 'button'; k.dataset.tk = T2.id;
+        k.append(el('span', 'gtk-e', T2.e), el('span', 'gtk-n', this.t('trick_' + T2.id)));
+        if (!T2.open) { k.classList.add('gtk-lock'); k.append(el('span', 'gtk-s', '♥'.repeat(T2.trust))); k.setAttribute('aria-label', this.t('trick_' + T2.id) + ' · ' + this.t('trick_lock', { level: this.t('trust_lv' + T2.trust) })); k.addEventListener('click', () => { for (const x of this.sheet.querySelectorAll('[data-btab="tricks"]')) x.click(); }); }
+        else if (state === 'night') { k.classList.add('gtk-lock'); k.append(el('span', 'gtk-s', '💤')); k.disabled = true; }
+        else { if (T2.learned) k.append(el('span', 'gtk-s', '✓')); k.setAttribute('aria-label', this.t('trick_' + T2.id) + ' · ' + this.t('trick_try')); k.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T2.id); }); }
+        bar.append(k);
+      }
+      body.append(bar);
+    }
     const tabs = el('div', 'gbooktabs gbird-tabs'), panes = el('div', 'gbird-panes'), P = {};
     const T = [['about', '🐔 ' + this.t('bird_tab_about')], ...(TK.length ? [['tricks', '🎓 ' + this.t('tricks_t')]] : []), ...(trainOn ? [['train', '🏁 ' + this.t('bird_tab_train')]] : []), ['shows', '🏆 ' + this.t('bird_tab_shows')]];
     const cur = T.some(x => x[0] === this.birdTab) ? this.birdTab : 'about';
@@ -1196,8 +1212,18 @@ export class GameUI {
     q.addEventListener('click', () => { this.showHow = !this.showHow; this.showsSheet(h); });
     this.title.append(q);
     if (this.showHow) {                                // (how shows work: a tap on "?" again, back to the shows)
-      const c = el('div', 'gcard ghow gsh-how'); for (const k of ['shows_how1', 'shows_how2', 'shows_how3']) c.append(el('p', 'gnote', this.t(k)));
-      b.append(c); return;
+      // four pictures with a few words each, side by side, nothing to scroll (8 Dec 2026, Audrey of the three paragraphs it was:
+      // "This should be more visual"): what the judge looks at (⭐ ♥ 🧽; a Diva 👑), judged the next morning at 7, the top three's
+      // rosettes (coins, XP, kept on her card), a County or National win: the champion's rosette
+      const row = el('div', 'gshh-row');
+      const tile = (k, pic) => { const c = el('div', 'gshh'); c.dataset.how = k; const v = el('div', 'gshh-v'); if (typeof pic === 'string') v.textContent = pic; else v.append(...pic); c.append(v, el('b', 'gshh-t', this.t('shh_' + k)), el('span', 'gshh-l', this.t('shh_' + k + '_l'))); row.append(c); };
+      const ros = (n, champ) => { const r = el('span', 'gshh-ros' + (champ ? ' gshh-champ' : '')); r.innerHTML = rosette(n, champ); return r; };
+      tile('judge', '⭐ ❤️ 🧽');
+      const clock = el('span', 'gshh-clock'); clock.append('⏰', el('b', '', this.t('shh_seven')));
+      tile('when', [clock]);
+      tile('prize', [ros(1), ros(2), ros(3)]);
+      tile('champ', [ros(1, true)]);
+      b.append(row); return;
     }
     const row = el('div', 'gsh-row'), MED = ['🥇', '🥈', '🥉'];
     for (const s of g.openShows(now)) {
@@ -2236,9 +2262,11 @@ export class GameUI {
     if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), '🔒 ' + this.t('dec_level', { n: J.geeseLv }), null, true);
     else {
       const hearts = '♥'.repeat(G.level) + '♡'.repeat(3 - G.level), name = this.t('fj_geese0');
+      // (their love fading, 8 Dec 2026: hearts gone while he was away, or today the last day before one goes: 💔 and a word)
+      const sad = !G.today && (G.lost > 0 || G.fadeIn === 1) ? '💔 ' + this.t('geese_fade_s') + ' · ' : '';
       if (J.night) tile('geese', 'jobs/geese.webp', name, '💤 ' + this.t('fj_night'));
-      else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), '🪿 ' + this.t('fj_geese_l'), go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
-      else tile('geese', 'jobs/geese.webp', name, hearts + ' ' + this.t('geese_lv' + G.level), go('👋 ' + this.t('fj_visit'), J.geeseGo));
+      else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), sad ? sad + hearts : '🪿 ' + this.t('fj_geese_l'), go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
+      else tile('geese', 'jobs/geese.webp', name, sad + hearts + (sad ? '' : ' ' + this.t('geese_lv' + G.level)), go('👋 ' + this.t('fj_visit'), J.geeseGo));
     }
     return wrap;
   }
@@ -2674,6 +2702,9 @@ export class GameUI {
     const body = this.open('geese', g.animalName('geese'));
     this.bird = null;
     body.append(el('p', 'gsub', this.t('geese_sub')));
+    // (their love fading, 8 Dec 2026: hearts gone while he was away; or today the last day before one goes)
+    if (T.lost > 0 && !T.today) body.append(el('p', 'gtext gfade', this.t(T.lost === 1 ? 'geese_lost1' : 'geese_lost', { farmer, n: T.lost })));
+    else if (T.fadeIn === 1 && !T.today) body.append(el('p', 'gtext gfade', this.t('geese_fade_today')));
     if (T.level === 3 && T.happy > 0) body.append(el('p', 'gtext ghappy', '♥ ' + this.t('geese_happy', { when: g.howLong(T.happy) })));
     else if (state === 'night') body.append(el('p', 'gnote', this.t(T.level === 3 ? 'cuddle_night' : 'geese_night', { farmer })));
     else { const b = el('button', 'gbtn gcuddle', this.t(T.level === 3 ? 'cuddle_btn' : 'geese_visit')); b.type = 'button'; b.addEventListener('click', () => { if (!b.disabled) h.visit(); }); body.append(b); this.busyNote([b]); }
@@ -2685,6 +2716,7 @@ export class GameUI {
       tc.append(el('p', 'gtext', this.t(T.next === 1 ? 'geese_next1' : 'geese_next', { n: T.next, level: this.t('geese_lv' + (T.level + 1)) })));
       tc.append(el('p', 'gnote', this.t(T.today ? 'geese_today' : 'geese_how')));
     }
+    if (T.level > 0) tc.append(el('p', 'gnote gfade-rule', this.t('geese_fade_rule')));      // (how their love fades: 💔 3 days without a visit: −1 ♥)
     body.append(tc);
   }
   // ---- last night's visit (release 3): what Rusty did, a tip when the eggs were taken, the film (h.watch)

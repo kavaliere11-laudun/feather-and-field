@@ -132,6 +132,7 @@ export const TEXT = {
     shows_how1: 'Enter one bird in each show. The judge looks at its stars, and at how calm it is in the judge’s hands (trust). A Diva shines a little more.',
     shows_how2: 'Results the next morning at 7:00. 1st, 2nd and 3rd win a rosette, coins and XP, and the rosette stays on the bird’s card for good.',
     shows_how3: 'A win at the County show or the National Championship makes your bird a champion.',
+    shh_judge: 'Stars, trust, grooming', shh_judge_l: 'What the judge looks at. 👑 A Diva shines more.', shh_when: 'Judged next morning', shh_when_l: 'One bird in each show', shh_seven: '7:00', shh_prize: 'Top 3: a rosette, coins, XP', shh_prize_l: 'The rosette stays on her card', shh_champ: 'Win County or National', shh_champ_l: 'Your bird becomes a champion',
     show_v: '{town} Village Show', show_c: '{county} County Show', show_n: 'National Poultry Championship',
     show_any: 'Any breed can enter', show_only: '{breed}s only', show_locked: 'From level {n}',
     show_when: 'Results at 7:00, in {when}', show_prizes: 'Prizes: 1st {a} · 2nd {b} · 3rd {c} coins',
@@ -166,7 +167,7 @@ export const TEXT = {
     geese_b0: 'They don’t like {farmer} yet: they hiss and chase him out of their field.', geese_b1: 'They put up with {farmer} now, from a distance, and eat the corn once he steps back.',
     geese_b2: 'They come right up to eat the corn by {farmer}.', geese_b3: 'They let {farmer} cuddle them, come to the fence to say hello, and chase Rusty off quicker.',
     geese_next: '{n} more days of visits to “{level}”', geese_next1: '1 more day of visits to “{level}”', geese_how: 'A visit counts once a day.',
-    geese_today: 'Today’s visit has counted: come back tomorrow.', geese_night: 'Visits in the morning: {farmer} is asleep.',
+    geese_today: 'Today’s visit has counted: come back tomorrow.', geese_lost1: '💔 They missed {farmer}: a heart has faded.', geese_lost: '💔 They missed {farmer}: {n} hearts have faded.', geese_fade_today: '💔 Come today, or a heart fades tomorrow.', geese_fade_rule: '💔 3 days without a visit: −1 ♥', geese_fade_s: 'Visit today', geese_night: 'Visits in the morning: {farmer} is asleep.',
     geese_visited: '{farmer} goes to see Gertrude and Hector. +{xp} XP', geese_again: '{farmer} goes to see Gertrude and Hector again (today’s visit has already counted).',
     geese_up1: 'Gertrude and Hector are getting used to {farmer}. +{xp} XP', geese_up2: 'Gertrude and Hector are curious about {farmer} now. +{xp} XP', geese_up3: 'Gertrude and Hector trust {farmer} now! +{xp} XP',
     geese_cuddled: '{farmer} gives Gertrude and Hector a cuddle ♥ +{xp} XP', geese_happy: 'Happy after a cuddle: {when} left', geese_gate: 'The geese’s gate',
@@ -542,6 +543,7 @@ export const TEXT = {
     shows_how1: 'Inscrivez une volaille par concours. Le juge regarde ses étoiles, et son calme quand il la prend en main (la confiance). Une diva brille un peu plus.',
     shows_how2: 'Résultats le lendemain à 7 h. Les 1er, 2e et 3e gagnent une cocarde, des pièces et de l’XP, et la cocarde reste pour toujours sur sa fiche.',
     shows_how3: 'Gagner le concours régional ou le championnat national fait de votre volaille un champion.',
+    shh_judge: 'Étoiles, confiance, toilettage', shh_judge_l: 'Ce que regarde le juge. 👑 Une diva brille plus.', shh_when: 'Jugé le lendemain matin', shh_when_l: 'Une volaille par concours', shh_seven: '7 h', shh_prize: 'Top 3 : cocarde, pièces, XP', shh_prize_l: 'La cocarde reste sur sa fiche', shh_champ: 'Gagnez au régional ou au national', shh_champ_l: 'Votre volaille devient championne',
     show_v: 'Concours de {town}', show_v2: 'Concours d’{town}', show_c: 'Concours régional du {county}', show_n: 'Championnat national avicole',
     show_any: 'Toutes les races', show_only: 'Race : {breed} uniquement', show_locked: 'À partir du niveau {n}',
     show_when: 'Résultats à 7 h, dans {when}', show_prizes: 'Prix : 1er {a} · 2e {b} · 3e {c} pièces',
@@ -576,7 +578,7 @@ export const TEXT = {
     geese_b0: 'Ils n’aiment pas encore {farmer} : ils sifflent et le chassent de leur pré.', geese_b1: 'Ils tolèrent {farmer} maintenant, de loin, et mangent le grain quand il s’éloigne.',
     geese_b2: 'Ils viennent manger le grain tout près de {farmer}.', geese_b3: 'Ils se laissent câliner par {farmer}, viennent dire bonjour à la clôture et chassent Rusty plus vite.',
     geese_next: 'Encore {n} jours de visites avant « {level} »', geese_next1: 'Encore 1 jour de visites avant « {level} »', geese_how: 'Une visite compte une fois par jour.',
-    geese_today: 'La visite d’aujourd’hui a compté : revenez demain.', geese_night: 'Les visites, ce sera demain matin : {farmer} dort.',
+    geese_today: 'La visite d’aujourd’hui a compté : revenez demain.', geese_lost1: '💔 {farmer} leur a manqué : un cœur en moins.', geese_lost: '💔 {farmer} leur a manqué : {n} cœurs en moins.', geese_fade_today: '💔 Venez aujourd’hui, sinon un cœur s’en va demain.', geese_fade_rule: '💔 3 jours sans visite : −1 ♥', geese_fade_s: 'À voir aujourd’hui', geese_night: 'Les visites, ce sera demain matin : {farmer} dort.',
     geese_visited: '{farmer} va voir Gertrude et Hector. +{xp} XP', geese_again: '{farmer} retourne voir Gertrude et Hector (la visite d’aujourd’hui a déjà compté).',
     geese_up1: 'Gertrude et Hector s’habituent à {farmer}. +{xp} XP', geese_up2: 'Gertrude et Hector s’intéressent à {farmer} maintenant. +{xp} XP', geese_up3: 'Gertrude et Hector ont confiance en {farmer} ! +{xp} XP',
     geese_cuddled: '{farmer} fait un câlin à Gertrude et Hector ♥ +{xp} XP', geese_happy: 'Heureux après un câlin : encore {when}', geese_gate: 'Le portail des oies',
@@ -1351,8 +1353,13 @@ export const animalXp = id => Math.round(ANIMALS[id].price / 50);
 // wary from the 3rd day's (they hiss from afar and eat the corn once the farmer steps back), curious from the 5th (they
 // come and eat by the farmer), friends from the 7th (cuddles, as the hens': one counts every 6 hours; a hello at the fence;
 // quicker after Rusty). XP for each visit that counts, and for becoming friends
-export const GEESE_TRUST = { at: [0, 3, 5, 7], visitXp: 3, friendsXp: 20 };
+// Their love fades too (8 Dec 2026, Audrey: "The love of the geese decreases if the farmer doesn't visit often enough"; her
+// choices "A heart every 3 days away" and "All the way to Cross"): three whole days without the farmer coming (a visit, a
+// cuddle, a game of chase), a heart goes; another every three more days, down to Cross. Worked out from the last day he came
+// (`seen`, saved, checked), nothing taken away until then: back again, his visit counts from where their love has got to
+export const GEESE_TRUST = { at: [0, 3, 5, 7], visitXp: 3, friendsXp: 20, fade: 3 };
 const geeseLevel = n => GEESE_TRUST.at.filter(k => n >= k).length - 1;
+const keyDays = k => Math.round(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8)) / DAY_MS);      // (a day's key as a count of days)
 // ---- the wheat field (release 1 step 9e; the 2D game's, Audrey's own idea; Audrey, 25 Oct: "On your land from the
 // start"): sown for 20 coins, ripe 4 hours later; harvested, grain for the feeders (used before coins: a unit of grain is a
 // unit of feed) and XP. Starting values (the balance is step 11)
@@ -1959,6 +1966,10 @@ export function checkFarm(d, now = Date.now()) {
         if (n > 0 && day) { G.trust = n; G.day = day; }
         const h = n >= GEESE_TRUST.at[3] && day ? int(a.happy, 0, now + HAPPY_MS, 0) : 0;      // (happy after a cuddle: friends only, at most 6 hours on)
         if (h) G.happy = h;
+        // (the last day the farmer came, for their love to fade from: a day from their coming to today, never before the last
+        // counted visit; a farm from before the fading, or a day that isn't: today, so it fades from now on, 8 Dec 2026)
+        const today = dayKey(now), seen = typeof a.seen === 'string' && /^\d{8}$/.test(a.seen) && a.seen >= (day || dayKey(G.at - TZ_SLACK)) && a.seen <= dayKey(now + TZ_SLACK) ? a.seen : today;
+        G.seen = seen;
       }      // (his name as any name; his kennel on the quarter-metre: the farm puts it where it can stand)
     }
   }
@@ -2543,27 +2554,32 @@ export class Game {
   animalName(id) { return this.t('ani_' + id, { name: this.dogName() }); }
   // the geese's trust: visits counted (one a day), the level (0 cross .. 3 friends), whether today's has counted, visits to
   // the next level, how long they're happy after a cuddle (friends)
+  // Their love fading (8 Dec 2026): `lost`, hearts gone since he last came; `fadeIn`, days till the next goes if he doesn't
+  // come (1: today's the day to visit), 0 with no heart to lose; `kept`, how many hearts they had when he last came
   geeseTrust(now = Date.now()) {
     const a = this.data.animals && this.data.animals.geese; if (!a) return null;
-    const n = a.trust || 0, level = geeseLevel(n);
-    return { n, level, today: a.day === dayKey(now), next: level < 3 ? GEESE_TRUST.at[level + 1] - n : 0, happy: level === 3 ? Math.max(0, (a.happy || 0) - now) : 0 };
+    const n0 = a.trust || 0, kept = geeseLevel(n0), F = GEESE_TRUST.fade, today = dayKey(now);
+    const away = a.seen ? Math.max(0, keyDays(today) - keyDays(a.seen) - 1) : 0, lost = Math.min(kept, Math.floor(away / F));      // (away: whole days missed)
+    const level = kept - lost, n = lost ? GEESE_TRUST.at[level] : n0, fadeIn = level > 0 ? F - away % F : 0;
+    return { n, level, kept, lost, fadeIn, today: a.day === today, next: level < 3 ? GEESE_TRUST.at[level + 1] - n : 0, happy: level === 3 ? Math.max(0, (a.happy || 0) - now) : 0 };
   }
   // a visit to the geese: counted once a day (XP, and more for becoming friends); friends, a cuddle (counts every 6 hours)
   visitGeese(now = Date.now()) {
     const a = this.data.animals && this.data.animals.geese; if (!a) return null;
-    const T = this.geeseTrust(now);
+    const T = this.geeseTrust(now), was = a.seen; a.seen = dayKey(now);      // (he came: their love fades from today, 8 Dec 2026)
+    if (T.lost) { a.trust = T.n; if (T.level < 3) delete a.happy; }      // (the hearts that faded while he was away, gone now)
     if (T.level === 3) {
-      if (T.happy > 0) return { level: 3, cuddle: true, happy: true, left: T.happy, xp: 0 };
+      if (T.happy > 0) { if (was !== a.seen) this.save(); return { level: 3, cuddle: true, happy: true, left: T.happy, xp: 0 }; }
       a.happy = Math.round(now + HAPPY_MS); const xp = FRESH.cuddle; this.data.xp += xp;
       const done = this.job('cuddle', 1, now); this.save();
-      return { level: 3, cuddle: true, xp, done };
+      return { level: 3, cuddle: true, xp, done, lost: T.lost };
     }
-    if (T.today) return { level: T.level, n: T.n, counted: false, xp: 0 };
+    if (T.today) { this.save(); return { level: T.level, n: T.n, counted: false, xp: 0, lost: T.lost }; }
     a.trust = T.n + 1; a.day = dayKey(now);
     const level = geeseLevel(a.trust), up = level > T.level ? level : 0, xp = GEESE_TRUST.visitXp + (up === 3 ? GEESE_TRUST.friendsXp : 0);
     if (up === 3) a.happy = Math.round(now + HAPPY_MS);              // (friends: this visit's stroke their first cuddle)
     this.data.xp += xp; this.save();
-    return { level, n: a.trust, counted: true, up, xp };
+    return { level, n: a.trust, counted: true, up, xp, lost: T.lost };
   }
   // the dog: his name (the player's, as any name is checked), his kennel moved
   dogName() { const d = this.data.animals && this.data.animals.dog; return d ? d.name : DOG_NAME; }

@@ -2462,6 +2462,16 @@ function snowedPart(name, warm = null, floor = null) {      /* (floor: a garden'
 }
 // (what the snow doesn't settle on in a winter garden: the garden's own warm things, and its xylophone's bars, so their colours show)
 function winterWarm(plot, L) { const W = winterGarden(L.garden).warm || [], pl = penOf(plot).play, x = pl && pl.xylo; return x ? [...W, [x.at[0], x.at[1], 0.2]] : W.length ? W : null; }
+// how far along a tap's ray a coop's house is drawn (its own model, the ray in the coop's frame), or Infinity: 8 Dec 2026 (the
+// sunflower field behind a coop: its taps went to the coop through a box round every house, bigger than a gable roof)
+const HOUSE_RC = new THREE.Raycaster();
+function houseHit(plot, loc) {
+  const L = coopLook(plot), src = L && parts[L.house];
+  if (!src) { const b = new THREE.Box3(new THREE.Vector3(-0.8, 0, -0.6), new THREE.Vector3(0.8, 1.9, 0.7)), q = new THREE.Vector3(); return loc.intersectBox(b, q) ? q.applyMatrix4(plot.frame.matrixWorld).distanceTo(ray.ray.origin) : Infinity; }
+  src.updateMatrixWorld(true); HOUSE_RC.ray.copy(loc); HOUSE_RC.near = 0; HOUSE_RC.far = Infinity;
+  const h = HOUSE_RC.intersectObject(src, true).find(x => x.object.isMesh);
+  return h ? h.point.clone().applyMatrix4(plot.frame.matrixWorld).distanceTo(ray.ray.origin) : Infinity;
+}
 function coopParts(plot) {
   const L = coopLook(plot), house = L.house, I = new THREE.Matrix4();
   const out = L.theme === 'winter' ? [[house, I], [snowedPart(L.pen, winterWarm(plot, L), winterGarden(L.garden).floor), I], [snowedPart(L.fence), I]] : [[L.theme ? house : inColour(house, plot), I], [L.pen, I], [L.fence, I]];
@@ -5326,8 +5336,11 @@ function tapAt(x, y) {
   if (best && best.feather !== undefined) { featherTap(best.plot, best.feather); return; }
   if (!best) {
     const loc = new THREE.Ray(), inv = new THREE.Matrix4(), hitP = new THREE.Vector3(), nb = new THREE.Box3();
-    // a coop's pop door (or the badge over it): shut it for the night, open it in the morning
-    for (const p of livePlots()) {
+    // a coop's pop door (or the badge over it): shut it for the night, open it in the morning. In the game only from dusk to
+    // its opening by itself at 7:30 (8 Dec 2026, Audrey: "no need to click on the door during the day. It should be just at
+    // night to close it"): by day a tap there is on the house, its card
+    const doorHours = !GAME_MODE || DAY.hour < 7.5 || DAY.hour >= DUSK;
+    for (const p of doorHours ? livePlots() : []) {
       if (!p.door) continue;
       const bd = p.door.badge;
       if (bd && bd.visible && ray.ray.intersectSphere(new THREE.Sphere(bd.position, bd.scale.x * 0.62), hitP)) { doorTap(p); return; }
@@ -5352,8 +5365,8 @@ function tapAt(x, y) {
       if (!loc.intersectBox(nb, hitP)) continue;
       const n = p.nest, sitting = n.by && n.by.laying && n.by.laying.inside;
       if (GAME_MODE && p.gc) {
-        if (!p.gc.eggs) { tag.textContent = sitting ? game.t('laying', { name: n.by.name }) : game.t('no_eggs'); }
-        else { collectAt(p); return; }
+        if (!p.gc.eggs) continue;      // (no eggs: a tap on the house, its card: 8 Dec 2026, Audrey: "Clicking the coop house should give me the current popup")
+        collectAt(p); return;
       }
       else if (sitting) tag.textContent = n.by.name + ' is laying…';
       else if (n.count) { tag.textContent = n.count === 1 ? 'Collected 1 egg' : 'Collected ' + n.count + ' eggs'; n.count = 0; showEggs(p); }
@@ -5383,14 +5396,22 @@ function tapAt(x, y) {
       const gw = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
       if (gw && (!gdc || gw.distanceTo(ray.ray.origin) < gdd)) { const [lx, lz] = inSpot(decSp(WF.d.pos[0], WF.d.pos[1], WF.d.deg), gw.x, gw.z); if (decGap('wheat', lx, lz) < 0.05) { gdc = WF.d; gdd = gw.distanceTo(ray.ray.origin); } }
     }
+    // (the sunflower field, as high as what grows on it: before the coops, so a coop beside it doesn't take its taps through
+    // the tall box round its pen; its own only where it's nearer than a decoration. 8 Dec 2026, Audrey: "Clicking on the
+    // sunflower field often opens the coop next to it instead")
+    let sfd = Infinity;
+    if (GAME_MODE && game.data && SUNF.inv) {
+      const H = { ripe: 1.5, growing: 1.0, wild: 0.9 }[SUNF.shown] || 0.4;
+      loc.copy(ray.ray).applyMatrix4(SUNF.inv); nb.min.set(-1.9, 0, -1.0); nb.max.set(1.9, H, 1.0);
+      if (loc.intersectBox(nb, hitP)) { const d = hitP.applyMatrix4(SUNF.m).distanceTo(ray.ray.origin); if (!gdc || d < gdd) sfd = d; }
+    }
     if (GAME_MODE) for (const p of livePlots()) {
       if (!p.gc) continue;
       const PP = penOf(p).pen; nb.min.set(PP.min[0] - 0.01, 0, PP.min[2] - 0.01); nb.max.set(PP.max[0] + 0.01, p.tier >= 4 ? 2.6 : 2.1, PP.max[2] + 0.05);
       loc.copy(ray.ray).applyMatrix4(inv.copy(p.frame.matrixWorld).invert());
       if (!loc.intersectBox(nb, hitP)) continue;
-      if (!gdc) { coopCard(p); return; }
-      nb.min.set(-0.8, 0, -0.6); nb.max.set(0.8, 1.9, 0.7);         // (a decoration hit too: the coop only if its house is in front of it)
-      if (loc.intersectBox(nb, hitP) && hitP.applyMatrix4(p.frame.matrixWorld).distanceTo(ray.ray.origin) < gdd) { coopCard(p); return; }
+      if (!gdc && sfd === Infinity) { coopCard(p); return; }
+      if (houseHit(p, loc) < Math.min(gdd, sfd)) { coopCard(p); return; }      // (a decoration or the sunflower field hit too: the coop only if its house is drawn in front of it)
     }
     // the game: the pond's dock (fishing: its card)
     if (GAME_MODE && game.data && dockInfo()) { loc.copy(ray.ray).applyMatrix4(inv.copy(DOCK.inv)); nb.copy(DOCK.box); nb.max.y += 0.4; if (loc.intersectBox(nb, hitP)) { dockCard(); return; } }
@@ -5399,7 +5420,7 @@ function tapAt(x, y) {
     // the game: the farmhouse, the Breed Book on its shelf (after the birds and the coops, before the land behind it); a
     // decoration or the wheat field in front of it: theirs (the field's card, or the harvest; the hives' honey)
     // (the sunflower field: a tap on it, unless a decoration stands in front: 7 Dec 2026)
-    if (GAME_MODE && game.data && SUNF.inv) { loc.copy(ray.ray).applyMatrix4(SUNF.inv); nb.min.set(-1.9, 0, -1.0); nb.max.set(1.9, 1.5, 1.0); if (loc.intersectBox(nb, hitP) && !(gdc && gdd < hitP.applyMatrix4(SUNF.m).distanceTo(ray.ray.origin))) { sunfTap(); return; } }
+    if (sfd < Infinity) { sunfTap(); return; }
     const hd = GAME_MODE && game.data && farmhouseAt(ray.ray) ? farmhouseAt.dist : Infinity;
     if (GAME_MODE && game.data && game.ordersOpen() && stallAt(ray.ray) && stallAt.dist < hd && !(gdc && gdd < stallAt.dist)) { ordersSheet(); return; }      // (the farm stall: the village orders)
     if (GAME_MODE && game.data && !game.data.wheat2 && !(gdc && gdd < hd)) { const gp = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()); if (gp && Math.abs(gp.x - FIXED.wheat2.x) < 2.3 && Math.abs(gp.z - FIXED.wheat2.z) < 1.3) { holdBird(null); henOff(); gameUI.wheat2Sheet({ buy: () => buyWheat() }); return; } }      // (the second wheat field, still wild: the first one's card offers it)
@@ -10239,7 +10260,7 @@ function farmerCard() {
   const night = farmerAsleep() || DAY.hour >= 21.8 || DAY.hour < 6.3, D = farmDog, T = game.geeseTrust ? game.geeseTrust() : null;
   const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(),
     dog: game.animalOwned('dog') && D ? { name: dogName, asleep: !!(D.asleep || D.bedtime) } : null, dogLv: ANIMALS.dog.level,
-    geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy } : null, geeseLv: ANIMALS.geese.level,
+    geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy, lost: T.lost, fadeIn: T.fadeIn } : null, geeseLv: ANIMALS.geese.level,
     cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(),
     dogPlay: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running || !D) { hint(game.t('up_busy', { farmer: farmerName() })); return; } if (dogFetch(farmLife, true)) { const p = D.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0)); } else hint(game.t('up_busy', { farmer: farmerName() })); },
     geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } },
@@ -13359,7 +13380,12 @@ window.__farm = {
     drawFarmerShadows(renderer); renderFarm(); renderer.getContext().finish(); o.draw = T() - t;
     let n = 0; scene.traverse(() => n++); o.objects = n; return o; },
   arcPace: () => Object.assign({}, ARC_PACE),
-  sunfield: { tap: () => sunfTap(), sow: () => sowSunf(), cut: () => cutSunf(), shown: () => SUNF.shown, stars: () => !!(SUNF.stars && SUNF.stars.visible), at: () => SUNF.m ? new THREE.Vector3().setFromMatrixPosition(SUNF.m).toArray() : null },
+  sunfield: { tap: () => sunfTap(), sow: () => sowSunf(), cut: () => cutSunf(), shown: () => SUNF.shown, stars: () => !!(SUNF.stars && SUNF.stars.visible), at: () => SUNF.m ? new THREE.Vector3().setFromMatrixPosition(SUNF.m).toArray() : null, pt: (x, y, z) => SUNF.m ? new THREE.Vector3(x, y, z).applyMatrix4(SUNF.m).toArray() : null,
+    // (tests: what's drawn first under a point of the screen, the sunflower field or a coop: 8 Dec 2026)
+    seen: (sx, sy) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(sx / canvas.clientWidth * 2 - 1, 1 - sy / canvas.clientHeight * 2), camera);
+      const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+      for (const h of rc.intersectObjects([SUNF.group, ...plots.filter(p => p.kind === 'coop').map(p => p.frame)].filter(Boolean), true)) { if (!h.object.isMesh || !shown(h.object)) continue; for (let a = h.object; a; a = a.parent) { if (a === SUNF.group) return 'sunfield'; if (plots.some(p => p.frame === a)) return 'coop'; } }
+      return null; }, show: on => { if (SUNF.group) SUNF.group.visible = on; } },
   sceneTop: () => scene.children.map(o => { let n = 0; o.traverse(() => n++); return { name: o.name || '', type: o.type, n, vis: o.visible, inst: o.isInstancedMesh ? o.count : undefined, arc: !!(SHOWDAY && SHOWDAY.group === o) }; }).sort((a, b) => b.n - a.n),      // (what the scene holds at its top: 7 Dec 2026)
   drawCost: (shadows) => { const I = renderer.info; I.autoReset = false; I.reset(); renderer.shadowMap.needsUpdate = !!shadows; renderFarm(); const out = { calls: I.render.calls, tri: I.render.triangles, px: renderer.getDrawingBufferSize(new THREE.Vector2()).toArray(), post: !!LOOK_POST, geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs ? I.programs.length : 0 }; I.autoReset = true; return out; },      // (what one frame draws: 7 Dec 2026, the arcade's stutter)
   costBy: () => { const out = []; renderer.render(scene, camera); renderer.render(scene, camera); const shadowPass = renderer.shadowMap.needsUpdate; const all = renderer.info.render.triangles, calls = renderer.info.render.calls;      // (the art style mocks, 8 Nov 2026: what each of the scene's parts costs to draw, hidden one at a time)

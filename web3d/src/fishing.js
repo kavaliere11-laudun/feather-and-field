@@ -30,8 +30,14 @@ const sm = u => u * u * (3 - 2 * u);
 // and the fish is hooked and comes in by itself; a tap outside it: a try gone, the green somewhere else; three tries. Left
 // alone 15 s: off with the worm.
 // by how rare the fish is: the green's share of the bar, the seconds the marker takes to cross it; the first catch the easiest
-const FIGHT = [{ green: 0.3, sweep: 1.5 }, { green: 0.22, sweep: 1.35 }, { green: 0.17, sweep: 1.25 }];
-const EASY = { green: 0.42, sweep: 1.7 };
+// Harder fish by fish (8 Dec 2026, Audrey: "can it become harder each time you fish a fish, it resets at every session. So for
+// example I start fishing, fish 1 super easy, fish 2 a little less, and so forth … If I stop fishing, and start again, it
+// resets"): the trip's first fish a wide green and a slow marker; each one landed, the green a little smaller (×0.88) and the
+// marker a touch quicker (×0.95), never past a floor where it stays in the green a fifth of a second a pass; a rarer fish
+// still harder than a common one at the same point. A new trip (back out on the dock): easy again
+const FIGHT = [{ green: 0.5, sweep: 1.9, gMin: 0.2, sMin: 1.15 }, { green: 0.38, sweep: 1.75, gMin: 0.17, sMin: 1.2 }, { green: 0.3, sweep: 1.65, gMin: 0.16, sMin: 1.25 }];
+const RAMP = { green: 0.88, sweep: 0.95 };
+const fightAt = (rare, k) => { const F = FIGHT[rare] || FIGHT[0]; return { green: Math.max(F.gMin, F.green * RAMP.green ** k), sweep: Math.max(F.sMin, F.sweep * RAMP.sweep ** k) }; };
 const TRIES = 3, BITE_T = 15, IN_T = 1.5;      // (tries; the bite's longest wait; the seconds a hooked fish takes to come in)
 
 // ---- the little things on the water: rings spreading, the float, the line, a fish's shadow, a "!"
@@ -172,14 +178,14 @@ export class Fishing {
   // how to fish (its card: main.js); by itself the first time he's ready to cast, while no fish is in yet
   anyCaught() { const g = this.o.game.data && this.o.game.data.fish && this.o.game.data.fish.got; return !!g && Object.keys(g).length > 0; }
   help() { if (this.o.help) this.o.help(!this.anyCaught()); }
-  fight() { return this.easy ? EASY : FIGHT[this.bite.rare]; }
+  fight() { return this.easy ? fightAt(0, 0) : fightAt(this.bite.rare, this.trip || 0); }      // (the very first catch ever: the easiest there is)
   refreshBar() {
     const n = this.o.game.worms(), t = this.o.t;
     this.wormsEl.textContent = '🪱 ' + (n === 1 ? t('fish_worms1') : n ? t('fish_worms', { n }) : t('fish_worms0'));
     this.stopBtn.textContent = t('fish_stop');
   }
   // ---- out at the dock's end (main.js, once the farmer's there): he crouches and picks his rod up, then he's ready
-  start() { this.state = 'pickup'; this.t = 0; this.then = 'ready'; this.o.wake(1500); }
+  start() { this.state = 'pickup'; this.t = 0; this.then = 'ready'; this.trip = 0; this.o.wake(1500); }      // (trip: the fish landed since he came out: each a little harder)
   ready() {
     this.state = 'ready'; this.t = 0; this.showBar(true); this.refreshBar(); this.tipKey = null; this.nowTip();
     if (!this.helped && !this.anyCaught()) { this.helped = true; this.help(); }
@@ -311,6 +317,7 @@ export class Fishing {
     this.result = this.o.game.landFish();
     this.gauge.hidden = true; this.shadow.visible = false; this.hold = false; this.showBar(false);
     if (!this.result) { this.lose('fish_slip'); return; }
+    this.trip = (this.trip || 0) + 1;
     const f = new Fish(this.result.id, this.o.grade); this.fish = f;
     const L = f.spec.L, show = Math.max(0.3, Math.min(0.72, L * 1.7)) * (0.9 + 0.2 * (this.result.cm - f.spec.cm[0]) / Math.max(1, f.spec.cm[1] - f.spec.cm[0]));      // (larger than life in his hands, so it reads on a phone; a bigger one a little bigger)
     f.root.scale.setScalar(show / L); this.fishLen = show;
