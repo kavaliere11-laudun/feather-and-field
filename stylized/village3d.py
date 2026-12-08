@@ -1504,10 +1504,10 @@ def log_pile_v(seed=124, name='log_pile'):
 
 # ------------------------------------------------------------------ the dock (its deck as before, 0.12 up: main.js stands
 # the farmer and his rod on it)
-def dock_v(seed=125, name='dock', L=1.8, nice=False):
+def dock_v(seed=125, name='dock', L=1.8, nice=True):
     """A little landing stage over the pond: boards across it (each its own shade, small gaps) on two bearers, four piles
     and two taller mooring posts at the end with rope round them, a coil of rope, a life ring on a post.
-    nice (8 Dec 2026, Audrey: "make the fishing spot a bit nicer"; a mock-up first): a wider square head at its end with its
+    nice (8 Dec 2026, Audrey: "make the fishing spot a bit nicer"; the mock-up's "Yes, put it in"; nice=False: the dock before): a wider square head at its end with its
     own boards and piles, a lantern on a post at one corner (lit at night), a little stool, a wicker creel and a tin of worms
     by the other, flower boxes of red geraniums either side of the way on, reeds round its land end."""
     random.seed(seed); objs = []
@@ -1540,7 +1540,8 @@ def dock_v(seed=125, name='dock', L=1.8, nice=False):
 
 
 def dock_nice():
-    """The dock's extras (dock_v nice): in the dock's own frame (x from the land, 0, out to its end, 1.78; y across; z up,
+    """The dock's extras (dock_v nice; her yes to the mock-up, 8 Dec 2026, "Yes, put it in"): clear of the farmer's place at its
+    end, his bucket on his left (the lantern's side) and his rod lying on his right (the stool's side, the stool and creel beyond it); in the dock's own frame (x from the land, 0, out to its end, 1.78; y across; z up,
     the deck's top at 0.12)."""
     objs = []
     planks_m = [C('vdkplank%d' % i, h, rough=0.75, var=0.1, grain=0.35, grain_scale=(1.5, 26, 26)) for i, h in enumerate(('#9a6a43', '#8f623d', '#a5744a'))]
@@ -1568,14 +1569,14 @@ def dock_nice():
     objs.append(cyl('vdkbase', 0.06, 0.025, (1.74, 0.32, 0.9), m=iron, verts=6, bevel=0.0))
     # a little three-legged stool, a wicker creel with its lid and strap, and a tin of worms, at the far left corner (the game's bucket stands at the right)
     seat = C('vdkseat', '#b98756', rough=0.7, var=0.08)
-    objs.append(cyl('vdkstool', 0.13, 0.035, (1.55, -0.42, 0.42), m=seat, verts=14, bevel=0.006))
+    objs.append(cyl('vdkstool', 0.13, 0.035, (1.58, -0.5, 0.42), m=seat, verts=14, bevel=0.006))
     for k in range(3):
         a = k / 3 * math.tau + 0.4
-        objs.append(cyl('vdkleg', 0.016, 0.32, (1.55 + math.cos(a) * 0.08, -0.42 + math.sin(a) * 0.08, 0.27), (math.cos(a + 1.57) * 0.12, math.sin(a + 1.57) * -0.12, 0), m=dark, verts=6, bevel=0.0))
+        objs.append(cyl('vdkleg', 0.016, 0.32, (1.58 + math.cos(a) * 0.08, -0.5 + math.sin(a) * 0.08, 0.27), (math.cos(a + 1.57) * 0.12, math.sin(a + 1.57) * -0.12, 0), m=dark, verts=6, bevel=0.0))
     wick = C('vdkwicker', '#c8a46a', rough=0.85, var=0.12, grain=0.5, grain_scale=(20, 4, 20)); strap = C('vdkstrap', '#6a3f26', rough=0.6)
-    objs.append(box('vdkcreel', (0.26, 0.17, 0.17), (1.26, -0.5, 0.205), m=wick, bevel=0.02, segs=2))
-    objs.append(box('vdkcreellid', (0.27, 0.18, 0.03), (1.26, -0.5, 0.3), (0, math.radians(-6), 0), m=wick, bevel=0.01, segs=1))
-    objs.append(box('vdkstrap', (0.02, 0.19, 0.2), (1.26, -0.5, 0.215), m=strap, bevel=0.0, segs=1))
+    objs.append(box('vdkcreel', (0.26, 0.17, 0.17), (1.24, -0.53, 0.205), m=wick, bevel=0.02, segs=2))
+    objs.append(box('vdkcreellid', (0.27, 0.18, 0.03), (1.24, -0.53, 0.3), (0, math.radians(-6), 0), m=wick, bevel=0.01, segs=1))
+    objs.append(box('vdkstrap', (0.02, 0.19, 0.2), (1.24, -0.53, 0.215), m=strap, bevel=0.0, segs=1))
     tin = C('vdktin', '#5d8fa8', rough=0.4, metal=0.4) if 'metal' in C.__code__.co_varnames else C('vdktin', '#5d8fa8', rough=0.4)
     objs.append(cyl('vdktin', 0.045, 0.06, (1.72, -0.2, 0.15), m=tin, verts=12, bevel=0.0))
     objs.append(cyl('vdkearth', 0.04, 0.01, (1.72, -0.2, 0.18), m=C('vdkearthc', '#4a3220', rough=0.9), verts=12, bevel=0.0))
@@ -1590,7 +1591,6 @@ def dock_nice():
             bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.03, location=(x + random.uniform(-0.015, 0.015), sy * 0.48 + random.uniform(-0.03, 0.03), 0.33))
             o = bpy.context.object; o.name = 'vdkbloom'; setmat(o, bloom); objs.append(o)
     # reeds round its land end, in the water either side
-    if os.environ.get('DOCK_NOREEDS'): return objs
     reed = C('vdkreed', '#7a9a4a', rough=0.8, var=0.12); head = C('vdkhead', '#6b4a2c', rough=0.8)
     for sy in (-1, 1):
         for k in range(9):

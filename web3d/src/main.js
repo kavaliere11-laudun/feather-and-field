@@ -718,17 +718,6 @@ async function start() {
   if (GAME_MODE) await loadSunfield().catch(() => null);      // (the sunflower field's stages, 7 Dec 2026)
   if (GAME_MODE) { LANG = game.lang; FARMER_LOOK = game.data.farmer.look; document.documentElement.lang = LANG; dogName = game.dogName(); setBeastLang(LANG); }
   V = plan; PEN = PEN0 = pen; COOPS = coopsInfo;      // (PEN0: the Snug pen, under any name)
-  // (a mock-up only, 8 Dec 2026, Audrey: "Can you do the pond a touch bigger please": ?pondk=1.2, the pond that much bigger,
-  // its dock, duck house and frogs moved out with it, what grew in the new water taken away; the game's pond as it is)
-  if (params.has('pondk')) {
-    const k = Math.max(1, Math.min(1.6, +params.get('pondk') || 1.2)), P = V.pond, c = P.center, out = q => [c[0] + (q[0] - c[0]) * k, q[1], c[2] + (q[2] - c[2]) * k];
-    P.axisU = P.axisU.map(v => v * k); P.axisV = P.axisV.map(v => v * k);
-    for (const pr of V.props) if (pr.model === 'dock' || pr.model === 'duck_house') pr.pos = out(pr.pos);
-    V.frogs = V.frogs.map(out);
-    const wet = (q, m) => inPondAt(q[0], q[2], m);
-    V.tufts = V.tufts.filter(t => !wet(t, 0.25)); V.flowers = V.flowers.filter(f => !wet(f.pos, 0.3)); V.pebbles = V.pebbles.filter(q => !wet(q, 0.1));
-    V.rocks = V.rocks.filter(r => !wet(r.pos, 0.4)); V.bushes = V.bushes.filter(b => !wet(b.pos, 0.6));
-  }
   tagNature();
   if (GAME_MODE) {                                         // the game: its fields; no set places for coops, so no little paths to them
     FIELDS = await fieldsP;
