@@ -2531,6 +2531,31 @@ export class GameUI {
     }
     if (onWatch) { const b = el('button', 'gbtn', this.t('up_watch')); b.type = 'button'; b.addEventListener('click', () => onWatch()); body.append(b); }
   }
+  // ---- a play thing in a coop's garden, tapped (8 Dec 2026, Audrey: "Each toy should be clickable and provide a little side
+  // popup about what it is and you can ask the farmer to encourage a chicken to play it, that should trigger an animation but
+  // the chicken would only do it if it likes the farmer enough"): on the right half, the coop in view: its picture and name,
+  // what the birds do with it, then who'll have a go: each grown bird of the coop, her picture, name and hearts; one who
+  // doesn't trust the farmer enough yet greyed with 🔒 (still there to try: she won't). o: { k, name, line, need, night,
+  // birds: [{ id, name, breed, lv, ok, busy }] }; h.cheer(id)
+  toyCard(o, h = {}) {
+    const g = this.g, body = this.open('toy', o.name);
+    this.bird = null; this.sheet.classList.add('gbird');
+    const ICON = { swing: '', dust: '🏖️', cabbage: '🥬', ladder: '🪜', xylo: '🎶', ball: '🏐', ice: '🧊', igloo: '🛖', den: '🎂', spin: '🎠', bounce: '🤸', chute: '🛝', train: '🚂', roll: '⛄', soak: '♨️', lift: '🚡', striker: '🔔', mirror: '🪞' };
+    const top = el('div', 'gtoy-top'), ic = el('span', 'gtoy-i', ICON[o.k] || '✨'); if (o.k === 'swing') ic.innerHTML = SWING_ICON;
+    top.append(ic, el('p', 'gtext gtoy-l', o.line)); body.append(top);
+    if (o.night) { body.append(el('p', 'gnote gcenter', this.t('toy_night'))); return; }
+    if (!o.birds.length) { body.append(el('p', 'gnote gcenter', this.t('toy_none'))); return; }
+    body.append(el('p', 'gsub gtoy-who', this.t('toy_who')));
+    const tiles = el('div', 'gtg-hens gtoy-hens');
+    for (const x of o.birds) {
+      const t = el('button', 'gtg-hen gtoy-hen' + (x.ok ? '' : ' glock')); t.type = 'button'; t.dataset.cheer = x.id;
+      const info = el('span', 'gtg-i'); info.append(el('span', 'gtg-n', x.name), el('span', 'gtoy-h', (x.ok ? '' : '🔒 ') + '♥'.repeat(x.lv) + '♡'.repeat(Math.max(0, 3 - x.lv))));
+      t.append(this.henPic(x.breed), info); t.setAttribute('aria-label', x.name + ' · ' + this.t('trust_lv' + x.lv));
+      t.addEventListener('click', () => { if (h.cheer) h.cheer(x.id); });
+      tiles.append(t);
+    }
+    body.append(tiles, el('p', 'gnote gtoy-need', this.t('toy_need', { lv: this.t('trust_lv' + o.need) })));
+  }
   // ---- the whole collection bought (6 Dec 2026, Audrey: "When you buy the bundle, you need a thank you popup that also offer
   // to move all of them to winter style or to cherry pick … it needs to be neat"): thanks; each of her coops that can move in
   // as the building it gets (its picture, its name, the breed under it); "Move them all in", or a tap on the ones she wants

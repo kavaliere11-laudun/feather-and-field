@@ -46,6 +46,7 @@ export const FARMER_TEXT = register('say', {
   visit: ['Here you are!', 'Et voilà !'],
   gotcha: ['I’m going to catch you!', 'Je vais vous attraper !'], uhoh: ['Uh-oh!', 'Oh oh…'], truce: ['Truce! Truce!', 'Pouce ! Pouce !'], friends: ['Friends again?', 'On fait la paix ?'],      // (playing chase with the geese, 2 Dec 2026)
   follow: ['Follow me!', 'Suis-moi !'], hop: ['Up you come!', 'Hop, dans mes bras !'], come: ['Come here!', 'Viens ici !'], clever: ['Clever bird!', 'Bravo !'],      // (tricks with trust, 28 Nov 2026)      // (a visitor at the stall, given what she'd like: main.js farm moments)
+  encourage: ['Go on, have a go!', 'Vas-y, essaie\u00a0!'], later: ['Maybe another day…', 'Une autre fois, peut-être…'],      // (cheering a bird on to try a toy: 8 Dec 2026)
   fishgot: ['Got one!', 'Attrapé !'], fishnew: ['A new fish!', 'Un nouveau poisson !'], fishbig: ['What a beauty!', 'Quelle beauté !'],      // (fishing: fishing.js)
   role: { m: ['farmer', 'fermier'], f: ['farmer', 'fermière'] },
 });

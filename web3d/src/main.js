@@ -5405,6 +5405,17 @@ function tapAt(x, y) {
       loc.copy(ray.ray).applyMatrix4(SUNF.inv); nb.min.set(-1.9, 0, -1.0); nb.max.set(1.9, H, 1.0);
       if (loc.intersectBox(nb, hitP)) { const d = hitP.applyMatrix4(SUNF.m).distanceTo(ray.ray.origin); if (!gdc || d < gdd) sfd = d; }
     }
+    // (a play thing in a coop's garden: its card, unless a decoration, the sunflower field or the coop's house is drawn in
+    // front of it: 8 Dec 2026, Audrey: "Each toy should be clickable")
+    if (GAME_MODE) {
+      let tb = null, td = Infinity;
+      for (const p of livePlots()) {
+        if (!p.gc || !p.toys) continue;
+        loc.copy(ray.ray).applyMatrix4(inv.copy(p.frame.matrixWorld).invert());
+        for (const S of toySpots(p)) { nb.min.set(S.at[0] - S.r, 0, S.at[1] - S.r); nb.max.set(S.at[0] + S.r, S.h, S.at[1] + S.r); if (loc.intersectBox(nb, hitP)) { const d = hitP.applyMatrix4(p.frame.matrixWorld).distanceTo(ray.ray.origin); if (d < td) { td = d; tb = { p, k: S.k }; } } }
+      }
+      if (tb && td < Math.min(gdd, sfd)) { loc.copy(ray.ray).applyMatrix4(inv.copy(tb.p.frame.matrixWorld).invert()); if (!(houseHit(tb.p, loc) < td)) { toyCard(tb.p, tb.k); return; } }
+    }
     if (GAME_MODE) for (const p of livePlots()) {
       if (!p.gc) continue;
       const PP = penOf(p).pen; nb.min.set(PP.min[0] - 0.01, 0, PP.min[2] - 0.01); nb.max.set(PP.max[0] + 0.01, p.tier >= 4 ? 2.6 : 2.1, PP.max[2] + 0.05);
@@ -5585,7 +5596,7 @@ function tickJobs() {
   const q = JOBQ.shift(); JOBQ.running = true; JOBQ.after = performance.now() + 400;
   try { q.run(); } catch (e) { console.error(e); } finally { JOBQ.running = false; }
 }
-const BUSY = { text: '', kinds: ['trick', 'cuddle', 'worms', 'fill', 'treat', 'fish', 'geese', 'sow', 'harvest', 'honey', 'garden', 'order', 'cheer', 'fox', 'work', 'stray'] };
+const BUSY = { text: '', kinds: ['trick', 'cuddle', 'worms', 'fill', 'treat', 'fish', 'geese', 'sow', 'harvest', 'honey', 'garden', 'order', 'cheer', 'fox', 'work', 'stray', 'toy'] };
 // the cards with a job's buttons, opened again when he's busy or free (their buttons waiting, or back)
 function tickBusy() {
   tickJobs();
@@ -8464,6 +8475,99 @@ function watchPlay(p, fresh, kind) {
   focusOn(at.x, at.z, Math.min(view.size, 1.6)); wake(4000);
 }
 const WATCHED = { last: null };
+// ---- a play thing tapped (8 Dec 2026, Audrey: "Each toy should be clickable and provide a little side popup about what it is
+// and you can ask the farmer to encourage a chicken to play it, that should trigger an animation but the chicken would only
+// do it if it likes the farmer enough"): where each of a coop's play things is (its frame: at, how far round it, how high),
+// its card on the right half (the coop in view), and the farmer cheering a bird on: he comes to the fence by it, waves and
+// calls ("Go on, have a go!"); one who trusts him (Trusting ♥♥ or more) goes and plays, him cheering; one who doesn't
+// looks, ❔, a shake of her feathers, and stays ("Maybe another day…"). Nothing saved: it's just their day.
+const TOY_TRUST = 2;
+function toySpots(p) {
+  const T = p.toys; if (!T) return [];
+  const P = T.P || {}, out = [], add = (k, at, r, h) => { if (at && T[k]) out.push({ k, at, r, h }); };
+  if (P.swing) add('swing', P.swing.at, 0.36, (P.swing.top || 0.56) + 0.1);
+  if (P.dust) add('dust', P.dust.at, P.dust.w ? Math.max(P.dust.w, P.dust.d) / 2 + 0.05 : (P.dust.r || 0.235) + 0.06, 0.3);
+  if (P.cabbage) add('cabbage', P.cabbage.at, 0.2, (P.cabbage.top || 0.56) + 0.08);
+  if (P.ladder) add('ladder', P.ladder.at, 0.3, 1.0);
+  if (P.xylo) add('xylo', P.xylo.at, 0.27, 0.3);
+  if (T.ice) add('ice', T.ice.at, Math.max(T.ice.hw, T.ice.hd), 0.12);
+  if (T.igloo) add('igloo', T.igloo.at, T.igloo.r + 0.05, 0.75);
+  if (T.spin) add('spin', T.spin.at, (T.spin.r || 0.33) + 0.12, 0.6);
+  if (T.bounce) add('bounce', T.bounce.at, 0.3, 0.45);
+  if (T.chute) add('chute', [(T.chute.foot + T.chute.land) / 2, T.chute.z], Math.abs(T.chute.land - T.chute.foot) / 2 + 0.05, 0.6);
+  if (T.train) add('train', T.train.c, T.train.r + 0.15, 0.4);
+  if (T.roll) add('roll', [(T.roll.a[0] + T.roll.b[0]) / 2, (T.roll.a[1] + T.roll.b[1]) / 2], Math.hypot(T.roll.b[0] - T.roll.a[0], T.roll.b[1] - T.roll.a[1]) / 2 + 0.15, 0.5);
+  if (T.soak) add('soak', T.soak.at, (T.soak.r || 0.3) + 0.05, 0.45);
+  if (T.lift) add('lift', [(T.lift.a[0] + T.lift.b[0]) / 2, T.lift.z], Math.abs(T.lift.b[0] - T.lift.a[0]) / 2 + 0.15, 1.2);
+  if (T.striker) add('striker', T.striker.at, 0.25, 1.35);
+  if (T.mirror) add('mirror', T.mirror.at, 0.3, 0.9);
+  return out;
+}
+const toyKey = (p, k) => k === 'igloo' && p.toys && p.toys.garden && p.toys.garden.treat === 'macarons' ? 'den' : k;      // (the Pâtisserie's bûche de Noël den, played as an igloo)
+const toyFree = b => b.kind !== 'chick' && !b.asleep && !b.mum && !b.cuddle && !b.called && !b.laying && !b.stay && !b.flight && !b.leaving && b.root.visible && !b.nightNow(0.6);
+function toyCard(p, k) {
+  if (!p.gc || gameUI.isOpen && gameUI.kind !== 'toy') gameUI.close();
+  holdBird(null); henOff();
+  const key = toyKey(p, k), night = nightAt(p) || farmerAsleep();
+  const birds = p.birds.filter(b => b.kind !== 'chick' && b.gid && (k === 'mirror' ? !!b.train : !b.train)).map(b => { const gb = game.bird(b.gid), lv = gb ? game.trustLevel(gb) : 0; return { id: b.gid, name: gb ? gb.name : b.name, breed: gb ? gb.breed : p.gc.breed, lv, ok: lv >= TOY_TRUST }; })
+    .sort((a, b) => b.lv - a.lv);
+  gameUI.toyCard({ k: key, name: game.t('toy_' + key), line: game.t('toyl_' + key), need: TOY_TRUST, night, birds }, { cheer: id => toyCheer(p, k, id) });
+  TOYCARD.last = { k, id: p.gc.id };
+  const S = toySpots(p).find(s => s.k === k);
+  if (S && sideways()) {                                    // (the card on the right half: the toy in the middle of the left half)
+    const c = p.frame.localToWorld(new THREE.Vector3(S.at[0], 0, S.at[1])), size = Math.min(view.size, 2.6), upp = 2 * size / Math.max(1, canvas.clientHeight), side = (gameUI.sheet.offsetWidth + 24) / 2 * upp;
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion); right.y = 0; right.normalize();
+    focusOn(c.x + right.x * side, c.z + right.z * side, size);
+  }
+}
+const TOYCARD = { last: null, cheer: null };
+// where the farmer stands to cheer her on: outside the fence by the play thing (the side of the pen nearest it, the front if
+// that's as near), on the farm's walking grid; null if he can't get there
+function toyStand(p, S) {
+  const PP = penOf(p).pen, x = S.at[0], z = S.at[1], m = 0.55;
+  const sides = [[z - PP.min[2], [x, PP.min[2] - m]], [PP.max[2] - z - 0.25, [x, PP.max[2] + m]], [x - PP.min[0], [PP.min[0] - m, z]], [PP.max[0] - x, [PP.max[0] + m, z]]].sort((a, b) => a[0] - b[0]);
+  for (const [, q] of sides) { const w = p.frame.localToWorld(new THREE.Vector3(q[0], 0, q[1])), at = navGrid().nearestIn(farmReach(), w.x, w.z, 0.7); if (at) return at; }
+  return null;
+}
+function toyCheer(p, k, id) {
+  gameUI.close();
+  const b = p.birds.find(x => x.gid === id), gb = game.bird(id), S = toySpots(p).find(s => s.k === k);
+  if (!b || !gb || !S) return;
+  if (nightAt(p) || farmerAsleep()) { hint(game.t('toy_night')); return; }
+  const likes = game.trustLevel(gb) >= TOY_TRUST, name = gb.name, toy = game.t('toy_' + toyKey(p, k));
+  const tw = p.frame.localToWorld(new THREE.Vector3(S.at[0], 0, S.at[1]));
+  let res = null, withHim = false;
+  // (her answer: off she goes to play, or a look, ❔ and a shake; the toy's player done first, so it's hers)
+  const answer = () => {
+    if (res !== null) return res;
+    if (!likes) {
+      res = false; b.act = { type: 'ruffle', left: 0.75 }; b.wait = Math.max(b.wait || 0, 1.6);
+      const w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.rig.scale * 1.05, w.z).project(camera);
+      floatWord('❔', (bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight - 18, 'gworry');
+      hint(game.t('toy_go_no', { name }));
+    } else if (!toyFree(b) && !b.play) { res = false; hint(game.t('toy_busy', { name })); }
+    else {
+      const T = p.toys, by = T[k] && T[k].by; if (by && by !== b && by.play) endPlay(by, true); if (b.play) endPlay(b, true);
+      res = !!startPlay(b, k, {}); if (res) { b.wait = 0; heartsOver(b, 2); hint(game.t('toy_go_ok', { name, toy })); } else hint(game.t('toy_busy', { name }));
+    }
+    TOYCARD.cheer = { k, id, res, likes, farmer: withHim }; wake(3000);
+    return res;
+  };
+  const go = () => {
+    const at = farmLife && !farmLife.home && !farmLife.running ? toyStand(p, S) : null;
+    const seq = at && farmLife.workAt(at, Math.atan2(tw.x - at[0], tw.z - at[1]), [
+      ['call', 1.5, W => { W.pose = 'wave'; W.face = 'happy'; W.waving = true; }],
+      ['go', 0.1, () => { if (res === null) { answer(); if (!res) farmLife.say('later'); else if (likes) farmLife.say('clever'); } }],
+      ['watch', 4.2, (W, u) => { if (res) { const q = u % 2.4; W.pose = q < 0.9 ? 'stretch' : 'wave'; W.face = 'happy'; W.waving = q >= 0.9; } else { W.pose = 'turn'; W.face = 'neutral'; W.look = [0.35 * Math.sin(u * 1.4), -0.25]; } }], 'done'],
+      () => { if (res === null) answer(); }, { say: 'encourage', job: { kind: 'toy', hen: b } });
+    withHim = !!seq;
+    TOYCARD.cheer = { k, id, res, likes, farmer: withHim };
+    if (!seq) answer();      // (he can't come just now: she answers from where she is)
+    wake(2500);
+  };
+  if (!jobGate('toy', 'toy:' + id + ':' + k, name, go)) go();
+  if (sideways()) focusOn(tw.x, tw.z, Math.min(view.size, 2.4));
+}
 function playWho(p) {      // (a grown bird free to go and play now)
   return p.birds.find(b => b.kind !== 'chick' && !b.train && !b.play && !b.asleep && !b.mum && !b.cuddle && !b.called && !b.laying && !b.stay && !b.flight && !b.leaving && b.root.visible && !b.nightNow(0.6)) || null;
 }
@@ -13380,6 +13484,7 @@ window.__farm = {
     drawFarmerShadows(renderer); renderFarm(); renderer.getContext().finish(); o.draw = T() - t;
     let n = 0; scene.traverse(() => n++); o.objects = n; return o; },
   arcPace: () => Object.assign({}, ARC_PACE),
+  toyx: { spots: i => toySpots(gamePlots()[i]).map(S => ({ k: S.k, at: S.at, r: S.r, h: S.h, w: gamePlots()[i].frame.localToWorld(new THREE.Vector3(S.at[0], 0, S.at[1])).toArray() })), card: (i, k) => toyCard(gamePlots()[i], k), cheer: (i, k, id) => toyCheer(gamePlots()[i], k, id), last: () => TOYCARD, playing: i => gamePlots()[i].birds.filter(b => b.play).map(b => ({ id: b.gid, k: b.play.kind })), stand: (i, k) => { const p = gamePlots()[i], S = toySpots(p).find(s => s.k === k); return S ? toyStand(p, S) : null; }, door: i => { const p = gamePlots()[i], G = nestOf(p); return p.frame.localToWorld(new THREE.Vector3(G.pop[0], G.house + POP_H * (G.scale || 1) * 0.5, (G.wall ?? D2) + 0.05)).toArray(); }, house: i => gamePlots()[i].frame.localToWorld(new THREE.Vector3(0, 1.1, 0)).toArray() },      // (tests: a coop's play things, 8 Dec 2026)
   sunfield: { tap: () => sunfTap(), sow: () => sowSunf(), cut: () => cutSunf(), shown: () => SUNF.shown, stars: () => !!(SUNF.stars && SUNF.stars.visible), at: () => SUNF.m ? new THREE.Vector3().setFromMatrixPosition(SUNF.m).toArray() : null, pt: (x, y, z) => SUNF.m ? new THREE.Vector3(x, y, z).applyMatrix4(SUNF.m).toArray() : null,
     // (tests: what's drawn first under a point of the screen, the sunflower field or a coop: 8 Dec 2026)
     seen: (sx, sy) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(sx / canvas.clientWidth * 2 - 1, 1 - sy / canvas.clientHeight * 2), camera);

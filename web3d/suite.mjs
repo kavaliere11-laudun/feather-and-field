@@ -17,7 +17,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 // each test's area of the game, in Audrey's words (a test not listed goes under "Other", so a new one is never left out)
 export const AREAS = {
   'Start, story and settings': ['gametest', 'storytest', 'firstdaytest', 'sidewaystest', 'turntest', 'herotest', 'awaytest', 'codetest', 'agetest', 'accounttest', 'langtest', 'soundtest', 'notetest'],
-  'Coops: building, moving, looks': ['movetest', 'movealwaystest', 'fittest', 'growtest', 'deluxetest', 'captest', 'upgradetest', 'looktest', 'doortest', 'dusktest', 'dechoptest', 'rarecooptest'],
+  'Coops: building, moving, looks': ['toytest', 'movetest', 'movealwaystest', 'fittest', 'growtest', 'deluxetest', 'captest', 'upgradetest', 'looktest', 'doortest', 'dusktest', 'dechoptest', 'rarecooptest'],
   'Seasonal buildings and dresses': ['themetest', 'wintertest', 'gingertest', 'icetest', 'lifttest', 'obstest', 'patistest', 'pavtest', 'posttest', 'dresstest', 'snowtest', 'snowchecktest'],
   'Hens: eggs, chicks, cuddles, breeds': ['eggtest', 'chicktest', 'cuddletest', 'breedtest', 'silktest', 'raretest', 'poltest', 'shelftest', 'booktest', 'eggbooktest', 'favtest', 'wormtest', 'appletest', 'playtest', 'tricktest'],
   'Ducks, peafowl, geese and the dog': ['geesefadetest', 'calltest', 'ducklingtest', 'duckfarmertest', 'ducktest', 'peatest', 'peacocktest', 'dogplaytest'],
