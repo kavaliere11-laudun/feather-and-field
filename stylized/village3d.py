@@ -1504,10 +1504,14 @@ def log_pile_v(seed=124, name='log_pile'):
 
 # ------------------------------------------------------------------ the dock (its deck as before, 0.12 up: main.js stands
 # the farmer and his rod on it)
-def dock_v(seed=125, name='dock', L=1.8):
+def dock_v(seed=125, name='dock', L=1.8, nice=False):
     """A little landing stage over the pond: boards across it (each its own shade, small gaps) on two bearers, four piles
-    and two taller mooring posts at the end with rope round them, a coil of rope, a life ring on a post."""
+    and two taller mooring posts at the end with rope round them, a coil of rope, a life ring on a post.
+    nice (8 Dec 2026, Audrey: "make the fishing spot a bit nicer"; a mock-up first): a wider square head at its end with its
+    own boards and piles, a lantern on a post at one corner (lit at night), a little stool, a wicker creel and a tin of worms
+    by the other, flower boxes of red geraniums either side of the way on, reeds round its land end."""
     random.seed(seed); objs = []
+    if nice: objs += dock_nice()
     planks_m = [C('vdkplank%d' % i, h, rough=0.75, var=0.1, grain=0.35, grain_scale=(1.5, 26, 26)) for i, h in enumerate(('#9a6a43', '#8f623d', '#a5744a'))]
     dark = C('vdkdark', '#4f3624', rough=0.85, var=0.08); rope = C('vdkrope', '#c9b48a', rough=0.9)
     n = 12; w = L / 7 * 7 / n
@@ -1533,6 +1537,67 @@ def dock_v(seed=125, name='dock', L=1.8):
         objs.append(box('vdkringband', (0.03, 0.06, 0.06), (0.1 + math.cos(a) * 0.09, -0.41, 0.3 + math.sin(a) * 0.09), (0, -a, 0), m=C('vdkred', '#c8443a', rough=0.5), bevel=0.0))
     objs.append(cyl('vdkpile', 0.05, 0.32, (0.1, -0.35, 0.28), m=dark, verts=10, bevel=0.0))
     return finish(objs, name)
+
+
+def dock_nice():
+    """The dock's extras (dock_v nice): in the dock's own frame (x from the land, 0, out to its end, 1.78; y across; z up,
+    the deck's top at 0.12)."""
+    objs = []
+    planks_m = [C('vdkplank%d' % i, h, rough=0.75, var=0.1, grain=0.35, grain_scale=(1.5, 26, 26)) for i, h in enumerate(('#9a6a43', '#8f623d', '#a5744a'))]
+    dark = C('vdkdark', '#4f3624', rough=0.85, var=0.08)
+    # the head: boards across, 1.3 wide, from 1.12 to 1.78, on two bearers along it and four piles
+    for i in range(6):
+        x = 1.12 + (i + 0.5) * (0.66 / 6)
+        objs.append(box('vdkboard', (0.66 / 6 - 0.012, 1.3 - random.uniform(0, 0.02), 0.04), (x, random.uniform(-0.005, 0.005), 0.098), m=random.choice(planks_m), bevel=0.005, segs=1, jitter=0.002))
+    for sy in (-1, 1):
+        objs.append(box('vdkbearer', (0.7, 0.07, 0.07), (1.45, sy * 0.6, 0.045), m=dark, bevel=0.006, segs=1))
+        for x in (1.14, 1.76):
+            objs.append(cyl('vdkpile', 0.05, 0.3, (x, sy * 0.6, -0.04), m=dark, verts=10, bevel=0.0))
+    # a lantern on a post at the far right corner, out over the water: a post, an arm, the lantern hanging from it
+    iron = C('vdkiron', '#2b2a28', rough=0.45); lamp = C('lamp', '#ffe2a0', rough=0.3)
+    objs.append(box('vdkpost', (0.07, 0.07, 1.1), (1.74, 0.6, 0.67), m=dark, bevel=0.008, segs=1))
+    objs.append(box('vdkcap2', (0.1, 0.1, 0.03), (1.74, 0.6, 1.235), m=dark, bevel=0.006, segs=1))
+    objs.append(box('vdkarm', (0.04, 0.32, 0.04), (1.74, 0.45, 1.16), m=dark, bevel=0.004, segs=1))
+    objs.append(box('vdkbrace', (0.03, 0.2, 0.03), (1.74, 0.52, 1.07), (math.radians(-40), 0, 0), m=dark, bevel=0.0, segs=1))
+    objs.append(cyl('vdkhook', 0.006, 0.07, (1.74, 0.32, 1.11), m=iron, verts=6, bevel=0.0))
+    objs.append(cyl('vdklid', 0.065, 0.05, (1.74, 0.32, 1.055), m=iron, verts=6, r2=0.02, bevel=0.0))
+    objs.append(cyl('lamp', 0.05, 0.12, (1.74, 0.32, 0.97), m=lamp, verts=6, bevel=0.0))
+    for k in range(6):
+        a = k / 6 * math.tau
+        objs.append(box('vdkbar', (0.008, 0.008, 0.12), (1.74 + math.cos(a) * 0.052, 0.32 + math.sin(a) * 0.052, 0.97), m=iron, bevel=0.0, segs=1))
+    objs.append(cyl('vdkbase', 0.06, 0.025, (1.74, 0.32, 0.9), m=iron, verts=6, bevel=0.0))
+    # a little three-legged stool, a wicker creel with its lid and strap, and a tin of worms, at the far left corner (the game's bucket stands at the right)
+    seat = C('vdkseat', '#b98756', rough=0.7, var=0.08)
+    objs.append(cyl('vdkstool', 0.13, 0.035, (1.55, -0.42, 0.42), m=seat, verts=14, bevel=0.006))
+    for k in range(3):
+        a = k / 3 * math.tau + 0.4
+        objs.append(cyl('vdkleg', 0.016, 0.32, (1.55 + math.cos(a) * 0.08, -0.42 + math.sin(a) * 0.08, 0.27), (math.cos(a + 1.57) * 0.12, math.sin(a + 1.57) * -0.12, 0), m=dark, verts=6, bevel=0.0))
+    wick = C('vdkwicker', '#c8a46a', rough=0.85, var=0.12, grain=0.5, grain_scale=(20, 4, 20)); strap = C('vdkstrap', '#6a3f26', rough=0.6)
+    objs.append(box('vdkcreel', (0.26, 0.17, 0.17), (1.26, -0.5, 0.205), m=wick, bevel=0.02, segs=2))
+    objs.append(box('vdkcreellid', (0.27, 0.18, 0.03), (1.26, -0.5, 0.3), (0, math.radians(-6), 0), m=wick, bevel=0.01, segs=1))
+    objs.append(box('vdkstrap', (0.02, 0.19, 0.2), (1.26, -0.5, 0.215), m=strap, bevel=0.0, segs=1))
+    tin = C('vdktin', '#5d8fa8', rough=0.4, metal=0.4) if 'metal' in C.__code__.co_varnames else C('vdktin', '#5d8fa8', rough=0.4)
+    objs.append(cyl('vdktin', 0.045, 0.06, (1.72, -0.2, 0.15), m=tin, verts=12, bevel=0.0))
+    objs.append(cyl('vdkearth', 0.04, 0.01, (1.72, -0.2, 0.18), m=C('vdkearthc', '#4a3220', rough=0.9), verts=12, bevel=0.0))
+    # flower boxes of red geraniums either side of the way on
+    boxw = C('vdkbox', '#6e8f5a', rough=0.7, var=0.06); leaf = C('vdkleaf', '#4f8a3a', rough=0.8, var=0.1); bloom = C('vdkbloom', '#e0413b', rough=0.6, var=0.08)
+    for sy in (-1, 1):
+        objs.append(box('vdkplanter', (0.36, 0.14, 0.14), (0.12, sy * 0.48, 0.19), m=boxw, bevel=0.01, segs=1))
+        for k in range(5):
+            x = 0.0 + k * 0.06 + random.uniform(-0.01, 0.01)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.05, location=(x, sy * 0.48 + random.uniform(-0.03, 0.03), 0.285))
+            o = bpy.context.object; o.name = 'vdkleafball'; setmat(o, leaf); objs.append(o)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.03, location=(x + random.uniform(-0.015, 0.015), sy * 0.48 + random.uniform(-0.03, 0.03), 0.33))
+            o = bpy.context.object; o.name = 'vdkbloom'; setmat(o, bloom); objs.append(o)
+    # reeds round its land end, in the water either side
+    if os.environ.get('DOCK_NOREEDS'): return objs
+    reed = C('vdkreed', '#7a9a4a', rough=0.8, var=0.12); head = C('vdkhead', '#6b4a2c', rough=0.8)
+    for sy in (-1, 1):
+        for k in range(9):
+            x = 0.25 + random.uniform(-0.15, 0.35); y = sy * (0.55 + random.uniform(0, 0.25)); h = random.uniform(0.35, 0.6)
+            objs.append(cyl('vdkreed', 0.008, h, (x, y, h / 2 - 0.02), (random.uniform(-0.15, 0.15), random.uniform(-0.15, 0.15), 0), m=reed, verts=4, r2=0.003, bevel=0.0))
+            if k % 3 == 0: objs.append(cyl('vdkhead', 0.017, 0.09, (x, y, h - 0.04), m=head, verts=6, bevel=0.0))
+    return objs
 
 
 def fishing_spot_v(seed=126, name='fishing_spot'):
