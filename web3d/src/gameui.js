@@ -251,7 +251,7 @@ export class GameUI {
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
     this.sheet.classList.toggle('gwt', kind === 'wthanks');      // (the whole winter collection bought: wide, every coop's tile in view)
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -2699,8 +2699,11 @@ export class GameUI {
   geeseCard(state, h) {
     const g = this.g, T = g.geeseTrust(), farmer = g.farmerName(), f = !!(g.data.farmer && g.data.farmer.look === 'f');
     if (!T) return;
-    const body = this.open('geese', g.animalName('geese'));
+    const card = this.open('geese', g.animalName('geese'));
     this.bird = null;
+    // (wide, in two columns: what to do on the left, their trust on the right, nothing to scroll: 8 Dec 2026, with their love
+    // fading the card had grown past a phone held sideways)
+    const cols = el('div', 'ggeese'), body = el('div', 'ggeese-l'); card.append(cols); cols.append(body);
     body.append(el('p', 'gsub', this.t('geese_sub')));
     // (their love fading, 8 Dec 2026: hearts gone while he was away; or today the last day before one goes)
     if (T.lost > 0 && !T.today) body.append(el('p', 'gtext gfade', this.t(T.lost === 1 ? 'geese_lost1' : 'geese_lost', { farmer, n: T.lost })));
@@ -2717,7 +2720,7 @@ export class GameUI {
       tc.append(el('p', 'gnote', this.t(T.today ? 'geese_today' : 'geese_how')));
     }
     if (T.level > 0) tc.append(el('p', 'gnote gfade-rule', this.t('geese_fade_rule')));      // (how their love fades: 💔 3 days without a visit: −1 ♥)
-    body.append(tc);
+    tc.classList.add('ggeese-r'); cols.append(tc);
   }
   // ---- last night's visit (release 3): what Rusty did, a tip when the eggs were taken, the film (h.watch)
   foxCard(l, h) {

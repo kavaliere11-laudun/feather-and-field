@@ -1135,6 +1135,9 @@
   .gworms { margin-top: 8px; padding: 11px 18px; }
   .ghappy { color: #c4475f; }
   /* her tricks on the bird card's front (8 Dec 2026, Audrey: "needs to be more visible on the chicken popup") */
+  .ggeese { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }      /* (the geese's card: two columns, 8 Dec 2026) */
+  .ggeese-l { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ggeese-l .gsub { margin: 0; } .ggeese-l .gfade { margin: 0; } .ggeese-r { margin: 0; }
+  @media (max-width: 560px) { .ggeese { grid-template-columns: minmax(0, 1fr); } }
   .gtrickbar { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 6px; margin: 6px 0 2px; }      /* (always one row: 667 px wide, 8 Dec) */
   .gtrickbar-l { font-size: 20px; line-height: 1; align-self: center; }
   .gtk { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; border: 2px solid #9fd0a6; background: #eef8ea; color: #24502e; border-radius: 14px; padding: 4px 6px; font: 700 12.5px/1.1 var(--display, Fredoka), sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 38px; }
