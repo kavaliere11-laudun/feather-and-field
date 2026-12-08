@@ -592,6 +592,15 @@
   .ghow { background: #f3f6ea; } .ghow .gnote { margin: 0; }
   /* the shows side by side (3 Dec 2026, Audrey: "the popup less wordy"): a tile each, the rules behind "?" */
   .gsh-q { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 10px; border-radius: 50%; border: 2px solid #cfdcc0; background: #fff; color: #3f6b2e; font: 800 17px/1 inherit; vertical-align: middle; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* how shows work, as four pictures (8 Dec 2026, Audrey: "This should be more visual") */
+  .gshh-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .gshh { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; background: #f3f6ea; border-radius: 16px; padding: 12px 8px 12px; min-width: 0; }
+  .gshh-v { height: 52px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 30px; line-height: 1; white-space: nowrap; }
+  .gshh-clock { display: inline-flex; align-items: center; gap: 6px; } .gshh-clock b { font: 800 26px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; }
+  .gshh-ros svg { width: 34px; height: 40px; display: block; } .gshh-champ svg { width: 46px; height: 54px; }
+  .gshh-t { font: 700 15px/1.2 var(--display, Fredoka), sans-serif; color: #2f3b25; text-wrap: balance; }
+  .gshh-l { font-size: 12.5px; line-height: 1.25; color: #6b7560; text-wrap: balance; }
+  @media (max-width: 560px) { .gshh-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .gsh-q.on { background: #3f8f4e; border-color: #3f8f4e; color: #fff; }
   .gsh-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .gsh { display: flex; flex-direction: column; gap: 6px; background: #f6f3e6; border-radius: 16px; padding: 10px 10px 10px; min-width: 0; }
@@ -622,7 +631,7 @@
   .gsp-hens { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
   .gsp-hen.on { border-color: #3f8f4e; background: #eef6e8; }
   .gsp-me { font-size: 12px; color: #b0403a; white-space: nowrap; letter-spacing: 0.5px; }
-  .gsp-pr { display: flex; gap: 8px; font-size: 13px; white-space: nowrap; } .gsp-win { color: #6b6250; font-weight: 700; }
+  .gsp-pr { display: flex; flex-wrap: wrap; column-gap: 5px; font-size: 12px; white-space: nowrap; }      /* (8 Dec 2026, Audrey: "Copy out of the box": both chances inside the tile, the second under the first if ever too long) */ .gsp-win { color: #6b6250; font-weight: 700; }
   .grosrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .grostier { min-width: 72px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
   .gros { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: 14px; color: var(--ink); }
@@ -1125,6 +1134,19 @@
   .gcuddle { background: #e0566f; box-shadow: 0 4px 14px rgba(224, 86, 111, 0.35); margin-top: 0; padding: 11px 18px; }
   .gworms { margin-top: 8px; padding: 11px 18px; }
   .ghappy { color: #c4475f; }
+  /* her tricks on the bird card's front (8 Dec 2026, Audrey: "needs to be more visible on the chicken popup") */
+  .gtrickbar { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 6px; margin: 6px 0 2px; }      /* (always one row: 667 px wide, 8 Dec) */
+  .gtrickbar-l { font-size: 20px; line-height: 1; align-self: center; }
+  .gtk { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; border: 2px solid #9fd0a6; background: #eef8ea; color: #24502e; border-radius: 14px; padding: 4px 6px; font: 700 12.5px/1.1 var(--display, Fredoka), sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 38px; }
+  .gtk-n { min-width: 0; text-wrap: balance; }
+  .gtk:active { transform: scale(0.96); }
+  .gtk-e { font-size: 19px; line-height: 1; flex: none; } .gtk-s { font-size: 11px; color: #c4475f; margin-left: 1px; flex: none; white-space: nowrap; }
+  .gtk-lock { flex-direction: column; gap: 1px; } .gtk-lock .gtk-e { display: none; }      /* (not yet: its name, the hearts it needs under it) */
+  .gtk-done { background: #dff1d8; border-color: #6fbf7a; } .gtk-done .gtk-s { color: #2f7d3f; }
+  .gtk-lock { background: #f1efe9; border-color: #dcd8cc; color: #8a8576; } .gtk-lock .gtk-e { filter: grayscale(1); opacity: 0.6; }
+  .gtk:focus-visible { outline: 3px solid #2f7d4f; outline-offset: 1px; }
+  .gfade { color: #b23a4e; font-weight: 700; background: #fbe9ec; border-radius: 12px; padding: 6px 10px; margin: 0 0 8px; }      /* (the geese's love fading: 8 Dec 2026) */
+  .gfade-rule { margin-top: 6px; }
   /* the bird's card (29 Nov 2026, Audrey: "Too much to scroll here", her choice "Tabs"): the farmer's jobs side by side, then
      tabs, one part at a time */
   .gsheet.gbird .gsheet-body { gap: 6px; } .gsheet.gbird .gbirdstars { margin: 0; }
@@ -1398,6 +1420,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796684595"></script>
+<script src="app.js?v=1796721195"></script>
 </body>
 </html>
