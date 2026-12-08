@@ -1065,8 +1065,12 @@ export const BREED_LEVEL = { rir: 1, orp: 3, sil: 6, aya: 8, call: 12, sus: 15, 
 // path before (a farm from before that had reached it keeps the breed, free). The Araucana, the Cochin and the Polish's
 // new colours are to join it
 export const SHELF = { sil_buff: { level: 9, price: 3000, money: 2.99, came: 12 },      // (24 Nov 2026, the test players: none could reach 5,000 in three weeks; Audrey: "Lower it to 3,000 (Recommended)")
-  ara: { level: 12, price: 8000, money: 3.99 }, sil_partridge: { level: 15, price: 9000, money: 2.99, came: 21 }, coc: { level: 17, price: 15000, money: 3.99 },
-  pol_gold: { level: 25, price: 20000, money: 3.99 }, pol_blue: { level: 25, price: 20000, money: 3.99 }, pol_buff: { level: 29, price: 28000, money: 3.99 }, pol_silver: { level: 33, price: 40000, money: 4.99 } };      // (the road of 50 levels, 22 Nov 2026; on the old road 8, 10, 12, 14, 18, 18, 20, 22; `came` stays an old road's level, read with levelOf30)      // (22 Nov 2026, Audrey: the Polish's four laced colours, "Yes, all four", "As proposed")      // (in level order: the shelf's tiles; the Lavender Araucana joined the same day, never on the level path)
+  ara: { level: 11, price: 8000, money: 3.99 }, sil_partridge: { level: 14, price: 9000, money: 2.99, came: 21 }, coc: { level: 17, price: 15000, money: 3.99 },
+  pol_gold: { level: 23, price: 20000, money: 3.99 }, pol_blue: { level: 27, price: 20000, money: 3.99, kept: 25 }, pol_buff: { level: 29, price: 28000, money: 3.99 }, pol_silver: { level: 33, price: 40000, money: 4.99 } };      // (the road of 50 levels, 22 Nov 2026; on the old road 8, 10, 12, 14, 18, 18, 20, 22; `came` stays an old road's level, read with levelOf30)      // (22 Nov 2026, Audrey: the Polish's four laced colours, "Yes, all four", "As proposed")      // (in level order: the shelf's tiles; the Lavender Araucana joined the same day, never on the level path)
+// (8 Dec 2026, Audrey: "We should not have 2 breeds coming in at the same level tweak that": the Araucana 12 → 11 and the Partridge
+// Silkie 15 → 14 (the call ducks at 12, the Sussex at 15), the Gold-laced Polish 25 → 23 and the White-crested Blue 25 → 27 (the
+// Polish at 25): every breed, free or on the shelf, at a level of its own. `kept`: a level it came at before, so a farm that had it
+// from there keeps it)
 export const SHELF_IDS = Object.keys(SHELF);
 // (the order before: a coop placed then stays good on a farm that had reached its level then, the Blue and Grey Silkies too)
 const BREED_LEVEL_29OCT = { rir: 1, orp: 5, sil: 6, sil_black: 8, leg: 11, sil_buff: 13, sil_blue: 15, bra: 17, sil_partridge: 20, sil_grey: 23, pol: 26, aya: 29 };
@@ -1815,7 +1819,7 @@ export function checkFarm(d, now = Date.now()) {
   // the collector's shelf's breeds had (bought with coins or money, in the order bought; each from its level); a farm from
   // before the shelf (no shelfV): the ones it had already come to on the level path, or whose coop it has, kept, free
   const lvNow = levelOf(out.xp);
-  let shelf = Array.isArray(d.shelf) ? d.shelf.filter((b, i, a) => typeof b === 'string' && SHELF[b] && a.indexOf(b) === i && lvNow >= SHELF[b].level) : [];
+  let shelf = Array.isArray(d.shelf) ? d.shelf.filter((b, i, a) => typeof b === 'string' && SHELF[b] && a.indexOf(b) === i && lvNow >= Math.min(SHELF[b].level, SHELF[b].kept || 99)) : [];
   if (d.shelfV !== 1) shelf = shelf.concat(SHELF_IDS.filter(b => !shelf.includes(b) && (levelOf30(out.xp) >= SHELF[b].came || (Array.isArray(d.coops) && d.coops.some(c => c && c.breed === b)))));
   out.shelf = shelf; out.shelfV = 1;
   out.coops = [];

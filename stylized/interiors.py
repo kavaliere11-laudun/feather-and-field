@@ -147,18 +147,21 @@ def room(style):
         objs.append(plank('rail', (x, 0.02, 0.0), (x, Y1 - 0.06, 0.72), 0.05, 0.035, (1, 0, 0), dark, jitter=0.3))
     for (y, z) in bars:
         objs.append(cyl('perch', 0.024, px1 - px0 + 0.08, ((px0 + px1) / 2, y, z), (0, math.radians(90), 0), wood, verts=12, bevel=0.0))
-    # two nest boxes on the right, open towards the room, straw inside (the browser puts the eggs in)
+    # the nest box on the right, open towards the room, straw inside (the browser puts the eggs in). One roomy box (8 Dec 2026,
+    # Audrey: "Max clipping for the chicken in the nest": two little boxes sized for a Silkie, a big hen sitting there came up
+    # through the top and out at the sides): wide and tall enough for the biggest hen (a Brahma, an Ayam Cemani's tail) to sit
+    # in the middle; two hollows in its straw for the eggs, as before
     nb = []
+    cx, bw, bd, z0, bh = 0.525, 0.42, 0.32, 0.14, 0.5
+    objs.append(box('nbbase', (bw, bd, 0.02), (cx, Y1 - bd / 2, z0), m=dark, bevel=0.004))
+    objs.append(box('nbtop', (bw + 0.03, bd + 0.02, 0.022), (cx, Y1 - bd / 2, z0 + bh), m=dark, bevel=0.004))
+    for dx in (-bw / 2, bw / 2): objs.append(box('nbside', (0.02, bd, bh), (cx + dx, Y1 - bd / 2, z0 + bh / 2), m=dark, bevel=0.004))
+    objs.append(box('nblip', (bw, 0.02, 0.06), (cx, Y1 - bd, z0 + 0.03), m=wood, bevel=0.004))
     for k, x in enumerate((0.42, 0.63)):
-        bw, bd, z0 = 0.2, 0.3, 0.14
-        objs.append(box('nbbase', (bw, bd, 0.02), (x, Y1 - bd / 2, z0), m=dark, bevel=0.004))
-        objs.append(box('nbtop', (bw + 0.02, bd + 0.02, 0.02), (x, Y1 - bd / 2, z0 + 0.25), m=dark, bevel=0.004))
-        for dx in (-bw / 2, bw / 2): objs.append(box('nbside', (0.02, bd, 0.25), (x + dx, Y1 - bd / 2, z0 + 0.125), m=dark, bevel=0.004))
-        objs.append(box('nblip', (bw, 0.02, 0.06), (x, Y1 - bd, z0 + 0.03), m=wood, bevel=0.004))
-        objs.append(sphere('nbstraw', 0.09, (x, Y1 - bd / 2, z0 + 0.03), (1.05, 1.5, 0.35), m=straw, ico=2, disp=0.3, seed=40 + k))
+        objs.append(sphere('nbstraw', 0.1, (x, Y1 - bd / 2, z0 + 0.03), (1.05, 1.5, 0.35), m=straw, ico=2, disp=0.3, seed=40 + k))
         straw_bits(objs, (x, Y1 - bd / 2, 0), 0.08, 14, z0 + 0.04)
         nb.append(g((x, Y1 - bd / 2 - 0.02, z0 + 0.06)))
-    for x in (0.42, 0.63):
+    for x in (cx - bw / 2 + 0.04, cx + bw / 2 - 0.04):
         objs.append(box('nbleg', (0.03, 0.03, 0.14), (x, Y1 - 0.27, 0.07), m=dark, bevel=0.004))
     # the chicks' corner: a hollow in the straw by the nest boxes, under the beam's lantern light
     chick = (0.5, -0.1, 0.02)
@@ -197,7 +200,7 @@ def room(style):
     objs.append(box('lantbase', (0.08, 0.08, 0.015), (lx, ly, lz - 0.047), m=C('iron', '#26231f', rough=0.5, metal=0.6), bevel=0.004))
     ROOMS['inside_' + style] = dict(
         perches=[dict(x0=px0 + 0.07, x1=px1 - 0.05, top=round(z + 0.024, 3), z=round(-y, 3)) for (y, z) in bars],
-        nests=nb, chicks=g(chick), lamp=g((lx, ly, lz)), window=g((-X2 + 0.04, wy, wz)), size=[2 * X2, H, Y1 - Y0],
+        nests=nb, sit=g((cx, Y1 - bd / 2 - 0.02, z0 + 0.06)), chicks=g(chick), lamp=g((lx, ly, lz)), window=g((-X2 + 0.04, wy, wz)), size=[2 * X2, H, Y1 - Y0],
         pop=g((-X2 + 0.065, py, 0.02)), pop_h=ph)
     root = empty('inside_' + style)
     for o in objs:

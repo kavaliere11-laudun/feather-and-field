@@ -12849,10 +12849,10 @@ function openInside(plot) {
     chicks.forEach((b, i) => spots.push([b, R.chicks[0] + (i - (chicks.length - 1) / 2) * 0.12, R.chicks[1] + 0.02, R.chicks[2] + (i % 2) * 0.05]));
     inside.saved = []; inside.birds = [];
     const broody = plot.birds.find(b => b.laying && b.laying.broody && b.laying.inside);
-    if (broody && R.nests && R.nests.length) { const nb = R.nests[0]; spots.push([broody, nb[0], nb[1] + 0.03, nb[2] - 0.02, true]); }
-    for (const [b, x, y, z, awake] of spots) {
+    if (broody && R.nests && R.nests.length) { const nb = R.sit || R.nests[0]; spots.push([broody, nb[0] - (R.sit ? 0.025 : 0), nb[1] + 0.03, nb[2] - 0.02, true, R.sit ? -0.3 : 0]); }      // (in the middle of the one roomy nest box, turned a little to the room so her head keeps clear of its side, 8 Dec 2026)
+    for (const [b, x, y, z, awake, yaw] of spots) {
       inside.saved.push({ b, parent: b.root.parent, pos: b.root.position.clone(), rot: b.root.rotation.y });
-      inside.group.add(b.root); b.root.position.set(x, y, z); b.root.rotation.y = (b.kind === 'chick' ? 0.4 * (b.r() - 0.5) : 0);
+      inside.group.add(b.root); b.root.position.set(x, y, z); b.root.rotation.y = (b.kind === 'chick' ? 0.4 * (b.r() - 0.5) : yaw || 0);
       b.root.visible = true; b.rig.indoor(null); b.rig.sleepy(true); b.woken = 0;
       const A = b.A; A.walk = 0; A.peck = 0; A.flap = 0; A.crow = 0; A.kick = 0; A.ruffle = 0; A.turn = 0; A.sing = 0; A.cluck = 0; A.kawk = 0;
       A.proud = 0; A.duck = 0; A.stretch = 0; A.hopT = -1; A.sit = 1; A.brood = 1; A.sleep = awake ? 0 : 1; A.lookYaw = 0; A.lookTilt = 0;

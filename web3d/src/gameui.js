@@ -598,7 +598,7 @@ export class GameUI {
       for (let i = 0; i < MAX_STARS; i++) st.append(el('span', i < k.stars ? 'on' : '', i < k.stars ? '★' : '☆'));
       const c = el('span', 'gkid-c'); c.append(el('span', 'gcoin gcoin-s'), document.createTextNode('+' + k.coins));
       const duck = g.kindOf((g.coop(n.coop) || {}).breed || (mum && mum.breed)), what = k.rare ? '✨ ' + g.breedName(k.rare) : this.t(g.dk(k.sex === 'h' ? 'young_h' : 'young_r', duck));
-      row.append(el('span', 'gemoji', duck === 'duck' ? '🦆' : duck === 'pea' ? '🦚' : k.sex === 'h' ? '🐔' : '🐓'), el('span', 'gkid-t', what), st, k.wait ? el('span', 'gkid-c') : c);
+      row.append(this.kidPic(k.rare || (g.coop(n.coop) || {}).breed || (mum && mum.breed), k.sex === 'h'), el('span', 'gkid-t', what), st, k.wait ? el('span', 'gkid-c') : c);
       list.append(row);
       // a rare one: kept or sold for you (its trio complete), or yours to choose now (still waiting)
       if (k.rare && k.full) list.append(el('p', 'gnote gkid-n', this.t('rare_full', { line: g.breedName(k.rare) })));
@@ -945,6 +945,13 @@ export class GameUI {
   henPic(breed) {
     const im = el('img', 'gbreed-i ghen-i'); im.alt = ''; im.decoding = 'async'; im.src = 'book/hen/' + breed + '.webp' + (this.o.bust || '');
     im.addEventListener('error', () => im.replaceWith(this.breedPic(breed)), { once: true });
+    return im;
+  }
+  // a grown chick's picture (8 Dec 2026, Audrey: "Can this be photos of the actual breed instead of random emoji ?"): its breed's
+  // hen or rooster alone (book/hen/, book/roo/: bookpics.mjs HEN=1, ROO=1); the breed's pair if there's none
+  kidPic(line, hen) {
+    const im = el('img', 'gbreed-i gkid-i'); im.alt = ''; im.decoding = 'async'; im.src = 'book/' + (hen ? 'hen' : 'roo') + '/' + line + '.webp' + (this.o.bust || '');
+    im.addEventListener('error', () => { const b = this.breedPic(line); b.classList.add('gkid-i'); im.replaceWith(b); }, { once: true });
     return im;
   }
   breedPic(breed) {

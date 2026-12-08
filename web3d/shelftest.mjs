@@ -46,8 +46,8 @@ const shelfTab = async () => { await close(); await p.evaluate(() => { const f =
 const tile = br => p.evaluate(br => { const t = document.querySelector(`.gsheet .gshelf-t[data-shelf="${br}"]`); if (!t) return null; const bs = [...t.querySelectorAll('button.gbtn')];
   return { text: t.innerText.replace(/\s+/g, ' '), btns: bs.map(x => ({ t: x.textContent, off: x.disabled, go: x.dataset.shelfgo || (x.dataset.place ? 'place' : '') })), img: !!t.querySelector('img') }; }, br);
 const reload = async () => { await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await close(); await run(0.3); };
-const T = fr ? { buff: 'Poule soie fauve', part: 'Poule soie perdrix', l8: /Niveau 9/, l12: /Niveau 15/, had: /Dans votre ferme/, news: /Dans la vitrine du collectionneur\s*:\s*Poule soie fauve/, see: /Voir la vitrine/, got: /Poule soie fauve\s*: à vous pour toujours · −3\s000 pièces/, paid: /Poule soie perdrix\s*: à vous pour toujours\. Merci/, next: /Au niveau 10 : Canards/ }
-  : { buff: 'Buff Silkie', part: 'Partridge Silkie', l8: /Level 9/, l12: /Level 15/, had: /On your farm/, news: /On the collector’s shelf: Buff Silkie/, see: /See the shelf/, got: /Buff Silkie: yours for good · −3,000 coins/, paid: /Partridge Silkie: yours for good\. Thank you/, next: /At level 10: Call/ };
+const T = fr ? { buff: 'Poule soie fauve', part: 'Poule soie perdrix', l8: /Niveau 9/, l12: /Niveau 14/, had: /Dans votre ferme/, news: /Dans la vitrine du collectionneur\s*:\s*Poule soie fauve/, see: /Voir la vitrine/, got: /Poule soie fauve\s*: à vous pour toujours · −3\s000 pièces/, paid: /Poule soie perdrix\s*: à vous pour toujours\. Merci/, next: /Au niveau 10 : Canards/ }
+  : { buff: 'Buff Silkie', part: 'Partridge Silkie', l8: /Level 9/, l12: /Level 14/, had: /On your farm/, news: /On the collector’s shelf: Buff Silkie/, see: /See the shelf/, got: /Buff Silkie: yours for good · −3,000 coins/, paid: /Partridge Silkie: yours for good\. Thank you/, next: /At level 10: Call/ };
 
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
@@ -62,7 +62,7 @@ ok('level 8 (the road of 50 levels): no Buff or Partridge Silkie in the Book\'s 
 await shelfTab();
 let tb = await tile('sil_buff'), tp = await tile('sil_partridge'), t = await sheet();
 await shot('1_level7');
-ok('level 8: the shelf\'s tab: both, their pictures, "Level 9" and "Level 15", no button', tb && tp && tb.img && tp.img && T.l8.test(tb.text) && T.l12.test(tp.text) && !tb.btns.length && !tp.btns.length, { tb, tp });
+ok('level 8: the shelf\'s tab: both, their pictures, "Level 9" and "Level 14", no button', tb && tp && tb.img && tp.img && T.l8.test(tb.text) && T.l12.test(tp.text) && !tb.btns.length && !tp.btns.length, { tb, tp });
 // level 8: its card, then the shelf
 await close();
 await p.evaluate(L => { const g = window.__farm.game(); g.data.xp = L; g.data.land.push(8); g.save(); }, xpAt(9)); await run(1.6);
@@ -86,7 +86,7 @@ if (SHOTS) { await p.evaluate(() => { const f = window.__farm, P = f.coopPlots()
 await shot('3_placed');
 ok('placed: a rustic Pagoda in buff with a buff trio', !s.move && /sil_buff/.test(s.coops) && bfc && bfc.n === 3 && bfc.colours === 'buff,buff,buff' && bfc.breeds === 'sil_buff,sil_buff,sil_buff' && bfc.models.includes('box_sil@buff') && bfc.tier === 0, { s, bfc });
 await shelfTab(); tb = await tile('sil_buff'); tp = await tile('sil_partridge');
-ok('the shelf: the Buff Silkies "On your farm", no button; the Partridge still "Level 15"', tb && T.had.test(tb.text) && !tb.btns.length && T.l12.test(tp.text) && !tp.btns.length, { tb, tp });
+ok('the shelf: the Buff Silkies "On your farm", no button; the Partridge still "Level 14"', tb && T.had.test(tb.text) && !tb.btns.length && T.l12.test(tp.text) && !tp.btns.length, { tb, tp });
 pages = await p.evaluate(() => window.__farm.game().bookPages().filter(x => x.breed === 'sil_buff').map(x => ({ found: x.found, n: x.names.length })));
 ok('the Book\'s breeds: the Buff Silkies\' page, found, three names', pages.length === 1 && pages[0].found && pages[0].n === 3, pages);
 await reload(); s = await st();
@@ -130,8 +130,8 @@ await p.evaluate(() => sessionStorage.removeItem('__shop'));
 // saves changed outside: a shelf breed before its level; a shelf breed's coop not had
 const edit = async fn => { await p.evaluate(fn); await reload(); return st(); };
 s = await edit(L => { const g = window.__farm.game(), d = g.data; d.xp = 0; for (const k of ['sil_buff', 'sil_partridge']) { const c = d.coops.find(x => x.breed === k); d.birds = d.birds.filter(b => b.coop !== c.id); d.coops = d.coops.filter(x => x !== c); }
-  d.xp = window.__farm.xpFor(14) + 5; d.lvSeen = 14; d.shelf = ['sil_buff', 'sil_partridge']; g.save(); });
-ok('a save changed outside (the Partridge Silkies on the shelf at level 14): checked and flagged; the Buff Silkies kept', s.edited && s.shelf === 'sil_buff', s);
+  d.xp = window.__farm.xpFor(13) + 5; d.lvSeen = 13; d.shelf = ['sil_buff', 'sil_partridge']; g.save(); });
+ok('a save changed outside (the Partridge Silkies on the shelf at level 13): checked and flagged; the Buff Silkies kept', s.edited && s.shelf === 'sil_buff', s);
 s = await edit(() => { const f = window.__farm, g = f.game(), d = g.data; d.xp = f.xpFor(16) + 5; d.lvSeen = 13; d.shelf = ['sil_buff']; d.coops.push({ id: 'c' + (d.next++), breed: 'sil_partridge', tier: 0, x: 20, z: 20, deg: 0, name: '', eggs: 0, bonus: 0, feed: 6, fedAt: Date.now(), brood: null, lastBrood: 0, checked: Date.now() }); g.save(); });
 ok('a save changed outside (a Partridge coop never had): checked and flagged, the coop gone', s.edited && !/sil_partridge/.test(s.coops), s);
 // farms from before the shelf (no shelfV): what they had come to on the level path kept, free

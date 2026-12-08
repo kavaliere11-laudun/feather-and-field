@@ -14,8 +14,10 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 // (30 Nov 2026, Audrey of the training picker: "This needs to be a photo of the single chicken as it's 1 name"): HEN=1, the hen
 // alone, a three-quarter view, into book/hen/ (where one bird is named: the training ground's picker, the runner card)
-const HEN = process.env.HEN === '1';
-const OUT = process.argv[2] || fileURLToPath(new URL(HEN ? './book/hen/' : './book/', import.meta.url));
+// (8 Dec 2026, Audrey of the grown-up chicks' card: "Can this be photos of the actual breed instead of random emoji ?"): ROO=1,
+// the rooster (drake, peacock) alone the same way, into book/roo/; HEN=1 with ONLY=call or pea: the duck or peahen alone
+const HEN = process.env.HEN === '1', ROO = process.env.ROO === '1', ONE = HEN ? 'hen' : ROO ? 'roo' : null;
+const OUT = process.argv[2] || fileURLToPath(new URL(ONE ? './book/' + ONE + '/' : './book/', import.meta.url));
 const SIZE = +(process.env.SIZE || 320), PREVIEW = process.env.PREVIEW || '';
 const BREEDS = (process.env.ONLY || 'rir,orp,sil,leg,bra,sil_black,sil_buff,sil_blue,sil_partridge,sil_grey,pol,aya').split(',');
 // the pair's places on the line-up's ground (metres; +z towards the camera), which way each faces (0: at the camera; less:
@@ -28,6 +30,16 @@ const APART = { sil: { hen: { x: -0.125, z: 0.12 }, roo: { x: 0.14, z: -0.11 } }
   cal: { hen: { x: -0.08, z: 0.09, yaw: -0.6, look: 0.45, up: 0.3 }, roo: { x: 0.09, z: -0.1, yaw: -0.4, look: 0.3, up: 0.45 }, cam: { ...STAGE.cam, fov: 6, at: [0.02, 0.13, 0] } } };
 if (process.env.CAM) Object.assign(STAGE.cam, JSON.parse(process.env.CAM));      // (15 Nov 2026: a closer look, e.g. CAM='{"fov":5,"at":[0.02,0.42,0]}' for the heads)
 const DUCKS = BREEDS.includes('call');
+// one bird alone: a three-quarter view, the other one out of the way (and out of sight); a rooster proud;
+// the little call ducks through a longer one, the peacock's long train through a wider one
+function single(breed, one) {
+  const k = breed.slice(0, 3), away = { x: 3, z: -3, yaw: -1, look: 0, tilt: 0 };
+  const me = { x: 0, z: 0, yaw: -1.25, look: 0.45, tilt: 0.04, ...(k === 'cal' ? { yaw: -0.9, up: 0.3 } : {}),
+    ...(one === 'roo' ? { look: 0.35, tilt: 0, proud: 0.5, ...(k === 'cal' ? { up: 0.45 } : {}), ...(k === 'pea' ? { yaw: -1.35, look: 0.4, proud: 0.4 } : {}) } : {}) };
+  const cam = k === 'pea' ? { ...STAGE.cam, el: 11, fov: one === 'roo' ? 26 : 12, at: [0, 0.32, 0] }
+    : k === 'cal' ? { ...STAGE.cam, fov: 6, at: [0, 0.13, 0] } : { ...STAGE.cam, at: [0, 0.2, 0] };
+  return { ...STAGE, only: one, hen: one === 'hen' ? me : away, roo: one === 'roo' ? me : away, cam, margin: 0.06 };
+}
 mkdirSync(OUT, { recursive: true }); if (PREVIEW) mkdirSync(PREVIEW, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 640, height: 640 }, deviceScaleFactor: 2 });
@@ -48,15 +60,16 @@ for (const breed of BREEDS) {
       x.posterPose = A => Object.assign(A, { walk: 0, peck: 0, sit: 0, kick: 0, flap: 0, crow: 0, ruffle: 0, hopT: -1, wag: 0, turn: 0, sing: 0, cluck: 0, kawk: 0,
         brood: 0, duck: 0, stretch: 0, sleep: 0, proud: s.proud || 0, lookYaw: s.look, lookTilt: s.tilt, ...(s.fan !== undefined ? { fan: s.fan, hang: 0, bend: 0 } : {}) });
     };
-    for (const x of line) x.root.visible = x === hen || (!S.henOnly && x === roo);
+    const who = S.only === 'hen' ? [hen] : S.only === 'roo' ? [roo] : [hen, roo];
+    for (const x of line) x.root.visible = who.includes(x);
     stand(hen, S.hen); stand(roo, S.roo);
     const frame = duck ? DL.group : hen.plot.frame; frame.updateMatrixWorld(true);
     const at = frame.localToWorld(new T.Vector3(...S.cam.at));
     f.view.min = 0.2; f.lookAt(at.x, at.z, 0.5);              // (the finest fur, the full models)
     f.step(1 / 30, 45); f.draw();
-    if (!duck) for (const x of S.henOnly ? [hen] : [hen, roo]) { x.root.position.set(x === hen ? S.hen.x : S.roo.x, 0.015, x === hen ? S.hen.z : S.roo.z); x.root.rotation.y = x === hen ? S.hen.yaw : S.roo.yaw; }
+    if (!duck) for (const x of who) { x.root.position.set(x === hen ? S.hen.x : S.roo.x, 0.015, x === hen ? S.hen.z : S.roo.z); x.root.rotation.y = x === hen ? S.hen.yaw : S.roo.yaw; }
     f.step(1 / 30, 2); f.draw();
-    const keep = new Set(); for (const x of S.henOnly ? [hen] : [hen, roo]) x.root.traverse(o => keep.add(o));
+    const keep = new Set(); for (const x of who) x.root.traverse(o => keep.add(o));
     const blobs = o => o.isInstancedMesh && o.geometry && o.geometry.type === 'CircleGeometry' && o.material && o.material.map;     // (the birds' soft shadows)
     const hidden = [];
     f.scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible && !keep.has(o) && !blobs(o)) { o.visible = false; hidden.push(o); } });
@@ -98,7 +111,7 @@ for (const breed of BREEDS) {
       if (dark) { gr.addColorStop(0, '#f8f9f3'); gr.addColorStop(1, '#e4e9db'); } else { gr.addColorStop(0, '#fffbea'); gr.addColorStop(0.4, '#f6f1dc'); gr.addColorStop(1, '#dbe7c6'); }
       q.fillStyle = gr; q.fillRect(0, 0, SIZE, SIZE); if (dark) q.filter = 'brightness(0) opacity(0.4)'; q.drawImage(o, 0, 0); return c.toDataURL('image/png'); };
     return { names: [hen.name, roo.name], crop: [sx, sy, side, W, H], webp: o.toDataURL('image/webp', 0.9), found: prev(false), not: prev(true) };
-  }, [breed, HEN ? { ...STAGE, henOnly: true, hen: { x: 0, z: 0, yaw: -1.25, look: 0.45, tilt: 0.04 }, roo: { ...STAGE.roo, x: 3, z: -3 }, cam: { ...STAGE.cam, at: [0, 0.2, 0] }, margin: 0.06 }
+  }, [breed, ONE ? single(breed, ONE)
     : { ...STAGE, hen: { ...STAGE.hen, ...(APART[breed.slice(0, 3)] || {}).hen }, roo: { ...STAGE.roo, ...(APART[breed.slice(0, 3)] || {}).roo }, cam: (APART[breed.slice(0, 3)] || {}).cam || STAGE.cam }, SIZE]);
   const buf = Buffer.from(res.webp.split(',')[1], 'base64');
   writeFileSync(OUT + '/' + breed + '.webp', buf);
