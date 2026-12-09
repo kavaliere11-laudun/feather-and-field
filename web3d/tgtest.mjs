@@ -108,7 +108,13 @@ await p.evaluate(id => document.querySelector(`.gsheet:not([hidden]) [data-train
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 }); await run(3.5);
 const lapTip = await p.evaluate(() => { const e = document.querySelector('.grace-tip'); return e && !e.hidden ? e.textContent : ''; });
 ok('under way: which lap of two, at the top', (fr ? /Tour 1 sur 2/ : /Lap 1 of 2/).test(lapTip), lapTip);
+const pills = () => p.evaluate(() => { const g = document.querySelector('.gstat'), t = document.querySelector('.grace-tip'); if (!g || !t) return null; const a = g.getBoundingClientRect(), b = t.getBoundingClientRect(), on = getComputedStyle(g).visibility === 'visible';
+  return { on, overlap: on && !t.hidden && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom }; });
+const pl = await pills();
+ok('…the level and coins away while it runs (nothing under the line at the top: 9 Dec 2026)', pl && !pl.on && !pl.overlap, pl);
 await p.evaluate(() => document.querySelector('.gskip').click()); await run(4);
+const plBack = await pills();
+ok('…and back on the farm after', plBack && plBack.on, plBack);
 const sk = await state2(), skHint = await p.evaluate(() => (window.__hints || []).slice(-3).join(' | ')), skOpen = await p.evaluate(() => ({ show: !!window.__farm.showDay(), kind: window.__farm.gameUI().kind }));
 ok('Skip: back on the farm, nothing counted (no level, no XP, no energy used), said', !skOpen.show && skOpen.kind !== 'trainres' && sk.fit === before2.fit && !sk.today && sk.en === 100 && sk.xp === before2.xp && (fr ? /rien de compté/ : /nothing counted/).test(skHint), { before2, sk, skHint, skOpen });
 await p.touchscreen.tap(tp[0], tp[1]); await run(0.3);

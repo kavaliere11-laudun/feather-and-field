@@ -9522,12 +9522,13 @@ function raceTag() {
   const B = RACE_TAG || (RACE_TAG = (() => { const e = document.createElement('div'); e.className = 'gbub gstraybub graceb'; e.hidden = true; document.body.append(e); return e; })());
   // (and what to do, steady at the top while it runs: get ready, then tap anywhere for her)
   const T = RACE_TIP || (RACE_TIP = (() => { const e = document.createElement('div'); e.className = 'grace-tip'; e.hidden = true; document.body.append(e); return e; })());
-  if (S && S.arcade) { arcHud(S, T); B.hidden = true; return; }      // (the arcade run: her energy, what to do, then the level, the time and her score)
+  const runTop = on => { if (document.body.classList.contains('runtip') !== on) document.body.classList.toggle('runtip', on); };      // (9 Dec 2026, Audrey: "During the game remove the coins otherwise it overlaps": the level and coins away while a run's line is at the top)
+  if (S && S.arcade) { arcHud(S, T); runTop(!T.hidden); B.hidden = true; return; }      // (the arcade run: her energy, what to do, then the level, the time and her score)
   if (T.dataset.k !== undefined) { delete T.dataset.k; T.classList.remove('garc-hud', 'cue'); T.textContent = ''; }
   const md = S && S.st && S.phase === 'run' ? (S.cue ? S.cue.mode : S.st[S.next % S.st.length].mode) : null, TIPS = { side: 'rn_tip_side', hop: 'rn_tip_hop', hold: 'rn_tip_hold', tip: 'rn_tip_tip', weave: 'rn_tip_weave' };      // (what to do at the next one: 30 Nov 2026)
   const tip = S && S.tap && !S.done && !gameUI.isOpen ? (S.phase === 'ready' ? game.t('tr_tip_ready') : S.phase === 'run' ? (typeof S.en === 'number' ? '🔋 ' + S.en + '%' + (S.worn ? ' 😵' : '') + ' · ' : '') + game.t('tr_lap', { n: S.lapNow(), m: S.laps }) + ' · ' + game.t(TIPS[md] || 'tr_tip_go') : '')      // (the training ground: what to do, and which lap of how many)
     : !u || gameUI.isOpen ? '' : S.phase === 'ready' ? game.t('fd_tip_ready') : S.phase === 'go' && !u.place ? game.t('fd_tip_go', { name: S.ctx.name || '' }) : '';
-  if (T.textContent !== tip) T.textContent = tip; T.hidden = !tip;
+  if (T.textContent !== tip) T.textContent = tip; T.hidden = !tip; runTop(!!tip);
   if (!u || gameUI.isOpen) { B.hidden = true; return; }
   const t = '⭐ ' + (S.ctx.name || ''); if (B.textContent !== t) B.textContent = t;
   const b = u.b, w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.rig.scale * (b.size || 1) * 1.15, w.z).project(camera);

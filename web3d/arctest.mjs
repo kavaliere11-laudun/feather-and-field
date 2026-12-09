@@ -210,7 +210,8 @@ await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S
 const ens = []; let worn = null, stum = 0, was = 0;
 for (let i = 0; i < 160 && stum < 2; i++) { await run(0.1); const w = await p.evaluate(() => { const S = window.__farm.showDay(); return S ? { en: S.en, worn: !!S.worn, bump: S.bump, met: S.met, ph: S.phase, top: (document.querySelector('.grace-tip') || {}).textContent || '' } : null; }); if (!w) break;
   if (typeof w.en === 'number') ens.push(w.en); if (w.worn && !worn) worn = w; if (w.worn && w.bump > 0 && !was && w.met === (worn ? worn.met : -1)) stum++; was = w.bump > 0 ? 1 : 0; }
-const hud = await p.evaluate(() => (document.querySelector('.grace-tip') || {}).textContent || '');
+const hud = await p.evaluate(() => (document.querySelector('.grace-tip') || {}).textContent || ''), coinsOn = await p.evaluate(() => getComputedStyle(document.querySelector('.gstat')).visibility === 'visible');
+ok('the level and coins away while she runs (nothing under her line at the top: 9 Dec 2026)', !coinsOn, coinsOn);
 ok('her energy going down as she runs (10 → 0), worn out part way: 😵 at the top, a stumble or two on her own', ens.length > 5 && ens[0] <= 10 && ens[ens.length - 1] === 0 && ens.every((e, i) => !i || e <= ens[i - 1]) && worn && /😵/.test(hud) && stum >= 1, { first: ens.slice(0, 3), last: ens.slice(-2), worn, stum, hud });
 await shot('9_worn');
 await p.evaluate(() => document.querySelector('.gskip').click()); await run(2);
