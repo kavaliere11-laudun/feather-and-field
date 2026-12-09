@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { BED_CROPS, SUNFIELD, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BED_CROPS, SUNFIELD, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADVENT, XMAS, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -120,7 +120,7 @@ const INTRO_PIC = ['fr', 'de', 'es', 'pt', 'it'];
 // the cards that are messages to the player (they come by themselves, or say how things went), shown in the middle of the
 // screen sideways (Audrey, 6 Nov: "Also this should be centered", of "While you were away"); the others are about
 // something on the farm or a menu, and stay on the right so the farm's in view beside them
-const CENTER_CARDS = ['away', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro', 'wthanks'];
+const CENTER_CARDS = ['away', 'advent', 'xmas', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro', 'wthanks'];
 export class GameUI {
   constructor(game, o = {}) {
     this.g = game; this.o = o;                         // o: { onClose(), version, reload() }
@@ -1788,6 +1788,40 @@ export class GameUI {
     go.type = 'button'; go.dataset.basket = 'take'; go.addEventListener('click', () => { if (h.take) h.take(); });
     b.append(row, go, el('p', 'gnote gcenter', this.t('bk_note')));
   }
+  // ---- Christmas (9 Dec 2026, Audrey's "Winter surprises", as drawn): the stocking on the farmhouse porch: the 24 days in two
+  // rows (opened ones ticked, today's lit, Christmas Eve's golden egg ahead), today's gift on its button (h.take: main.js); a day
+  // missed loses nothing. Christmas morning's present: what's in it (the snowman to keep the first time, the coins, an egg more
+  // from every hen), Open it (h.open), then what came out of it: the snowman to put down now (h.put) or Later
+  adventCard(h = {}) {
+    const g = this.g, n = ADVENT.days, cur = g.adventNext(), b = this.open('advent', '🎄 ' + this.t('xa_title'));
+    this.bird = null;
+    const E = { coins: '🪙', worms: '🪱', carrot: '🥕', straw: '🍓', grain: '🌾', gold: '🥚', lettuce: '🥬', pump: '🎃' }, row = el('div', 'gxa-days');
+    b.append(el('p', 'gtext gcenter', this.t('xa_text', { n: cur + 1 })));
+    for (let i = 0; i < n; i++) row.append(el('span', 'gxa-day' + (i < cur ? ' done' : i === cur ? ' today' : '') + (i === n - 1 ? ' big' : ''), i < cur ? '✓' : i === n - 1 ? '🥚' : String(i + 1)));
+    const now = g.adventGift(cur), go = el('button', 'gbtn', (E[now.k] || '🎁') + ' ' + this.t('xa_take', { what: g.basketWords(now) }));
+    go.type = 'button'; go.dataset.advent = 'take'; go.addEventListener('click', () => { if (h.take) h.take(); });
+    b.append(row, go, el('p', 'gnote gcenter', this.t('xa_note')));
+  }
+  xmasCard(h = {}, r = null) {
+    const g = this.g, b = this.open('xmas', '🎁 ' + this.t('xm_title')), fmt = n => n.toLocaleString(g.locale());
+    this.bird = null;
+    const tile = (pic, e, words) => { const t = el('div', 'gxm-tile'); if (pic) { const im = el('img', 'gxm-pic'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || ''); t.append(im); } else t.append(el('b', 'gxm-e', e)); t.append(el('span', 'gxm-l', words)); return t; };
+    if (!r) {
+      const row = el('div', 'gxm-row');
+      if (!g.keepWon('snowman')) row.append(tile('decor/snowman.webp', '', this.t('xm_snowman')));
+      row.append(tile(null, '🪙', '+' + fmt(XMAS.coins)), tile(null, '🥚', this.t('xm_eggs')));
+      const go = el('button', 'gbtn', '🎁 ' + this.t('xm_open')); go.type = 'button'; go.dataset.xmas = 'open'; go.addEventListener('click', () => { if (h.open) h.open(); });
+      b.append(el('p', 'gtext gcenter', this.t('xm_text')), row, go);
+      return;
+    }
+    b.append(el('p', 'gtext gcenter', this.t('xm_got', { c: fmt(r.coins) })));
+    if (r.snowman && !g.decorOwned('snowman')) {
+      b.append(el('div', 'gxm-row', '')); b.lastChild.append(tile('decor/snowman.webp', '', this.t('dec_snowman')));
+      const put = el('button', 'gbtn', '⛄ ' + this.t('xm_put')); put.type = 'button'; put.dataset.xmas = 'put'; put.addEventListener('click', () => { if (h.put) h.put(); });
+      const later = el('button', 'gbtn galt', this.t('xm_later')); later.type = 'button'; later.dataset.xmas = 'later'; later.addEventListener('click', () => { this.close(); if (h.later) h.later(); });
+      const btns = el('div', 'grow gxm-btns'); btns.append(put, later); b.append(btns);
+    } else { const ok = el('button', 'gbtn', this.t('congrats_ok')); ok.type = 'button'; ok.dataset.xmas = 'ok'; ok.addEventListener('click', () => this.close()); b.append(ok); }
+  }
   // ---- village orders (7 Nov 2026): each villager's basket, what's in it and what's still wanted, what it pays (and a
   // surprise, if it hides one); a ready one delivered (h.deliver(id): main.js, the farmer takes it to the stall), or one
   // turned down (h.decline(id)); none: when the next comes
@@ -1936,10 +1970,10 @@ export class GameUI {
   // a keepsake from the Sunday fête on the Decorations shelf: won (put it down free, or on the farm: move it), or still to
   // win ("Win it at the Sunday fête", no button); its 3D view as any decoration's
   keepCard(b, h, id) {
-    const g = this.g; if (!g.feteOpen() && !g.keepWon(id)) return;
+    const g = this.g; if (DECOR[id].xmas ? !g.keepWon(id) : !g.feteOpen() && !g.keepWon(id)) return;      // (the snowman: only once he's come, 9 Dec 2026)
     const own = g.decorOwned(id), won = g.keepWon(id), card = el('div', 'gcard gpage gdec gdec-keep' + (own ? ' gdec-own' : '')); card.dataset.decor = id;      // (not 'gkeep': the Milestones' little keepsake squares, 29 Nov 2026: the card had been squashed small and grey)
     const pic = this.picOf('decor/' + id + '.webp' + (this.o.bust || ''), false), info = el('div', 'gpage-i');
-    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? (DECOR[id].sweep ? this.t('sw_kept', { n: g.sweepStars() }) : this.t(DECOR[id].free ? 'tg_free' : 'fete_kept')) : this.t(DECOR[id].sweep ? 'sw_win_it' : 'fete_win_it')));
+    info.append(el('span', 'gcard-t', g.decorName(id)), el('p', 'gnote gdec-l', this.t('decl_' + id)), el('p', 'gpage-s' + (won ? ' gfound' : ' glock-lv'), won ? (DECOR[id].sweep ? this.t('sw_kept', { n: g.sweepStars() }) : this.t(DECOR[id].xmas ? 'xm_kept' : DECOR[id].free ? 'tg_free' : 'fete_kept')) : this.t(DECOR[id].sweep ? 'sw_win_it' : 'fete_win_it')));
     if (own) { const mv = el('button', 'gbtn galt gsmallbtn gpage-go', this.t('dec_move')); mv.type = 'button'; mv.addEventListener('click', () => h.move(id)); info.append(mv); }
     else if (won) { const go = el('button', 'gbtn gsmallbtn gpage-go', this.t('fete_put')); go.type = 'button'; go.dataset.feteput = id; go.addEventListener('click', () => h.buy(id)); info.append(go); }
     card.append(pic, info); b.append(card);

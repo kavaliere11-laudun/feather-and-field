@@ -40,7 +40,7 @@ import { Ads } from './ads.js';
 import { Age } from './age.js';
 import { Sound, FARM } from './sound.js';
 import { register, tr, urlLang, registered } from './lang.js';
-import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate, THEMES } from './game.js';
+import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate, THEMES, ADVENT } from './game.js';
 import { loadShow, ShowLineup, SHOW } from './showground.js';
 import { FeteRace } from './fete.js';
 import { TrainRun, TRAIN, FARM_TRAIN, trainCourse, runCourse, RUNS, TRODDEN, track } from './train.js';
@@ -5281,6 +5281,7 @@ function tapAt(x, y) {
   ray.setFromCamera(ndc, camera);
   if (GAME_MODE && strayHit(ray.ray, x, y)) return;      // (a hen out on the farm: found)
   if (GAME_MODE && visitHit(ray.ray, x, y)) return;      // (a visitor at the stall: her card)
+  if (GAME_MODE && xmasHit(ray.ray, x, y)) return;      // (Christmas: the stocking on the porch, the present by the door)
   if (GAME_MODE && rainTap(x, y)) return;                // (a worm up in the rain: into the bag)
   if (FISHING && FISHING.state === 'ready') {            // (fishing: a tap on the pond, or the river, casts there)
     const gp = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -FISHING.o.waterY), new THREE.Vector3());
@@ -10506,7 +10507,7 @@ function putDecor() {
   if (DMOVE.buy) {
     const r = id === 'kennel' ? game.buyAnimal('dog', Date.now(), at, [...ids]) : game.buyDecor(id, at, [...ids]);
     if (!r) { [V.trees, V.bushes, V.rocks] = keep; endDecor(false); return false; }
-    said = id === 'kennel' ? game.t('dog_came', { name: game.dogName(), xp: r.xp }) : DECOR[id].keep ? game.t('fete_placed', { name: game.decorName(id) }) : game.t('dec_placed', { name: game.decorName(id), xp: r.xp });
+    said = id === 'kennel' ? game.t('dog_came', { name: game.dogName(), xp: r.xp }) : DECOR[id].xmas ? game.t('xm_placed') : DECOR[id].keep ? game.t('fete_placed', { name: game.decorName(id) }) : game.t('dec_placed', { name: game.decorName(id), xp: r.xp });
     dogCame = id === 'kennel';
     gameUI.refresh(); gameUI.bumpCoins();
   } else if (id === 'wheat' || id === 'wheat2') { game.placeWheat(at, [...ids], id === 'wheat2' ? 1 : 0); said = game.t('dec_moved', { name: game.t(id === 'wheat2' ? 'wheat2_title' : 'wheat_title') }); }
@@ -11847,6 +11848,7 @@ function strayPill() {
   else if (m && m.k === 'snow' && SNOWF.on) { key = 'snow' + LANG; text = game.t('mom_snow'); tap = () => hint(game.t('mom_snow_hint')); }
   else if (m && m.k === 'chick' && STRAY.bird && !STRAY.bird.stray.called) { key = 'chick' + m.c + m.i + LANG; text = game.t('mom_chick'); tap = () => { const c = game.coop(m.c), mum = c && c.brood && game.bird(c.brood.hen); hint(game.t('mom_chick_hint', { name: mum ? mum.name : '' })); }; }
   else if (!m && game.feteDayOn() && !SHOWDAY) { key = 'feteday' + LANG; text = game.t('fd_pill'); tap = () => feteDaySheet(); }      // (Sundays: the fête)
+  else if (!m && !SHOWDAY && xmasPill()) { const X = xmasPill(); key = X.key + LANG; text = X.text; tap = () => { const w = xmasWorld(X.at); focusOn(w.x, w.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); setTimeout(() => { if (!gameUI.isOpen) X.open(); }, 700); }; }      // (Christmas: the stocking full, the present waiting)
   else if (m && m.k === 'visit') { key = 'visit' + m.who + m.t + LANG; text = game.t('mom_visit', { e: game.villagerEmoji(m.who), name: game.villagerName(m.who) }); tap = () => { if (!visitCard()) hint(game.t('mom_visit_hint', { name: game.villagerName(m.who) })); }; }      // (a visitor: her card)
   if (STRAY.pillOn === key) return; STRAY.pillOn = key;
   gameUI.momentPill(text, tap);
@@ -12118,6 +12120,74 @@ function strayPatchShow() {
   const sb = STRAY.bird, sOut = !!(SNOW_U.value > 0.3 && sb && sb.stray && !sb.stray.carry && !sb.stray.fade && STRAY.plot && sb.root.parent === STRAY.plot.frame);
   if (sOut) { const P = strayPatch(), a = sb.stray.at; P.position.set(a[0], groundY(a[0], a[1]) + 0.012, a[1]); P.scale.setScalar(sb.stray.chick ? 0.55 : 1); P.material.opacity = Math.min(1, (SNOW_U.value - 0.3) / 0.4); P.visible = true; }
   else if (STRAY_PATCH) STRAY_PATCH.visible = false;
+}
+// ---- Christmas (9 Dec 2026, Audrey's "Winter surprises" after the test players' two weeks, as drawn: "Yes, put it in";
+// game.js ADVENT, XMAS): from 1 to 24 December a stocking hangs from the farmhouse porch's front beam, bulging and twinkling
+// while today's gift is in it (a tap: its card, game.takeAdvent), flat once opened; on Christmas morning (to 6 January) a
+// present stands in front of the farmhouse door till it's opened (a tap: its card: 500 coins, an egg more from every hen,
+// the snowman to put down the first time). A pill beside the coins says so (a tap: the view to it and its card). The snowman
+// (a keepsake decoration) is there while the snow lies (SNOW_U), back every winter
+const XM = { stock: null, stockE: null, present: null };
+const XM_AT = { stock: [-0.27, 1.175, 1.235], present: [-0.86, 0, 1.3] }, XM_SIZE = { stock: 1.35, present: 1 };      // (in the farmhouse's own frame: its porch's front beam, just left of the door; in front of the left window, clear of where the farmer stands at his door; the stocking a little bigger, to be seen from the farm's usual distance)
+function xmasWorld(at) {
+  const fh = V.props.find(p => p.model === 'farmhouse'), c = fh ? fh.pos : V.house, h = (fh ? fh.deg : 45) * DEG, k = fh && fh.s ? fh.s : 1;
+  const cs = Math.cos(h), sn = Math.sin(h), x = at[0] * k, z = at[2] * k;
+  return new THREE.Vector3(c[0] + x * cs + z * sn, (c[1] || 0) + at[1] * k, c[2] - x * sn + z * cs);
+}
+function xmasPart(name, at, glow) {
+  const g = new THREE.Group(), m = part(name), fh = V.props.find(p => p.model === 'farmhouse');
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; nightGrade(o.material); } });
+  g.add(m); g.position.copy(xmasWorld(at)); g.rotation.y = (fh ? fh.deg : 45) * DEG; g.scale.setScalar((fh && fh.s ? fh.s : 1) * (at === XM_AT.stock ? XM_SIZE.stock : XM_SIZE.present));
+  if (glow) g.add(glow);
+  g.visible = false; scene.add(g); return g;
+}
+function tickXmas() {
+  if (!GAME_MODE || !game.data) return;
+  const now = Date.now(), shown = game.adventShown(now), due = shown && game.adventDue(now), pres = game.xmasDue(now);
+  if (shown && !XM.stock && parts.advent_stocking && parts.advent_stocking_e) { XM.stock = xmasPart('advent_stocking', XM_AT.stock, glowStars(4, 0.3, 0.12, -0.42, 0.15)); XM.stockE = xmasPart('advent_stocking_e', XM_AT.stock, null); }
+  if (XM.stock) { XM.stock.visible = due; XM.stockE.visible = shown && !due; }
+  if (pres && !XM.present && parts.xmas_present) XM.present = xmasPart('xmas_present', XM_AT.present, glowStars(5, 0.7, 0.5, 0.42, 0.2));
+  if (XM.present) XM.present.visible = pres;
+  const S = DEC.items.snowman; if (S && S.group) S.group.visible = SNOW_U.value > 0.35;      // (while the snow lies: back every winter)
+}
+// a tap on the stocking or the present (or near it: a thumb's width)
+function xmasHit(rr, x, y) {
+  const on = [XM.present && XM.present.visible ? ['present', XM.present, 0.42, 0.22] : null, XM.stock && (XM.stock.visible || XM.stockE.visible) ? ['stock', XM.stock, 0.36, -0.32] : null].filter(Boolean);
+  for (const [k, G, r, dy] of on) {
+    const c = G.getWorldPosition(new THREE.Vector3()); c.y += dy;
+    let hit = !!rr.intersectSphere(new THREE.Sphere(c, r), new THREE.Vector3());
+    if (!hit) { bubV.copy(c).project(camera); const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight; hit = bubV.z < 1 && Math.hypot(sx - x, sy - y) < 30; }
+    if (hit) return k === 'present' ? xmasOpenCard() : adventOpenCard();
+  }
+  return false;
+}
+function adventOpenCard() {
+  if (!game.adventShown()) return false;
+  if (!game.adventDue()) { hint(game.t(game.adventNext() >= ADVENT.days ? 'xa_last' : 'xa_done')); return true; }
+  holdBird(null); henOff(); gameUI.adventCard({ take: takeAdvent }); return true;
+}
+function takeAdvent() {
+  const r = game.takeAdvent(); gameUI.close(); if (!r) return;
+  const w = xmasWorld(XM_AT.stock); puffAt(w.x, w.z, '#ffe08a', 1.1); puffAt(w.x, w.z, '#e8574e', 1.0, 0.12);
+  hint(game.t('xa_got', { what: game.basketWords(r) })); if (r.last) hintNext(game.t('xa_last'));
+  gameUI.refresh(); gameUI.bumpCoins(); if (FISHING && FISHING.on) FISHING.refreshBar();
+}
+function xmasOpenCard() {
+  if (!game.xmasDue()) return false;
+  holdBird(null); henOff(); gameUI.xmasCard({ open: openXmas }); return true;
+}
+function openXmas() {
+  const r = game.takeXmas(); if (!r) { gameUI.close(); return; }
+  const w = xmasWorld(XM_AT.present); for (const [col, d] of [['#e8574e', 0], ['#ffe08a', 0.1], ['#ffffff', 0.2], ['#3f8f5e', 0.3]]) puffAt(w.x, w.z, col, 0.8, d);
+  if (XM.present) XM.present.visible = false;
+  gameUI.refresh(); gameUI.bumpCoins();
+  gameUI.xmasCard({ put: () => buyDecor('snowman'), later: () => hint(game.t('xm_wait')) }, r);
+}
+function xmasPill() {
+  if (!GAME_MODE || !game.data) return null;
+  if (game.xmasDue()) return { key: 'xmasp', text: game.t('xm_pill'), at: XM_AT.present, open: xmasOpenCard };
+  if (game.adventDue()) return { key: 'xmasa', text: game.t('xa_pill'), at: XM_AT.stock, open: adventOpenCard };
+  return null;
 }
 function tickSnow(dt) {
   if (!GAME_MODE || !game.data) return;
@@ -13323,7 +13393,7 @@ function frame(now) {
   if (poster) { tickPoster(dt); wake(100); }
   if (intro) { intro.update(dt); wake(100); }
   findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay();
-  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
+  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
   if (!frozen) { WIND.time.value = now / 1000; WATER_T.value = (now / 1000) % 3600; }
   if (now - (DAY.lastSet || 0) > 250) { DAY.lastSet = now; applyDaylight(GROOM_LIVE.on ? 12.5 : clockHour()); }      // the light follows the clock (held at midday while a bird is groomed: groomLive)
   if (GROOM_LIVE.on) { /* (the grooming game over the farm: her drawn live, the farm not) */ }
@@ -13461,6 +13531,9 @@ window.__farm = {
     way: () => VISIT.way, card: () => visitCard(), give: () => visitGive(), no: () => visitNo(), tap: () => { const f = VISIT.f; if (!f) return null; bubV.set(f.pos.x, f.pos.y + 0.7, f.pos.z).project(camera); return { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; } },
   snow: { force: (v, fl) => { SNOWF.force = v; SNOWF.forceFl = fl; if (v != null) { SNOW_U.value = v; strayPatchShow(); } }, start: () => snowStart(), state: () => ({ on: SNOWF.on, k: +SNOWF.k.toFixed(2), fl: +(SNOWF.fl || 0).toFixed(2), cover: +SNOW_U.value.toFixed(2), flakes: !!(SNOWF.pts && SNOWF.pts.visible), prints: gamePlots().filter(p => p.snowP).length, steps: gamePlots().reduce((a, p) => a + (p.snowP ? p.snowP.live : 0), 0) }) },
   rain: { start: () => rainStart(), penWorm: () => { const pen = penWormSpot(); if (!pen) return null; const W = makeWorm(pen.at[0], pen.at[1], 0); W.pen = pen; W.turn = 0; W.still = true; W.henIn = 1.3; RAIN.worms.push(W); RAIN.spawned++; return pen.q; }, state: () => ({ on: RAIN.on, k: +RAIN.k.toFixed(2), wet: +RAIN.wet.toFixed(2), pud: RAIN.pud.length, worms: RAIN.worms.filter(W => !W.pop && !W.eaten && W.t < W.life).map(W => { W.g.updateMatrixWorld(true); const w = W.segs[5].getWorldPosition(new THREE.Vector3()), q = w.clone().project(camera); return { at: [w.x, w.z], x: (q.x + 1) / 2 * canvas.clientWidth, y: (1 - q.y) / 2 * canvas.clientHeight, t: W.t, pen: !!W.pen, hen: W.hen ? W.hen.gid || W.hen.name : null }; }), spawned: RAIN.spawned, eaten: RAIN.eaten || 0, lines: !!(RAIN.lines && RAIN.lines.visible) }), fieldOf: (x, z) => fieldAt(x, z) },
+  xmas: { st: () => { const sc = G => { if (!G || !G.visible) return null; const c = G.getWorldPosition(new THREE.Vector3()); c.y += G === XM.present ? 0.22 : -0.32; c.project(camera); return c.z < 1 ? [(c.x + 1) / 2 * canvas.clientWidth, (1 - c.y) / 2 * canvas.clientHeight] : null; }; const S = DEC.items.snowman;
+    return { stock: !!(XM.stock && XM.stock.visible), stockE: !!(XM.stockE && XM.stockE.visible), present: !!(XM.present && XM.present.visible), snowman: S ? !!S.group.visible : null, stockAt: sc(XM.stock && XM.stock.visible ? XM.stock : XM.stockE), presentAt: sc(XM.present), pill: xmasPill() ? xmasPill().key : null }; },
+    look: (k, size = 2.6) => { const w = xmasWorld(XM_AT[k]); view.target.set(w.x, 0, w.z); view.size = size; clampView(); applyGrass(); placeCamera(); wake(500); }, at: k => xmasWorld(XM_AT[k]).toArray() },      // (Christmas: xmastest.mjs)
   moment: { seat: STRAY_SEAT, start: id => startHenOut(id), orchard: id => startOrchardThief(id), orchAt: (lx, lz) => orchardAt(lx, lz), reach: (x, z, r) => navGrid().nearestIn(farmReach(), x, z, r), free: (x, z) => navGrid().freeAt(x, z), chick: coopId => startChickOut(coopId), roll: () => { STRAY.roll = true; }, why: () => ({ roll: STRAY.roll, open: gameUI.isOpen, kind: gameUI.kind, inside: inside.open, guide: GUIDE_UI.on, intro: GUIDE_UI.intro, hint: hintLeft, news: performance.now() - newsFrom, home: farmLife && farmLife.home, run: farmLife && farmLife.running, show: !!SHOWDAY }), bird: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); return { gid: b.gid, name: b.name, at: [w.x, w.z], y: w.y, why: STRAY.why || null, orchard: !!b.stray.orchard, flee: !!b.stray.flee, dodged: !!b.stray.dodged, called: b.stray.called, fade: b.stray.fade, carry: b.stray.carry ? b.stray.carry.k : 0, spot: b.stray.at, chick: !!b.stray.chick, kidI: b.kidI, peeps: b.stray.peeps || 0, mum: b.mum && b.mum.worry ? (() => { const q = b.mum.root.getWorldPosition(new THREE.Vector3()), c = b.mum.plot.frame.localToWorld(new THREE.Vector3((penOf(b.mum.plot).yard.min[0] + penOf(b.mum.plot).yard.max[0]) / 2, 0, (penOf(b.mum.plot).yard.min[2] + penOf(b.mum.plot).yard.max[2]) / 2)); return { calls: b.mum.worry.calls || 0, at: [q.x, q.z], mid: [c.x, c.z] }; })() : null }; },
     screen: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.hitY, w.z).project(camera); return { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight, z: bubV.z }; },
     tap: () => strayTap(), seq: () => !!STRAY.seq, pill: () => { const e = document.querySelector('.gmom'); return e && !e.hidden ? e.textContent : null; }, bub: () => STRAY.bub && !STRAY.bub.hidden ? STRAY.bub.textContent : null, spot: id => { const b = allBirds.find(x => x.gid === id && x.plot && x.plot.kind === 'coop'); return b ? straySpot(b.plot, rng(5)) : null; } },
@@ -13510,7 +13583,7 @@ window.__farm = {
   freeze: (on) => { frozen = on; },
   pause: (on) => { paused = on; },                         // tests: stop drawing (the test browser draws slowly) and draw once on demand
   draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); drawFarmerShadows(renderer); renderFarm(); },
-  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
+  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
   decor: () => decorList, props: () => V.props.map(q => { const pt = parts[q.model], bx = pt ? new THREE.Box3().setFromObject(pt) : null; return { model: q.model, pos: q.pos, deg: q.deg, s: q.s || 1, h: bx ? (bx.max.y - bx.min.y) * (q.s || 1) : 1, w: bx ? Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) * (q.s || 1) : 1 }; }), sails: () => sails, decorLife: () => decorLife, decorFree: (x, z) => decorFree && decorFree(x, z), coopPlots: () => plots.filter(p => p.kind === 'coop'), penOf, penVisit: (i, kind, j = 0) => { const p = plots.filter(q => q.kind === 'coop')[i]; henBird = p && p.birds[j]; return sendToPen(kind); }, penSpec, henTap: b => henTapped(b),
   inkPass: () => INK,
   spotChar: (x, z) => { const f = fieldAt(x, z), v = new THREE.Vector3(); let bl = ''; for (const b of blockers()) { if (b.r) { if (Math.hypot(x - b.c[0], z - b.c[1]) < b.r) bl = 'o'; continue; } v.set(x, 0, z).applyMatrix4(b.inv); if (v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1) bl = (b.p.model || '?')[0]; }

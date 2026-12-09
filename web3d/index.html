@@ -571,6 +571,18 @@
   /* Mrs Potts' basket (28 Nov 2026): the seven in a row */
   .gsheet.gbk { width: min(560px, 74vw); max-width: none; }
   .gsheet.gtgp { width: min(760px, 82vw); max-width: none; }      /* (the training ground's picker: five hens a row on a phone held sideways) */      /* (wider for its seven, clear of the buttons at the sides) */
+  /* the Christmas stocking's 24 days, two rows of twelve; the present's tiles (9 Dec 2026) */
+  .gxa-days { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 4px 0 10px; }
+  .gxa-day { border-radius: 9px; background: #f1ede0; padding: 4px 0; text-align: center; font: 700 11px/1.3 var(--body, Nunito), sans-serif; color: #8a8f7d; min-width: 0; }
+  .gxa-day.done { background: #e3efd9; color: #3f7a3c; }
+  .gxa-day.today { background: #c8302c; color: #fff; box-shadow: 0 0 0 2px #f2c94c; }
+  .gxa-day.big { background: #fbeec4; color: #8a5a00; }
+  .gxm-row { display: flex; gap: 8px; justify-content: center; margin: 4px 0 10px; }
+  .gxm-tile { flex: 1 1 0; max-width: 150px; min-width: 0; border-radius: 14px; background: #f1ede0; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .gxm-pic { width: 64px; height: 64px; object-fit: contain; }
+  .gxm-e { font-size: 34px; line-height: 64px; height: 64px; }
+  .gxm-l { font: 700 12.5px/1.25 var(--body, Nunito), sans-serif; color: #4b5340; }
+  .gxm-btns { gap: 8px; justify-content: center; } .gxm-btns .gbtn { flex: 1 1 0; }
   .gbk-days { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
   .gbk-day { flex: 1 1 0; max-width: 60px; min-width: 0; border-radius: 14px; background: #f1ede0; padding: 6px 2px 5px; text-align: center; font: 700 11px/1.2 var(--body, Nunito), sans-serif; color: #6c745f; }
   .gbk-day .gbk-d { display: block; white-space: nowrap; }

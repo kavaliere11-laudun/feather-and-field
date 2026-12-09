@@ -307,6 +307,10 @@ export const TEXT = {
     vis_say_hi: 'Yoo-hoo! Anyone home?', vis_say_thanks: 'Thank you, dear!', vis_say_bye: 'Never mind, dear. Another time!',
     // the daily egg hunt (7 Nov 2026)
     bk_title: 'Mrs Potts’ basket', bk_text: 'Mrs Potts left a basket by your stall: “A little something for you, dear!”', bk_day: 'Day {n}', bk_take: 'Take {what}', bk_note: 'One basket each day you play. Missed a day? The next one waits for you.', bk_got: '🧺 From Mrs Potts: {what}', bk_t_gold: 'Golden egg', bk_w_coins: '{n} coins', bk_w_worms: '{n} worms', bk_w_carrot: '{n} carrots', bk_w_straw: '{n} strawberries', bk_w_grain: 'a sack of grain (+{n})', bk_w_gold: 'a golden egg (+{n} coins)',
+    bk_w_lettuce: '{n} lettuces', bk_w_pump: '{n} pumpkins',
+    xa_title: 'Christmas stocking', xa_text: 'Day {n} of 24: a little something for you!', xa_take: 'Take {what}', xa_note: 'A gift each day you play until Christmas Eve. Missed a day? The next one waits.', xa_got: '🎄 From your stocking: {what}', xa_done: '🧦 Opened today. Another gift tomorrow!', xa_last: 'That was the last one. See you on Christmas morning!', xa_pill: '🧦 Your stocking is full!',
+    xm_title: 'Merry Christmas!', xm_text: 'A present for you, by the farmhouse door.', xm_snowman: 'A snowman to keep', xm_eggs: 'One more egg from every hen', xm_open: 'Open it', xm_got: '+{c} coins, and every hen lays one more egg today.', xm_put: 'Put the snowman down', xm_later: 'Later', xm_wait: '⛄ Your snowman waits on the Decorations shelf.', xm_pill: '🎁 A present for you!', xm_back: '⛄ Your snowman is back for the winter!',
+    dec_snowman: 'Snowman', decl_snowman: 'Christmas morning’s keepsake: a jolly snowman with a robin on his arm. He’s there while the snow lies, and back every winter.', xm_kept: 'Yours to keep, from Christmas', xm_placed: '⛄ Your snowman is up: he’s there while the snow lies.',
     book_tab_eggs: 'Eggs', eggs_hens: 'Your hens’ eggs · {n} of {all}', eggs_rare: 'Rare finds · {n} of {all}', eggs_rare_note: 'About once a week a rare egg turns up in a nest, each at its own special moment.', eggs_keep: 'Every egg you find counts towards two milestones, with keepsakes for your shelf.', egg_new: '🥚 New in your egg collection: {breed} · {egg}', rare_found: '✨ {hen} laid {what}{why}! +{c} coins', cele_egg: '{egg}!', rare_found_new: '✨ {hen} laid {what}{why}! +{c} coins · new in your egg collection', rare_sp: 'Speckled', rare_dy: 'Double yolk', rare_fy: 'Fairy egg', rare_gold: 'Golden', rare_apple: 'Apple egg', rare_ht: 'Heart egg', rare_sp_a: 'a speckled egg', rare_dy_a: 'a double-yolk egg', rare_fy_a: 'a tiny fairy egg', rare_why_ht: ' after her cuddle', rare_why_sp: ' on a rainy day', rare_why_sp_snow: ' on a snowy day', rare_why_dy: ' on her favourite feed', rare_why_fy: ', one of her very first', rare_ht_a: 'a heart egg', rare_sp_d: 'From a brown-egg hen on a rainy or snowy day', rare_dy_d: 'From a hen on her favourite feed', rare_fy_d: 'From a new hen, in her first days on the farm', rare_gold_d: 'Found in the daily egg hunt', rare_apple_d: 'From the apple tree of a Glutton hen', rare_ht_d: 'From a best friend, on a day she’s had a cuddle', mile_eggbook: 'Egg collector', mile_eggbook_d: 'Breeds’ eggs in your collection', mile_rarefind: 'Rare finds', mile_rarefind_d: 'Kinds of rare egg found',
     tricks_t: 'Tricks', trick_follow: 'Follow me', trick_follow_d: 'Follows {farmer} on a walk round the farm', trick_hop: 'Hop up', trick_hop_d: 'Hops up onto {farmer}’s arms', trick_come: 'Come here', trick_come_d: 'Runs over when {farmer} calls', trick_try: 'Try it', trick_lock: '🔒 {level}', trick_new: '🎓 {name} has learned a new trick: {trick}! +{xp} XP', trick_well: '{name}: {trick} ✓', busy_trick: '{farmer} is doing a trick with {name}.', busy_toy: '{farmer} is cheering {name} on.', next_trick: 'a trick with {name}',
     arr_t: '✨ New on your farm: {line}', arr_l: '{names} are waiting in the basket by the fire. Put down their Pagoda and they move straight in.', arr_go: 'Put down their Pagoda', arr_more: 'Then: {n} more trios to put down',
@@ -718,6 +722,10 @@ export const TEXT = {
     vis_say_hi: 'Ohé\u00a0! Il y a quelqu’un\u00a0?', vis_say_thanks: 'Merci, mon petit\u00a0!', vis_say_bye: 'Tant pis, mon petit. Une autre fois\u00a0!',
     // la chasse à l’œuf du jour (7 nov. 2026)
     bk_title: 'Le panier de Mme Potts', bk_text: 'Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! »', bk_day: 'Jour {n}', bk_take: 'Prendre {what}', bk_note: 'Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.', bk_got: '🧺 De la part de Mme Potts : {what}', bk_t_gold: 'Œuf d’or', bk_w_coins: '{n} pièces', bk_w_worms: '{n} vers', bk_w_carrot: '{n} carottes', bk_w_straw: '{n} fraises', bk_w_grain: 'un sac de grain (+{n})', bk_w_gold: 'un œuf d’or (+{n} pièces)',
+    bk_w_lettuce: '{n} salades', bk_w_pump: '{n} citrouilles',
+    xa_title: 'Chaussette de Noël', xa_text: 'Jour {n} sur 24\u00a0: un petit quelque chose pour vous\u00a0!', xa_take: 'Prendre {what}', xa_note: 'Un cadeau chaque jour où vous jouez, jusqu’à la veille de Noël. Un jour manqué\u00a0? Le suivant vous attend.', xa_got: '🎄 Dans votre chaussette\u00a0: {what}', xa_done: '🧦 Ouverte aujourd’hui. Un autre cadeau demain\u00a0!', xa_last: 'C’était le dernier. Rendez-vous le matin de Noël\u00a0!', xa_pill: '🧦 Votre chaussette est pleine\u00a0!',
+    xm_title: 'Joyeux Noël\u00a0!', xm_text: 'Un cadeau pour vous, devant la porte de la ferme.', xm_snowman: 'Un bonhomme de neige à garder', xm_eggs: 'Un œuf de plus de chaque poule', xm_open: 'L’ouvrir', xm_got: '+{c} pièces, et chaque poule pond un œuf de plus aujourd’hui.', xm_put: 'Installer le bonhomme de neige', xm_later: 'Plus tard', xm_wait: '⛄ Votre bonhomme de neige vous attend sur l’étagère des Décorations.', xm_pill: '🎁 Un cadeau pour vous\u00a0!', xm_back: '⛄ Votre bonhomme de neige est de retour pour l’hiver\u00a0!',
+    dec_snowman: 'Bonhomme de neige', decl_snowman: 'Le souvenir du matin de Noël\u00a0: un joyeux bonhomme de neige avec un rouge-gorge sur le bras. Il est là tant que la neige tient, et revient chaque hiver.', xm_kept: 'À vous pour toujours, depuis Noël', xm_placed: '⛄ Votre bonhomme de neige est installé\u00a0: il est là tant que la neige tient.',
     book_tab_eggs: 'Œufs', eggs_hens: 'Les œufs de vos poules · {n} sur {all}', eggs_rare: 'Trouvailles rares · {n} sur {all}', eggs_rare_note: 'Environ une fois par semaine, un œuf rare apparaît dans un nid, chacun à un moment bien à lui.', eggs_keep: 'Chaque œuf trouvé compte pour deux objectifs, avec des souvenirs pour votre étagère.', egg_new: '🥚 Nouveau dans votre collection d’œufs : {breed} · {egg}', rare_found: '✨ {hen} a pondu {what}{why} ! +{c} pièces', cele_egg: '{egg}\u00a0!', rare_found_new: '✨ {hen} a pondu {what}{why} ! +{c} pièces · nouveau dans votre collection', rare_sp: 'Tacheté', rare_dy: 'Double jaune', rare_fy: 'Œuf de fée', rare_gold: 'Œuf d’or', rare_apple: 'Œuf du pommier', rare_ht: 'Œuf cœur', rare_sp_a: 'un œuf tacheté', rare_dy_a: 'un œuf à double jaune', rare_fy_a: 'un minuscule œuf de fée', rare_why_ht: ' après son câlin', rare_why_sp: ' un jour de pluie', rare_why_sp_snow: ' un jour de neige', rare_why_dy: ' avec son mélange préféré', rare_why_fy: ', l’un de ses tout premiers', rare_ht_a: 'un œuf cœur', rare_sp_d: 'D’une poule aux œufs bruns, un jour de pluie ou de neige', rare_dy_d: 'D’une poule nourrie avec son mélange préféré', rare_fy_d: 'D’une nouvelle poule, dans ses premiers jours à la ferme', rare_gold_d: 'Trouvé lors de la chasse à l’œuf du jour', rare_apple_d: 'Du pommier d’une poule gourmande', rare_ht_d: 'D’une meilleure amie, un jour où elle a eu un câlin', mile_eggbook: 'Collection d’œufs', mile_eggbook_d: 'Œufs de races dans votre collection', mile_rarefind: 'Trouvailles rares', mile_rarefind_d: 'Sortes d’œufs rares trouvées',
     tricks_t: 'Tours', trick_follow: 'Suis-moi', trick_follow_d: 'Suit {farmer} en promenade sur la ferme', trick_hop: 'Hop, dans les bras', trick_hop_d: 'Saute dans les bras de {farmer}', trick_come: 'Viens ici', trick_come_d: 'Accourt quand {farmer} appelle', trick_try: 'Essayer', trick_lock: '🔒 {level}', trick_new: '🎓 {name} a appris un nouveau tour : {trick} ! +{xp} XP', trick_well: '{name} : {trick} ✓', busy_trick: '{farmer} fait un tour avec {name}.', busy_toy: '{farmer} encourage {name}.', next_trick: 'un tour avec {name}',
     arr_t: '✨ Nouveau sur votre ferme : {line}', arr_l: '{names} attendent dans le panier près du feu. Posez leur Pagode et ils s’y installent aussitôt.', arr_go: 'Poser leur Pagode', arr_more: 'Ensuite : encore {n} trios à poser',
@@ -1315,6 +1323,7 @@ export const DECOR = {
   hot_air_balloon: { level: 47, price: 92000, grand: true },
   // (the Sunday fête's keepsakes, 28 Nov 2026: not sold, won (FETE.keeps); put down free, anywhere on the land)
   fete_bunting: { level: 1, price: 0, keep: true },
+  snowman: { level: 1, price: 0, keep: true, xmas: true },      // (Christmas morning's keepsake, 9 Dec 2026: there while the snow lies, back every winter)
   clean_sweep: { level: 1, price: 0, keep: true, sweep: true },      // (the Sunday games' Clean Sweep trophy, 2 Dec 2026, her "Yes, put it in": won with the first Clean sweep; a gold star on it for each, up to five)      // ("Yes, put it in (Recommended)", 24 Nov 2026: bobbing on its ropes, its pennant, its burner's flame)
   clock_tower: { level: 48, price: 105000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: the farm's own time on its clocks, its bell on the hour)
   topiary_garden: { level: 49, price: 120000, grand: true },      // ("Yes, put it in (Recommended)", 24 Nov 2026: the last grand decoration; butterflies, little birds on its hedge)
@@ -1443,6 +1452,22 @@ export const HUNT = { level: 2, coins: 20, coinsDay: 10, xp: 3, xpDay: 1, week: 
 export const BASKET = { level: 3, gifts: [
   { k: 'coins', c: 50, cl: 5 }, { k: 'worms', n: 5, c: 40 }, { k: 'carrot', n: 6, c: 40 }, { k: 'grain', n: 30, c: 40 },
   { k: 'coins', c: 80, cl: 8 }, { k: 'straw', n: 4, c: 60 }, { k: 'gold', c: 100, cl: 10, xp: 20 }] };
+// ---- Christmas (9 Dec 2026, Audrey's pick "Winter surprises" after the test players' two weeks, as drawn: "Yes, put it in"):
+// from 1 to 24 December a stocking on the farmhouse porch, a little gift in it each day you play (coins, worms, vegetables,
+// grain, now and then a golden egg; the 24th's a big golden egg); a day missed loses nothing, the next one waits. Christmas
+// morning (25 December to 6 January): a present by the farmhouse door: the snowman, to keep (put down free; he's there
+// while the snow lies, back every winter), 500 coins, and one more egg from every hen that day
+export const ADVENT = { level: 3, days: 24, gifts: [
+  { k: 'coins', c: 60, cl: 6 }, { k: 'worms', n: 5, c: 40 }, { k: 'carrot', n: 6, c: 40 }, { k: 'coins', c: 80, cl: 8 }, { k: 'grain', n: 30, c: 40 },
+  { k: 'straw', n: 4, c: 60 }, { k: 'gold', c: 100, cl: 10, xp: 20 }, { k: 'coins', c: 100, cl: 8 }, { k: 'worms', n: 8, c: 60 }, { k: 'lettuce', n: 6, c: 50 },
+  { k: 'coins', c: 120, cl: 10 }, { k: 'pump', n: 2, c: 80 }, { k: 'gold', c: 120, cl: 10, xp: 20 }, { k: 'grain', n: 40, c: 60 }, { k: 'coins', c: 150, cl: 10 },
+  { k: 'worms', n: 10, c: 70 }, { k: 'carrot', n: 8, c: 60 }, { k: 'coins', c: 150, cl: 12 }, { k: 'straw', n: 6, c: 80 }, { k: 'gold', c: 150, cl: 12, xp: 25 },
+  { k: 'coins', c: 200, cl: 12 }, { k: 'worms', n: 10, c: 80 }, { k: 'grain', n: 50, c: 80 }, { k: 'gold', c: 300, cl: 20, xp: 40 }] };
+export const XMAS = { level: 3, coins: 500, to: 106, eggAt: [30, 150] };      // (the present: 25 December to 6 January; each hen's extra egg 30 to 180 minutes after it's opened)
+export const adventOn = now => { const d = new Date(now); return d.getMonth() === 11 && d.getDate() <= ADVENT.days; };
+export const xmasOn = now => { const d = new Date(now), k = (d.getMonth() + 1) * 100 + d.getDate(); return k >= 1225 || k <= XMAS.to; };
+export const xmasYear = now => { const d = new Date(now); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; };      // (the Christmas a date in its days belongs to)
+export const xmasEggAt = (t, henId) => Math.round(t + (XMAS.eggAt[0] + XMAS.eggAt[1] * hash01('xmas|' + henId + '|' + t)) * 60e3);
 // ---- farm moments (17 Nov 2026, Audrey's pick from the test players' ideas: "Farm moments"; the first one built 20 Nov,
 // "Carry on"): now and then, as the farm opens or the game comes back after a while, a little surprise. The first: a hen
 // out of her pen somewhere on the farm; found and tapped, the farmer carries her home (a cuddle's worth of love, a few
@@ -1950,11 +1975,21 @@ export function checkFarm(d, now = Date.now()) {
   { const kp = Array.isArray(d.keeps) ? d.keeps : [], most = Math.max(0, Math.min(FETE.keeps.length, Math.floor((now + TZ_SLACK - FETE.start) / (7 * 86400e3)) + 1)), keeps = [];
     for (let i = 0; i < most && kp[i] === FETE.keeps[i]; i++) keeps.push(kp[i]);
     if (keeps.length) out.keeps = keeps; }
+  // Christmas (9 Dec 2026): the stocking (its year, the day last opened (1 to 24 December of that year, never ahead of now), how
+  // many opened: no more than that day's date) and Christmas morning's present (its Christmas, when it was opened: in its days,
+  // never ahead of now), from their level
+  const xa = d.xa;
+  if (xa && typeof xa === 'object' && L >= ADVENT.level && Number.isInteger(xa.y) && typeof xa.d === 'string' && /^[0-9]{8}$/.test(xa.d) && Number.isInteger(xa.i)) {
+    const dd = +xa.d.slice(6, 8);
+    if (+xa.d.slice(0, 4) === xa.y && xa.d.slice(4, 6) === '12' && dd >= 1 && dd <= ADVENT.days && xa.i >= 1 && xa.i <= dd && xa.d <= dayKey(now + TZ_SLACK)) out.xa = { y: xa.y, d: xa.d, i: xa.i };
+  }
+  const xm = d.xm;
+  if (xm && typeof xm === 'object' && L >= XMAS.level && Number.isInteger(xm.y) && Number.isInteger(xm.t) && xm.t > 0 && xm.t <= now + TZ_SLACK && xmasOn(xm.t) && xmasYear(xm.t) === xm.y) out.xm = { y: xm.y, t: xm.t };
   // the decorations bought: each known one once, from its level, where it stands (on the quarter-metre; the duck house on the
   // pond, no spot); the farm (main.js) then makes sure each stands where one can; a keepsake only once it's been won
   out.decor = [];
   for (const x of Array.isArray(d.decor) ? d.decor.slice(0, Object.keys(DECOR).length) : []) {      // (as many as there are: it was 8, the first eight's number, and a ninth bought was lost on a reload, 24 Nov 2026)
-    if (!x || !DECOR[x.id] || out.decor.some(o => o.id === x.id) || L < DECOR[x.id].level || (DECOR[x.id].keep && !(DECOR[x.id].free ? L >= FETE.level : DECOR[x.id].sweep ? (Number.isInteger(d.sweeps) && d.sweeps > 0 && d.sweeps <= 999) : (out.keeps || []).includes(x.id)))) continue;      // (a keepsake once won; the free training ground from the fête's level)
+    if (!x || !DECOR[x.id] || out.decor.some(o => o.id === x.id) || L < DECOR[x.id].level || (DECOR[x.id].keep && !(DECOR[x.id].free ? L >= FETE.level : DECOR[x.id].sweep ? (Number.isInteger(d.sweeps) && d.sweeps > 0 && d.sweeps <= 999) : DECOR[x.id].xmas ? !!out.xm : (out.keeps || []).includes(x.id)))) continue;      // (the snowman: once a Christmas present's been opened)      // (a keepsake once won; the free training ground from the fête's level)
     const X = spotNum(x.x), Z = spotNum(x.z);
     out.decor.push(DECOR[x.id].pond ? { id: x.id } : { id: x.id, x: X === null ? null : X, z: Z === null ? null : Z });
   }
@@ -2884,8 +2919,9 @@ export class Game {
   // given now (where it can't be, its coins); taken: given, the next one tomorrow
   basketDue(now = Date.now()) { return !!this.data && this.level >= BASKET.level && (!this.data.bk || this.data.bk.d !== dayKey(now)); }
   basketNext() { return this.data.bk ? this.data.bk.i : 0; }
-  basketGift(i) {
-    const G = BASKET.gifts[i], L = this.level, coins = (G.c || 0) + (G.cl || 0) * L;
+  basketGift(i) { return this.giftNow(BASKET.gifts[i]); }
+  giftNow(G) {      // (a gift as it would be given now: Mrs Potts' basket's, the Christmas stocking's)
+    const L = this.level, coins = (G.c || 0) + (G.cl || 0) * L;
     if (G.k === 'coins') return { k: 'coins', c: coins };
     if (G.k === 'gold') return { k: 'gold', c: coins, xp: G.xp };
     if (G.k === 'worms') { const f = this.fishBag(), n = Math.min(G.n, FISHING.maxWorms - f.worms); return this.fishOpen('pond') && n > 0 ? { k: 'worms', n } : { k: 'coins', c: G.c }; }
@@ -2894,16 +2930,44 @@ export class Game {
     return n > 0 ? { k: G.k, n } : { k: 'coins', c: G.c };
   }
   basketWords(G) { return this.t('bk_w_' + G.k, { n: (G.k === 'coins' || G.k === 'gold' ? G.c : G.n).toLocaleString(this.locale()) }); }
-  takeBasket(now = Date.now()) {
-    if (!this.basketDue(now)) return null;
-    const i = this.basketNext(), g = this.basketGift(i);
+  giveGift(g) {
     if (g.k === 'coins' || g.k === 'gold') { this.data.coins += g.c; if (g.xp) this.data.xp += g.xp; }
     else if (g.k === 'worms') this.fishBag().worms += g.n;
     else if (g.k === 'grain') this.data.grain = Math.round(((this.data.grain || 0) + g.n) * 100) / 100;
     else { const B = this.vegBasket(); B[g.k] = (B[g.k] || 0) + g.n; }
+  }
+  takeBasket(now = Date.now()) {
+    if (!this.basketDue(now)) return null;
+    const i = this.basketNext(), g = this.basketGift(i);
+    this.giveGift(g);
     this.data.bk = { d: dayKey(now), i: (i + 1) % BASKET.gifts.length };
     this.save();
     return { ...g, i };
+  }
+  // ---- Christmas: the stocking (how many opened this December; due: in its days, from its level, not yet today, not all
+  // 24; today's gift; opened) and Christmas morning's present (due once a Christmas; opened: its coins, the snowman to keep,
+  // one more egg from each hen soon after)
+  adventNext(now = Date.now()) { const A = this.data && this.data.xa; return A && A.y === new Date(now).getFullYear() ? A.i : 0; }
+  adventToday(now = Date.now()) { return !!(this.data && this.data.xa && this.data.xa.d === dayKey(now)); }
+  adventDue(now = Date.now()) { return !!this.data && this.level >= ADVENT.level && adventOn(now) && !this.adventToday(now) && this.adventNext(now) < ADVENT.days; }
+  adventShown(now = Date.now()) { return !!this.data && this.level >= ADVENT.level && adventOn(now); }
+  adventGift(i) { return this.giftNow(ADVENT.gifts[Math.max(0, Math.min(ADVENT.days - 1, i))]); }
+  takeAdvent(now = Date.now()) {
+    if (!this.adventDue(now)) return null;
+    const i = this.adventNext(now), g = this.adventGift(i);
+    this.giveGift(g);
+    this.data.xa = { y: new Date(now).getFullYear(), d: dayKey(now), i: i + 1 };
+    this.save();
+    return { ...g, i, last: i + 1 >= ADVENT.days };
+  }
+  xmasDue(now = Date.now()) { return !!this.data && this.level >= XMAS.level && xmasOn(now) && !(this.data.xm && this.data.xm.y === xmasYear(now)); }
+  xmasHens() { return this.data.birds.filter(b => b.sex === 'h' && b.coop && !this.brooding(b.id)); }
+  takeXmas(now = Date.now()) {
+    if (!this.xmasDue(now)) return null;
+    const first = !this.data.xm;
+    this.data.coins += XMAS.coins; this.data.xm = { y: xmasYear(now), t: Math.round(now) };
+    this.save();
+    return { coins: XMAS.coins, eggs: this.xmasHens().length, snowman: first || !this.decorOwned('snowman') };
   }
   // ---- the egg collection: the breeds whose eggs are found (in the order they come), a rare find's count, the egg found
   // as a coop's eggs are collected (its breed, the first time: returned), a rare find rolled for (r: the tests); rareFound
@@ -3608,7 +3672,7 @@ export class Game {
   feteGoals(now = Date.now()) { const F = this.fete(now); return F.g.map(([k, n], i) => ({ k, n, have: Math.min(n, F.p[i] || 0), done: (F.p[i] || 0) >= n, e: FETE.goals[k].e })); }
   feteCount(now = Date.now()) { return this.feteGoals(now).filter(x => x.done).length; }
   feteKeep() { const had = this.data.keeps || []; return FETE.keeps.find(k => !had.includes(k)) || null; }
-  keepWon(id) { return !!this.data && (DECOR[id] && DECOR[id].free ? this.feteOpen() : DECOR[id] && DECOR[id].sweep ? (this.data.sweeps | 0) > 0 : (this.data.keeps || []).includes(id)); }
+  keepWon(id) { return !!this.data && (DECOR[id] && DECOR[id].free ? this.feteOpen() : DECOR[id] && DECOR[id].sweep ? (this.data.sweeps | 0) > 0 : DECOR[id] && DECOR[id].xmas ? !!this.data.xm : (this.data.keeps || []).includes(id)); }
   sweepStars() { return Math.min(5, (this.data && this.data.sweeps) | 0); }      // (the Clean Sweep trophy's stars)      // (the training ground: free from the fête's level)
   feteText(x) { return x.k === 'cuddle' && x.n >= this.data.birds.length ? this.t('fete_cuddle_all') : this.t('fete_' + x.k, { n: x.n }); }
   feteAdd(k, n = 1, id = null, now = Date.now()) {
@@ -3788,6 +3852,8 @@ export class Game {
       if (f && f.hen === b.id && f.t > b.laid && f.t <= now) out.push({ hen: b.id, coop: b.coop, t: f.t, first: true });
       const c = this.coop(b.coop), tr = c && c.treat;      // (a treat from the garden: her extra eggs soon after, if she was there for it)
       if (tr && b.since <= tr.t) for (let k = 0; k < CROPS[tr.crop].eggs; k++) { const t = treatEggAt(tr.t, b.id, k); if (t > from && t <= now) out.push({ hen: b.id, coop: b.coop, t, treat: true }); }
+      const xm = this.data.xm;      // (Christmas morning's present: one more egg from each hen soon after, 9 Dec 2026)
+      if (xm && b.since <= xm.t && !this.brooding(b.id)) { const t = xmasEggAt(xm.t, b.id); if (t > from && t <= now) out.push({ hen: b.id, coop: b.coop, t, xmas: true }); }
       const fv = c && c.fav;      // (her breed's own feed: one more egg a day while it lasts)
       if (fv) for (let day = dayStart(Math.max(from, fv.t)); day <= now; day = nextDay(day)) { const t = favEggAt(b.id, day); if (t > from && t <= now && t > fv.t && t <= fv.t + FEEDS.ms) out.push({ hen: b.id, coop: b.coop, t, fav: true }); }
     }

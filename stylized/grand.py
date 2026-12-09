@@ -1471,3 +1471,125 @@ def clean_sweep_dec(seed=181, name='clean_sweep', stars=1, part=None):
 
 
 GRAND = {'training_ground': training_ground_dec, 'fountain': fountain_dec, 'rose_arbour': rose_arbour_dec, 'dovecote': dovecote_dec, 'tractor': tractor_dec, 'orchard': orchard_dec, 'tree_house': tree_house_dec, 'hot_air_balloon': hot_air_balloon_dec, 'clock_tower': clock_tower_dec, 'topiary_garden': topiary_garden_dec, 'fete_bunting': fete_bunting_dec}
+
+
+# ---- Christmas (9 Dec 2026, Audrey's pick "Winter surprises" after the test players' two weeks: "a Christmas stocking each day
+# till the 24th, a present on Christmas morning"; each shown as a picture first)
+def advent_stocking_dec(seed=191, name='advent_stocking', full=True):
+    """The farm's Christmas stocking, hung from the farmhouse porch's front beam (the origin: its hook; it hangs down -z,
+    its front -y): red felt with a gold star on its front, a fluffy white cuff, a gold hook and a red ribbon loop; full
+    (a new day's gift in it): bulging, a candy cane, a little wrapped present and a sprig of holly peeping out of its top;
+    empty: hanging flat."""
+    random.seed(seed); objs = []
+    from coops import star, _bow
+    red = C('advred', '#c8302c', rough=0.85, var=0.05); red2 = C('advred2', '#a8241f', rough=0.85)
+    white = C('advwhite', '#fbf7f0', rough=0.95); gold = C('advgold', '#e1b23e', rough=0.3, metal=0.75)
+    holly = C('advholly', '#1f5a34', rough=0.6); berry = C('advberry', '#d5303a', rough=0.35)
+    k = 1.0 if full else 0.72                                  # (how round it is)
+    objs.append(cyl('advhook', 0.006, 0.05, (0, 0, -0.025), m=gold, verts=6, bevel=0.0))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.03, minor_radius=0.006, major_segments=14, minor_segments=5, location=(0, 0, -0.07), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; setmat(o, red2); objs.append(o)
+    top = -0.1
+    objs.append(cyl('advcuff', 0.075, 0.07, (0, 0, top - 0.035), m=white, verts=16, r2=0.072, bevel=0.012))
+    for j in range(14):                                         # (fluffy)
+        a = j / 14 * math.tau; objs.append(sphere('advfluff', 0.02, (math.cos(a) * 0.072, math.sin(a) * 0.072, top - 0.035 + random.uniform(-0.025, 0.025)), m=white, ico=1, disp=0.4, seed=j))
+    objs.append(sphere('advleg', 0.07, (0, 0, top - 0.2), (0.95 * k, 0.75 * k, 1.9), m=red, seg=16, rings=10))
+    objs.append(sphere('advheel', 0.072, (-0.01, 0.0, top - 0.33), (1.0 * k, 0.8 * k, 0.95), m=red, seg=14, rings=8))
+    objs.append(sphere('advfoot', 0.06, (0.075, 0.0, top - 0.35), (1.55, 0.78 * k, 0.8), (0, math.radians(-8), 0), m=red, seg=14, rings=8))
+    objs.append(sphere('advtoe', 0.04, (0.13, 0.0, top - 0.345), (1.1, 0.9 * k, 0.9), m=white, seg=10, rings=6))
+    objs.append(sphere('advheelw', 0.04, (-0.06, 0.0, top - 0.345), (0.8, 0.9 * k, 1.0), m=white, seg=10, rings=6))
+    star(objs, 0, -0.054 * k - 0.004, top - 0.19, 0.045, gold, th=0.01, name='advstar')
+    if full:
+        stripe = [C('advcane', '#f7f2ea', rough=0.4), C('advcaner', '#d3262c', rough=0.4)]
+        for j in range(8):                                     # the candy cane: a stick of stripes and its crook
+            objs.append(cyl('advcane', 0.011, 0.02, (-0.025, 0.012, top + 0.0 + j * 0.02), m=stripe[j % 2], verts=8, bevel=0.0))
+        for j in range(7):
+            a = j / 6 * math.pi; objs.append(sphere('advcrook', 0.012, (-0.025 - 0.03 + 0.03 * math.cos(a), 0.012, top + 0.16 + 0.03 * math.sin(a)), m=stripe[j % 2], seg=8, rings=5))
+        paper = C('advpaper', '#2f7d5a', rough=0.6); rib = C('advrib', '#e9c35a', rough=0.4)
+        objs.append(box('advgift', (0.07, 0.06, 0.06), (0.03, -0.005, top + 0.03), (0.2, 0, 0.3), m=paper, bevel=0.005, segs=1))
+        objs.append(box('advgrib', (0.074, 0.014, 0.064), (0.03, -0.005, top + 0.03), (0.2, 0, 0.3), m=rib, bevel=0.002, segs=1))
+        _bow(objs, 0.03, -0.01, top + 0.07, 0, -1, 0.8)
+        for s_ in (-1, 1): objs.append(sphere('advholly', 0.02, (0.0 + 0.022 * s_, -0.05, top + 0.01), (1.7, 0.4, 0.8), (0, 0, 0.6 * s_), m=holly, seg=8, rings=5))
+        for j in range(3): objs.append(sphere('advberry', 0.009, (-0.006 + j * 0.008, -0.056, top + 0.02 + (j % 2) * 0.006), m=berry, seg=8, rings=5))
+    return finish(objs, name)
+
+
+def xmas_present_dec(seed=193, name='xmas_present'):
+    """Christmas morning's present by the farmhouse door: a big box in red paper with white stars, a wide gold ribbon both
+    ways and a big gold bow, a green gift tag, a dusting of snow on its lid; two little ones in green and blue beside it."""
+    random.seed(seed); objs = []
+    from coops import _bow
+    red = C('xprred', '#c8302c', rough=0.6); gold = C('xprgold', '#e7bd4a', rough=0.35, metal=0.5); snow = C('xprsnow', '#f4f7fb', rough=0.9)
+    dots = C('xprdot', '#fbf3e6', rough=0.6); tag = C('xprtag', '#2f7d5a', rough=0.7)
+    W, H = 0.46, 0.38
+    objs.append(box('xprbox', (W, W, H - 0.05), (0, 0, (H - 0.05) / 2), m=red, bevel=0.01, segs=2))
+    objs.append(box('xprlid', (W + 0.03, W + 0.03, 0.07), (0, 0, H - 0.035), m=red, bevel=0.012, segs=2))
+    for a in (0, 90):
+        objs.append(box('xprrib', (W + 0.034, 0.07, H + 0.004), (0, 0, H / 2), (0, 0, math.radians(a)), m=gold, bevel=0.004, segs=1))
+    for j in range(16):                                         # white stars (dots) on its sides
+        sd = j % 4; u = random.uniform(-0.17, 0.17); z = random.uniform(0.06, H - 0.1)
+        x, y = [(u, -W / 2 - 0.003), (W / 2 + 0.003, u), (u, W / 2 + 0.003), (-W / 2 - 0.003, u)][sd]
+        if abs(u) > 0.05: objs.append(sphere('xprdot', 0.014, (x, y, z), (1, 0.25, 1) if sd % 2 == 0 else (0.25, 1, 1), m=dots, seg=8, rings=5))
+    for s_ in (-1, 1):                                          # the big bow: two loops, two tails
+        objs.append(sphere('xprloop', 0.075, (s_ * 0.07, 0, H + 0.05), (1.2, 0.55, 0.75), (0, s_ * 0.5, 0), m=gold, seg=12, rings=8))
+        objs.append(box('xprtail', (0.05, 0.012, 0.1), (s_ * 0.05, -0.05, H + 0.0), (0.4, s_ * 0.4, 0), m=gold, bevel=0.003, segs=1))
+    objs.append(sphere('xprknot', 0.035, (0, 0, H + 0.04), m=gold, seg=10, rings=6))
+    objs.append(box('xprtag', (0.07, 0.008, 0.05), (0.12, -W / 2 - 0.02, H - 0.08), (0, 0, 0.15), m=tag, bevel=0.003, segs=1))
+    for j in range(7): objs.append(sphere('xprsnow', 0.05, (random.uniform(-0.18, 0.18), random.uniform(-0.18, 0.18), H + 0.003), (1.6, 1.6, 0.18), m=snow, ico=1, disp=0.3, seed=j))
+    for k, (dx, dy, w, h, col) in enumerate(((0.38, -0.08, 0.2, 0.16, '#2f7d5a'), (-0.36, 0.06, 0.17, 0.22, '#3f6fb3'))):
+        pm = C('xprp%d' % k, col, rough=0.6)
+        objs.append(box('xprsm', (w, w, h), (dx, dy, h / 2), (0, 0, 0.3 * (k - 0.5)), m=pm, bevel=0.006, segs=1))
+        objs.append(box('xprsmr', (w + 0.006, 0.03, h + 0.006), (dx, dy, h / 2), (0, 0, 0.3 * (k - 0.5)), m=gold, bevel=0.002, segs=1))
+        _bow(objs, dx, dy, h + 0.015, 0, -1, 1.2)
+    return finish(objs, name)
+
+
+def snowman_dec(seed=195, name='snowman'):
+    """Christmas's keepsake (put down free, back each winter while the snow lies): a jolly snowman, about 1.2 m, three
+    snowballs, coal eyes and buttons, a carrot nose, a smile of little coals, twig arms, a red knitted scarf with a fringe, a
+    black top hat with a holly sprig in its red band, and a robin perched on his arm; on a patch of snow with two snowballs."""
+    random.seed(seed); objs = []
+    snow = C('smsnow', '#f3f6fa', rough=0.9, var=0.03); coal = C('smcoal', '#26262a', rough=0.7); carrot = C('smcarrot', '#e67a2a', rough=0.6)
+    twig = C('smtwig', '#6b4a2f', rough=0.9); scarf = C('smscarf', '#c8302c', rough=0.95); scarf2 = C('smscarf2', '#f1ead9', rough=0.95)
+    hat = C('smhat', '#232326', rough=0.5); band = C('smband', '#b52a26', rough=0.6); holly = C('smholly', '#1f5a34', rough=0.6); berry = C('smberry', '#d5303a', rough=0.35)
+    objs.append(sphere('smpatch', 0.7, (0, 0, 0.0), (1.0, 0.9, 0.05), m=snow, seg=40, rings=10))
+    for j, (x, y, r) in enumerate(((0.52, -0.25, 0.08), (0.42, -0.38, 0.06))): objs.append(sphere('smball', r, (x, y, r * 0.8), m=snow, ico=2, disp=0.15, seed=10 + j))
+    for j, (z, r) in enumerate(((0.28, 0.32), (0.72, 0.23), (1.04, 0.16))):
+        objs.append(sphere('smbody', r, (0, 0, z), (1, 1, 0.94), m=snow, ico=3, disp=0.06, seed=20 + j))
+    for z, yv in ((0.82, -0.222), (0.7, -0.232), (0.58, -0.218)): objs.append(sphere('smbutton', 0.026, (0, yv, z), m=coal, seg=8, rings=5))
+    for s_ in (-1, 1): objs.append(sphere('smeye', 0.02, (s_ * 0.055, -0.145, 1.09), m=coal, seg=8, rings=5))
+    for j in range(5):
+        a = math.radians(-60 + j * 30); objs.append(sphere('smsmile', 0.012, (math.sin(a) * 0.07, -0.152 + abs(math.sin(a)) * 0.01, 1.0 - math.cos(a) * 0.025), m=coal, seg=6, rings=4))
+    objs.append(cyl('smnose', 0.022, 0.13, (0, -0.21, 1.04), (math.radians(90), 0, 0), m=carrot, verts=10, r2=0.003, bevel=0.0))
+    def stick(p0, p1, r, nm):                                   # a twig from p0 to p1 (x, z), at y 0
+        dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+        objs.append(cyl(nm, r, math.hypot(dx, dz), ((p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2), (0, math.atan2(dx, dz), 0), m=twig, verts=6, bevel=0.0))
+    for s_, end in ((1, (0.5, 0.95)), (-1, (-0.46, 0.93))):     # twig arms, a little fork at each end (the robin on the right one)
+        stick((s_ * 0.16, 0.8), end, 0.014, 'smarm')
+        stick((end[0] - s_ * 0.06, end[1] - 0.02), (end[0] + s_ * 0.02, end[1] + 0.09), 0.008, 'smtwig')
+        stick((end[0] - s_ * 0.04, end[1] - 0.015), (end[0] + s_ * 0.06, end[1] - 0.06), 0.007, 'smtwig')
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.17, minor_radius=0.045, major_segments=20, minor_segments=8, location=(0, 0, 0.9))
+    o = bpy.context.object; o.scale = (1, 1, 0.9); setmat(o, scarf); objs.append(o)
+    for j in range(2):                                          # its two tails, striped, with a fringe
+        x0 = 0.08 + j * 0.06
+        for i in range(4):
+            objs.append(box('smtail', (0.09, 0.03, 0.06), (x0 + i * 0.01, -0.17 - j * 0.01, 0.84 - i * 0.06), (0.15, 0, -0.1 - j * 0.15), m=scarf if i % 2 == 0 else scarf2, bevel=0.01, segs=1))
+        for f in range(4): objs.append(cyl('smfringe', 0.005, 0.04, (x0 + 0.04 - 0.03 + f * 0.02, -0.17 - j * 0.01, 0.59), m=scarf2, verts=4, bevel=0.0))
+    objs.append(cyl('smbrim', 0.15, 0.02, (0, 0, 1.17), (math.radians(-8), 0, 0), m=hat, verts=20, bevel=0.004))
+    objs.append(cyl('smcrown', 0.1, 0.2, (0, 0.01, 1.28), (math.radians(-8), 0, 0), m=hat, verts=20, bevel=0.006))
+    objs.append(cyl('smband', 0.102, 0.04, (0, 0.003, 1.2), (math.radians(-8), 0, 0), m=band, verts=20, bevel=0.0))
+    for s_ in (-1, 1): objs.append(sphere('smholly', 0.025, (0.07 + 0.02 * s_, -0.085, 1.22), (1.7, 0.4, 0.8), (0, 0, 0.6 * s_), m=holly, seg=8, rings=5))
+    for j in range(3): objs.append(sphere('smberry', 0.011, (0.065 + j * 0.01, -0.1, 1.23 + (j % 2) * 0.008), m=berry, seg=8, rings=5))
+    # the robin on his left arm (the picture's right): a round brown body, an orange-red breast, a little beak and tail
+    rb, rr = C('smrobin', '#8a6a4a', rough=0.8), C('smrobinb', '#e0642e', rough=0.8)
+    bx, bz = 0.43, 0.975
+    objs.append(sphere('smrbody', 0.04, (bx, 0, bz), (1.1, 0.9, 0.9), m=rb, seg=10, rings=6))
+    objs.append(sphere('smrbreast', 0.032, (bx, -0.018, bz - 0.005), (1, 0.7, 0.9), m=rr, seg=10, rings=6))
+    objs.append(sphere('smrhead', 0.026, (bx - 0.035, -0.008, bz + 0.03), m=rb, seg=10, rings=6))
+    objs.append(cyl('smrbeak', 0.007, 0.02, (bx - 0.062, -0.01, bz + 0.03), (0, math.radians(-90), 0), m=coal, verts=5, r2=0.0, bevel=0.0))
+    objs.append(box('smrtail', (0.04, 0.02, 0.01), (bx + 0.05, 0, bz + 0.02), (0, math.radians(-30), 0), m=rb, bevel=0.002, segs=1))
+    for s_ in (-1, 1): objs.append(sphere('smreye', 0.004, (bx - 0.045, s_ * 0.018 - 0.004, bz + 0.038), m=coal, seg=6, rings=4))
+    return finish(objs, name)
+
+
+GRAND.update({'advent_stocking': advent_stocking_dec, 'advent_stocking_e': lambda: advent_stocking_dec(name='advent_stocking_e', full=False), 'xmas_present': xmas_present_dec, 'snowman': snowman_dec})

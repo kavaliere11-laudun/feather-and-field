@@ -56,6 +56,8 @@ BUILD.update({'fountain': (lambda: grand.fountain_dec(part='stone'), 30000), 'fo
               'topiary_garden': (grand.topiary_garden_dec, 40000),
               'training_ground': (grand.training_ground_dec, 9000),      # (29 Nov 2026: the hens' training ground on the farm; its circuit drawn by the browser)
               'fete_bunting': (lambda: grand.fete_bunting_dec(part='base'), 14000), 'fete_bunting_flags': (lambda: grand.fete_bunting_dec(part='flags', name='fete_bunting_flags'), 6000),
+              'advent_stocking': (grand.advent_stocking_dec, 3000), 'advent_stocking_e': (lambda: grand.advent_stocking_dec(name='advent_stocking_e', full=False), 2000),      # (Christmas, 9 Dec 2026: the stocking on the farmhouse porch, the present by its door, the snowman to keep)
+              'xmas_present': (grand.xmas_present_dec, 4000), 'snowman': (grand.snowman_dec, 9000),
               'clean_sweep': (lambda: grand.clean_sweep_dec(stars=0), 14000), 'clean_sweep_star': (lambda: grand.clean_sweep_dec(part='star', name='clean_sweep_star'), 200)})      # (the Sunday games' Clean Sweep trophy, 2 Dec 2026: its stars put on by the browser)      # (the Sunday fête's first keepsake, 28 Nov 2026)
 for _st in ('soil', 1, 2, 3, 'wild'):      # (the farm's sunflower field at each stage, 7 Dec 2026: web3d/models/sunfield.glb)
     BUILD['sunfield_%s' % _st] = ((lambda st=_st: village3d.sunfield_v(st, 'sunfield_%s' % st)), {'soil': 1500, 1: 6000, 2: 14000, 3: 22000, 'wild': 9000}[_st])
