@@ -421,6 +421,7 @@
   .grace-tip { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); max-width: min(440px, calc(100vw - 340px)); padding: 9px 18px; border-radius: 999px;
     background: #fff1c2; color: var(--ink); font: 700 15px var(--display); text-align: center; box-shadow: var(--shadow); pointer-events: none; }
   .grace-tip[hidden] { display: none; }
+  body.runtip .gstat { visibility: hidden; }      /* (a run's line at the top: the level and coins away, nothing under it) */
   /* the arcade's line at the top: her energy first, big, in its colour; then what to do, or the level, the time and her score (3 Dec 2026) */
   .grace-tip.garc-hud { display: flex; align-items: center; gap: 12px; padding: 5px 18px 5px 5px; max-width: min(520px, calc(100vw - 330px)); text-align: left; }
   .grace-tip.garc-hud[hidden] { display: none; }
@@ -1440,6 +1441,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796854492"></script>
+<script src="app.js?v=1796855323"></script>
 </body>
 </html>
