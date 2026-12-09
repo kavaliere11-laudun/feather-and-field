@@ -55,6 +55,10 @@ if (s.edited) console.log('DIFF', JSON.stringify(await p.evaluate(raw => { const
 ok('a reload: still white, unflagged', s.cover > 0.95 && !s.edited && !s.on, s);
 await jump(5 * 3600e3); await run(2); s = await st();
 ok('five hours on: still white (December)', s.cover === 1, s);
+// (9 Dec 2026) the next farm moment isn't snow again for sure: the first rainy day (never come: in deep winter it falls as snow)
+// asks for nothing in the snow's season, so the moments go round (a hen out, a lost chick, Mrs Potts, snow)
+const due0 = await p.evaluate(() => { const g = window.__farm.game(); g.data.moments = { ...(g.data.moments || {}), last: Date.now() - 3 * 3600e3 }; delete g.data.moments.rain; return g.momentDue(12); });
+ok("the next farm moment in deep winter: no first rainy day nor first snowy day asked for (the moments go round)", due0 && !due0.firstRain && !due0.firstSnow, due0);
 // a light flurry now and then (7 minutes of every 20, by the clock): flakes, the light as it is; none between
 await at('2026-12-11T10:01:30+00:00'); await p.evaluate(() => { const g = window.__farm.game(); g.data.moment = null; g.save(); }); await reload(); await run(10); s = await st();
 ok('a flurry now and then: light flakes falling, no snowy day, the light as it is', s.fl > 0.9 && s.flakes && !s.on && s.k === 0 && s.cover === 1, s);

@@ -2984,7 +2984,8 @@ export class Game {
     if (!this.data || this.level < MOMENTS.level || this.data.moment || hour < MOMENTS.from || hour >= MOMENTS.to) return null;
     const M = this.data.moments; if (M && now - M.last < MOMENTS.gap) return null;
     const sn = snowSeason(now), deep = deepSnow(now), odds = deep ? 1 : MOMENTS.snow.odds[new Date(now).getMonth() + 1] || 0, sl = this.data.snow;
-    return { first: !M, rain: this.fishOpen('pond'), firstRain: !!M && !M.rain && this.fishOpen('pond'), firstChick: !!M && !M.chick, visit: this.ordersOpen(), firstVisit: !!M && !M.visit && this.ordersOpen(),
+    return { first: !M, rain: this.fishOpen('pond'), firstRain: !!M && !M.rain && this.fishOpen('pond') && !sn,      // (not in the snow's season: there the first rainy day falls as snow, and in deep winter always, so it never came and every moment was snow: 9 Dec 2026, the test players' two weeks from a Christmas launch)
+      firstChick: !!M && !M.chick, visit: this.ordersOpen(), firstVisit: !!M && !M.visit && this.ordersOpen(),
       snow: sn, snowOdds: sn ? odds : 0, firstSnow: !!M && sn && (!(M.snowAt && now - M.snowAt < 100 * 864e5) || (deep && !(sl && sl.d && now < sl.until))),      // (deep winter's first fall for sure too)
       orchard: this.orchardThieves().length > 0, firstOrchard: !!M && !M.orchard && this.orchardThieves().length > 0 };      // (the winter's first snowy day for sure the next time; then, in a rainy day's place, three times in four in December and January, one in two in February)
   }
