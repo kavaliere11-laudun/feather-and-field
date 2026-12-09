@@ -36,7 +36,7 @@ const sm = u => u * u * (3 - 2 * u);
 // marker a touch quicker (×0.95), never past a floor where it stays in the green a fifth of a second a pass; a rarer fish
 // still harder than a common one at the same point. A new trip (back out on the dock): easy again
 const FIGHT = [{ green: 0.5, sweep: 1.9, gMin: 0.2, sMin: 1.15 }, { green: 0.38, sweep: 1.75, gMin: 0.17, sMin: 1.2 }, { green: 0.3, sweep: 1.65, gMin: 0.16, sMin: 1.25 }];
-const RAMP = { green: 0.88, sweep: 0.95 };
+const RAMP = { green: 0.82, sweep: 0.92 };      // (9 Dec 2026, Audrey: "make fishing harder a little bit faster": ×0.82 and ×0.92 a fish, were ×0.88 and ×0.95: the floor reached by about the sixth fish, not the ninth)
 const fightAt = (rare, k) => { const F = FIGHT[rare] || FIGHT[0]; return { green: Math.max(F.gMin, F.green * RAMP.green ** k), sweep: Math.max(F.sMin, F.sweep * RAMP.sweep ** k) }; };
 const TRIES = 3, BITE_T = 15, IN_T = 1.5;      // (tries; the bite's longest wait; the seconds a hooked fish takes to come in)
 
@@ -62,26 +62,34 @@ function makeFloat(grade) {
   return g;
 }
 // the line: a thin ribbon turned to the camera (a plain line would be a hair's width on a phone), from the rod's tip to the
-// float (or the fish), sagging when slack
+// float (or the fish). (9 Dec 2026, Audrey: "can you improve a bit the movement of the fishing line please"): its hang
+// (sag: + down, - a hump up) eases from one moment to the next instead of jumping; where it's slack it lies on the water
+// rather than dipping under it; a breeze sways it gently, most in the middle (sway); a hooked fish makes it hum, taut
+// (buzz); on the cast it trails up behind the flying float
 class Line {
-  constructor(scene, n = 22) {
-    this.n = n; this.pos = new Float32Array(n * 2 * 3);
+  constructor(scene, n = 30) {
+    this.n = n; this.pos = new Float32Array(n * 2 * 3); this.pts = Array.from({ length: n }, () => new THREE.Vector3());
     const g = new THREE.BufferGeometry(), idx = [];
     for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setIndex(idx);
     this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#f3eedf', transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }));
     this.mesh.material.userData.noGrade = true; this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; this.mesh.visible = false; scene.add(this.mesh);
-    this._a = new THREE.Vector3(); this._b = new THREE.Vector3(); this._t = new THREE.Vector3(); this._s = new THREE.Vector3();
+    this._s = new THREE.Vector3(); this._d = new THREE.Vector3(); this._side = new THREE.Vector3();
   }
-  set(from, to, sag, camDir, w = 0.0048) {
-    const P = this.pos, n = this.n, a = this._a, b = this._b;
+  // o: { sway (m, sideways at the middle), buzz (m, a quick hum), t (s, for both), water (the surface it lies on), w (width) }
+  set(from, to, sag, camDir, o = {}) {
+    const P = this.pos, n = this.n, pts = this.pts, w = o.w || 0.0048, t = o.t || 0;
+    const side = this._side.set(to.z - from.z, 0, -(to.x - from.x)); if (side.lengthSq() > 1e-8) side.normalize(); else side.set(1, 0, 0);
     for (let i = 0; i < n; i++) {
-      const u = i / (n - 1);
-      a.copy(from).lerp(to, u); a.y -= sag * 4 * u * (1 - u);
-      const v = Math.min(1, (i + 1) / (n - 1)), w0 = Math.max(0, (i - 1) / (n - 1));
-      b.copy(from).lerp(to, v); b.y -= sag * 4 * v * (1 - v);
-      this._t.copy(from).lerp(to, w0); this._t.y -= sag * 4 * w0 * (1 - w0);
-      this._s.subVectors(b, this._t).cross(camDir).normalize().multiplyScalar(w / 2);
+      const u = i / (n - 1), bell = 4 * u * (1 - u), p = pts[i].copy(from).lerp(to, u);
+      p.y -= sag * bell;
+      if (o.sway) { p.addScaledVector(side, o.sway * bell * Math.sin(t * 1.7 - u * 3.2)); p.y += o.sway * 0.35 * bell * Math.sin(t * 2.3 - u * 4.6 + 1); }
+      if (o.buzz) p.y += o.buzz * bell * Math.sin(t * 52 - u * 11);
+      if (o.water != null && u > 0.04) p.y = Math.max(p.y, o.water + 0.004);      // (slack: lying on the water, not under it)
+    }
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], d = this._d.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]);
+      this._s.copy(d).cross(camDir).normalize().multiplyScalar(w / 2);
       P.set([a.x + this._s.x, a.y + this._s.y, a.z + this._s.z, a.x - this._s.x, a.y - this._s.y, a.z - this._s.z], i * 6);
     }
     this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.visible = true;
@@ -109,6 +117,20 @@ function makeBucket(grade) {
   return g;
 }
 
+// his torch, laid down on the dock at night while he fishes by its lantern (9 Dec 2026, Audrey: "When fishing by night the
+// farmer should leave his torch and use only the public light"): dark green, its lens off, on its side behind the bucket
+function makeTorch(grade) {
+  const g = new THREE.Group(), mat = (c, r = 0.55, me = 0.2) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me }); if (grade) grade(m); return m; };
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.16, 12).rotateZ(Math.PI / 2), mat('#2f4a3a'));
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.022, 0.05, 14).rotateZ(Math.PI / 2).translate(0.105, 0, 0), mat('#3c5848'));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.004, 6, 16).rotateY(Math.PI / 2).translate(0.13, 0, 0), mat('#b9bfc2', 0.35, 0.7));
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.027, 16).rotateY(Math.PI / 2).translate(0.131, 0, 0), mat('#d8d6c4', 0.2, 0));
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.014).translate(0.02, 0.021, 0), mat('#b23a2c', 0.5, 0));
+  for (const o of [body, head, rim, lens, sw]) { o.castShadow = true; g.add(o); }
+  g.visible = false;
+  return g;
+}
+
 // the rod's places: lying on the dock by his right foot (its grip by his foot, pointing back along the dock), or in his
 // right fist; moving between them as he crouches to lay it down or pick it up (never just there or gone)
 const _p1 = new THREE.Vector3(), _p2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s1 = new THREE.Vector3(), _s2 = new THREE.Vector3();
@@ -131,6 +153,8 @@ export class Fishing {
     this.bucket = makeBucket(o.grade); o.scene.add(this.bucket);
     const B = o.bucketAt ? o.bucketAt.clone() : new THREE.Vector3(S.stand[0], S.deck, S.stand[1]).addScaledVector(left, 0.36).addScaledVector(f, -0.04); this.bucket.position.copy(B);
     this.bucketAt = B;
+    this.torchDown = makeTorch(o.grade); o.scene.add(this.torchDown);      // (behind the bucket, across the dock)
+    this.torchDown.position.copy(B).addScaledVector(f, -0.24).addScaledVector(left, 0.02); this.torchDown.position.y += 0.021; this.torchDown.rotation.y = Math.atan2(left.x, left.z) - Math.PI / 2 + 0.35;
     this.deckRod = new THREE.Group(); this.deckRod.matrixAutoUpdate = false; const inner = makeRod(o.grade); inner.position.set(0, 0, 0); inner.rotation.set(0, 0, 0); this.deckRod.add(inner); o.scene.add(this.deckRod);
     const rp = new THREE.Vector3(S.stand[0], S.deck + 0.02, S.stand[1]).addScaledVector(left, -0.3).addScaledVector(f, 0.12);
     const z = f.clone().negate(), y = left.clone().negate(), x = new THREE.Vector3().crossVectors(y, z);          // (along the dock towards the bank, its reel to the side)
@@ -254,6 +278,12 @@ export class Fishing {
     this.o.game.loseFish(); this.clearWater(); this.gauge.hidden = true; this.glass.hidden = true;
     this.state = 'ready'; this.t = 0; this.flash(key); this.refreshBar(); this.o.wake(1500);
   }
+  // the line drawn this frame: its hang eased towards what this moment wants (rate: how quickly), its sway and hum
+  lineTo(tip, to, sag, camDir, dt, o = {}) {
+    this.lineT = (this.lineT || 0) + dt;
+    this.sagNow = this.sagNow == null ? sag : this.sagNow + (sag - this.sagNow) * Math.min(1, dt * (o.rate || 4));
+    this.line.set(tip, to, this.sagNow, camDir, { sway: o.sway ?? 0, buzz: o.buzz || 0, t: this.lineT, water: this.o.waterY });
+  }
   // ---- each frame (the water's part; the farmer's own, and the fish in his hands, in drive)
   update(dt, camDir) {
     if (this.state === 'off') return;
@@ -265,7 +295,9 @@ export class Fishing {
       // (drawn back, swung: the float leaves the tip at 0.45 s and lands 0.6 s later)
       if (this.t > 0.45 && tip) {
         const u = clamp((this.t - 0.45) / 0.6, 0, 1), p = tip.clone().lerp(this.target, u); p.y = tip.y + (this.target.y - tip.y) * u + 0.9 * 4 * u * (1 - u) * 0.6;
-        this.float.position.copy(p); this.float.visible = true; this.line.set(tip, p, 0.02, camDir);
+        this.float.position.copy(p); this.float.visible = true;
+        if (u < 0.05) this.sagNow = 0;
+        this.lineTo(tip, p, -0.16 * (1 - u) * Math.min(1, tip.distanceTo(p) / 2), camDir, dt, { rate: 9, sway: 0.006 });      // (paid out behind the float: a little hump up, laid down as it lands)
         if (u >= 1) { this.state = 'wait'; this.t = 0; this.waitFor = 2 + Math.random() * 3; this.rings.add(this.target.x, this.target.z, 0.22); if (!this.tipUntil) this.nowTip(); }
       }
     } else if (this.state === 'wait' || this.state === 'nibble' || this.state === 'bite') {
@@ -285,7 +317,7 @@ export class Fishing {
       }
       const fp = this.target.clone(); fp.y = W + 0.006 * Math.sin(this.t * 2.6) - dip;
       this.float.position.copy(fp); this.float.visible = fp.y > W - 0.04;
-      if (tip) this.line.set(tip, fp, 0.12, camDir);
+      if (tip) this.lineTo(tip, fp, this.state === 'bite' ? 0.03 : 0.16, camDir, dt, this.state === 'bite' ? { rate: 6, sway: 0.004, buzz: 0.004 } : { rate: 2.2, sway: 0.022 });      // (waiting: slack, settling onto the water and swaying in the breeze; a bite: drawn tight, trembling)
       this.o.wake(200);
     } else if (this.state === 'reel') {
       // hooked: in it comes by itself
@@ -300,13 +332,13 @@ export class Fishing {
       this.shadow.material.opacity = Math.min(0.32, this.t * 0.6);
       if (Math.random() < dt * 2) this.rings.add(at.x, at.z, 0.14, 0.7);
       this.float.visible = false;
-      if (tip) this.line.set(tip, new THREE.Vector3(at.x, W, at.z), 0.04 * (1.2 - this.T), camDir);
+      if (tip) this.lineTo(tip, new THREE.Vector3(at.x, W, at.z), 0.035 * (1.2 - this.T), camDir, dt, { rate: 5, buzz: 0.002 + 0.005 * this.T });      // (hooked: taut, humming harder as it pulls)
       if (this.p >= 1) this.landed();
       this.o.wake(200);
     } else if (this.state === 'lift' || this.state === 'unhook') {
       // (the line from the rod's tip to its mouth, till he takes it off the hook)
       if (this.fish) { this.fish.amp = this.state === 'lift' ? 0.2 : 0.12; this.fish.rate = 15; this.fish.update(dt); }
-      if (tip && this.mouth && (this.state === 'lift' || this.t < 0.75)) this.line.set(tip, this.mouth, 0, camDir); else this.line.mesh.visible = false;
+      if (tip && this.mouth && (this.state === 'lift' || this.t < 0.75)) this.lineTo(tip, this.mouth, 0, camDir, dt, { rate: 8, buzz: this.state === 'lift' ? 0.003 : 0 }); else this.line.mesh.visible = false;
       this.o.wake(200);
     } else {
       if (this.fish) { this.fish.amp = 0.06; this.fish.rate = 9; this.fish.update(dt); }
@@ -363,6 +395,10 @@ export class Fishing {
   drive(Lf, dt) {
     const W = Lf.want, rig = Lf.f.rig, st = this.state, t = this.t;
     W.face = 'neutral'; W.pose = this.rodIn ? 'rod' : 'turn'; W.props.rod = this.rodIn; W.props.rodBend = 0;
+    // (at night his torch: laid down on the dock as he crouches for the rod, picked up again as he lays the rod down; he
+    // fishes by the dock's lantern)
+    const night = !!Lf.torchOn, inHand = st === 'off' || st === 'leaving' || (st === 'pickup' && t < 0.3) || (st === 'laydown' && t >= 0.55);
+    this.torchDown.visible = night && !inHand; if (!inHand) W.props.noTorch = true; else if (night && st !== 'off' && st !== 'leaving') W.props.torch = true;      // (in his hand while he crouches, its light back on once he's up)
     if (st === 'off' || st === 'leaving') { W.props.rod = false; return true; }
     const faceTo = (h, rate = 2.5) => Lf.turnTo(h, dt, rate), water = this.o.spot.face, toCam = Lf.o.toCamera ? Lf.o.toCamera(Lf.pos.x, Lf.pos.z) : water + Math.PI;
     const toBucket = Math.atan2(this.bucketAt.x - Lf.pos.x, this.bucketAt.z - Lf.pos.z);

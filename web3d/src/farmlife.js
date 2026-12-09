@@ -977,7 +977,15 @@ export class FarmLife {
       if (this.task && this.task.run(this, dt)) this.task = null;
       this.torchOn = !this.home && (hour >= TORCH_AT || hour < OUT_AT + 0.3);
       this.fiddling = !!this.want.props.fiddle; this.bandU = this.want.bandU ?? null;
-      if (this.torchOn && !this.fiddling) { this.want.props.torch = true; if (this.want.pose === 'turn' || this.want.pose === 'hips') { this.want.pose = 'torch'; this.want.keepArms = 'L'; } }
+      // (9 Dec 2026, Audrey: "Review the torch at night it doesn't make sense for some actions", the fiddle at the bandstand and
+      // fishing at the dock: "no torch needed here"): his torch is out only while his hands are free (walking about, standing,
+      // watching the hens); put away, light and all, for anything his hands do (fishing by the dock's lantern, the fiddle, a
+      // cuddle, the feeder, a hen or a chick carried, a trick, a game, a wave), and out again a moment after (no flicker
+      // between two things he does)
+      const W0 = this.want, P0 = W0.props, busy = P0.noTorch || !!W0.anim || !/^(turn|hips|torch)$/.test(W0.pose || 'turn') || Object.keys(P0).some(k => k !== 'torch' && k !== 'noTorch' && P0[k]);
+      this.freeT = busy ? 0 : (this.freeT || 0) + dt;
+      this.torchHeld = this.torchOn && this.freeT > 0.6;
+      if (this.torchHeld) { P0.torch = true; if (W0.pose === 'turn' || W0.pose === 'hips') { W0.pose = 'torch'; W0.keepArms = 'L'; } }
     }
     if (!this.movedNow && !this.running) this.speed = Math.max(0, this.speed - 4 * dt);
     if (!this.turned) this.av *= Math.max(0, 1 - dt * 10);
@@ -1039,7 +1047,7 @@ export class FarmLife {
     }
     // ---- the torch's light on the ground at dusk (the night visit's own torch when he's out after Rusty), the bubble
     const T = this.torch;
-    if (this.torchOn && !this.running) { T.pos.set(this.pos.x, this.pos.z); T.aim = this.heading; T.walking = sp > 0.2; T.update(dt, true); }
+    if (this.torchHeld && !this.running) { T.pos.set(this.pos.x, this.pos.z); T.aim = this.heading; T.walking = sp > 0.2; T.update(dt, true); }
     else T.update(dt, false);
     if (this.bubbleT > 0 && f.opacity > 0.5) {
       this.bubbleT -= dt; const u = Math.min(1, (2.6 - this.bubbleT) * 6), w = this.bubble.material.map.userData.w || 3, s = 0.2 * u;
