@@ -3567,7 +3567,7 @@ export class Game {
     let was = 0;
     if (k === 'c') { const c = Array.isArray(b.crs) ? b.crs.slice(0, 10) : []; while (c.length < 10) c.push(0); was = c[level - 1]; if (rate > was) { c[level - 1] = rate; b.crs = c; } }
     this.save();
-    return { k, level, rate, counted, gain, bonus, out, upset, love: this.trustLevel(b), love0: lv0, left: this.skillLeft(b, k), lv0: L0, lv: this.skillLv(b, k), to: this.skillTo(b, k), e0, e1, xp, medal: medalOf(rate), best: Math.max(was, rate), newBest: k === 'c' && rate > was && was > 0 };
+    return { k, level, rate, counted, gain, bonus, out, upset, love: this.trustLevel(b), love0: lv0, left: this.skillLeft(b, k), lv0: L0, lv: this.skillLv(b, k), to: this.skillTo(b, k), to0: L0 >= S.max ? 1 : Math.max(0, Math.min(1, (p0 - SKILL_AT[L0 - 1]) / S.need[L0 - 1])), e0, e1, xp, medal: medalOf(rate), best: Math.max(was, rate), newBest: k === 'c' && rate > was && was > 0 };
   }
   courseBest(b, n) { return (Array.isArray(b && b.crs) && b.crs[n - 1]) | 0; }
 

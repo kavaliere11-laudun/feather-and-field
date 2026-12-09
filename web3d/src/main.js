@@ -9404,7 +9404,7 @@ async function startTraining(id, kind = 'course', level = 1, sun = null) {
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }      // (skipped: nothing counted, her laps kept; 30 Nov 2026)
       const jumps = Math.max(1, laps * PER), rate = 100 * ((r.clean || 0) + 0.25 * (r.scrambled || 0)) / jumps, R = game.skillRun(id, 'c', level, rate); gameUI.refresh();
       const nx = level < 10 && game.courseOpen(gb, level + 1) ? level + 1 : level;      // (the next level if it's open to her, else this one again)
-      gameUI.trainResult({ name: gb.name, ...r, jumps, run: kind, sk: R, level, againLv: nx, again: n => { ARC_NEXT = { id, n, course: true }; gameUI.close(); } }); } });
+      gameUI.trainResult({ name: gb.name, ...r, jumps, run: kind, sk: R, level, chime: () => sound && sound.chime && sound.chime(), againLv: nx, again: n => { ARC_NEXT = { id, n, course: true }; gameUI.close(); } }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   PER = SHOWDAY.st ? SHOWDAY.st.length : PER;
   SHOWDAY.real = real; if (real) real.root.visible = false;
@@ -9452,7 +9452,7 @@ function startArcade(id, level = 1, sun = null) {
       if (r.skipped) { endShowDay(); hint(game.t('tr_skipped', { name: gb.name })); return; }
       const A = game.arcDone(gb, level, r.score), R = game.skillRun(id, 'd', level, A ? A.rate : 0); gameUI.refresh();      // (her Dash level from her first run of the day; her energy every run: 3 Dec 2026)
       const nx = level < 10 && game.arcFor(gb, level + 1) ? level + 1 : level;      // (the next level if it's open to her, else this one again)
-      gameUI.trainResult({ name: gb.name, ...r, jumps: r.met, run: 'arcade', arc: A, sk: R, level, againLv: nx, again: n => { ARC_NEXT = { id, n }; gameUI.close(); } }); } });
+      gameUI.trainResult({ name: gb.name, ...r, jumps: r.met, run: 'arcade', arc: A, sk: R, level, chime: () => sound && sound.chime && sound.chime(), againLv: nx, again: n => { ARC_NEXT = { id, n }; gameUI.close(); } }); } });
   { const wo = game.outfitWorn(); if (wo !== 'classic' && outfitLoaded(wo)) SHOWDAY.farmer.wear(wo); }
   SHOWDAY.real = real; if (real) real.root.visible = false;
   document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;

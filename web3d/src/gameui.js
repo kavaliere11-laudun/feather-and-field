@@ -250,7 +250,8 @@ export class GameUI {
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
-    this.sheet.classList.toggle('gwt', kind === 'wthanks');      // (the whole winter collection bought: wide, every coop's tile in view)
+    this.sheet.classList.toggle('gwt', kind === 'wthanks');
+    this.sheet.classList.toggle('gtres', kind === 'trainres');      // (a run's result, sideways: wider and from the top, all of it in sight, no scrolling: 9 Dec 2026, Audrey's screenshot on her Mac)      // (the whole winter collection bought: wide, every coop's tile in view)
     this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
@@ -1741,11 +1742,21 @@ export class GameUI {
     }
     if (S) {      // (3 Dec 2026, as drawn: her medal and the XP; then her level (a bar to the next, +points; a new level said) and her energy after it)
       if (S.medal || S.xp) b.append(el('p', 'gcenter gtrain-medal', (S.medal ? ['', '🥉', '🥈', '🥇'][S.medal] + ' ' + this.t('rn_m' + S.medal) : '') + (S.medal && S.xp ? ' · ' : '') + (S.xp ? '+' + S.xp + ' XP' : '')));
-      const row = el('div', 'gtrain-sk'), a = el('span', 'gsk-chip' + (S.lv > S.lv0 ? ' up' : ''));
+      const up = S.lv > S.lv0, row = el('div', 'gtrain-sk'), a = el('span', 'gsk-chip' + (up ? ' up gsk-lvup' : ''));
       // (7 Dec 2026, Audrey: "The progression needs to be clear": every run's points, "Level 3 → 4!" when she goes up, a bar and how
       // far to the next; her love's bonus; run out of energy on the way: said, with what it cost)
+      // (9 Dec 2026, Audrey: "When a chicken goes a level up create a little animation for that": her bar fills to the end, a
+      // burst of stars round it, the new level pops in ("Level 5 → 6!"), the bar starts again from nothing to where she is now;
+      // a chime. CSS only (index.html .gsk-lvup), so it plays the same on every phone, and still with less motion asked for)
       { const bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, Math.round(S.to * 100)) + '%'); bar.append(i);
-        a.append(el('span', 'gsk-l', (S.k === 'd' ? '🏃 ' : '🚧 ') + (S.lv > S.lv0 ? this.t('sk_upto', { a: S.lv0, b: S.lv }) : this.t('ar_lv', { n: S.lv }))), bar, el('span', 'gsk-g', '+' + S.gain));
+        const l = el('span', 'gsk-l', S.k === 'd' ? '🏃 ' : '🚧 ');
+        if (up) { const [pre, post = ''] = this.t('sk_upto', { a: S.lv0, b: '\u0001' }).split('\u0001'), pop = el('span', 'gsk-pop', S.lv + post); l.append(pre, pop);
+          i.style.setProperty('--w0', Math.max(3, Math.round((S.to0 || 0) * 100)) + '%');
+          const burst = el('span', 'gsk-burst'); burst.setAttribute('aria-hidden', 'true');
+          for (let k = 0; k < 10; k++) { const st = el('i');      /* (its star drawn by the CSS: nothing in her chip's words) */ st.style.setProperty('--a', (k * 36 + 8) + 'deg'); st.style.setProperty('--d', (k % 2 ? 44 : 62) + 'px'); burst.append(st); }
+          pop.append(burst); if (r.chime) setTimeout(() => { if (this.isOpen && this.kind === 'trainres') r.chime(); }, 900); }
+        else l.append(this.t('ar_lv', { n: S.lv }));
+        a.append(l, bar, el('span', 'gsk-g', '+' + S.gain));
         a.append(el('span', 'gsk-next', S.lv >= FETE.skill.max ? this.t('sk_top') : this.t('sk_next', { n: S.left, m: S.lv + 1 })));
         if (S.bonus > 0) a.append(el('span', 'gsk-love', this.t('sk_love', { n: S.bonus }))); }
       // (her energy, big and in its colour: 3 Dec 2026, Audrey: "the energy left for the chicken is a critical information it needs to be more dominant")
