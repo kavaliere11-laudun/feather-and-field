@@ -38,6 +38,16 @@ const ks = await p.evaluate(() => window.__farm.showDay().layers.map(L => L.k));
 ok('the run: the track, its verge, fence and lamps at her speed; the hedge, trees and hills slower (0.6, 0.35, 0.1), the clouds slowest', JSON.stringify(ks.slice(0, 7)) === JSON.stringify([1, 1, 1, 0.6, 0.35, 0.1, 0.05]), ks);
 const near = await p.evaluate(() => { const S = window.__farm.showDay(); let front = 0, flowers = 0; for (const L of S.layers) L.g.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; if (bb.min.z > 0.3) front++; if (m.geometry.type === 'BufferGeometry' && /f2d14b|ef8fb0|9b8fe0/.test(m.material.color ? m.material.color.getHexString() : '')) flowers++; }); return { layers: S.layers.length, front, flowers, ks: S.layers.map(L => L.k) }; });
 ok('nothing in front of the track and no flowers by it (10 Dec 2026: they hid the things to jump and looked like her golden eggs)', near.front === 0 && near.flowers === 0 && !near.ks.includes(1.25), near);
+const fr = await p.evaluate(() => window.__farm.arcFrame());
+ok('the view: the track low on the screen (her feet below 80% of its height), little empty ground under it (10 Dec 2026: "make the game full screen")', fr.hen && fr.hen.y > 0.8 && fr.hen.y < 0.92, fr);
+for (const [w, h] of [[667, 375], [1180, 820], [1024, 768]]) {
+  await p.setViewportSize({ width: w, height: h }); await p.evaluate(id => { const f = window.__farm; f.showDay().skip && f.showDay().skip(); }, hen); await p.waitForTimeout(300);
+  await p.evaluate(() => { const f = window.__farm; for (let i = 0; i < 80 && f.showDay(); i++) f.step(0.1, 1); f.gameUI().close(); });
+  await p.evaluate(id => window.__farm.arcGo(id, 6), hen);
+  await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade && S.layers; }, null, { timeout: 60000 });
+  const q = await p.evaluate(() => window.__farm.arcFrame());
+  ok(`${w}x${h}: the farmer and her start in sight, the track as low`, q.hen && q.hen.x > 0.1 && q.farmer.x > 0.03 && q.hen.y > 0.8 && q.hen.y < 0.92, q);
+}
 ok('no page errors', !errs.length, errs);
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await b.close(); process.exit(fails ? 1 : 0);

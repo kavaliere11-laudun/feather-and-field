@@ -9457,7 +9457,8 @@ function startArcade(id, level = 1, sun = null) {
   SHOWDAY.real = real; if (real) real.root.visible = false;
   document.body.classList.add('showday'); if (farmLife) farmLife.group.visible = false;
   showFrom = [view.target.x, view.target.z, view.size, view.az, view.el]; viewTurn = null; focus = null;
-  const c = SHOWDAY.centre(); view.target.set(c.x, ARCADE.lift, c.z); view.size = ARCADE.size; setViewAz(0, ARCADE.el * DEG); furDetail();      // (her feathers as fine as this close view needs: 1 Dec 2026, Audrey: the Silkie "blurry in the race")
+  const c = SHOWDAY.centre(), asp = innerWidth / Math.max(1, innerHeight), sz = Math.max(ARCADE.size, 2.5 / asp);      // (a squarer screen, an iPad or a small phone: the view wider so the farmer and her start in sight, the track as low on it: 10 Dec 2026)
+  view.target.set(c.x, ARCADE.lift * sz / ARCADE.size, c.z); view.size = sz; setViewAz(0, ARCADE.el * DEG); furDetail();      // (her feathers as fine as this close view needs: 1 Dec 2026, Audrey: the Silkie "blurry in the race")
   gameUI.skipBtn(true, () => { if (SHOWDAY) SHOWDAY.skip(); });
   wake(1000);
   return true;
@@ -13551,6 +13552,9 @@ window.__farm = {
   hunt: { at: () => HUNT_UI.mesh && HUNT_UI.mesh.visible ? HUNT_UI.at : null, tap: () => { const e = HUNT_UI.mesh; if (!e || !e.visible) return false; bubV.set(e.position.x, e.position.y + 0.06, e.position.z).project(camera); return huntTap((bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight); }, tick: dt => tickHunt(dt || 0.03) },      // (tests: the golden egg)
   orders: { stall: () => { const S = stallSpot(); return S && { top: S.top, mid: S.mid, front: [S.front.x, S.front.z] }; }, run: () => ORDER_RUN, sheet: () => ordersSheet(), deliver: id => deliverOrder(id), tick: () => tickOrders(), bubble: () => { const B = orderBub; return B && !B.hidden ? B.textContent : null; } },      // (tests: village orders)
   lookAt: (x, z, size) => { view.target.set(x, 0, z); if (size) view.size = size; clampView(); applyGrass(); placeCamera(); wake(500); },
+  arcFrame: (lift, size) => { if (lift != null) view.target.y = lift; if (size) view.size = size; placeCamera(); wake(200); const S = SHOWDAY, o = { lift: view.target.y, size: view.size };
+    if (S && S.arcade) { const v = S.group.localToWorld(new THREE.Vector3(ARCADE.x0, 0, 0)).project(camera), f = S.group.localToWorld(new THREE.Vector3(ARCADE.x0 - 0.75, 0, 0)).project(camera); o.hen = { x: (v.x + 1) / 2, y: (1 - v.y) / 2 }; o.farmer = { x: (f.x + 1) / 2 }; }
+    return o; },      // (the arcade's framing: read, or tried another way; where her feet and the farmer are on the screen, 0 to 1)
   warm: () => ({ ...WARM, now: renderer.info.programs.length }),      // (the shaders built behind the loading screen: how long, how many; and how many now)
   costCats: () => {      // (the mocks: by kind, hidden a kind at a time)
     const measure = () => { renderer.render(scene, camera); return { tri: renderer.info.render.triangles, calls: renderer.info.render.calls }; };

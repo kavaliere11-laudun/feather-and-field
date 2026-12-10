@@ -18,7 +18,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Farmer } from './farmer.js';
 
 export const ARCADE = { pud: 'a', secs: 45, v0: 1.45, v1: 2.75, g: 7.5, hop: 2.39, boost: 5, boostT: 0.26, duckT: 0.85, wait: 0.08, h: 0.3, hd: 0.15, w: 0.08, bumpT: 1.1, x0: -1.6,
-  ready: 2.2, after: 2.6, el: 6, size: 1.3, lift: 0.72 };      // (lift: the view's height, the track low on the screen, the country above it)
+  ready: 2.2, after: 2.6, el: 6, size: 1.3, lift: 0.95 };      // (lift: the view's height, the track low on the screen, the country above it; 0.95 since 10 Dec 2026, was 0.72: Audrey, "The white band at the bottom is now a bit odd and empty. Can we just make the game full screen ?": the track near the bottom, the empty ground in front of it a thin strip under the words)
 // what's on the way: its half-width, height (or, over the track, how high its underside is), what it asks (hop, big, duck)
 const KINDS = {
   log: { w: 0.07, h: 0.13, ask: 'hop' }, bale: { w: 0.14, h: 0.2, ask: 'hop' }, puddle: { w: 0.2, h: 0.02, ask: 'hop', flat: true }, ball: { w: 0.09, h: 0.18, ask: 'hop', roll: 0.6 },
