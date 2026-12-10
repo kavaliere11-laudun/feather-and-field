@@ -34,7 +34,7 @@ const later = h => p.evaluate(h => { window.__T += h * 3600e3; sessionStorage.se
 const T = { title: fr ? /Concours/ : /Shows/, village: fr ? /Concours d(e |’)[A-Z]/ : /[A-Z][a-z]+.* Village Show/, any: fr ? /Toutes les races/ : /Any breed can enter/,
   when: fr ? /Résultats à 7 h, dans/ : /Results at 7:00, in/, prizes: fr ? /Prix : 1er 40 · 2e 20 · 3e 10 pièces/ : /Prizes: 1st 40 · 2nd 20 · 3rd 10 coins/,
   chance: fr ? /🎀 \d+ ?%/ : /🎀 \d+%/, enter: fr ? /^Inscrire · 10$/ : /^Enter · 10$/, enter30: fr ? /^Inscrire · 30$/ : /^Enter · 30$/, vtier: /^Village [A-Z]/,
-  how: fr ? /Le juge regarde ses étoiles.*Résultats le lendemain.*champion/s : /The judge looks at its stars.*Results the next morning at 7:00.*champion/s,
+  how: fr ? /Ce que regarde le juge.*Jugé le lendemain matin.*championne/s : /What the judge looks at.*Judged next morning.*becomes a champion/s,      // (how shows work as four pictures since 8 Dec 2026)
   lock4: fr ? /À partir du niveau 5/ : /From level 5/, lock9: fr ? /À partir du niveau 11/ : /From level 11/, entered: fr ? /est inscrite? au Concours d(e |’)/ : /is entered in the .+ Village Show!/,
   isIn: fr ? /est inscrite? : résultats à 7 h/ : /is entered: results at 7:00/, cardIn: fr ? /Au Concours d(e |’).+ : résultats à 7 h/ : /In the .+ Village Show: results at 7:00/,
   results: fr ? /Résultats des concours/ : /Show results/, placed: fr ? /prend la 1re place au Concours d(e |’)/ : /came 1st in the .+ Village Show!/, ros: fr ? /Cocardes/i : /Rosettes/i, tab: fr ? /Concours/ : /Shows/,      // (her card's Shows tab since 29 Nov 2026)

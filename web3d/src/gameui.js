@@ -466,39 +466,28 @@ export class GameUI {
       if (g.treatToday(coop)) pill('gfound gtreatgot', '🍓 ✓', this.t('treat_had'));
       else if (state !== 'night') { tb = el('button', 'gbtn gsmallbtn galt gtreat', '🍓 ' + this.t('treat_s')); tb.type = 'button'; tb.dataset.treat = 'open'; tb.setAttribute('aria-label', this.t('treat_btn')); tb.addEventListener('click', () => { if (this.o.treat) this.o.treat(coop.id); }); acts.append(tb); }
     }
-    body.append(acts);
     // (no busy note here since 10 Nov 2026: a cuddle or worms asked while he works are simply done at once)
     const TK = g.tricksOf(b), lv = g.trustLevel(b), trainOn = f && !g.kindOf(b.breed) && g.feteOpen();
-    // her tricks in sight on the card's front, each a button (8 Dec 2026, Audrey: "We also created this thing where the farmer
-    // could teach tricks to the chickens, that needs to be more visible on the chicken popup"): 🎓, then each trick's picture
-    // and name: tap and the farmer does it with her (✓ once learned); not yet: greyed, with the hearts of trust it needs; at
-    // night: greyed, 💤. What each is: on the Tricks tab
-    if (TK.length) {
-      const bar = el('div', 'gtrickbar'); bar.append(el('span', 'gtrickbar-l', '🎓'));
-      for (const T2 of TK) {
-        const k = el('button', 'gtk' + (T2.learned ? ' gtk-done' : '')); k.type = 'button'; k.dataset.tk = T2.id;
-        k.append(el('span', 'gtk-e', T2.e), el('span', 'gtk-n', this.t('trick_' + T2.id)));
-        if (!T2.open) { k.classList.add('gtk-lock'); k.append(el('span', 'gtk-s', '♥'.repeat(T2.trust))); k.setAttribute('aria-label', this.t('trick_' + T2.id) + ' · ' + this.t('trick_lock', { level: this.t('trust_lv' + T2.trust) })); k.addEventListener('click', () => { for (const x of this.sheet.querySelectorAll('[data-btab="tricks"]')) x.click(); }); }
-        else if (state === 'night') { k.classList.add('gtk-lock'); k.append(el('span', 'gtk-s', '💤')); k.disabled = true; }
-        else { if (T2.learned) k.append(el('span', 'gtk-s', '✓')); k.setAttribute('aria-label', this.t('trick_' + T2.id) + ' · ' + this.t('trick_try')); k.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T2.id); }); }
-        bar.append(k);
-      }
-      body.append(bar);
-    }
     const tabs = el('div', 'gbooktabs gbird-tabs'), panes = el('div', 'gbird-panes'), P = {};
-    const T = [['about', '🐔 ' + this.t('bird_tab_about')], ...(TK.length ? [['tricks', '🎓 ' + this.t('tricks_t')]] : []), ...(trainOn ? [['train', '🏁 ' + this.t('bird_tab_train')]] : []), ['shows', '🏆 ' + this.t('bird_tab_shows')]];
-    const cur = T.some(x => x[0] === this.birdTab) ? this.birdTab : 'about';
+    // (10 Dec 2026, Audrey: "Can you create tabs for this popup. It's better than before but just very busy": under her name
+    // and stars only the tabs, one part at a time: ♥ Care first (a cuddle, her worms, a treat; her trust), then her tricks,
+    // training, shows, and who she is; the trick buttons of 8 Dec on their own tab, no longer on the card's front)
+    const T = [['care', '♥ ' + this.t('bird_tab_care')], ...(TK.length ? [['tricks', '🎓 ' + this.t('tricks_t')]] : []), ...(trainOn ? [['train', '🏁 ' + this.t('bird_tab_train')]] : []), ['shows', '🏆 ' + this.t('bird_tab_shows')], ['about', '🐔 ' + this.t('bird_tab_about')]];
+    const cur = T.some(x => x[0] === this.birdTab) ? this.birdTab : 'care';
     for (const [k, label] of T) {
       const sp = label.indexOf(' '), t = el('button', 'gchip' + (k === cur ? ' on' : '')); t.append(el('span', 'gbt-i', label.slice(0, sp)), el('span', 'gbt-t', label.slice(sp))); t.setAttribute('aria-label', label.slice(sp + 1)); t.type = 'button'; t.dataset.btab = k; tabs.append(t);      // (narrow: the picked tab's words, the others their picture)
       const pn = el('div', 'gbird-pane'); pn.dataset.pane = k; pn.hidden = k !== cur; panes.append(pn); P[k] = pn;
       t.addEventListener('click', () => { this.birdTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; });
     }
     body.append(tabs, panes);
-    requestAnimationFrame(() => { if ([...tabs.children].some(c => c.scrollWidth > c.clientWidth + 1) || tabs.scrollWidth > tabs.clientWidth + 1) tabs.classList.add('gtight'); });      // (too long for one line, in German say: the picked tab's words, the others their picture)
+    const tight = () => { if (!tabs.isConnected || !tabs.clientWidth) return; tabs.classList.add('gmeasure'); const need = tabs.scrollWidth, have = tabs.clientWidth; tabs.classList.remove('gmeasure'); if (need > have + 1) tabs.classList.add('gtight'); };      // (each tab at its full width for a moment: do they all fit?)
+    tight(); requestAnimationFrame(tight);      // (too long for one line, in German say: the picked tab's words, the others their picture)
     // the trust: the hearts, cuddles to the next level (on the Tricks tab, which it opens; About when there are none)
     const trust = el('div', 'gcard-h gbird-trust'), hearts = el('span', 'ghearts'); for (let i = 1; i <= 3; i++) hearts.append(el('span', i <= lv ? 'on' : '', i <= lv ? '♥' : '♡'));
     trust.append(hearts, el('span', 'gcard-t', this.t('trust_lv' + lv)));
     if (lv < 3) { const need = TRUST_AT[lv + 1] - b.trust; trust.append(el('span', 'gnote gbird-need', this.t(need === 1 ? 'trust_next1' : 'trust_next', { n: need, level: this.t('trust_lv' + (lv + 1)) }))); }
+    P.care.append(acts, trust);
+    if (g.fishOpen('pond')) { const w = el('p', 'gnote gbird-wormshow', '🪱 ' + [1, 2, 3].map(l => this.t('trust_lv' + l) + ' ' + l).join(' · ')); w.setAttribute('aria-label', this.t('worms_how')); P.care.append(w); }      // (how many worms each trust finds, a day)
     // About: her personality, her eggs (or her brood), where and since when
     { const A = P.about, ph = el('div', 'gcard-h');
       ph.append(el('span', 'gemoji', PERS_INFO[b.pers].icon), el('span', 'gcard-t', g.persName(b.pers, b.sex)));
@@ -507,7 +496,6 @@ export class GameUI {
         const hc = g.coop(b.coop), tree = hc && hc.ap && hc.ap.side, ap = el('p', 'gnote ' + (tree ? 'gapples' : 'gapples0'), this.t(tree ? 'apple_line' : 'apple_line0'));      // (one line: her apples, or her tree to come)
         ap.setAttribute('aria-label', this.t('apple_line') + (tree ? '' : ' ' + this.t('apple_line0'))); A.append(ap);
       }
-      if (!TK.length) A.append(trust);
       if (f && coop) {
         const br = coop.brood && coop.brood.hen === b.id ? coop.brood : null, now = Date.now(); let line;
         if (br && !br.hatched) { const ms = g.hatchAt(coop) - now; line = ms < 1800e3 ? this.t('hatch_soon', { n: br.n }) : this.t('sitting', { n: br.n, when: g.howLong(ms) }); }
@@ -516,7 +504,6 @@ export class GameUI {
         else line = this.t(g.baseOf(b.breed) === 'sil' ? 'lays_sil' : 'lays', { p: g.henEggPrice(b) });
         A.append(el('p', 'gtext gbird-eggs', '🥚 ' + line));
       }
-      if (g.fishOpen('pond')) { const w = el('p', 'gnote gbird-wormshow', '🪱 ' + [1, 2, 3].map(l => this.t('trust_lv' + l) + ' ' + l).join(' · ')); w.setAttribute('aria-label', this.t('worms_how')); A.append(w); }      // (how many worms each trust finds, a day)
       const where = coop ? (coop.tier === 0 && !coop.name ? this.t('coop_rustic', { coop: g.coopName(coop) }) : g.coopName(coop)) : '';
       const date = new Date(b.since).toLocaleDateString(g.locale(), { day: 'numeric', month: 'long', year: 'numeric' });
       const forever = el('p', 'gforever gnote'); forever.append(el('span', 'gheart', '♥'), document.createTextNode(' ' + this.t(f ? 'forever_h' : 'forever_r') + ' · ' + this.t('lives_in', { coop: where }))); forever.title = this.t('since', { date });      // (since when: on it, for a screen reader)
@@ -525,7 +512,7 @@ export class GameUI {
     // tricks with trust (28 Nov 2026, "Yes, as drawn"): each with what it is; Try it once her trust allows (by day: h.trick,
     // main.js), else the trust it needs; a tick once learned
     if (TK.length) {
-      const kc = el('div', 'gtricks'); kc.append(trust);
+      const kc = el('div', 'gtricks'); kc.append(trust.cloneNode(true));      // (her trust here too: what the tricks need)
       for (const T2 of TK) {
         const row = el('div', 'gtrick'), t = el('div', 'gtrick-t'), nm = el('p', 'gtrick-n', T2.e + ' ' + this.t('trick_' + T2.id) + (T2.learned ? ' ✓' : ''));
         t.append(nm, el('p', 'gnote', this.t('trick_' + T2.id + '_d', { farmer }))); row.append(t); row.dataset.trick = T2.id;
