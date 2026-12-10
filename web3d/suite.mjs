@@ -23,7 +23,7 @@ export const AREAS = {
   'Ducks, peafowl, geese and the dog': ['geesefadetest', 'calltest', 'ducklingtest', 'duckfarmertest', 'ducktest', 'peatest', 'peacocktest', 'dogplaytest'],
   'The farmer': ['farmertest', 'pentest', 'busytest', 'outfittest', 'farmjobstest'],
   'Shop and real money': ['storetest', 'store2test', 'paytest', 'seasonpaytest', 'wthankstest', 'noappletest', 'adtest', 'shophenstest', 'pantrytest'],
-  'Shows, training and games': ['showtest', 'showdaytest', 'showgroundtest', 'groomtest', 'tgtest', 'traintest', 'arctest', 'runstest', 'lvuptest', 'formtest', 'suntest', 'sweeptest', 'fetetest', 'fetedaytest'],
+  'Shows, training and games': ['showtest', 'showdaytest', 'showgroundtest', 'groomtest', 'tgtest', 'traintest', 'arctest', 'arcpacetest', 'runstest', 'lvuptest', 'formtest', 'suntest', 'sweeptest', 'fetetest', 'fetedaytest'],
   'Garden, fields and land': ['gardentest', 'bedstest', 'bedtaptest', 'vegtest', 'ghtest', 'wheattest', 'wheat2test', 'fixedtest', 'landtest', 'meadowtest', 'roadtest'],
   'Farm moments, pond and nature': ['hunttest', 'momenttest', 'losttest', 'raintest', 'visitortest', 'milestest', 'foxtest', 'visittest', 'replaytest', 'frogtest', 'lovetest', 'fishtest', 'rivertest', 'jettytest', 'nettest', 'baskettest'],
   'Orders, jobs and decorations': ['ordertest', 'ordmixtest', 'jobtest', 'dectest', 'decortest', 'grandtest', 'bandtest', 'nighttorchtest'],

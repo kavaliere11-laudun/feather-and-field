@@ -13403,7 +13403,7 @@ function frame(now) {
   redrawNow = false;
   if (GAME_MODE) { if (barTint.fence) barRead(); else if (now - barTint.at > 1500 && !SHOWDAY) tintBars(now); }      // (not during a run: its own sky over the track; 7 Dec 2026)
   const gap = now - lastFrame;
-  if (arcOn) arcPace(now, gap); else ARC_PACE.since = 0;
+  if (arcOn) arcPace(now, gap, performance.now() - now); else ARC_PACE.since = 0;      // (and how long this picture took to make)
   // a frame counts as late below 25 a second (it used to be below 37 while touched, which lowered the quality on phones
   // that were still smooth)
   if (lastFrame && gap < 1000 && gap > 40) meter.late++;
@@ -13440,13 +13440,23 @@ function frame(now) {
 // up or didn't. Now, from a second into a run, each second is checked: more than one frame in ten late and the run goes to
 // every other screen refresh, evenly (30 a second, steady, which a scroll shows smoothly); it stays so for the rest of her
 // visit, so the next run starts that way too. A phone that keeps up keeps every frame)
-const ARC_PACE = { half: params.has('arc30'), since: 0, n: 0, late: 0, t0: 0 };
-function arcPace(now, gap) {
+// (10 Dec 2026, Audrey: "When I do the arcade level 6, everything works fine but the background is a bit blurry as the camera goes
+// very fast": once a run had stepped down to 30 a second it stayed there for the rest of her visit, one slow second enough; at 30
+// a second the country going by fast jumps twice as far each picture and reads as a blur. Now each run starts at 60; it steps
+// down only after two slow seconds in a row; and at 30 it goes back up to 60 once its pictures are quick to make again (three
+// quick seconds: at most twice a run, so a phone that truly can't keep up settles at 30))
+const ARC_PACE = { half: params.has('arc30'), forced: params.has('arc30'), since: 0, n: 0, late: 0, t0: 0, bad: 0, good: 0, work: 0, downs: 0 };
+function arcPace(now, gap, work = 0) {
   const P = ARC_PACE;
-  if (!P.since) { P.since = now; P.t0 = now; P.n = 0; P.late = 0; return; }
-  if (P.half || now - P.t0 < 1200) { P.since = now; P.n = 0; P.late = 0; return; }      // (its first moments: things being made, the view set)
-  P.n++; if (gap > 21 && gap < 500) P.late++;
-  if (now - P.since >= 1000) { if (P.n >= 20 && P.late > P.n * 0.1) P.half = true; P.since = now; P.n = 0; P.late = 0; }
+  if (!P.since) { Object.assign(P, { since: now, t0: now, n: 0, late: 0, bad: 0, good: 0, work: 0 }); if (!P.forced) { P.half = false; P.downs = 0; } return; }      // (a new run: every frame again)
+  if (now - P.t0 < 1200) { P.since = now; P.n = 0; P.late = 0; P.work = 0; return; }      // (its first moments: things being made, the view set)
+  P.n++; P.work += work; if (gap > (P.half ? 38 : 21) && gap < 500) P.late++;
+  if (now - P.since < 1000) return;
+  if (P.n >= (P.half ? 10 : 20)) {
+    if (!P.half) { P.bad = P.late > P.n * 0.2 ? P.bad + 1 : 0; if (P.bad >= 2) { P.half = true; P.downs++; P.good = 0; } }
+    else if (!P.forced && P.downs < 2) { P.good = P.work / P.n < 7 && !P.late ? P.good + 1 : 0; if (P.good >= 3) { P.half = false; P.bad = 0; } }
+  }
+  P.since = now; P.n = 0; P.late = 0; P.work = 0;
 }
 // a slow stretch steps the quality down (fewer shadows, less grass and fur; the sharpness itself never drops); it used to stay down for the
 // rest of the visit, so one heavy zoomed-out look left everything blurry afterwards
@@ -13558,6 +13568,7 @@ window.__farm = {
     drawFarmerShadows(renderer); renderFarm(); renderer.getContext().finish(); o.draw = T() - t;
     let n = 0; scene.traverse(() => n++); o.objects = n; return o; },
   arcPace: () => Object.assign({}, ARC_PACE),
+  arcPaceSim: (list, forced = false) => { const keep = Object.assign({}, ARC_PACE); Object.assign(ARC_PACE, { since: 0, half: forced, forced }); const out = list.map(([now, gap, work]) => { if (now === 'new') { ARC_PACE.since = 0; return ARC_PACE.half; } arcPace(now, gap, work); return ARC_PACE.half; }); Object.assign(ARC_PACE, keep); return out; },      // (the pacing rule fed a run's frames: 'new' starts another run)
   toyx: { spots: i => toySpots(gamePlots()[i]).map(S => ({ k: S.k, at: S.at, r: S.r, h: S.h, w: gamePlots()[i].frame.localToWorld(new THREE.Vector3(S.at[0], 0, S.at[1])).toArray() })), card: (i, k) => toyCard(gamePlots()[i], k), cheer: (i, k, id) => toyCheer(gamePlots()[i], k, id), last: () => TOYCARD, playing: i => gamePlots()[i].birds.filter(b => b.play).map(b => ({ id: b.gid, k: b.play.kind })), stand: (i, k) => { const p = gamePlots()[i], S = toySpots(p).find(s => s.k === k); return S ? toyStand(p, S) : null; }, door: i => { const p = gamePlots()[i], G = nestOf(p); return p.frame.localToWorld(new THREE.Vector3(G.pop[0], G.house + POP_H * (G.scale || 1) * 0.5, (G.wall ?? D2) + 0.05)).toArray(); }, house: i => gamePlots()[i].frame.localToWorld(new THREE.Vector3(0, 1.1, 0)).toArray() },      // (tests: a coop's play things, 8 Dec 2026)
   sunfield: { tap: () => sunfTap(), sow: () => sowSunf(), cut: () => cutSunf(), shown: () => SUNF.shown, stars: () => !!(SUNF.stars && SUNF.stars.visible), at: () => SUNF.m ? new THREE.Vector3().setFromMatrixPosition(SUNF.m).toArray() : null, pt: (x, y, z) => SUNF.m ? new THREE.Vector3(x, y, z).applyMatrix4(SUNF.m).toArray() : null,
     // (tests: what's drawn first under a point of the screen, the sunflower field or a coop: 8 Dec 2026)

@@ -81,7 +81,9 @@ export class ArcadeRun {
   geo(kind, ...a) { const k = kind + a.join(','), G = this.geos || (this.geos = {}); return G[k] || (G[k] = new THREE[kind + 'Geometry'](...a)); }
   mesh(geo, c, x, y, z, parent, shadow = true) { const m = new THREE.Mesh(geo, this.M(c)); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; (parent || this.group).add(m); return m; }
   // the country: the grass, the track, the fence and the hedge behind it, trees, hills, the sky; the near things in layers that
-  // slide by (k: how fast, for the far ones to go slower)
+  // slide by (k: how fast, for the far ones to go slower; 10 Dec 2026, Audrey: "the background is a bit blurry as the camera goes very
+  // fast": the hedge, the trees and the hills slower (0.6, 0.35, 0.1; were 0.85, 0.55, 0.18), calmer and sharper behind her; the
+  // track, its verge, the fence and the lamps keep her speed)
   scenery() {
     const G = this.group, r = this.r, span = 14;
     // (1 Dec 2026, Audrey: "level 3 the video is not super smooth when the race accelerates": the country was some 750 little
@@ -121,12 +123,12 @@ export class ArcadeRun {
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0).rotateX(-Math.PI / 2), pool); pl.position.set(x, 0.012, -0.05); pl.renderOrder = 2; g.add(pl); } }); }
     for (const y of [0.16, 0.3]) this.mesh(new THREE.BoxGeometry(80, 0.035, 0.025), '#9b7a55', 0, y, -0.62, G);
     // the hedge
-    layer(0.85, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) this.mesh(new THREE.SphereGeometry(s * (0.7 + 0.3 * r()), 8, 6), r() < 0.5 ? '#4f8a35' : '#5b9a3e', x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } });
+    layer(0.6, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) this.mesh(new THREE.SphereGeometry(s * (0.7 + 0.3 * r()), 8, 6), r() < 0.5 ? '#4f8a35' : '#5b9a3e', x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } });
     // trees
-    layer(0.55, 24, g => { for (let x = -12; x < 12; x += 1.8 + r() * 1.6) { const h = 0.45 + r() * 0.3; this.mesh(new THREE.CylinderGeometry(0.045, 0.065, h, 7), '#7a5a3a', x, h / 2, -3.2, g);
+    layer(0.35, 24, g => { for (let x = -12; x < 12; x += 1.8 + r() * 1.6) { const h = 0.45 + r() * 0.3; this.mesh(new THREE.CylinderGeometry(0.045, 0.065, h, 7), '#7a5a3a', x, h / 2, -3.2, g);
       for (let k = 0; k < 4; k++) this.mesh(new THREE.SphereGeometry(0.2 + r() * 0.1, 9, 7), ['#4c8a34', '#5a9a3c', '#437c2e'][k % 3], x + (r() - 0.5) * 0.3, h + 0.12 + (r() - 0.3) * 0.2, -3.2 + (r() - 0.5) * 0.3, g); } });
     // hills, far off
-    layer(0.18, 60, g => { for (let x = -30; x < 30; x += 5 + r() * 4) { const m = this.mesh(new THREE.SphereGeometry(1, 16, 10), r() < 0.5 ? '#9cc565' : '#8cbb5a', x, 0, -6.5 - r() * 1.2, g, false); m.scale.set(3 + r() * 2.5, 0.35 + r() * 0.3, 1.2); } });
+    layer(0.1, 60, g => { for (let x = -30; x < 30; x += 5 + r() * 4) { const m = this.mesh(new THREE.SphereGeometry(1, 16, 10), r() < 0.5 ? '#9cc565' : '#8cbb5a', x, 0, -6.5 - r() * 1.2, g, false); m.scale.set(3 + r() * 2.5, 0.35 + r() * 0.3, 1.2); } });
     // clouds, drifting
     layer(0.05, 70, g => { for (let x = -35; x < 35; x += 7 + r() * 5) for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.32 + r() * 0.2, 10, 8), this.M('#ffffff', true)); m.position.set(x + k * 0.38, 1.05 + r() * 0.35 + (k % 2) * 0.12, -8.5); m.scale.y = 0.6; g.add(m); } });
     // tall grass and flowers in front, quicker (nearer)
