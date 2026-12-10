@@ -103,8 +103,7 @@ export class ArcadeRun {
     layer(1, span, g => { for (let i = 0; i < 70; i++) { const x = -span / 2 + r() * span, z = -0.25 + r() * 0.5;
       if (i % 3 === 0) this.mesh(new THREE.BoxGeometry(0.22 + r() * 0.2, 0.004, 0.025), '#b48c5a', x, 0.007, z * 0.6, g, false).material = this.M2('#b48c5a', 0.35);
       else if (i % 3 === 1) this.mesh(new THREE.DodecahedronGeometry(0.012 + r() * 0.012, 0), '#a8a39a', x, 0.01, z, g, false);
-      else { const zz = (r() < 0.5 ? -1 : 1) * (0.38 + r() * 0.9); this.mesh(new THREE.ConeGeometry(0.02, 0.07 + r() * 0.05, 5), '#5f9a3a', x, 0.04, zz, g, false);
-        if (r() < 0.5) this.mesh(new THREE.SphereGeometry(0.018, 6, 5), ['#f2d14b', '#ef8fb0', '#f6f3ea', '#9b8fe0'][(r() * 4) | 0], x + 0.03, 0.08, zz, g, false); } } });
+      else { const zz = -(0.38 + r() * 0.9); this.mesh(new THREE.ConeGeometry(0.02, 0.07 + r() * 0.05, 5), '#5f9a3a', x, 0.04, zz, g, false); } } });      // (10 Dec 2026, Audrey: no flowers, nothing in front of the track: tufts behind it only)
     // the fence behind the track (its posts go by; its rails are long)
     layer(1, span, g => { for (let x = -span / 2; x < span / 2; x += 0.7) this.mesh(new THREE.BoxGeometry(0.05, 0.36, 0.05), '#8a6a48', x, 0.18, -0.62, g); });
     // street lamps along the track (3 Dec 2026, Audrey: "I prefer it to follow real time of the day but you can defo add public
@@ -131,9 +130,9 @@ export class ArcadeRun {
     layer(0.1, 60, g => { for (let x = -30; x < 30; x += 5 + r() * 4) { const m = this.mesh(new THREE.SphereGeometry(1, 16, 10), r() < 0.5 ? '#9cc565' : '#8cbb5a', x, 0, -6.5 - r() * 1.2, g, false); m.scale.set(3 + r() * 2.5, 0.35 + r() * 0.3, 1.2); } });
     // clouds, drifting
     layer(0.05, 70, g => { for (let x = -35; x < 35; x += 7 + r() * 5) for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.32 + r() * 0.2, 10, 8), this.M('#ffffff', true)); m.position.set(x + k * 0.38, 1.05 + r() * 0.35 + (k % 2) * 0.12, -8.5); m.scale.y = 0.6; g.add(m); } });
-    // tall grass and flowers in front, quicker (nearer)
-    layer(1.25, span, g => { for (let i = 0; i < 26; i++) { const x = -span / 2 + r() * span, z = 0.7 + r() * 1.6; for (let k = 0; k < 4; k++) this.mesh(new THREE.ConeGeometry(0.025, 0.14 + r() * 0.12, 5), k % 2 ? '#6aa844' : '#5b9a3e', x + k * 0.03, 0.08, z, g, false);
-      if (r() < 0.6) this.mesh(new THREE.SphereGeometry(0.03, 7, 5), ['#f2d14b', '#ef8fb0', '#f6f3ea', '#9b8fe0'][(r() * 4) | 0], x + 0.04, 0.2, z, g, false); } });
+    // (10 Dec 2026, Audrey: "On the arcade can you remove the flowers on the 1st plan because it hides the view for the obstacles
+    // plus it's confusing with the gold eggs you collect during the race": the tall grass and flowers in front of the track gone,
+    // and the little flowers on its verges; the only round gold things by the track are the corn and her golden eggs)
   }
   // an arrow bobbing over a thing as it comes, with the line at the top saying what to do: down for a duck (under it), up for a
   // big jump (3 Dec 2026)

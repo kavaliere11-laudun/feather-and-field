@@ -36,6 +36,8 @@ await p.evaluate(id => window.__farm.arcGo(id, 6), hen);
 await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.arcade && S.layers; }, null, { timeout: 60000 });
 const ks = await p.evaluate(() => window.__farm.showDay().layers.map(L => L.k));
 ok('the run: the track, its verge, fence and lamps at her speed; the hedge, trees and hills slower (0.6, 0.35, 0.1), the clouds slowest', JSON.stringify(ks.slice(0, 7)) === JSON.stringify([1, 1, 1, 0.6, 0.35, 0.1, 0.05]), ks);
+const near = await p.evaluate(() => { const S = window.__farm.showDay(); let front = 0, flowers = 0; for (const L of S.layers) L.g.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; if (bb.min.z > 0.3) front++; if (m.geometry.type === 'BufferGeometry' && /f2d14b|ef8fb0|9b8fe0/.test(m.material.color ? m.material.color.getHexString() : '')) flowers++; }); return { layers: S.layers.length, front, flowers, ks: S.layers.map(L => L.k) }; });
+ok('nothing in front of the track and no flowers by it (10 Dec 2026: they hid the things to jump and looked like her golden eggs)', near.front === 0 && near.flowers === 0 && !near.ks.includes(1.25), near);
 ok('no page errors', !errs.length, errs);
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await b.close(); process.exit(fails ? 1 : 0);
