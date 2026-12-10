@@ -380,7 +380,7 @@
   .gsg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.8fr); gap: 7px; margin-top: 2px; }
   .gsg-tile { background: #fffaf0; border: 2px solid #efe4c8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding-bottom: 6px; }
   .gsg-pic { width: 100%; height: 40px; object-fit: cover; display: block; }
-  .gsg-n { margin: 4px 8px 2px; font: 600 14px/1.15 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsg-n { margin: 4px 8px 2px; font: 600 14px/1.15 var(--display, Fredoka), sans-serif; color: #2f3b25; text-wrap: balance; overflow-wrap: anywhere; }      /* (a long name on two lines, never cut: "Parcours d’obstacles", 10 Dec 2026) */
   .gsg-ent { display: flex; align-items: center; gap: 5px; margin: 2px 6px; background: #fff; border-radius: 10px; padding: 3px 6px 3px 7px; font-size: 12px; font-weight: 700; min-width: 0; }
   .gsg-ent .gbreed-i, .gsg-ent img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; }
   .gsg-en { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gsg-sc { margin-left: auto; font: 600 13px var(--display, Fredoka), sans-serif; white-space: nowrap; }
@@ -1170,24 +1170,16 @@
   .ggeese { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }      /* (the geese's card: two columns, 8 Dec 2026) */
   .ggeese-l { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ggeese-l .gsub { margin: 0; } .ggeese-l .gfade { margin: 0; } .ggeese-r { margin: 0; }
   @media (max-width: 560px) { .ggeese { grid-template-columns: minmax(0, 1fr); } }
-  .gtrickbar { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 6px; margin: 6px 0 2px; }      /* (always one row: 667 px wide, 8 Dec) */
-  .gtrickbar-l { font-size: 20px; line-height: 1; align-self: center; }
-  .gtk { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; border: 2px solid #9fd0a6; background: #eef8ea; color: #24502e; border-radius: 14px; padding: 4px 6px; font: 700 12.5px/1.1 var(--display, Fredoka), sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 38px; }
-  .gtk-n { min-width: 0; text-wrap: balance; }
-  .gtk:active { transform: scale(0.96); }
-  .gtk-e { font-size: 19px; line-height: 1; flex: none; } .gtk-s { font-size: 11px; color: #c4475f; margin-left: 1px; flex: none; white-space: nowrap; }
-  .gtk-lock { flex-direction: column; gap: 1px; } .gtk-lock .gtk-e { display: none; }      /* (not yet: its name, the hearts it needs under it) */
-  .gtk-done { background: #dff1d8; border-color: #6fbf7a; } .gtk-done .gtk-s { color: #2f7d3f; }
-  .gtk-lock { background: #f1efe9; border-color: #dcd8cc; color: #8a8576; } .gtk-lock .gtk-e { filter: grayscale(1); opacity: 0.6; }
-  .gtk:focus-visible { outline: 3px solid #2f7d4f; outline-offset: 1px; }
   .gfade { color: #b23a4e; font-weight: 700; background: #fbe9ec; border-radius: 12px; padding: 6px 10px; margin: 0 0 8px; }      /* (the geese's love fading: 8 Dec 2026) */
   .gfade-rule { margin-top: 6px; }
   /* the bird's card (29 Nov 2026, Audrey: "Too much to scroll here", her choice "Tabs"): the farmer's jobs side by side, then
      tabs, one part at a time */
   .gsheet.gbird .gsheet-body { gap: 6px; } .gsheet.gbird .gbirdstars { margin: 0; }
-  .gbird-tabs.gtight .gchip:not(.on) .gbt-t { display: none; } .gbird-tabs.gtight .gchip:not(.on) { flex: 0 0 auto; padding: 6px 12px; } .gbird-tabs.gtight .gchip.on { flex: 1 1 auto; }
-  @media (max-width: 760px) { .gbird-tabs .gchip:not(.on) .gbt-t { display: none; } .gbird-tabs .gchip:not(.on) { flex: 0 0 auto; padding: 6px 12px; } .gbird-tabs .gchip.on { flex: 1 1 auto; } .gsheet.gbird .gbird-acts .gbtn, .gsheet.gbird .gbird-st { font-size: 13.5px; padding: 6px 4px; white-space: normal; line-height: 1.1; text-overflow: clip; overflow-wrap: anywhere; } }      /* (a narrow card: the picked tab's words, the others their picture) */
+  .gbird-tabs.gmeasure .gchip { flex: none !important; min-width: max-content; }
+  .gbird-tabs.gtight .gchip:not(.on) .gbt-t { display: none; } .gbird-tabs.gtight .gchip:not(.on) { flex: 0 0 auto; padding: 6px 8px; } .gbird-tabs.gtight .gchip.on { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; letter-spacing: -0.2px; }
+  @media (max-width: 760px) { .gbird-tabs .gchip:not(.on) .gbt-t { display: none; } .gbird-tabs .gchip:not(.on) { flex: 0 0 auto; padding: 6px 8px; } .gbird-tabs .gchip.on { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; letter-spacing: -0.2px; } .gsheet.gbird .gbird-acts .gbtn, .gsheet.gbird .gbird-st { font-size: 13.5px; padding: 6px 4px; white-space: normal; line-height: 1.1; text-overflow: clip; overflow-wrap: anywhere; } }      /* (a narrow card: the picked tab's words, the others their picture) */
   @media (max-height: 390px) { .gsheet.gbird .gbirdstars { flex-wrap: nowrap; } .gsheet.gbird .gbirdstars .gstarnum { display: none; } .gsheet.gbird .gbird-pane .gtext { font-size: 13.5px; line-height: 1.25; } .gsheet.gbird .gbird-pane > p { margin: 2px 0; } .gsheet.gbird .gbird-pane .gforever, .gsheet.gbird .gbird-pane .gnote { font-size: 12.5px; } .gsheet.gbird .gsheet-body { gap: 5px; } }      /* (the smallest phones sideways: the bar alone, the words a little smaller) */
+  .gbird-pane[data-pane=care] .gbird-acts { margin: 4px 0 6px; } .gbird-pane[data-pane=care] .gbird-acts .gbtn, .gbird-pane[data-pane=care] .gbird-st { padding: 10px 6px; font-size: 15.5px; }      /* (the Care tab, first: the day's three, a touch bigger: 10 Dec 2026) */
   .gbird-acts { display: flex; gap: 6px; margin: 2px 0 2px; } .gbird-acts > * { flex: 1 1 0; min-width: 0; margin: 0; }
   .gbird-acts .gbtn { padding: 7px 6px; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
   .gbird-st { display: flex; align-items: center; justify-content: center; padding: 7px 6px; border-radius: 999px; background: #eef1e8; font: 700 14px var(--display); color: #6d7a69; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1456,6 +1448,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796857067"></script>
+<script src="app.js?v=1796894921"></script>
 </body>
 </html>
