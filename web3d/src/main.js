@@ -12119,7 +12119,7 @@ function strayPatch() {
   return (STRAY_PATCH = m);
 }
 function strayPatchShow() {
-  const sb = STRAY.bird, sOut = !!(SNOW_U.value > 0.3 && sb && sb.stray && !sb.stray.carry && !sb.stray.fade && STRAY.plot && sb.root.parent === STRAY.plot.frame);
+  const sb = STRAY.bird, sOut = !!(SNOW_U.value > 0.3 && sb && sb.stray && !sb.stray.carry && !sb.stray.fade && !sb.stray.trick && STRAY.plot && sb.root.parent === STRAY.plot.frame);      // (not for a trick: she's with the farmer, not lost; the patch was left at her gate like melted snow: 11 Dec 2026, Audrey's picture)
   if (sOut) { const P = strayPatch(), a = sb.stray.at; P.position.set(a[0], groundY(a[0], a[1]) + 0.012, a[1]); P.scale.setScalar(sb.stray.chick ? 0.55 : 1); P.material.opacity = Math.min(1, (SNOW_U.value - 0.3) / 0.4); P.visible = true; }
   else if (STRAY_PATCH) STRAY_PATCH.visible = false;
 }

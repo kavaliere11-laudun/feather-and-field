@@ -1200,6 +1200,12 @@ export class GameUI {
   // (🥇 🥈 🥉), your best bird for it (her picture, her name, her chance of a rosette: 🎀 n%; a tap: the next of your birds), Enter
   // and the fee; locked: its level; entered: ✓ her name. How shows work behind the "?" by the title. `more`: kept for old calls
   showsSheet(h = {}, more = null) {
+    // (11 Dec 2026, Audrey: "When I first wanted to open that popup it was blank I had to close it and repeat": not seen here; in
+    // case something goes wrong while it's made, it's made again a moment later rather than left empty)
+    try { this.showsSheet0(h, more); } catch (e) { console.error('shows card', e); }
+    if (!this.body.querySelector('.gsh, .gshh')) setTimeout(() => { if (this.kind === 'shows' && !this.body.querySelector('.gsh, .gshh')) { try { this.showsSheet0(h, more); } catch (e) { console.error('shows card', e); } } }, 120);
+  }
+  showsSheet0(h = {}, more = null) {
     const g = this.g, now = Date.now(), b = this.open('shows', this.t('shows_title'));
     this.bird = null; this.showAt = this.showAt || {};
     const q = el('button', 'gsh-q', '?'); q.type = 'button'; q.dataset.showhow = '1'; q.setAttribute('aria-label', '?');
