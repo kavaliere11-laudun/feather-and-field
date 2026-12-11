@@ -1,0 +1,9 @@
+PASS the Decorations shelf: the Clean Sweep trophy, "Win it with a Clean sweep at the Sunday games", no button · {"t":"360° view Clean Sweep trophy 🎪 Win it with a Clean sweep at the Sunday games","btn":null,"img":true}
+PASS the first Clean sweep: its coins, "The Clean Sweep trophy is yours, for your farm!", and Put it down · {"t":"🏃 Hen race tier_village 86 / 100 Your play 90 · her form 80 🥇 +120 🪙 · +30 XP 1 Olive · you 86 🎪 Clean sweep! +360 🪙 🏆 The Clean Sweep trophy is yours, for your farm! 🏆 Put it down Back to the farm","put":true}
+PASS …Put it down: the trophy to place, on a good spot · {"on":"clean_sweep","at":{"x":-26,"z":-13.5,"deg":45},"ok":true,"why":null,"clear":[],"text":"Drag it, or tap where it should go."}
+PASS …placed, free: on the farm with one gold star · {"own":{"id":"clean_sweep","x":-26,"z":-13.5},"stars":1,"coins":5000}
+PASS a second Clean sweep: a new gold star on the trophy, no button (it is on the farm) · {"t":"🏃 Hen race tier_village 86 / 100 Your play 90 · her form 80 🥇 +120 🪙 · +30 XP 1 Olive · you 86 🎪 Clean sweep! +360 🪙 ⭐ A new gold star on your trophy: 2 ★ Back to the farm","put":false}
+PASS three Clean sweeps, the game opened again: the trophy where it was, three stars, nothing flagged · {"own":{"id":"clean_sweep","x":-26,"z":-13.5},"stars":3,"edited":false}
+PASS …the shelf: "Won · 3 ★" and Move · {"t":"360° view Clean Sweep trophy 🏆 Won · 3 ★ Move","btn":"Move","img":true}
+PASS a save with the trophy but no Clean sweep: the trophy dropped · {"kept":false}
+PASS no page errors · []

@@ -1,0 +1,51 @@
+SETUP {"level":25,"coops":3,"decor":["flowers","birdbath","beehives","greenhouse","training_ground","kennel"],"moment":"hen","hunt":true,"tomatoes":2,"cover":1}
+PASS the farm in deep winter: white as it opens (6 December) · {"level":25,"coops":3,"decor":["flowers","birdbath","beehives","greenhouse","training_ground","kennel"],"moment":"hen","hunt":true,"tomatoes":2,"cover":1}
+SPEED {"none":{"js":3.8,"gpu":410.1,"calls":291,"tris":548981,"progs":95},"lying":{"js":4,"gpu":12.3,"calls":297,"tris":550684,"progs":96},"flurry":{"js":4,"gpu":264.5,"calls":296,"tris":550869,"progs":96}}
+PASS speed: the snow lying adds next to nothing to draw (draw calls 3% more at most, +2: each yard's footprints; triangles +1%; one shader at most, the footprints') · {"none":{"js":3.8,"gpu":410.1,"calls":291,"tris":548981,"progs":95},"lying":{"js":4,"gpu":12.3,"calls":297,"tris":550684,"progs":96},"flurry":{"js":4,"gpu":264.5,"calls":296,"tris":550869,"progs":96}}
+PASS speed: a flurry adds one thing to draw (its flakes), no new shaders · {"none":{"js":3.8,"gpu":410.1,"calls":291,"tris":548981,"progs":95},"lying":{"js":4,"gpu":12.3,"calls":297,"tris":550684,"progs":96},"flurry":{"js":4,"gpu":264.5,"calls":296,"tris":550869,"progs":96}}
+PASS speed: the snow lying takes no longer to draw (within the test browser's unevenness: a quarter, +2 ms) · {"none":{"js":3.8,"gpu":410.1,"calls":291,"tris":548981,"progs":95},"lying":{"js":4,"gpu":12.3,"calls":297,"tris":550684,"progs":96},"flurry":{"js":4,"gpu":264.5,"calls":296,"tris":550869,"progs":96}}
+PASS speed: the game's own work with the snow lying, and with a flurry, as without (+1 ms at most) · {"none":{"js":3.8,"gpu":410.1,"calls":291,"tris":548981,"progs":95},"lying":{"js":4,"gpu":12.3,"calls":297,"tris":550684,"progs":96},"flurry":{"js":4,"gpu":264.5,"calls":296,"tris":550869,"progs":96}}
+FAIL the snow lying, nothing moving: the farm rests (fewer frames, on purpose) · {"fps":1.9,"rest":false,"q":0,"awake":false}
+PASS flakes falling: the farm asks to draw every frame (smooth flakes, not at its resting pace) · {"fps":1.9,"rest":false,"q":0,"awake":true,"flakes":true}
+THINGS 37 ["golden egg","out of her pen","bed 1: ready basket","bed 1: sign carrot","bed 1: carrot 3","bed 2: ready basket","bed 2: lettuce 3","bed 3: seed packet","bed 4: locked","wheat: ripe","wheat2: locked","tomatoes ripe","rir rooster","rir hen","orp rooster","orp hen","sil rooster","sil hen","Biscuit","goose","farmer","decoration: flowers","decoration: birdbath","decoration: beehives","decoration: greenhouse","decoration: training_ground","decoration: kennel"]
+SEE golden egg                         41 29.8
+SEE out of her pen                     70.1 30.9
+SEE bed 1: ready basket                37.6 34.5
+SEE bed 1: sign carrot                 30.3 31.9
+SEE bed 1: carrot 3                    33.5 27.5
+SEE bed 2: ready basket                40.8 39.1
+SEE bed 2: lettuce 3                   69 46.9
+SEE bed 3: seed packet                 34.2 39.7
+SEE bed 4: locked                      42.9 20.3
+SEE wheat: ripe                        31.2 33.5
+SEE wheat2: locked                     41.1 23.5
+SEE tomatoes ripe                      32.8 42
+SEE rir rooster                        34.7 46
+SEE rir hen                            36.6 47.9
+SEE orp rooster                        40.4 55.7
+SEE orp hen                            30.6 46.5
+SEE sil rooster                        48.4 28.7
+SEE sil hen                            43.2 25
+SEE Biscuit                            not on screen 53
+SEE goose                              71.9 28.2
+SEE farmer                             51.9 50.7
+SEE decoration: flowers                56.4 40.9
+SEE decoration: birdbath               48.2 20.7
+SEE decoration: beehives               69.2 40.9
+SEE decoration: greenhouse             47.4 32
+SEE decoration: training_ground        47.3 32.4
+SEE decoration: kennel                 68.9 32.2
+PASS hidden: every thing measured (on the screen in its own view) · {"measured":26,"of":27}
+PASS hidden: nothing lost in the snow (each thing stands out from what's round it: 12 or more, or 0.6 of before) · []
+FAINTER [["out of her pen",70.1,30.9],["bed 4: locked",42.9,20.3],["wheat2: locked",41.1,23.5],["sil rooster",48.4,28.7],["sil hen",43.2,25],["goose",71.9,28.2],["decoration: birdbath",48.2,20.7],["decoration: beehives",69.2,40.9],["decoration: kennel",68.9,32.2]]
+PASS hidden: what you look for or tap (the golden egg, a hen out, ready and free beds and their vegetables, ripe wheat and tomatoes) clearly seen in the snow (20 or more) · []
+PASS a flurry on the farm: the flakes falling · {"on":false,"k":0,"fl":1,"cover":1,"flakes":true,"prints":3,"steps":430}
+PASS rain on the snow: the flurry stops while it rains · {"snow":{"on":false,"k":0,"fl":0,"cover":1,"flakes":true,"prints":3,"steps":407},"rain":{"on":true,"k":1,"wet":0.32,"pud":14,"worms":[{"at":[-17.149798592549917,-12.369292495757486],"x":855.1950197421132,"y":474.448796351246,"t":2.6000000000000005,"pen":true,"hen":"b10"},{"at":[-29.987600780697065,-14.334019518144753],"x":468.8516543436053,"y":122.50939561755,"t":0.6666666666666666,"pen":true,"hen":null}],"spawned":3,"eaten":1,"lines":true}}
+PASS rain on the snow: a worm stands out on the white · {"n":81,"dA":42.6,"dB":42.6}
+PASS inside a coop at night: no flakes in there · {"inside":true,"on":false,"k":0,"fl":1,"cover":1,"flakes":false,"prints":3,"steps":446}
+PASS the arcade in a flurry: no flakes over its track · {"arcade":true,"on":false,"k":0,"fl":1,"cover":1,"flakes":false,"prints":3,"steps":438}
+PASS the arcade skipped: back on the farm
+PASS the obstacle course in the snow: it runs, the flakes over the farm as before · {"on":false,"k":0,"fl":1,"cover":1,"flakes":true,"prints":3,"steps":472,"running":true,"cs":{"r":true,"sd":true,"kind":null,"open":false}}
+PASS the hen race on the show field in the snow: it runs · {"on":false,"k":0,"fl":1,"cover":1,"flakes":true,"prints":3,"steps":459,"running":true,"rs":{"r":true,"sd":true}}
+PASS no page errors · []
+1 FAILED

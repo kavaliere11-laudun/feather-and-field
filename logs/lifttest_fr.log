@@ -1,0 +1,13 @@
+PASS a Brahma coop put down where its Deluxe garden will fit · {"r":true,"ok":true,"grow":4,"put":true}
+PASS its card offers the Cable-Car Station for 15,000 coins · {"text":"❄️ HIVER\n\nGare du téléphérique\n\n15 000","btn":{"t":"15 000","off":false,"go":"buy"}}
+PASS bought: the station, a Deluxe coop while worn, its own winter garden drawn · {"coins":45000,"theme":"winter","themes":["winter_bra"],"tier":4,"tier0":0,"w":{"lift":{"by":false,"u":0},"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":null,"igloo":null,"treat":"pinecone","ice":null,"prints":4,"theme":"winter","tier":4},"eggs":0,"kind":null,"edited":false,"drawn":["box_rir","fence_t0","fence_t4_bra_winter#snow","pen_t0","pen_t4_bra_winter#snow","theme_winter_bra"]}
+PASS its own toys: the chairlift with its chair at the low pylon, a pine cone where the cabbage hung; no sledge, igloo, puddle, roundabout, gumdrop or train · {"lift":{"by":false,"u":0},"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":null,"igloo":null,"treat":"pinecone","ice":null,"prints":4,"theme":"winter","tier":4}
+PROBE bought · frame 10 ms, picture ok, 6193 ms · {"calls":1,"tris":1,"geos":244,"progs":70}
+(picture 2_riding skipped: page.screenshot: Timeout 90000ms exceeded.)
+PASS a hen hops onto the chair, rides up the cable to the tall pylon and back down, hops off, a shake; the chair home again · {"went":true,"ph":["walk","face","on","ride","off","shake"],"maxY":0.715,"w":{"by":false,"u":0}}
+PROBE after the ride · frame 475 ms, picture stuck, 20500 ms · {"calls":1,"tris":1,"geos":247,"progs":70}
+PASS footprints in its snow · {"lift":{"by":false,"u":0},"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":null,"igloo":null,"treat":"pinecone","ice":null,"prints":180,"theme":"winter","tier":4}
+PROBE before the reload · frame -1 ms, picture stuck, 35031 ms · {"calls":1,"tris":1,"geos":247,"progs":70}
+PASS a reload: kept, not flagged · {"coins":45000,"theme":"winter","themes":["winter_bra"],"tier":4,"tier0":0,"w":{"lift":{"by":true,"u":0},"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":null,"bounce":null,"igloo":null,"treat":"pinecone","ice":null,"prints":4,"theme":"winter","tier":4},"eggs":0,"kind":null,"edited":false,"drawn":["box_rir","fence_t0","fence_t4_bra_winter#snow","pen_t0","pen_t4_bra_winter#snow","theme_winter_bra"]}
+PASS no page errors · []
+ALL PASS

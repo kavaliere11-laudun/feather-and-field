@@ -1,0 +1,15 @@
+PASS open door: he goes to coop 5, gets pecked twice and goes home · ["start 5 open","flurry 5","flurry 5","home pecked"] · 66 s
+PASS open door: his way there and back keeps to free ground
+PASS open door: in the pen he keeps clear of the feeder, water, hay and the rest
+PASS the "Fox!" alarm and "Send the farmer" showed while he was out
+PASS afterwards the buttons are gone
+PASS no page errors (open door)
+PASS shut doors: he finds the door shut and goes home · ["start 7 shut","home shut"] · 61 s
+PASS shut doors: his way keeps to free ground
+PASS no page errors (shut doors)
+PASS farmer: sent, he shoos Rusty, who runs home · ["start 2 open","farmer","shoo","home shooed"] · 32 s
+PASS farmer: Rusty keeps to free ground
+PASS the torch goes back to the farmhouse and fades out · {"gone":true,"shown":false}
+PASS no page errors (farmer)
+PASS a visit to each of the 10 coops gets there and home, clear of everything, no page errors · 0:ok pecked 126.5s | 1:ok shooed 20.5s | 2:ok pecked 126.5s | 3:ok shooed 50.5s | 4:ok pecked 88s | 5:ok shooed 44.5s | 6:ok pecked 81.5s | 7:ok shooed 55.5s | 8:ok pecked 144.5s | 9:ok shooed 57s
+PASS by day: no visit · {"active":false,"log":0}

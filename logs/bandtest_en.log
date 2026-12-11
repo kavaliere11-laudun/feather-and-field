@@ -1,0 +1,29 @@
+PASS its card says he comes to play of an evening, with a button for a tune · {"text":"Bandstand\n\nArthur comes to play the fiddle here of an evening, and the village band on Sunday afternoons.\n\nMove it anywhere on your land.\n\n🎻 A tune, please\nMove","btn":"🎻 A tune, please","farmer":"Arthur"}
+PASS where the game offers: he goes there and plays from its bottom step for about half a minute · {"secs":32.5,"y":0.134,"front":false}
+PASS where the game offers: his way there and back is on dry ground or up its steps · []
+PASS where the game offers: the notes float out only while he plays · {"while":65,"of":65}
+PASS where the game offers: the hens near by come to their fence to listen · {"most":6}
+PASS where the game offers: Biscuit comes and sits by its steps while he plays, on dry ground · {"sat":47,"spot":[-27.24,-7.66]}
+PASS where the game offers: a pat for Biscuit at the foot of its steps after, then off he goes · {"pat":true,"last":"coop"}
+PASS its steps by the water: the spot is refused, saying why · {"wet":[-29.5,-20.75],"wetSay":"Its steps need open ground in front, away from the water."}
+PASS an older save with it by the water: moved to a good spot as the farm opens · {"moved":{"at":[-28.5,-20.75],"ok":true},"wet":[-29.5,-20.75]}
+PASS a spot on open ground found for it
+PASS on open ground: he goes there and plays from its bottom step for about half a minute · {"secs":32,"y":0.108,"front":true}
+PASS on open ground: his way there and back is on dry ground or up its steps · []
+PASS on open ground: the notes float out only while he plays · {"while":64,"of":64}
+PASS on open ground: the hens near by come to their fence to listen · {"most":3}
+PASS on open ground: Biscuit comes and sits by its steps while he plays, on dry ground · {"sat":48,"spot":[-40.3,-12.14]}
+PASS on open ground: a pat for Biscuit at the foot of its steps after, then off he goes · {"pat":true,"last":"coop"}
+PASS the band is due on a Sunday from 3 pm only · [false,false,true]
+(picture band_sunday skipped: page.screenshot: Timeout 90000ms exceeded.)
+PASS a Sunday at 3: the village band comes up the lane to its places by the steps · {"came":true,"placed":true}
+PASS the band keeps to dry ground and open ground · []
+PASS the band plays with the farmer on his fiddle · {"together":164}
+PASS they say hello, and "See you next Sunday!" as they go · ["Afternoon, Arthur!","See you next Sunday!"]
+PASS then off they go, out of sight · {"last":null,"t":159.5,"phases":["load","come","wait","play","bow","bye","go",null],"m":[[-22.07,-22.48,-1.51,false],[-22.07,-22.48,-1.51,false],[-22.06,-22.49,-1.52,false]],"farmer":[-25.66,-18.38,"porch"]}
+PASS once that Sunday: saved, not again after a reload · {"due":false,"saved":"20261206","ph":null}
+PASS the save check drops a band day ahead of today
+PASS late at night: no tune, and a word saying when (in the morning) · {"night":{"task":"out"},"hint":"It’s night: ask Arthur for a tune in the morning."}
+PASS of an evening he goes to play there on his own · {"h":18.5,"n":1,"task":"band"}
+PASS no page errors · []
+ALL PASS

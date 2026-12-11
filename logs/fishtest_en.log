@@ -1,0 +1,45 @@
+PASS level 1: the dock's card: the pond, fishing opens at level 2, no button · {"kind":"dock","text":"Fishing at the pond\n\nFishing opens at level 2.","go":false,"tin":false,"keep":null,"stop":false,"fish":10,"got":0}
+PASS level 2: its card: fishing at the pond, a look at it; a tin of 10 worms to start with; a gift of 200 coins · {"kind":"levelup","lvl":"🎣\nFishing at the pond: tap its dock\n\nA tin of 10 worms to start with 🪱\n\nYour chickens who love Arthur find worms every day: tap one and ask.\n\nShow me the pond"}
+PASS "Show me the pond": the view over to the dock · {"v":[-5.08,-6.2,2.03],"d":0.004989390763344057}
+PASS the card closed: its 200 coins paid, the tin's 10 worms in the bag (once) · {"before2":{"coins":100,"worms":0},"after2":{"coins":300,"worms":10,"gift":true}}
+PASS level 2: his rod lying on the dock and his bucket by it · {"rod":true,"bucket":true}
+PASS level 2: the pond's ten fish (none caught yet), 4 worms, Go fishing, a tin of worms · {"kind":"dock","text":"Fishing at the pond\n\n🪱 4 / 30\n\n🥫 +10 · 🪙 60\n🎣 Go fishing","go":true,"tin":true,"keep":null,"stop":false,"fish":10,"got":0}
+PASS Go: the farmer off to the dock · "Arthur is off to the dock"
+PASS through the dock's gate in the wild meadow's fence (it opened as he went in) · 1
+PASS he picked his rod up off the dock (it's in his hand now) · {"onDeck":false,"inHand":true}
+PASS out at the dock's end, up on its deck, ready: the worms and Stop at the bottom, "Tap the water to cast" · {"state":"ready","seq":true,"pos":[-4.8,0.12,-5.93],"home":false,"worms":4,"coins":300,"xp":20,"gate":1,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":true,"gauge":false,"hint":"Tap the water to cast","tip":"Tap the water to cast","float":false,"said":["hi"],"got":[]}
+PASS the first time, no fish yet: "How to fish" by itself (cast, strike, reel in, the gauge as it looks, an easy first catch) · {"hs":{"kind":"fishhelp","text":"🎣 How to fish\n👆\n\n1. Cast Tap the water.\n\n❗\n\n2. Wait for a bite Watch the float until it dives.\n\n🎯\n\n3. Tap in the green Tap when the marker is in the green. You get 3 tries.\n\n✨ Your first catch will be an easy one.\n\nGot it!","go":false,"tin":false,"keep":null,"stop":false,"fish":0,"got":0},"hInfo":{"steps":3,"demo":true,"ok":true}}
+PASS Got it: the card closed, the panel there: what to do, the worms, ? and Stop
+PASS the panel: its words, the worms, ? and Stop side by side, nothing over another, on the screen; the farm's own words clear of it · {"pairs":[],"off":false,"hintOver":false,"panel":[340,352,534,390],"hint":[56,96]}
+PASS "?": the how-to card again (without the easy-catch line once a fish is in: see below)
+PASS a tap on the water: cast
+PASS a worm used, the float out on the water, "Wait for a bite…" · {"state":"wait","seq":true,"pos":[-4.8,0.12,-5.93],"home":false,"worms":3,"coins":300,"xp":20,"gate":1,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":true,"gauge":false,"hint":"Wait for a bite…","tip":"Wait for a bite…","float":true,"said":["hi"],"got":[]}
+PASS a tap too soon: "Not yet", still waiting, no harm done · "Not yet: wait for a bite"
+PASS then the bite
+PASS the bar up: its green part (the first catch: a wide one, half the bar), the marker, three tries, "Tap when the marker is in the green!" · {"up":true,"green":0.5,"inside":true,"tries":3,"way":true,"tip":"Tap when the marker is in the green!"}
+PASS the marker goes to and fro along the whole bar · {"min":0.004947757745463743,"max":0.9950522422545394,"state":"bite"}
+PASS a tap outside the green: a try gone ("Missed! 2 tries left"), still on · {"tries":2,"tip":"Missed! 2 tries left"}
+PASS a tap in the green: hooked, in it comes by itself ("Got it!") · {"state":"reel","seq":true,"pos":[-4.8,0.12,-5.93],"home":false,"worms":3,"coins":300,"xp":20,"gate":1,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":true,"gauge":true,"hint":"Got it! In it comes…","tip":"Got it! In it comes…","float":false,"said":["hi"],"got":[]}
+PASS kept in the green: landed · "lift"
+PASS this trip: one fish landed (the next a little harder) · 1
+PASS taken off the hook in his hand, the rod laid down on the dock; held out in front of him, resting on his hands (not through them) · {"fwd":0.39,"above":0.122,"aboveR":0.115,"rodOnDeck":true}
+PASS a fish new to us: held up high, hooray ("A new fish!") · ["hi","fishnew"]
+PASS its card: its name, its size, new to the book, into the keep net, XP; Keep fishing with the worms left · {"sh":{"kind":"fish","text":"Tench\n\n32 cm\n\n✨ New fish for your book!\n\nInto the keep net 🧺 · worth 14 coins\n\n+12 XP · Caught once\n\n🎣 Keep fishing · 🪱 3\nStop","go":false,"tin":false,"keep":"🎣 Keep fishing · 🪱 3","stop":true,"fish":0,"got":0},"R":{"id":"tench","cm":32,"water":"pond","rare":0,"legend":false,"first":true,"best":false,"coins":0,"worth":14,"net":1,"xp":12,"n":1,"order":null}}
+PASS paid: its coins and its XP · {"c0":300,"s":{"state":"card","seq":true,"pos":[-4.8,0.12,-5.93],"home":false,"worms":3,"coins":300,"xp":32,"gate":1,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":false,"gauge":false,"hint":"A test of the farm’s own words, as long as most of them","tip":"Got it! In it comes…","float":false,"said":["hi","fishnew"],"got":["tench"]},"R":{"id":"tench","cm":32,"water":"pond","rare":0,"legend":false,"first":true,"best":false,"coins":0,"worth":14,"net":1,"xp":12,"n":1,"order":null}}
+PASS Keep fishing: he crouches and lowers it into the bucket, picks his rod up again, ready · {"sawLower":true,"back":{"state":"ready","fish":false,"rodIn":true,"onDeck":false}}
+PASS three taps outside the green: "Last try" after two, then off with the worm, nothing paid · {"two":{"st":"bite","tries":1,"tip":"Missed! Last try"},"s":{"state":"ready","seq":true,"pos":[-4.8,0.12,-5.93],"home":false,"worms":2,"coins":300,"xp":32,"gate":1,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":true,"gauge":false,"hint":"It got away with the worm","tip":"It got away with the worm","float":false,"said":["hi","fishnew"],"got":["tench"]}}
+PASS the green smaller for a rarer fish, the marker in it at least a fifth of a second each pass · [[0.41,1.748,0.72],[0.3116,1.61,0.5],[0.24599999999999997,1.518,0.37]]
+PASS harder fish by fish: the green smaller, the marker quicker each one; still a fifth of a second in the green at the hardest; rarer still harder · {"first":[[0.5,1.9,0.95],[0.41,1.75,0.717],[0.336,1.61,0.541],[0.276,1.48,0.408]],"hard":[[0.2,1.15,0.23],[0.17,1.2,0.204],[0.16,1.25,0.2]],"trip":1}
+PASS the bite left alone 15 s: off with the worm · {"state":"ready","seq":true,"pos":[-4.8,0.12,-5.93],"home":false,"worms":1,"coins":300,"xp":32,"gate":1,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":true,"gauge":false,"hint":"It got away with the worm","tip":"It got away with the worm","float":false,"said":["hi","fishnew"],"got":["tench"]}
+PASS Big Bertha, reeled in (harder: the gauge's green smaller) · "lift"
+PASS her card: her photo for the book, back into the pond, 300 coins; the last worm used: only Stop · {"sh":{"kind":"fish","text":"Big Bertha\n\n91 cm\n\n✨ New fish for your book!\n\nHer photo for your book, then back into the pond she goes. The village paper buys your photo · +300 coins\n\n+35 XP · Caught once\n\nStop fishing","go":false,"tin":false,"keep":null,"stop":true,"fish":0,"got":0},"coins":300}
+(picture 7_release skipped: page.screenshot: Timeout 90000ms exceeded.)
+PASS let go: he crouches at the edge and she slips back into the water · "release"
+PASS his fishing over as he steps off the dock: free for the next job while still on his way out of the field · {"job":null,"still":true,"gate":1,"fromLand":0.67}
+PASS then back along the dock and off, his rod left lying on the dock, the gate shut behind him, the bar gone · {"state":"off","seq":false,"pos":[1.75,0,-3.71],"home":false,"worms":0,"coins":600,"xp":67,"gate":0,"D":{"stand":[-4.834723092309312,-5.960710001432263],"deck":0.11951455077272577},"bar":false,"gauge":false,"hint":"🐟 1 fish to your pantry","tip":"Got it! In it comes…","float":false,"said":["hi","fishnew","fishbig"],"got":["tench","big_bertha"]}
+PASS a reload: the catches kept, unflagged · {"got":"{\"tench\":[1,32],\"big_bertha\":[1,91]}","edited":false}
+PASS the dock's card: the fish caught in colour now · 2
+PASS out fishing again: a new trip, its first fish the easiest again (half the bar green) · {"go2":"ok","trip1":{"trip":0,"state":"ready","green":0.5}}
+PASS too late in the evening: asleep, fishing in the morning · "night"
+PASS no page errors · []
+ALL PASS

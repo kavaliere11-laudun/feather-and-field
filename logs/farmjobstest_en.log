@@ -1,0 +1,23 @@
+PASS the corner button: his card (not the view moving); "📍 Find …" in the tabs' row, whole, clear of the tabs · {"kind":"farmer","t":"📍 Find Arthur","inCard":true,"row":true,"clear":true}
+PASS Find him: the card closed, the view on him · {"vf":{"open":false,"d":1.201034506890355},"v0":[-12.45,-16.45,3.4]}
+PASS the farmer tapped: his card, the Jobs tab first, an Outfits tab beside it · [{"k":"jobs","on":true,"t":"✅ Jobs"},{"k":"wear","on":false,"t":"👒 Outfits"}]
+PASS four tiles: cuddle everyone, fill every feeder, the dog, the geese; each whole on the screen, nothing to scroll · [["cuddle",true,false],["feed",true,false],["dog",true,false],["geese",true,false],false]
+PASS four coops: Cuddle everyone and Fill every feeder locked, "from 5 coops", how many she has, no button · ["🔒 From 5 coops · you have 4","🔒 From 5 coops · you have 4"]
+PASS the dog and the geese not on the farm yet: locked, with the level each comes at · ["🔒 Comes at level 10","🔒 Comes at level 5"]
+PASS Outfits: his outfits there as before · {"n":6}
+PASS five coops: "n waiting for a cuddle" and its button · {"s":{"coops":5,"due":15,"birds":15,"coins":50000,"grain":0,"q":{"n":0,"cost":0,"short":false},"full":true},"t":{"k":"cuddle","name":"Cuddle everyone","line":"♥ 15 waiting for a cuddle","lock":false,"btn":"♥ Cuddle them all","coin":false,"whole":false,"vis":true,"cut":false}}
+PASS …tapped: every bird on the farm cuddled at once, said · {"due":0,"h":"Arthur is off to cuddle everyone ♥ 15 birds · +15 XP"}
+PASS …the tile then: everyone has had a cuddle, no button · {"k":"cuddle","name":"Cuddle everyone","line":"♥ All cuddled","lock":false,"btn":null,"coin":false,"whole":true,"vis":true,"cut":false}
+PASS feeders empty: "n feeders to fill", the coin and what it costs on its button · {"q":{"n":5,"cost":90,"short":false},"t":{"k":"feed","name":"Fill every feeder","line":"🌾 5 feeders to fill","lock":false,"btn":"90","coin":true,"whole":true,"vis":true,"cut":false}}
+PASS …tapped: every feeder full, exactly that many coins taken, said · {"before":50000,"after":49910,"cost":90,"h3":"Arthur filled 5 feeders · −90 coins"}
+PASS the dog on the farm: "Play with Biscuit", a game of fetch, Play · {"k":"dog","name":"Play with Biscuit","line":"🎾 A game of fetch","lock":false,"btn":"🎾 Play","coin":false,"whole":true,"vis":true,"cut":false}
+PASS the geese: their trust and Visit · {"k":"geese","name":"The geese","line":"♡♡♡ Cross","lock":false,"btn":"👋 Visit","coin":false,"whole":true,"vis":true,"cut":false}
+PASS …still four tiles whole, nothing to scroll · [["cuddle",true,false],["feed",true,false],["dog",true,false],["geese",true,false]]
+PASS Play: the farmer off for a game of fetch (now, or straight after what he is doing) · ["dogplay",null,"🥚✨ Pippa has hidden today’s golden egg somewhere on your farm. Can you find it?",false,true,null,false,null,false,[-17.3,-16.6]]
+PASS Visit: the farmer off to the geese · true
+PASS friends with the geese: "Play with the geese", a game of chase, Play · {"k":"geese","name":"Play with the geese","line":"🪿 A game of chase","lock":false,"btn":"🪿 Play","coin":false,"whole":true,"vis":true,"cut":false}
+PASS Play: off he goes to play chase with them, said · {"V":true,"bench":false,"play":true,"hint":"Arthur is off to play chase with the geese! +1 XP"}
+PASS …they run off, turn round and chase him back, then make up with a stroke · {"seen":["friends","flee","turn","chaseback","stroke"],"upSeen":false}
+PASS …over: back on the ground, his hat on, the visit done · {"V":false,"lift":0,"hat":true,"task":"coop"}
+PASS at night: "In the morning" on the jobs, no buttons · [["cuddle","💤 In the morning",null],["feed","🌾 All full",null],["dog","💤 Biscuit is asleep",null],["geese","💤 In the morning",null]]
+PASS no page errors · []

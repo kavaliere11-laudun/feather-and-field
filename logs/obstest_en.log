@@ -1,0 +1,13 @@
+PASS a Lavender Araucana coop (from the shelf) put down where its Deluxe garden will fit · {"sh":true,"r":true,"ok":true,"grow":4,"put":true}
+PASS its card offers the Star Observatory for 15,000 coins · {"text":"❄️ WINTER\n\nStar Observatory\n\n15,000","btn":{"t":"15,000","off":false,"go":"buy"}}
+PASS bought: the observatory, a Deluxe coop while worn, its own winter garden drawn · {"coins":67000,"theme":"winter","themes":["winter_ara"],"tier":4,"tier0":0,"w":{"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":{"by":false,"w":0},"bounce":null,"igloo":null,"treat":"starcookie","ice":null,"prints":5,"theme":"winter","tier":4},"eggs":0,"kind":null,"edited":false,"drawn":["box_rir","fence_t0","fence_t4_ara_winter#snow","pen_t0","pen_t4_ara_winter#snow","theme_winter_ara"]}
+PASS its own toys: the planet roundabout, a star cookie where the cabbage hung; no slide, den or puddle · {"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":{"by":false,"w":0},"bounce":null,"igloo":null,"treat":"starcookie","ice":null,"prints":5,"theme":"winter","tier":4}
+PROBE bought · frame 6 ms, picture ok, 5929 ms · {"calls":1,"tris":1,"geos":245,"progs":72}
+(picture 2_hopping_on skipped: page.screenshot: Timeout 90000ms exceeded.)
+PASS a hen hops on the planet roundabout, rides round, slows and hops off; free again · {"went":true,"ph":["walk","face","on","ride","slow","off","dizzy","shake"]}
+PROBE after the ride · frame 114 ms, picture stuck, 20142 ms · {"calls":1,"tris":1,"geos":248,"progs":72}
+PASS footprints in its snow · {"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":{"by":false,"w":0.00000600195626288055},"bounce":null,"igloo":null,"treat":"starcookie","ice":null,"prints":155,"theme":"winter","tier":4}
+PROBE before the reload · frame -1 ms, picture stuck, 35021 ms · {"calls":1,"tris":1,"geos":248,"progs":72}
+PASS a reload: kept, not flagged · {"coins":67000,"theme":"winter","themes":["winter_ara"],"tier":4,"tier0":0,"w":{"lift":null,"striker":null,"mirror":null,"roll":null,"soak":null,"globe":false,"steam":0,"carousel":false,"train":null,"chute":null,"spin":{"by":true,"w":0},"bounce":null,"igloo":null,"treat":"starcookie","ice":null,"prints":6,"theme":"winter","tier":4},"eggs":0,"kind":null,"edited":false,"drawn":["box_rir","fence_t0","fence_t4_ara_winter#snow","pen_t0","pen_t4_ara_winter#snow","theme_winter_ara"]}
+PASS no page errors · []
+ALL PASS

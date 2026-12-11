@@ -1,0 +1,8 @@
+PASS ?foxes: all five out of the den and in the meadow after 12 s, the Foxes button showing · {"out":true,"seen":5,"btn":true,"inField":true}
+PASS after a minute of play everyone is still in or near the meadow · {"tasks":["seq","go","tailchase","roll","seq"],"far":[1.46,0.89,0.67,1.96,2.12]}
+PASS three minutes of play: no fox through another (a brush of fur now and then, more when wrestling; a brush against a brush), they walk round each other (a bump now and then), none in the den, a bush or a trunk · {"samples":360,"touching":0,"bodies":0,"close":0.291,"obs":0,"tails":0.011,"bumpsPerMin":43.3}
+PASS a tap on a fox (Rusty) shows the label · Rusty · red fox, the dad
+PASS going home: all five back in the den, one at a time, within 30 s · {"home":5,"seen":0}
+PASS no page errors (day)
+PASS at night (for now) they stay in the den · {"out":false,"seen":0}
+PASS no page errors (night)

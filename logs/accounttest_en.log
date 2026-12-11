@@ -1,0 +1,40 @@
+PASS A: Settings has My account, signed out: Sign in with Google, ready · "Sign in with Google to save your farm online too: you won’t lose it if you change phones or clear Safari, and you can pl"
+PASS A: signed in, the farm goes online (save 1) · {"cloud":{"n":1,"coins":321},"acct":{"on":true,"user":{"uid":"fake-farmer-1","name":"Sam Field","email":"sam@example.com","by":"google"},"status":"saved","savedAt":1796986178808,"st":{"uid":"fake-farmer-1","n":1,"s":"e58860ea"},"info":{"syncs":1,"ups":1,"takes":0,"asks":0,"last":"user"},"nudge":fals
+PASS A: the card: whose account, saved online, Sign out, Delete my account · {"text":"Google account: Sam Field\n\nSaved online: 10:49\n\nSign out\nDelete my account\n\nYour farm is kept on Google’s Firebase servers in Europe, linked to your Google account. Only you can open it, and the game never sees your password.\n\nPrivacy","signIn":false,"ready":false,"out":true,"del":
+PASS A: a change goes up (save 2) · 2
+PASS B (new phone): the welcome's sign in brings A's farm, "Farm loaded" · {"coins":400,"hint":"Farm loaded: level 1. Welcome back!","st":{"uid":"fake-farmer-1","n":2,"s":"27efabec","fresh":false}}
+PASS B: its change goes up · 3
+PASS A comes back (nothing new there since): it takes B's farm · {"coins":555,"st":{"uid":"fake-farmer-1","n":3,"s":"de7d47c4","fresh":false},"n":3}
+PASS B comes back after A played (B's game saved by itself as it came back): B takes A's farm, not asked · {"coins":580,"st":{"uid":"fake-farmer-1","n":4,"s":"29041ea6","fresh":false},"n":4,"asks":0}
+PASS A: a save that went up, its answer lost · {"n":5,"st":{"uid":"fake-farmer-1","n":4,"s":"29041ea6","sent":["5d4bb582"]}}
+PASS A opens again and plays: not asked, its farm goes up · {"coins":595,"st":{"uid":"fake-farmer-1","n":7,"s":"b4d72ed5"},"asks":0}
+PASS A: no answer at all: not waited on (offline, tried again) · "offline"
+PASS A plays on, the app closed and opened again: not asked, its farm goes up · {"coins":598,"st":{"uid":"fake-farmer-1","n":9,"s":"0e9ec475"}}
+PASS B comes back: takes A's farm, not asked · {"coins":598}
+PASS A offline: not saved online, says so · "offline"
+PASS A: the card says not saved online just now · "Not saved online just now: no connection. It will be as soon as you’re back online."
+PASS B: its change goes up meanwhile
+PASS A: both changed, the same farm: not asked; B's kept (as far along, more coins), A takes it · {"coins":700,"info":{"syncs":0,"ups":0,"takes":0,"asks":0,"last":""}}
+PASS A: both changed again, A further along (more XP, fewer coins): not asked, A's goes up · {"n":12,"coins":650}
+PASS B comes back: takes A's farm, not asked · {"coins":650}
+PASS A: no page errors · []
+PASS B: no page errors · []
+PASS C (its own farm): signing in asks which to keep
+PASS C: "Saved online" chosen: the online farm comes · {"coins":650}
+PASS the online farm spoilt: never taken, this phone's goes up in its place · {"n":15,"nBad":14,"acct":{"on":true,"user":{"uid":"fake-farmer-1","name":"Sam Field","email":"sam@example.com","by":"google"},"status":"saved","savedAt":1796986312507,"st":{"uid":"fake-farmer-1","n":15,"s":"39aa1117"},"info":{"syncs":2,"ups":2,"takes":0,"asks":0,"last":"back"},"nudge":false}}
+PASS C: Sign out: signed out, the farm stays · {"on":true,"user":null,"status":"out","savedAt":1796986312507,"st":{},"info":{"syncs":3,"ups":2,"takes":0,"asks":0,"last":"save"},"nudge":false}
+PASS C: Google's window closed: still signed out
+FAIL C: Delete my account (two taps): the farm online gone, signed out, the farm stays here · {"sure":"Tap again to delete your account and your farm online","cloud":true}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:42)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/feather-and-field/feather-and-field/web3d/accounttest.mjs:191:105 {
+  log: []
+}
+
+Node.js v22.23.5
