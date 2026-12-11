@@ -31,7 +31,7 @@ const load = async () => {
 const shot = async name => { if (SHOTS) { await p.evaluate(() => window.__farm.draw()); await p.screenshot({ path: `${SHOTS}/kids_${fr ? 'fr' : 'en'}_${W}x${H}_${name}.png`, timeout: 180000 }); } };
 const xpAt = L => xpFor(L) + 5;                    // (the game's own levels: src/game.js, quicker at first since 7 Nov 2026)
 const st = () => p.evaluate(() => { const f = window.__farm, g = f.game(); return { level: g.level, waiting: g.waitingCoops().join(), coops: g.data.coops.map(c => c.breed).join(), birds: g.data.birds.length, card: f.gameUI().kind, edited: g.edited, move: f.move.state().on }; });
-const sheet = () => p.evaluate(() => document.querySelector('.gsheet').innerText);
+const sheet = () => p.evaluate(() => { const s = document.querySelector('.gsheet'), H = [...s.querySelectorAll('.gbird-panes > [hidden]')]; H.forEach(x => x.hidden = false); const t = s.innerText; H.forEach(x => x.hidden = true); return t; });      // (every tab of a bird's card read, the hidden ones too: since 10 Dec 2026 her brood, eggs and personality are on About)
 const pen = () => p.evaluate(() => { const f = window.__farm, g = f.game(), P = f.coopPlots().find(q => q.breed === 'call'); if (!P || !P.callPen) return null;
   const c = g.data.coops.find(x => x.breed === 'call');
   return { ducks: P.callPen.ducks.map(d => ({ kind: d.kind, name: d.name, gid: d.gid, game: (g.bird(d.gid) || {}).name, task: d.task && d.task.name, seen: d.root.visible, x: +d.pos.x.toFixed(2), z: +d.pos.z.toFixed(2) })), eggs: c && c.eggs, nest: P.nest.count, shown: P.nest.eggs.count, tier: c && c.tier, house: f.coopLook(f.coopPlots().filter(q => q.gc).indexOf(P)).house, group: !!P.callPen.group.parent }; });

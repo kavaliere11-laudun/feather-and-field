@@ -1692,6 +1692,14 @@ function fits(c, r) {
   for (const k of Object.keys(r)) if (!(k in c) || !fits(c[k], r[k])) return false;
   return true;
 }
+// where a checked save first differs from the one written (for the tests: kept on the game as editedWhy, never saved)
+function misfit(c, r, at = '') {
+  if (fits(c, r)) return null;
+  if (c === null || r === null || typeof c !== 'object' || typeof r !== 'object' || Array.isArray(c) !== Array.isArray(r)) return at || '.';
+  if (Array.isArray(c)) { if (c.length !== r.length) return at + '.length ' + r.length + '>' + c.length; for (let i = 0; i < r.length; i++) { const w = misfit(c[i], r[i], at + '[' + i + ']'); if (w) return w; } return at; }
+  for (const k of Object.keys(r)) { if (!(k in c)) return at + '.' + k + ' dropped'; const w = misfit(c[k], r[k], at + '.' + k); if (w) return w; }
+  return at;
+}
 // a seal over the saved farm: an edit made outside the game shows (it is then loaded checked, and flagged)
 // what Apple says is owned, written over a farm's note of it; its coops in a building no longer owned back to their own look
 function putPaid(d, P) {
@@ -4100,7 +4108,7 @@ export class Game {
       if (Array.isArray(raw.d.birds)) for (const b of raw.d.birds) if (b && b.sk && typeof b.sk === 'object') for (const k of ['d', 'c']) if (Number.isFinite(b.sk[k]) && b.sk[k] > 0) b.sk[k] = skillFromOld(Math.min(FETE.skill.per * (FETE.skill.max - 1), b.sk[k]));
       raw.d.skv = 2;
     }
-    this.edited = !sealed || !fits(d, raw.d);
+    this.edited = !sealed || !fits(d, raw.d); this.editedWhy = this.edited ? (sealed ? misfit(d, raw.d) : 'seal') : null;
     for (const c of d.coops) delete c.plot;            // (a farm from before coops could be moved: their place now)
     if (d.fish && 'free' in d.fish) { d.fish.worms = Math.min(FISHING.maxWorms, d.fish.worms + d.fish.free); delete d.fish.free; delete d.fish.day; }      // (from when worms came free each morning: those left kept)
     const cv = d.cv || 0;                              // (a farm from before the coops' looks: its coops are Snug, release 4; from before a breed's: that breed's)

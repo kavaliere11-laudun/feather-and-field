@@ -62,7 +62,7 @@ ok('7:00 on the ' + D + ': a hen goes broody (the news; no bubble for the wait)'
 let sat = false;
 for (let i = 0; i < 12 && !sat; i++) { await sim(10); s = await state(); sat = s.mum && s.mum.broody && s.mum.phase === 'sit'; }
 ok('she walks in and settles on the nest', sat, s.mum);
-const card = await p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; f.openBirdCard(f.gamePlots()[0].birds.find(x => x.gid === c.brood.hen)); return document.querySelector('.gsheet').innerText; });
+const card = await p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; f.openBirdCard(f.gamePlots()[0].birds.find(x => x.gid === c.brood.hen)); const s = document.querySelector('.gsheet'), H = [...s.querySelectorAll('.gbird-panes > [hidden]')]; H.forEach(x => x.hidden = false); const t = s.innerText; H.forEach(x => x.hidden = true); return t; });
 ok('her card: sitting on her eggs, hatching in about…', /Sitting on \d eggs|Couve \d œufs/.test(card), card.split('\n').filter(l => /egg|œuf/i.test(l)));
 await p.evaluate(() => window.__farm.gameUI().close());
 // a reload while she sits: she's simply there, sitting
@@ -97,7 +97,7 @@ s = await state();
 ok('a day after hatching: young hens and roosters (the news)', s.youngs.length === n && s.youngs.every(y => y === 'h' || y === 'r') && /turning into young|deviennent de jeunes/.test(s.hint), s);
 const ycard = await p.evaluate(() => { const f = window.__farm, y = f.gamePlots()[0].birds.find(x => x.young); f.chickCard(y); return document.querySelector('.gsheet').innerText; });
 ok('a young one\'s card: young hen or rooster, whose, off to a new farm in about a day, the rating then', /Young (hen|rooster)|Jeune (poule|coq)/.test(ycard) && /daughter|son|fille|fils/.test(ycard) && /rating|note/.test(ycard) && /(2[0-9]|30) hours|(2[0-9]|30) heures|a day|un jour/.test(ycard), ycard);
-const mcard = await p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; f.openBirdCard(f.gamePlots()[0].birds.find(x => x.gid === c.brood.hen)); return document.querySelector('.gsheet').innerText; });
+const mcard = await p.evaluate(() => { const f = window.__farm, g = f.game(), c = g.data.coops[0]; f.openBirdCard(f.gamePlots()[0].birds.find(x => x.gid === c.brood.hen)); const s = document.querySelector('.gsheet'), H = [...s.querySelectorAll('.gbird-panes > [hidden]')]; H.forEach(x => x.hidden = false); const t = s.innerText; H.forEach(x => x.hidden = true); return t; });
 ok('her card: raising young hens and roosters', /young hens and roosters|jeunes poules et coqs/.test(mcard), mcard.split('\n').filter(l => /young|jeune/i.test(l)));
 await p.evaluate(() => window.__farm.gameUI().close());
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
