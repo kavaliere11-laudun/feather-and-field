@@ -45,7 +45,8 @@ export const FARMER_TEXT = register('say', {
   caught: ['Caught you, little thief!', 'Je te tiens, petite voleuse !'], chase: ['Come back here!', 'Reviens ici !'],      // (the orchard's apple thief, chased and caught: 24 Nov 2026)
   visit: ['Here you are!', 'Et voilà !'],
   gotcha: ['I’m going to catch you!', 'Je vais vous attraper !'], uhoh: ['Uh-oh!', 'Oh oh…'], truce: ['Truce! Truce!', 'Pouce ! Pouce !'], friends: ['Friends again?', 'On fait la paix ?'],      // (playing chase with the geese, 2 Dec 2026)
-  follow: ['Follow me!', 'Suis-moi !'], hop: ['Up you come!', 'Hop, dans mes bras !'], come: ['Come here!', 'Viens ici !'], clever: ['Clever bird!', 'Bravo !'],      // (tricks with trust, 28 Nov 2026)      // (a visitor at the stall, given what she'd like: main.js farm moments)
+  follow: ['Follow me!', 'Suis-moi !'], hop: ['Up you come!', 'Hop, dans mes bras !'], come: ['Come here!', 'Viens ici !'], clever: ['Clever bird!', 'Bravo !'],
+  wait: ['Wait! Come back!', 'Attends ! Reviens !'], overhere: ['Over here!', 'Par ici !'], hatno: ['Not on my hat!', 'Pas sur mon chapeau !'], comeon: ['Come on, nearly there!', 'Allez, tu y es presque !'], goodtry: ['Good try! Again tomorrow.', 'Bien essayé ! On recommence demain.'],      // (the tricks' lessons, 11 Dec 2026)      // (tricks with trust, 28 Nov 2026)      // (a visitor at the stall, given what she'd like: main.js farm moments)
   encourage: ['Go on, have a go!', 'Vas-y, essaie\u00a0!'], later: ['Maybe another day…', 'Une autre fois, peut-être…'],      // (cheering a bird on to try a toy: 8 Dec 2026)
   fishgot: ['Got one!', 'Attrapé !'], fishnew: ['A new fish!', 'Un nouveau poisson !'], fishbig: ['What a beauty!', 'Quelle beauté !'],      // (fishing: fishing.js)
   role: { m: ['farmer', 'fermier'], f: ['farmer', 'fermière'] },
@@ -610,13 +611,57 @@ export class FarmLife {
       return !ready || ready() || this.t > max; } });
     const stroke = secs => TK.act('stroke', secs, (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; W.look = [0, -0.4]; if (u > heart) { heart += 0.5; o.heart(); } });
     const praise = (secs) => [() => TK.face(o.toHen()), TK.act('crouch', 0.7, pet), stroke(secs), TK.say('clever'), TK.act('happy', 0.8, pet)];
+    // (11 Dec 2026, Audrey: "For the tricks. I thought there would be some teaching … we could do 3 levels. Needs to be funny so
+    // the 1st time the chicken would run away for example and the farmer would panic"; her "Yes, as described": o.lesson 1 and
+    // 2 go wrong, each its own way; 3, or a trick she's learned, as before)
+    const LS = o.lesson || 0;
+    const tryAgain = secs => [() => TK.face(o.toHen()), TK.act('crouch', 0.7, pet), stroke(secs), TK.say('goodtry'), TK.act('happy', 0.8, pet)];
+    const panic = secs => TK.act('panic', secs, (W, t) => { W.pose = (t % 0.5) < 0.25 ? 'stretch' : 'worried'; W.face = 'panic'; W.look = [0, -0.2]; });
+    const near = max => ({ name: 'near', t: 0, run(Lf, dt) { this.t += dt; const h = o.henAt(); if (h) Lf.turnTo(Math.atan2(h[0] - Lf.pos.x, h[1] - Lf.pos.z), dt, 3); W0(Lf); return o.near() || this.t > max; } });
+    const W0 = Lf => { const W = Lf.want; W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.4]; };
+    const toHer = (gap = 0.55) => () => { const h = o.henAt(); if (!h) return null; const dx = h[0] - this.pos.x, dz = h[1] - this.pos.z, d = Math.hypot(dx, dz) || 1, k = Math.max(0, d - gap) / d; return TK.path(this.pos.x + dx * k, this.pos.z + dz * k, 'hurry'); };
+    const beckon = (key, secs = 1.2) => [TK.say(key), TK.act('beckon', secs, STAND.wave)];
     const L = [TK.path(o.at[0], o.at[1], 'hurry'), there, TK.face(o.face)];
-    if (K === 'come') {
+    if (K === 'come' && LS && LS < 3) {      // (1: she runs to the wrong place, he calls her over; 2: she stops half way to peck, "Come on!")
+      L.push(TK.say('come'), TK.act('beckon', 1.3, STAND.wave), () => { call = () => o.callOut(true); ready = call(); return null; }, wait('turn', 18),
+        () => ready && ready() ? TK.seq('lesson', [() => TK.face(o.toHen()), ...(LS === 1 ? [TK.act('shrug', 1.1, (W, t) => { W.pose = 'worried'; W.face = 'worried'; W.look = [0, -0.2]; }), ...beckon('overhere')] : beckon('comeon')),
+          () => { o.comeOver(); return null; }, near(7), ...tryAgain(1.4)]) : null);
+    } else if (K === 'come') {
       L.push(TK.say('come'), TK.act('beckon', 1.3, STAND.wave), () => { call = () => o.callOut(true); ready = call(); return null; }, wait('turn', 18),
         () => ready && ready() ? TK.seq('praise', praise(2.4)) : null);
     } else {
       L.push(() => { call = () => o.callOut(false); ready = call(); return null; }, wait('turn', 16));
-      if (K === 'follow') L.push(() => ready && ready() ? TK.seq('lead', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }), () => { o.follow(true); return null; },
+      // (1: off she runs, zig-zagging across the grass; he panics, arms flailing, and runs after her; twice she darts off just
+      // as he grabs for her, his hat flying off the second time; then she gives in and trots back to him; his hat picked up.
+      // 11 Dec 2026, Audrey on the film: "Follow me lesson 1 needs to be a bit more dramatic please")
+      if (K === 'follow' && LS === 1) { let hatAt = null;
+        const lunge = hat => TK.act('lunge', 0.75, (W, t, Lf) => { W.pose = t < 0.4 ? 'scoop' : 'worried'; W.face = 'panic'; W.look = [0, -0.3];
+          if (hat && t > 0.25 && !hatAt) { hatAt = [Lf.pos.x + Math.sin(Lf.heading) * 0.7, Lf.pos.z + Math.cos(Lf.heading) * 0.7]; Lf.hatFly(hatAt); } });
+        const pant = TK.act('pant', 0.6, (W, t) => { W.pose = 'hips'; W.face = 'worried'; W.look = [0, -0.1 + 0.05 * Math.sin(t * 12)]; });
+        L.push(() => ready && ready() ? TK.seq('lesson', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }),
+          () => { o.flee(); return null; }, panic(1.6), TK.say('wait'), toHer(0.75), () => { o.dodge(1); return null; }, TK.say('chase'), lunge(false), pant,
+          toHer(0.75), () => { o.dodge(-1); return null; }, TK.say('whoa'), lunge(true), pant, () => TK.face(o.toHen()),
+          TK.act('sigh', 1.0, (W) => { W.pose = 'worried'; W.face = 'worried'; W.look = [0, -0.3]; }), ...beckon('overhere'), () => { o.comeOver(); return null; }, near(7), ...tryAgain(1.4),
+          () => hatAt ? TK.path(hatAt[0] - Math.sin(this.heading) * 0.45, hatAt[1] - Math.cos(this.heading) * 0.45, 'walk', 10) : null,
+          () => hatAt ? TK.face(Math.atan2(hatAt[0] - this.pos.x, hatAt[1] - this.pos.z)) : null,
+          () => hatAt ? TK.seq('hat', pickHat()) : null, () => { if (this.hat) this.hatOn(); return null; }]) : null); }
+      else if (K === 'follow' && LS === 2) L.push(() => ready && ready() ? TK.seq('lesson', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }), () => { o.follow(true); return null; },
+        TK.path(o.loop[0][0], o.loop[0][1], 'stroll', 60), () => { o.wander(); return null; }, TK.path(o.loop[1][0], o.loop[1][1], 'stroll', 60),
+        () => TK.face(o.toHen()), TK.act('oh', 0.9, (W) => { W.pose = 'hips'; W.face = 'worried'; W.look = [0, -0.3]; }), ...beckon('overhere'), () => { o.follow(true); return null; }, near(7),
+        TK.path(o.loop[2][0], o.loop[2][1], 'stroll', 60), () => { o.follow(false); return null; }, TK.act('stop', 0.7, W => { W.pose = 'turn'; W.face = 'happy'; }), ...tryAgain(1.6)]) : null);      // (2: she follows, then wanders off to peck; "Over here!", on they go)
+      else if (K === 'hop' && LS === 1) L.push(() => ready && ready() ? TK.seq('lesson', [() => TK.face(o.toHen()),
+        TK.act('hands', 0.5, W => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; }), TK.say('hop'),
+        () => { this.yaw0 = this.heading; return null; },
+        TK.act('hop', 0.9, (W, t, Lf) => { W.pose = 'scoop'; W.face = t > 0.5 ? 'panic' : 'happy'; W.look = [0, t > 0.5 ? 0.3 : -0.5]; o.hat(Math.min(1, t / 0.9), Lf); }),
+        TK.act('wobble', 2.2, (W, t, Lf) => { W.pose = (t % 0.6) < 0.3 ? 'stretch' : 'worried'; W.face = 'panic'; W.look = [0, 0.3]; Lf.heading = Lf.yaw0 + 0.22 * Math.sin(t * 7) * Math.min(1, t * 3, (2.2 - t) * 3); o.hat(1, Lf); }),
+        TK.say('hatno'),
+        TK.act('down', 0.9, (W, t, Lf) => { W.pose = 'worried'; W.face = 'worried'; o.hat(1 + Math.min(1, t / 0.9), Lf); }),
+        () => { o.hat(0, null); return null; }, ...tryAgain(1.4)]) : null);      // (1: up she goes onto his hat; he wobbles about, she flutters down)
+      else if (K === 'hop' && LS === 2) L.push(() => ready && ready() ? TK.seq('lesson', [() => TK.face(o.toHen()),
+        TK.act('hands', 0.5, W => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.5]; }), TK.say('hop'),
+        TK.act('hop', 0.8, (W, t, Lf) => { W.pose = 'scoop'; W.face = 'happy'; W.look = [0, -0.6]; o.short(Math.min(1, t / 0.8), Lf); }),
+        () => { o.short(0, null); return null; }, TK.act('oops', 1.0, W => { W.pose = 'hips'; W.face = 'happy'; W.look = [0, -0.6]; }), ...tryAgain(1.4)]) : null);      // (2: she hops, falls short and lands at his feet with a ruffle)
+      else if (K === 'follow') L.push(() => ready && ready() ? TK.seq('lead', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }), () => { o.follow(true); return null; },
         ...o.loop.map(q => TK.path(q[0], q[1], 'stroll', 60)), () => { o.follow(false); return null; }, TK.act('stop', 0.7, W => { W.pose = 'turn'; W.face = 'happy'; }), ...praise(2.0)]) : null);
       else L.push(() => ready && ready() ? TK.seq('hopup', [
         () => TK.face(o.toHen()),
@@ -630,9 +675,9 @@ export class FarmLife {
       ]) : null);
     }
     L.push(end, TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }), TK.act('watch', 1.8, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }));
-    const seq = TK.seq('pen', L), run = seq.run.bind(seq);
-    seq.run = (Lf, dt) => seq.aborted ? true : run(Lf, dt);
-    seq.job = { kind: 'trick', hen: o.hen }; seq.drop = end;
+    const seq = TK.seq('pen', L), run = seq.run.bind(seq), self = this;
+    seq.run = (Lf, dt) => { const r = seq.aborted ? true : run(Lf, dt); if (r && self.hat) self.hatOn(); return r; };      // (never left without his hat)
+    seq.job = { kind: 'trick', hen: o.hen }; seq.drop = () => { if (self.hat) self.hatOn(); return end(); };
     if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
     return seq;
   }

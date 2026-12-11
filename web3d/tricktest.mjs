@@ -59,6 +59,22 @@ const watch = (id, trick, secs) => p.evaluate(([id, trick, secs]) => {
 }, [id, trick, secs]);
 const tryIt = async (trick) => { await p.evaluate(t => document.querySelector(`.gsheet [data-try=${t}]`).click(), trick); await run(0.1); return p.evaluate(() => ({ open: window.__farm.gameUI().isOpen, hint: document.getElementById('hint').textContent })); };
 const xp = () => p.evaluate(() => window.__farm.game().data.xp);
+// (11 Dec 2026: three lessons a trick, one a day; her "Yes, as described") lesson 1 of Follow me: not learned, a little XP, said;
+// her card then: one dot of three, "Next lesson tomorrow", no button; tomorrow, lesson 2
+await card(ids.best);
+const btn1 = await p.evaluate(() => (document.querySelector('.gsheet [data-try=follow]') || {}).textContent || '');
+{ const x0 = await xp(); const t = await tryIt('follow'); const x1 = await xp(); await watch(ids.best, 'follow', 50); await free();
+  const r = await card(ids.best), fo = r.find(q => q.id === 'follow');
+  ok('lesson 1: the button says so; done: not learned, +3 XP, said; her card: "Next lesson tomorrow", no button', (fr ? /Leçon 1/ : /Lesson 1/).test(btn1) && x1 - x0 === 3 && (fr ? /Leçon 1 sur 3/ : /Lesson 1 of 3/).test(t.hint) && !fo.btn && (fr ? /Prochaine leçon demain/ : /Next lesson tomorrow/).test(fo.text) && !/✓/.test(fo.text), { btn1, t, fo, xp: x1 - x0 });
+  const said = await p.evaluate(() => window.__farm.farmer().said.slice(-8));
+  ok('lesson 1 of Follow me: she runs off, he cries "Wait! Come back!" and after her, "Good try!"', said.includes('wait') && said.includes('goodtry'), said);
+  const st = await p.evaluate(id => { const b = window.__farm.game().bird(id); return { tl: b.tl, tk: b.tk || 0, today: window.__farm.game().tricksOf(b).find(t => t.id === 'follow').today }; }, ids.best);
+  ok('…saved: one lesson had, today', st.tl === 1 && !st.tk && st.today, st);
+  await p.evaluate(() => { window.__T += 24 * 3600e3; });
+  const r2 = await card(ids.best), fo2 = r2.find(q => q.id === 'follow'), b2 = await p.evaluate(() => (document.querySelector('.gsheet [data-try=follow]') || {}).textContent || '');
+  ok('the next day: lesson 2', fo2.btn && (fr ? /Leçon 2/ : /Lesson 2/).test(b2), { fo2, b2 }); }
+// each trick at its third lesson: learned, as before
+await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.tl = 2 | (2 << 2) | (2 << 4); b.td = null; b.tdk = 0; g.save(); }, ids.best);
 for (const [trick, secs] of [['follow', 75], ['hop', 40], ['come', 40]]) {
   await card(ids.best); const x0 = await xp();
   const t = await tryIt(trick);
@@ -66,7 +82,7 @@ for (const [trick, secs] of [['follow', 75], ['hop', 40], ['come', 40]]) {
   if (FILM && (process.env.ONLY || trick) === trick) for (let k = 0; k < (+process.env.N || 12); k++) { await run(+process.env.DT || 1.5); await p.screenshot({ path: `${OUT}/${trick}_${String(k).padStart(2, '0')}.png`, type: 'jpeg', quality: 85 }); }
   const w = await watch(ids.best, trick, secs);
   const say = { follow: fr ? 'Suis-moi !' : 'Follow me!', hop: fr ? 'Hop, dans mes bras !' : 'Up you come!', come: fr ? 'Viens ici !' : 'Come here!' }[trick];
-  ok(`${trick}: the card closes, learned at once (+XP, said)`, !t.open && x1 > x0 && /🎓/.test(t.hint), { t, xp: x1 - x0 });
+  ok(`${trick}: the card closes, learned at its third lesson (+XP, said)`, !t.open && x1 > x0 && /🎓/.test(t.hint), { t, xp: x1 - x0 });
   if (trick === 'follow') ok('Follow me: out through her gate, she follows him on a walk round the farm (metres out), behind him on his own way, and back in', FILM || (w.out > 60 && w.follow > 300 && w.behind / Math.max(1, w.follow) > 0.75 && w.far > 3 && w.off === 0 && w.home && w.back), w);
   if (trick === 'hop') ok('Hop up: out through her gate, she hops up with a flap into his arms, he stands with her; then back in', FILM || (w.out > 30 && w.flap && w.k > 0.99 && w.home && w.back), w);
   if (trick === 'come') ok('Come here: he calls from out on the grass, she runs out through her gate to him; then back in', FILM || (w.out > 30 && w.ran > 5 && w.home && w.back), w);
@@ -86,6 +102,9 @@ const raw = await p.evaluate(() => JSON.parse(localStorage.getItem('ff3d.farm'))
 const test = (id, tk, trust) => { const d = JSON.parse(JSON.stringify(raw.d)); const h = d.birds.find(x => x.id === id); h.tk = tk; if (trust !== undefined) h.trust = trust; const out = checkFarm(d); return out ? (out.birds.find(x => x.id === id).tk || 0) : 'refused'; };
 const chk = { kept: test(ids.best, 7), trusting: test(ids.shy, 7, 8), shy: test(ids.shy, 7, 0), junk: test(ids.best, 'x') };
 ok('save checks: tricks her trust doesn\'t allow dropped (Trusting: Follow me only), junk dropped', chk.kept === 7 && chk.trusting === 1 && chk.shy === 0 && chk.junk === 0, chk);
+const testL = (id, tl, tk, td, trust) => { const d = JSON.parse(JSON.stringify(raw.d)); const h = d.birds.find(x => x.id === id); h.tl = tl; h.tk = tk; h.td = td; h.tdk = 1; if (trust !== undefined) h.trust = trust; const out = checkFarm(d); const o = out ? out.birds.find(x => x.id === id) : null; return o ? { tl: o.tl || 0, td: o.td || null } : null; };
+const chl = { kept: testL(ids.best, 1 | (2 << 2), 0, '20261024'), learned: testL(ids.best, 2, 1, '20261024'), three: testL(ids.best, 3, 0, '20261024'), trusting: testL(ids.shy, 1 | (1 << 2), 0, '20261024', 8), future: testL(ids.best, 1, 0, '20991231') };
+ok('save checks: lessons (two a trick at most, none for a learned trick or one her trust doesn\'t allow); a lesson day ahead of today dropped', chl.kept.tl === 9 && chl.learned.tl === 0 && chl.three.tl === 0 && chl.trusting.tl === 1 && chl.future.td === null && chl.kept.td === '20261024', chl);
 ok('no page errors', !errs.length, errs);
 await b.close();
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');

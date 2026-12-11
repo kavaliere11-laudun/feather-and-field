@@ -514,10 +514,13 @@ export class GameUI {
     if (TK.length) {
       const kc = el('div', 'gtricks'); kc.append(trust.cloneNode(true));      // (her trust here too: what the tricks need)
       for (const T2 of TK) {
+        // (11 Dec 2026, her "Yes, as described": three lessons a trick, one a day: its three dots, filled as they're had; the
+        // next lesson's button; "Next lesson tomorrow" once today's is done; learned: ✓ and Try it, as often as you like)
         const row = el('div', 'gtrick'), t = el('div', 'gtrick-t'), nm = el('p', 'gtrick-n', T2.e + ' ' + this.t('trick_' + T2.id) + (T2.learned ? ' ✓' : ''));
-        t.append(nm, el('p', 'gnote', this.t('trick_' + T2.id + '_d', { farmer }))); row.append(t); row.dataset.trick = T2.id;
+        if (T2.open && !T2.learned) { const dots = el('span', 'gtrick-dots'); dots.setAttribute('aria-label', this.t('trick_lesson_of', { n: T2.lessons })); for (let k = 0; k < 3; k++) dots.append(el('i', k < T2.lessons ? 'on' : '')); nm.append(dots); }
+        t.append(nm, el('p', 'gnote', T2.open && T2.today ? '📅 ' + this.t('trick_tomorrow') : this.t('trick_' + T2.id + '_d', { farmer }))); row.append(t); row.dataset.trick = T2.id;      // (what it is; once today's lesson is had, when the next is)
         if (!T2.open) row.append(el('span', 'gtrick-lock', this.t('trick_lock', { level: this.t('trust_lv' + T2.trust) })));
-        else if (state !== 'night') { const go = el('button', 'gbtn gsmallbtn', this.t('trick_try')); go.type = 'button'; go.dataset.try = T2.id; go.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T2.id); }); row.append(go); }
+        else if (state !== 'night' && !T2.today) { const go = el('button', 'gbtn gsmallbtn', T2.learned ? this.t('trick_try') : '🎓 ' + this.t('trick_teach', { n: T2.lesson })); go.type = 'button'; go.dataset.try = T2.id; go.addEventListener('click', () => { if (this.o.trick) this.o.trick(b.id, T2.id); }); row.append(go); }
         kc.append(row);
       }
       P.tricks.append(kc);

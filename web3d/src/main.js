@@ -2420,7 +2420,7 @@ function tierPen(breed, t) {
   const fit = (v, a0, a1, b0, b1) => b0 + (v - a0) / (a1 - a0) * (b1 - b0);      // (the Snug pen's start spots, fitted into this yard)
   const hens = PEN.hens.map(h => ({ ...h, pos: [fit(h.pos[0], Y0.min[0], Y0.max[0], yard.min[0], yard.max[0]), h.pos[1], fit(h.pos[2], Y0.min[2], Y0.max[2], yard.min[2], yard.max[2])] }));
   if (P.play) obstacles.push(...P.play.keep.map(k => [k[0], 0, k[1], k[2], P.play.xylo && k[0] === P.play.xylo.at[0] && k[1] === P.play.xylo.at[1] ? 1 : 0]));        // (the play things: release 4's Cosy and Deluxe; the xylophone marked: a fluffy bird keeps further off it)
-  return (TIER_PENS[breed + t] = { ...PEN, pen: { min: [P.min[0] - 0.05, 0, P.min[1] - 0.05], max: [P.max[0] + 0.05, 0, P.max[1] + 0.05] }, yard, obstacles, feeder: [P.feeder[0], 0, P.feeder[1]], gate: [P.gate - 0.1, 0, P.max[1]], hens, play: P.play || null });
+  return (TIER_PENS[breed + t] = { ...PEN, pen: { min: [P.min[0] - 0.05, 0, P.min[1] - 0.05], max: [P.max[0] + 0.05, 0, P.max[1] + 0.05] }, yard, obstacles, feeder: [P.feeder[0], 0, P.feeder[1]], dish: P.dish ? [P.dish[0], 0, P.dish[1], P.dish_r || 0.3] : null, gate: [P.gate - 0.1, 0, P.max[1]], hens, play: P.play || null });
 }
 // release 7, the Little Windmill (the Polish's coop; Audrey: "A little windmill (Recommended)"): its sails are their own
 // model (coops.glb sails_pol: stylized/coops.py mill_sails) on the coop's frame at its hub (coops.json mills), turning
@@ -5378,10 +5378,13 @@ function tapAt(x, y) {
     // the game: a coop's feeder (its card: how full, fill it)
     if (GAME_MODE) for (const p of livePlots()) {
       if (!p.gc) continue;
-      const f = penOf(p).feeder;
-      nb.min.set(f[0] - 0.2, 0, f[2] - 0.2); nb.max.set(f[0] + 0.2, 0.55, f[2] + 0.2);
+      const f = penOf(p).feeder, d = penOf(p).dish;
+      nb.min.set(f[0] - 0.2, 0, f[2] - 0.2); nb.max.set(f[0] + 0.2, 0.75, f[2] + 0.2);
       loc.copy(ray.ray).applyMatrix4(inv.copy(p.frame.matrixWorld).invert());
       if (loc.intersectBox(nb, hitP)) { feederCard(p); return; }
+      // (11 Dec 2026, Audrey of the Leghorns' winter garden: "I can't click on the food dispenser": she'd tapped their water
+      // butt, a tall barrel by the feeder; the water too (a trough, a butt, a fountain, a well…) opens the feeder's card)
+      if (d) { const r = Math.min(0.42, Math.max(0.22, d[3] * 0.8)); nb.min.set(d[0] - r, 0, d[2] - r); nb.max.set(d[0] + r, 0.85, d[2] + r); if (loc.intersectBox(nb, hitP)) { feederCard(p); return; } }
     }
     // the game: the Glutton's apple tree (how many apples on it, or when the next is ripe)
     if (GAME_MODE) for (const p of livePlots()) {
@@ -5620,12 +5623,13 @@ let CATCH_DUE = false;      // (a trip over with fish in the keep net: its card 
 // each, learned (its XP, said)
 function gameTrick(id, trick) {
   if (farmerAsleep()) return null;
-  const gb = game.bird(id), T = gb && game.tricksOf(gb).find(t => t.id === trick); if (!T || !T.open) return null;
+  const gb = game.bird(id), T = gb && game.tricksOf(gb).find(t => t.id === trick); if (!T || !T.open || T.today) return null;
   gameUI.close(); holdBird(null);
+  const lesson = T.learned ? 0 : T.lesson;      // (the lesson she's having: 1 to 3; 0 once learned: 11 Dec 2026)
   const go = () => {
     const b = birdOf(id);
     if (!b || !farmLife || farmLife.home || farmLife.running || b.busy() || b.nightNow(0.3)) { if (b) heartsOver(b, 1); return; }
-    if (trickTask(b, trick)) { wake(1500); return; }      // (out on the farm, 28 Nov 2026; else in her yard, as before)
+    if (trickTask(b, trick, lesson)) { wake(1500); return; }      // (out on the farm, 28 Nov 2026; else in her yard, as before)
     const P = penSpec(b.plot);
     if (P && farmLife.visitPen(P, trick, b)) wake(1500); else heartsOver(b, 1);
   };
@@ -5633,6 +5637,7 @@ function gameTrick(id, trick) {
   if (!later) go();
   const r = game.trickDone(id, trick);
   if (r && r.learned) { (later ? hintNext : hint)(game.t('trick_new', { name: gb.name, trick: game.t('trick_' + trick), xp: r.xp })); gameUI.refresh(); gameUI.bumpCoins(); }
+  else if (r && r.lesson) { (later ? hintNext : hint)(game.t('trick_les' + r.lesson, { name: gb.name, trick: game.t('trick_' + trick), xp: r.xp })); gameUI.refresh(); }      // (lessons 1 and 2: said, a little XP)
   return r;
 }
 function gameWorms(id) {
@@ -11576,8 +11581,8 @@ function strayLift(k, Lf) {
 // the trick there: Follow me, a short walk round in front of her coop, she on his heels along the very way he went (his
 // trail); Hop up, into his arms with a flap; Come here, she runs out to him. Then back in through her gate. Nothing saved:
 // a reload finds her in her pen.
-const TRICK = { on: false, gid: null, home: null, P: null, phase: '', t: 0, trail: null, seq: null, gate: null, ready: null };
-function trickOff() { Object.assign(TRICK, { on: false, gid: null, home: null, P: null, phase: '', t: 0, trail: null, seq: null, gate: null, ready: null }); }
+const TRICK = { on: false, gid: null, home: null, P: null, phase: '', t: 0, trail: null, seq: null, gate: null, ready: null, lesson: 0, kind: '' };
+function trickOff() { Object.assign(TRICK, { on: false, gid: null, home: null, P: null, phase: '', t: 0, trail: null, seq: null, gate: null, ready: null, lesson: 0, kind: '' }); }
 // a spot on the grass d metres out from her gate, where the farmer can stand (a little to one side if need be)
 function trickSpot(P, d) {
   const nav = navGrid(), reach = farmReach();
@@ -11611,15 +11616,15 @@ function trickLoop(P, at) {
 }
 // called out (from the farmer's task, once he's there): she crosses her yard to the gate; ready() once she's out and in
 // front of him; null: not now (busy laying, say: asked again a moment later)
-function trickCall(gid, P, at, run) {
+function trickCall(gid, P, at, run, lesson = 0, kind = '') {
   if (TRICK.on) return TRICK.gid === gid ? TRICK.ready : null;
   if (STRAY.bird) return null;      // (a hen out or a chick lost just now: on with that first)
   const b = allBirds.find(x => x.gid === gid && x.plot && x.plot.kind === 'coop');
   if (!b || b.busy() || b.nightNow(0.3)) return null;
   const g = P.gateL(b); if (!g || !b.comeForCuddle(g, 0)) return null;
   b.called = true;
-  Object.assign(TRICK, { on: true, gid, home: b.plot, P, phase: 'pen', t: 0, at, run: !!run, trail: null, gate: g });
-  TRICK.ready = () => { const s = STRAY.bird; return TRICK.phase === 'out' && !!s && !!s.stray && !!s.stray.trick && s.stray.trick.mode === 'wait'; };
+  Object.assign(TRICK, { on: true, gid, home: b.plot, P, phase: 'pen', t: 0, at, run: !!run, trail: null, gate: g, lesson, kind });
+  TRICK.ready = () => { const s = STRAY.bird; return TRICK.phase === 'out' && !!s && !!s.stray && !!s.stray.trick && /^(wait|look|peck)$/.test(s.stray.trick.mode); };      // (a lesson's Come here: she stops short, or off the way: 11 Dec 2026)
   return TRICK.ready;
 }
 // at her gate: her bird out here in its place, the same bird, the same way round, stepping out to him
@@ -11633,7 +11638,10 @@ function trickOut(b0) {
   b.name = gb.name; b.pers = gb.pers; b.gid = gb.id; b.blob = freeBlobs.length ? freeBlobs.pop() : -1;
   b.root.position.y = 0.015 + groundY(w.x, w.z); b.root.rotation.y = yaw;
   const F = TRICK.at, o = P.gateW(0.34), u = [o[0] - F[0], o[1] - F[1]], ul = Math.hypot(...u) || 1, front = [F[0] + u[0] / ul * 0.45, F[1] + u[1] / ul * 0.45];
-  b.stray = { at: [w.x, w.z], t: 0, to: null, act: null, carry: null, called: true, fade: 0, trick: { mode: 'go', way: [o, front], pace: TRICK.run ? 2.7 : 1.35, i: 0 } };
+  let way = [o, front], after = 'wait';
+  if (TRICK.kind === 'come' && TRICK.lesson === 1) { const sp = trickWrong(o, F); if (sp) { way = [o, sp]; after = 'look'; } }      // (lesson 1: off to the wrong place)
+  else if (TRICK.kind === 'come' && TRICK.lesson === 2) { way = [o, [(o[0] + front[0]) / 2, (o[1] + front[1]) / 2]]; after = 'peck'; }      // (lesson 2: half way, then a peck at the grass)
+  b.stray = { at: [w.x, w.z], t: 0, to: null, act: null, carry: null, called: true, fade: 0, trick: { mode: 'go', way, after, pace: TRICK.run ? 2.7 : 1.35, i: 0 } };
   SP.birds.length = 0; SP.birds.push(b); allBirds.push(b);
   STRAY.bird = b; STRAY.gid = gb.id; STRAY.seq = null;
   TRICK.phase = 'out'; TRICK.t = 0; wake(1500);
@@ -11669,7 +11677,15 @@ function trickStep(b, dt, o) {
   };
   if (T.mode === 'go' || T.mode === 'in') {
     const q = T.way[0];
-    if (!q || goTo(q, b.speed * T.pace)) { T.way.shift(); if (!T.way.length) { if (T.mode === 'in') { trickHome(b); return o; } T.mode = 'wait'; } }
+    if (!q || goTo(q, b.speed * T.pace)) { T.way.shift(); if (!T.way.length) { if (T.mode === 'in') { trickHome(b); return o; } T.mode = T.after || 'wait'; T.after = null; T.lt = 0; } }
+  } else if (T.mode === 'flee') {      // (a lesson: off she runs, wings going, then stops and looks about)
+    const q = T.way[0]; T.ft = (T.ft || 0) + dt;
+    if (!q || goTo(q, b.speed * 2.7)) { T.way.shift(); if (!T.way.length) { T.mode = 'look'; T.lt = 0; } }
+    o.flap = 0.5 + 0.5 * Math.sin(T.ft * 17); p.y = 0.015 + groundY(p.x, p.z) + Math.abs(Math.sin(T.ft * 9)) * 0.03; return o;
+  } else if (T.mode === 'look') {      // (stopped, looking about her: little turns this way and that)
+    T.lt = (T.lt || 0) + dt; b.root.rotation.y += Math.sin(T.lt * 1.7) * 0.9 * dt; if ((T.lt % 2.4) > 1.9) o.peck = 0.6;
+  } else if (T.mode === 'peck') {      // (stopped to peck at the grass)
+    T.lt = (T.lt || 0) + dt; o.peck = (T.lt % 0.55) > 0.24 ? 1 : 0.3;
   } else if (T.mode === 'follow' && F && TRICK.trail) {
     const tr = TRICK.trail, GAP = 0.55;
     // (a little to his left of his steps, so she's seen beside his legs as he comes towards you, not hidden behind him: where the
@@ -11682,6 +11698,7 @@ function trickStep(b, dt, o) {
     if (rem > GAP + 0.02) goTo(aim(T.i), Math.max(0.12, Math.min(b.speed * 2.8, (rem - GAP) * 1.7 + 0.22)));
     else b.turnTo(Math.atan2(F.x - p.x, F.z - p.z), dt * 0.8);
   } else if (T.mode === 'wait' && F) {      // (facing him; a step or two closer if she's not right in front of him)
+    if (T.ruffle > 0) { T.ruffle -= dt; o.ruffle = Math.sin(Math.max(0, Math.min(1, 1 - T.ruffle / 0.75)) * Math.PI); }      // (landed short: a shake)
     const d = Math.hypot(F.x - p.x, F.z - p.z);
     if (d > 0.52 && d < 2.5) { const k = (d - 0.44) / d; goTo([p.x + (F.x - p.x) * k, p.z + (F.z - p.z) * k], b.speed * 1.1); }
     else { const t = b.turnTo(Math.atan2(F.x - p.x, F.z - p.z), dt * 0.8); o.walking = t.walking; }
@@ -11701,6 +11718,65 @@ function trickLift(k, Lf, hop) {
   strayLift(k, Lf);
   if (S.carry && hop && !S.up) { const u = Math.min(1, k / 0.32); S.carry.y += Math.sin(u * Math.PI) * 0.2; S.carry.flap = u < 0.95; }
   if (k <= 0) { S.up = false; S.lower = null; S.from = null; S.carry = null; S.trick.mode = 'wait'; }
+}
+// ---- the tricks' lessons (11 Dec 2026, Audrey: "the 1st time the chicken would run away for example and the farmer would
+// panic"; her "Yes, as described"): her side of them
+const trickFree = (a, q) => { const nv = navGrid(); return nv.freeAt(q[0], q[1]) && nv.clearLine(a[0], a[1], q[0], q[1]); };
+// Come here, lesson 1: the wrong place, a couple of metres to one side of him, off the way to him
+function trickWrong(o, F) {
+  const ux = F[0] - o[0], uz = F[1] - o[1], L = Math.hypot(ux, uz) || 1, nx = -uz / L, nz = ux / L;
+  for (const [s, d] of [[1, 2.2], [-1, 2.2], [1, 1.6], [-1, 1.6]]) { const q = [o[0] + ux * 0.45 + nx * s * d, o[1] + uz * 0.45 + nz * s * d]; if (trickFree(o, q)) return q; }
+  return null;
+}
+// Follow me, lesson 1: off she runs, away from him (another way if that's blocked); dodge: once more, off to a side
+function trickFlee(dist, side) {
+  const b = STRAY.bird, T = b && b.stray && b.stray.trick, F = farmLife && farmLife.pos; if (!T || !F) return null;
+  const p = [b.root.position.x, b.root.position.z], a0 = Math.atan2(p[0] - F.x, p[1] - F.z), sg = side ? side : b.r() < 0.5 ? 1 : -1;
+  if (!side) {      // (off she runs: a zig-zag of two legs across the grass, the second back the other way a little)
+    const gate0 = TRICK.P && TRICK.P.gateW ? TRICK.P.gateW(0.34) : null;
+    for (const d of [dist, dist * 0.75]) for (const da of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) {
+      const a = a0 + da, q1 = [p[0] + Math.sin(a + 0.55 * sg) * d * 0.5, p[1] + Math.cos(a + 0.55 * sg) * d * 0.5], q2 = [q1[0] + Math.sin(a - 0.55 * sg) * d * 0.55, q1[1] + Math.cos(a - 0.55 * sg) * d * 0.55];
+      if (gate0 && Math.hypot(q2[0] - gate0[0], q2[1] - gate0[1]) < 2) continue;
+      if (trickFree(p, q1) && trickFree(q1, q2)) { T.mode = 'flee'; T.way = [q1, q2]; T.ft = 0; TRICK.trail = null; farmSound('mum', p[0], p[1], 1.3); return q2; }
+    }
+  }
+  const gate = TRICK.P && TRICK.P.gateW ? TRICK.P.gateW(0.34) : null;
+  for (const d of [dist, dist * 0.75, dist * 0.5]) for (const da of side ? [1.0, 1.5, 0.6, 2.0, -1.0, -1.5] : [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) {
+    const a = a0 + da * sg, q = [p[0] + Math.sin(a) * d, p[1] + Math.cos(a) * d];
+    if (gate && Math.hypot(q[0] - gate[0], q[1] - gate[1]) < Math.min(1.6, d * 0.6)) continue;      // (off across the grass, not back to her gate)
+    if (trickFree(p, q)) { T.mode = 'flee'; T.way = [q]; T.ft = 0; TRICK.trail = null; farmSound('mum', p[0], p[1], 1.3); return q; }
+  }
+  T.mode = 'look'; T.lt = 0; return null;
+}
+// Follow me, lesson 2: she stops following, to peck at the grass
+function trickWander() { const b = STRAY.bird, T = b && b.stray && b.stray.trick; if (!T) return; if (T.mode === 'follow') { T.mode = 'peck'; T.lt = 0; } }
+// called over: to just in front of him
+function trickComeOver() {
+  const b = STRAY.bird, T = b && b.stray && b.stray.trick, F = farmLife && farmLife.pos; if (!T || !F) return;
+  const p = b.root.position, dx = p.x - F.x, dz = p.z - F.z, d = Math.hypot(dx, dz) || 1;
+  T.mode = 'go'; T.way = [[F.x + dx / d * 0.45, F.z + dz / d * 0.45]]; T.after = 'wait'; T.pace = 2.4;
+}
+// Hop up, lesson 1: k 0..1 up onto the top of his hat (wings going), sitting there; 1..2 fluttering down in front of him;
+// 0 (no Lf): on the ground again
+const HAT_TOP = 0.11;      // (above where his hat sits on his head: its crown)
+function trickHat(k, Lf) {
+  const b = STRAY.bird, S = b && b.stray; if (!S || !S.trick) return;
+  if (!Lf || k <= 0) { if (S.carry) b.root.position.set(S.carry.x, 0.015 + groundY(S.carry.x, S.carry.z), S.carry.z); S.carry = null; S.from = null; b.shadowY = undefined; S.trick.mode = 'wait'; return; }
+  const M = Lf.f.rig.hatMatrix(), hp = new THREE.Vector3().setFromMatrixPosition(M), h = Lf.heading, top = [hp.x, hp.y + HAT_TOP, hp.z];
+  const G = S.from || (S.from = { x: b.root.position.x, z: b.root.position.z, y: b.root.position.y, yaw: b.root.rotation.y });
+  let x, y, z, flap, yaw;
+  if (k <= 1) { const u = k; x = G.x + (top[0] - G.x) * u; z = G.z + (top[2] - G.z) * u; y = G.y + (top[1] - G.y) * u + Math.sin(u * Math.PI) * 0.35; flap = u < 0.97; yaw = G.yaw; }
+  else { const u = Math.min(1, k - 1), dn = [Lf.pos.x + Math.sin(h) * 0.5, Lf.pos.z + Math.cos(h) * 0.5], gy = 0.015 + groundY(dn[0], dn[1]);
+    x = top[0] + (dn[0] - top[0]) * u; z = top[2] + (dn[1] - top[2]) * u; y = top[1] + (gy - top[1]) * u * u + Math.sin(u * Math.PI) * 0.12; flap = u < 0.95; yaw = h + Math.PI; }
+  S.carry = { x, y, z, yaw, flap }; b.shadowY = 0.015 + groundY(x, z);
+}
+// Hop up, lesson 2: k 0..1 a hop at him that falls short, landing at his feet; then a shake
+function trickShort(k, Lf) {
+  const b = STRAY.bird, S = b && b.stray; if (!S || !S.trick) return;
+  if (!Lf || k <= 0) { if (S.carry) b.root.position.set(S.carry.x, 0.015 + groundY(S.carry.x, S.carry.z), S.carry.z); S.carry = null; S.from = null; b.shadowY = undefined; S.trick.mode = 'wait'; S.trick.ruffle = 0.75; return; }
+  const h = Lf.heading, G = S.from || (S.from = { x: b.root.position.x, z: b.root.position.z, y: b.root.position.y, yaw: b.root.rotation.y }), dn = [Lf.pos.x + Math.sin(h) * 0.3, Lf.pos.z + Math.cos(h) * 0.3];
+  const u = Math.min(1, k), x = G.x + (dn[0] - G.x) * u, z = G.z + (dn[1] - G.z) * u, y = 0.015 + groundY(x, z) + Math.sin(u * Math.PI) * 0.3;
+  S.carry = { x, y, z, yaw: G.yaw, flap: u < 0.9 }; b.shadowY = 0.015 + groundY(x, z);
 }
 // the heading from the farmer to her (to turn to her after the walk)
 function trickToHen() { const b = STRAY.bird, F = farmLife && farmLife.pos; return b && F ? Math.atan2(b.root.position.x - F.x, b.root.position.z - F.z) : 0; }
@@ -11730,16 +11806,20 @@ function trickHome(b) {
   nb.hopT = 0; nb.wait = 0.5; placeBlob(nb); wake(1500);
 }
 // the farmer's part (farmlife.js trickOut), from her card
-function trickTask(b, trick) {
+function trickTask(b, trick, lesson = 0) {
   if (!b || !b.plot || b.plot.kind !== 'coop' || b.isGoose || b.train || TRICK.on || STRAY.bird) return null;
   const P = penSpec(b.plot); if (!P || !P.gateW) return null;
   const at = trickSpot(P, trick === 'come' ? 3.6 : 1.25); if (!at) return null;
   const g = P.gateW(0), face = Math.atan2(g[0] - at[0], g[1] - at[1]), loop = trick === 'follow' ? trickLoop(P, at) : null;
   if (trick === 'follow' && !loop) return null;
   const gid = b.gid;
-  const seq = farmLife.trickOut({ kind: trick, hen: b, at, face, loop,
-    callOut: run => trickCall(gid, P, at, run), follow: on => trickFollow(on), toHen: () => trickToHen(),
-    lift: (k, Lf, hop) => trickLift(k, Lf, hop), heart: () => { if (STRAY.bird) heartOver(STRAY.bird); }, end: () => trickEnd() });
+  const seq = farmLife.trickOut({ kind: trick, hen: b, at, face, loop, lesson,
+    callOut: run => trickCall(gid, P, at, run, lesson, trick), follow: on => trickFollow(on), toHen: () => trickToHen(),
+    lift: (k, Lf, hop) => trickLift(k, Lf, hop), heart: () => { if (STRAY.bird) heartOver(STRAY.bird); }, end: () => trickEnd(),
+    henAt: () => { const s = STRAY.bird; return s && s.stray && s.stray.trick ? [s.root.position.x, s.root.position.z] : null; },
+    near: () => { const s = STRAY.bird, F = farmLife.pos; return !!s && Math.hypot(s.root.position.x - F.x, s.root.position.z - F.z) < 0.8; },
+    comeOver: () => trickComeOver(), flee: () => trickFlee(4.2), dodge: side => trickFlee(1.8, side || 1), wander: () => trickWander(),
+    hat: (k, Lf) => trickHat(k, Lf), short: (k, Lf) => trickShort(k, Lf) });
   if (seq) TRICK.seq = seq;
   return seq;
 }
@@ -13552,6 +13632,7 @@ window.__farm = {
   hunt: { at: () => HUNT_UI.mesh && HUNT_UI.mesh.visible ? HUNT_UI.at : null, tap: () => { const e = HUNT_UI.mesh; if (!e || !e.visible) return false; bubV.set(e.position.x, e.position.y + 0.06, e.position.z).project(camera); return huntTap((bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight); }, tick: dt => tickHunt(dt || 0.03) },      // (tests: the golden egg)
   orders: { stall: () => { const S = stallSpot(); return S && { top: S.top, mid: S.mid, front: [S.front.x, S.front.z] }; }, run: () => ORDER_RUN, sheet: () => ordersSheet(), deliver: id => deliverOrder(id), tick: () => tickOrders(), bubble: () => { const B = orderBub; return B && !B.hidden ? B.textContent : null; } },      // (tests: village orders)
   lookAt: (x, z, size) => { view.target.set(x, 0, z); if (size) view.size = size; clampView(); applyGrass(); placeCamera(); wake(500); },
+  feederOf: (i, water) => { const p = gamePlots()[i]; if (!p) return null; const f = water ? penOf(p).dish : penOf(p).feeder; if (!f) return null; const w = p.frame.localToWorld(new THREE.Vector3(f[0], 0, f[2])); return [w.x, w.y, w.z]; },      // (a coop's feeder, or its water, on the farm: for the tests' taps)
   arcFrame: (lift, size) => { if (lift != null) view.target.y = lift; if (size) view.size = size; placeCamera(); wake(200); const S = SHOWDAY, o = { lift: view.target.y, size: view.size };
     if (S && S.arcade) { const v = S.group.localToWorld(new THREE.Vector3(ARCADE.x0, 0, 0)).project(camera), f = S.group.localToWorld(new THREE.Vector3(ARCADE.x0 - 0.75, 0, 0)).project(camera); o.hen = { x: (v.x + 1) / 2, y: (1 - v.y) / 2 }; o.farmer = { x: (f.x + 1) / 2 }; }
     return o; },      // (the arcade's framing: read, or tried another way; where her feet and the farmer are on the screen, 0 to 1)
