@@ -424,6 +424,9 @@ function nightGrade(mat) {
 // a material's own copy that the snow only dusts: what must still be seen in deep winter, the vegetables in their beds, the
 // flower bed's flowers (6 Dec 2026, the snow check: "identify if the snow hides some elements"). Made once for each
 const SNOW_CAP = new Map();
+// a coop's yard under snow: mostly white, the earth still showing a little where the birds tread (0.45 till 13 Dec 2026, Audrey's
+// picture of her Polish yard: "no snow in the new coops"; the white hens still stand out: snowchecktest)
+const YARD_SNOW = 0.8;
 function snowCapped(mat, max) {
   if (!mat || Array.isArray(mat) || !snowable(mat)) return mat;
   const k = mat.uuid + '@' + max; let c = SNOW_CAP.get(k); if (c) return c;
@@ -782,7 +785,7 @@ async function start() {
   addLampPools();
   gradeScene(); setMaterialHook(nightGrade); for (const m of [WOOD, FENCE_WOOD, BOARD, STAKE, RIBBON]) nightGrade(m);      // (the fences, gates and signs made later too)           // the night colours, also for materials made later (a laying hen's own)
   for (const k in parts) if (k.startsWith('inside_')) parts[k].traverse(o => { if (o.material) for (const m of [].concat(o.material)) { m.userData.noSnow = true; nightGrade(m); } });      // (no snow inside a coop)
-  for (const k in parts) if (k.startsWith('pen_')) parts[k].traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material)) o.material = snowCapped(o.material, 0.45); });      // (a coop's yard trodden by its birds, as the lanes: under snow its ground still shows, so white hens are seen there: 6 Dec 2026, the snow check)
+  for (const k in parts) if (k.startsWith('pen_')) parts[k].traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material)) o.material = snowCapped(o.material, YARD_SNOW); });      // (a coop's yard trodden by its birds, as the lanes: under snow its ground still shows, so white hens are seen there: 6 Dec 2026, the snow check)
   applyDaylight(clockHour());
   const s = V.plots[0].pos;
   view.target.set(s[0], 0, s[2]).add(new THREE.Vector3(0.6, 0, -1.2));
@@ -10370,10 +10373,10 @@ function farmerCard() {
   holdBird(null); henOff();
   // (2 Dec 2026, Audrey's farmer card: "Jobs first, wardrobe tab"): what he can do for the whole farm, and with Biscuit and the geese
   const night = farmerAsleep() || DAY.hour >= 21.8 || DAY.hour < 6.3, D = farmDog, T = game.geeseTrust ? game.geeseTrust() : null;
-  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(),
+  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(), treat: game.gardenOpen() ? game.treatAllQuote() : null,
     dog: game.animalOwned('dog') && D ? { name: dogName, asleep: !!(D.asleep || D.bedtime) } : null, dogLv: ANIMALS.dog.level,
     geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy, lost: T.lost, fadeIn: T.fadeIn } : null, geeseLv: ANIMALS.geese.level,
-    cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(),
+    cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(), treatAll: () => treatAll(),
     dogPlay: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running || !D) { hint(game.t('up_busy', { farmer: farmerName() })); return; } if (dogFetch(farmLife, true)) { const p = D.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0)); } else hint(game.t('up_busy', { farmer: farmerName() })); },
     geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } },
     geesePlay: () => geesePlay() };
@@ -11013,6 +11016,21 @@ function giveTreat(coopId, crop) {
   if (plot) { const P2 = penSpec(plot, true); if (P2) { const v = new THREE.Vector3(); P2.plot.frame.updateMatrixWorld(true); for (let k = 0; k < 3; k++) { v.set(P2.throwAt[0], 0.5, P2.throwAt[1]); P2.scatter(v, 8, crop); } } }
   hint(said); wake(1000);
   return r;
+}
+// treats for everyone (13 Dec 2026, the farmer's Jobs): a treat for each coop without one today, from the pantry (game.js
+// treatAllQuote), scattered in each pen at once, the birds rushing over; the farmer goes in to the nearest if he's free
+function treatAll() {
+  const done = game.treatAll(); gameUI.close(); gameUI.refresh(); if (!done.length) return null;
+  const v = new THREE.Vector3(); let walked = false;
+  for (const q of done) {
+    const plot = gamePlots().find(p => p.gc && p.gc.id === q.id); if (!plot) continue;
+    const P = !walked && farmLife && !farmLife.home && !farmLife.running && !farmLife.pending ? penSpec(plot) : null;
+    if (P && farmLife.visitPen(P, 'treat', null, q.crop)) { walked = true; continue; }
+    const P2 = penSpec(plot, true); if (!P2) continue; P2.plot.frame.updateMatrixWorld(true);
+    for (let k = 0; k < 3; k++) { v.set(P2.throwAt[0], 0.5, P2.throwAt[1]); P2.scatter(v, 8, q.crop); }
+  }
+  hint(game.t(done.length === 1 ? 'fj_treat_done1' : 'fj_treat_done', { n: done.length })); wake(1500);
+  return done;
 }
 // little bits flying: seed from his hand onto the field, straw as he cuts, a golden puff over the field when it's done
 const BITS = [];
@@ -13302,6 +13320,9 @@ function setupReplay() {
   });
   replay.onClose = () => { if (GAME_MODE) { game.foxWatched(); return; } try { localStorage.setItem(REPLAY_KEY, dayKey()); } catch (e) {} replayDone = true; seenCheck.at = -1e9; };
   if (replayBtn) { replayBtn.textContent = '🎞 ' + tr(LANG, 'replay.btn'); replayBtn.addEventListener('click', () => startReplay()); }
+  // (13 Dec 2026, Audrey: "Last night button should be next to the snow one"): in the game, a pill in the top row, after the coins
+  // and the farm moment's ("❄️ It's snowing!")
+  const st = GAME_MODE && replayBtn && document.querySelector('.gbar .gstat'); if (st) { st.append(replayBtn); replayBtn.classList.add('gpill', 'greplay'); }
 }
 let replayDone = false;
 function startReplay() {
@@ -13616,7 +13637,7 @@ window.__farm = {
     state: () => { const it = DEC.items.garden; return { at: it ? it.d.pos : null, deg: it ? it.d.deg : null, shown: GARDEN_UI.shown.slice(), loaded: !!parts.garden, bub: GARDEN_UI.bub && !GARDEN_UI.bub.hidden ? GARDEN_UI.bub.textContent : null, bubs: (GARDEN_UI.bubs || []).map(B => B.hidden ? null : B.textContent), owned: it ? owned(fieldAt(it.d.pos[0], it.d.pos[1])) : null,
       visible: it ? it.group.userData.beds.map(B => BED_GROWN.flatMap(k => [B.sign[k].visible ? 'sign_' + k : null, ...B.crop[k].map((g, j) => g.visible ? k + '_' + (j + 1) : null)]).filter(Boolean)) : null }; },
     spot: i => { const S = bedSpot(i); return S && S.at; }, mid: i => { const it = DEC.items.garden; if (!it) return null; const v = new THREE.Vector3(GARDEN_BEDX[i], 0.2, GARDEN_BEDZ[i]).applyMatrix4(it.d.m); return [v.x, v.y, v.z]; }, buyBed: () => buyBed(), foot: () => GARDEN_FOOT.slice(), frames: () => { const it = DEC.items.garden; return it ? it.group.userData.beds.map(B => B.frame ? B.frame.visible : true) : null; } },
-  treat: { card: id => treatCard(id), give: (id, k) => giveTreat(id, k), corn: i => { const C = gamePlots()[i].corn; return C ? C.g.filter(q => !q.eaten).map(q => q.kind) : []; } },
+  treat: { all: () => treatAll(), card: id => treatCard(id), give: (id, k) => giveTreat(id, k), corn: i => { const C = gamePlots()[i].corn; return C ? C.g.filter(q => !q.eaten).map(q => q.kind) : []; } },
   visitor: { start: () => visitStart(), state: () => { const f = VISIT.f, m = game.moment(), p = f ? f.pos : null; let sc = null; if (p) { bubV.set(p.x, p.y + 0.7, p.z).project(camera); sc = { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; }
     return { phase: VISIT.phase, ok: VISIT.ok, at: p ? [+p.x.toFixed(2), +p.z.toFixed(2)] : null, spot: VISIT.spot, s: +VISIT.s.toFixed(2), len: VISIT.cum ? +VISIT.cum[VISIT.cum.length - 1].toFixed(2) : 0, visible: !!(f && f.root.visible), opacity: f ? f.opacity : 0, screen: sc,
       bub: VISIT.bub && !VISIT.bub.hidden ? VISIT.bub.textContent : null, say: VISIT.say && !VISIT.say.hidden ? VISIT.say.textContent : null, words: VISIT.sayT > 0 ? VISIT.sayText : null, handed: VISIT.handed, basket: !!(f && f.rig.B.basket && f.rig.B.basket.scale.x > 0.5), pose: f ? f.want.pose : null, moment: m && m.k === 'visit' ? { ...m } : null }; },

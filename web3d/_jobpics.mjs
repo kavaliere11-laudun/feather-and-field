@@ -73,5 +73,16 @@ if (ONLY.includes('geese')) {
   console.log('geese', stroke, JSON.stringify(at));
   await snap('geese', at, 1.5);
 }
+// ---- treat (13 Dec 2026, the farmer's Treats for everyone): the farmer scattering carrots in a coop's yard, the hens rushing over
+if (ONLY.includes('treat')) {
+  for (let i = 0; i < 40; i++) { const f = await F(); if (f && !f[3]) break; await run(1); }
+  await p.evaluate(() => { const g = window.__farm.game(); const B = g.vegBasket(); B.carrot = 30; B.straw = 12; for (const c of g.data.coops) c.treat = null; g.save(); });
+  const ok = await p.evaluate(() => { const r = window.__farm.treat.all(); return r ? r.length : 0; });
+  let sc = false;
+  for (let i = 0; i < 80 && !sc; i++) { await run(0.4); sc = await p.evaluate(() => { const L = window.__farm.farmLife(); return !!(L && L.want && L.want.scatter > 0.45); }); }
+  await run(0.3);
+  const f = await F(); console.log('treat', ok, sc, JSON.stringify(f));
+  await snap('treat', [f[0], f[1]], 1.35);
+}
 if (errs.length) console.log('page errors', errs.slice(0, 3));
 await b.close();

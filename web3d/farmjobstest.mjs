@@ -53,7 +53,7 @@ ok('Find him: the card closed, the view on him', !vf.open && vf.d < 1.5, { vf, v
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
 let c = await card();
 ok('the farmer tapped: his card, the Jobs tab first, an Outfits tab beside it', c && c.kind === 'farmer' && c.tabs.length === 2 && c.tabs[0].k === 'jobs' && c.tabs[0].on && c.tabs[1].k === 'wear' && (fr ? /Tâches/ : /Jobs/).test(c.tabs[0].t) && (fr ? /Tenues/ : /Outfits/).test(c.tabs[1].t), c && c.tabs);
-ok('four tiles: cuddle everyone, fill every feeder, the dog, the geese; each whole on the screen, nothing to scroll', c.tiles.length === 4 && c.tiles.every(t => t.whole && t.vis && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]).concat([c.scroll]));
+ok('five tiles: cuddle everyone, fill every feeder, treat everyone (13 Dec 2026), the dog, the geese; each whole on the screen, nothing to scroll', c.tiles.length === 5 && c.tiles.every(t => t.whole && t.vis && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]).concat([c.scroll]));
 ok('four coops: Cuddle everyone and Fill every feeder locked, "from 5 coops", how many she has, no button', ['cuddle', 'feed'].every(k => tile(c, k).lock && !tile(c, k).btn && (fr ? /Dès 5 poulaillers · vous en avez 4/ : /From 5 coops · you have 4/).test(tile(c, k).line)), [tile(c, 'cuddle').line, tile(c, 'feed').line]);
 ok('the dog and the geese not on the farm yet: locked, with the level each comes at', tile(c, 'dog').lock && !tile(c, 'dog').btn && /10/.test(tile(c, 'dog').line) && tile(c, 'geese').lock && /5/.test(tile(c, 'geese').line), [tile(c, 'dog').line, tile(c, 'geese').line]);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gfar-tabs [data-tab="wear"]').click()); await run(0.2);
@@ -84,6 +84,22 @@ await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="
 const s3 = await st(), h3 = await p.evaluate(() => document.getElementById('hint').textContent);
 ok('…tapped: every feeder full, exactly that many coins taken, said', s3.full && s.coins - s3.coins === s.q.cost && new RegExp(String(s.q.n)).test(h3), { before: s.coins, after: s3.coins, cost: s.q.cost, h3 });
 await run(2);
+// treats for everyone (13 Dec 2026, Audrey: "Maybe we need a shortcut to feed the treats too")
+await p.evaluate(() => { const g = window.__farm.game(); for (const c of g.data.coops) c.treat = null; const B = g.vegBasket(); for (const k of Object.keys(B)) B[k] = 0; g.save(); }); await run(0.2);
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('treats, nothing in the pantry: "Pick vegetables in the garden first", no button', !tile(c, 'treat').btn && (fr ? /Récoltez d’abord/ : /Pick vegetables/).test(tile(c, 'treat').line), tile(c, 'treat'));
+await close();
+await p.evaluate(() => { const g = window.__farm.game(), B = g.vegBasket(); B.carrot = 9; B.lettuce = 6; g.save(); }); await run(0.2);
+const tq = await p.evaluate(() => { const g = window.__farm.game(), Q = g.treatAllQuote(); return { n: Q.n, due: Q.due, veg: { ...g.vegBasket() } }; });
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('treats: 15 vegetables, enough for 5 coops: "5 coops waiting for a treat" and its button', tq.n === 5 && tq.due === 5 && new RegExp('5 ' + (fr ? 'poulaillers attendent' : 'coops waiting')).test(tile(c, 'treat').line) && (fr ? /Leur donner/ : /Treat them all/).test(tile(c, 'treat').btn || ''), { tq, t: tile(c, 'treat') });
+await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="treat"] button').click()); await run(0.5);
+const tg = await p.evaluate(() => { const g = window.__farm.game(); return { today: g.data.coops.filter(c => g.treatToday(c)).length, veg: { ...g.vegBasket() }, q: g.treatAllQuote().due, h: document.getElementById('hint').textContent }; });
+ok('…tapped: a treat for every coop, 15 vegetables used, said', tg.today === 5 && tg.q === 0 && (tg.veg.carrot || 0) + (tg.veg.lettuce || 0) === 0 && /5/.test(tg.h), tg);
+await run(2);
+await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
+ok('…the tile then: all had their treat today, no button', !tile(c, 'treat').btn && (fr ? /Tous ont eu leur friandise/ : /All had their treat today/).test(tile(c, 'treat').line), tile(c, 'treat'));
+await close();
 // the dog and the geese
 await p.evaluate(() => window.__farm.animal.buy('dog')); await run(1);
 let m = await p.evaluate(() => window.__farm.deco.state());
@@ -97,7 +113,7 @@ await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await ca
 ok('the dog on the farm: "Play with Biscuit", a game of fetch, Play', !tile(c, 'dog').lock && /Biscuit/.test(tile(c, 'dog').name) && (fr ? /Jouer/ : /Play/).test(tile(c, 'dog').btn), tile(c, 'dog'));
 ok('the geese: their trust and Visit', !tile(c, 'geese').lock && /♡/.test(tile(c, 'geese').line) && (fr ? /Visiter/ : /Visit/).test(tile(c, 'geese').btn), tile(c, 'geese'));
 await p.screenshot({ path: '/tmp/claude-0/farmjobs_day' + (fr ? '_fr' : '') + '.png' });
-ok('…still four tiles whole, nothing to scroll', c.tiles.length === 4 && c.tiles.every(t => t.whole && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]));
+ok('…still five tiles whole, nothing to scroll', c.tiles.length === 5 && c.tiles.every(t => t.whole && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]));
 await close();
 for (let i = 0; i < 40; i++) { const busy = await p.evaluate(() => { const L = window.__farm.farmLife(); return !L || L.home || !!(L.task && /^(pen|dogplay|pat)/.test(L.task.name)); }); if (!busy) break; await run(1); }
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);

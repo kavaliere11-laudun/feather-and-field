@@ -1473,7 +1473,8 @@ export class GameUI {
       const im = el('img', 'gsg-pic'); im.decoding = 'async'; im.src = 'runs/' + PIC[k] + '.webp' + (this.o.bust || ''); im.alt = ''; const pw = el('div', 'gsg-pw'); pw.append(im); t.append(pw, el('p', 'gsg-n', IC[k] + ' ' + this.t('sg_' + k)));      // (+ Enter a hen on the picture: room for her hens under)
       const ents = S[k].filter(e => g.bird(e.b)); if (ents.length > 2) t.querySelector('.gsg-n').append(el('span', 'gsg-more', ' +' + (ents.length - 2)));      // (the last two; how many more before them, by the game's name)
       for (const e of ents.slice(-2)) { const bd = g.bird(e.b); if (!bd) continue; const r = el('div', 'gsg-ent'), top = el('div', 'gsg-et'); top.append(el('span', 'gsg-en', (MEDAL[e.pl - 1] || '') + ' ' + bd.name), el('span', 'gsg-sc', e.s + '/100')); r.append(top, el('div', 'gsg-es', this.t('sg_row', { p: this.t('sg_p' + e.pl), cls: this.t('tier_' + e.c) }))); t.append(r); }      // (23:37, Audrey: "not too sure what the different chickens mean": her medal and name, her score out of 100; her place and class said under)
-      if (h.enter) { const go = el('button', 'gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); pw.append(go); }
+      if (!ents.length) t.append(el('p', 'gnote gsg-l', this.t(k === 'race' ? 'fd_race_l' : 'sg_' + k + '_l')));      // (no hen in it yet: what it is, 13 Dec 2026, Audrey: "Boxes on this windows aren't great": no empty tiles)
+      if (h.enter) { const go = el('button', 'gbtn gsmallbtn gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); t.append(go); }      // (at the tile's foot, as Best in show's: 13 Dec 2026; on the picture before)
       tiles.append(t);
     }
     const bon = el('div', 'gsg-bonus');
@@ -1493,6 +1494,8 @@ export class GameUI {
     } else t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_late')));
     tiles2.append(t2);
     b.append(tiles, bon);
+    // (with her hens in the games, each tile taller: the pictures shorter, then the buttons onto them, till nothing scrolls)
+    requestAnimationFrame(() => { const sc = this.body; if (!tiles.isConnected) return; for (const k of ['gsg-tight', 'gsg-tighter']) if (sc.scrollHeight > sc.clientHeight + 1) tiles.classList.add(k); });
   }
   // who's going in a Sunday game (30 Nov 2026, as drawn): her hens (Friendly or more; the best form first; one already in it: ✓),
   // each with her form; the three classes (Village free; County and National their fee, their ⚡ and love, the first's prize, the
@@ -2252,13 +2255,19 @@ export class GameUI {
     for (const [k, label] of T) {
       const sp = label.indexOf(' '), t = el('button', 'gchip' + (k === cur ? ' on' : '')); t.append(el('span', 'gbt-i', label.slice(0, sp)), el('span', 'gbt-t', label.slice(sp))); t.setAttribute('aria-label', label.slice(sp + 1)); t.type = 'button'; t.dataset.tab = k;
       const pn = el('div', 'gbird-pane'); pn.dataset.pane = k; pn.hidden = k !== cur; panes.append(pn); P[k] = pn;
-      t.addEventListener('click', () => { this.farmerTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; });
+      t.addEventListener('click', () => { this.farmerTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; if (k === 'jobs' && this.fitJobs) this.fitJobs(); });
       tabs.append(t);
     }
     if (h.find) { const f = el('button', 'gchip gfar-find', '📍 ' + this.t('find_farmer', { farmer: g.farmerName() })); f.type = 'button'; f.dataset.findfarmer = '1'; f.addEventListener('click', () => h.find()); tabs.append(f); }      // (3 Dec 2026: the corner button opens this card; Find him from here)
     if (T.length > 1 || h.find) b.append(tabs);
     b.append(panes);
     if (J) P.jobs.append(this.farmJobs(J, fmt));
+    // (13 Dec 2026, Audrey on her Mac: "On this popup I feel we shouldn't have to scroll to see the CTa"): the jobs' pictures
+    // shorter till the card has nothing to scroll (they're 1.85 wide for each 1 tall to begin with, or a small phone's 2.7)
+    const fitJobs = () => { const w = P.jobs && P.jobs.querySelector('.gfjobs'); if (!w || P.jobs.hidden || !w.isConnected) return; w.style.removeProperty('--fja');
+      let a = parseFloat(getComputedStyle(w).getPropertyValue('--fja')) || 1.85; const sc = this.body;
+      for (let k = 0; k < 16 && sc.scrollHeight > sc.clientHeight + 1 && a < 3.2; k++) { a = +(a * 1.12).toFixed(3); w.style.setProperty('--fja', a); } };
+    requestAnimationFrame(fitJobs); this.fitJobs = fitJobs;
     const tiles = el('div', 'gbk-tiles gward');
     const ids = Object.keys(OUTFITS).sort((a, c) => (g.outfitOwned(c) ? 1 : 0) - (g.outfitOwned(a) ? 1 : 0));      // (his own first)
     for (const id of ids) {
@@ -2301,6 +2310,15 @@ export class GameUI {
       if (F.cost && !F.short) { btn.classList.remove('gshort'); btn.setAttribute('aria-label', this.t('fj_feed') + ' · ' + fmt(F.cost)); }
       tile('feed', 'jobs/feed.webp', this.t('fj_feed'), '🌾 ' + this.t(F.n === 1 ? 'fj_feed_n1' : 'fj_feed_n', { n: F.n }), btn);
     }
+    // treats for everyone (13 Dec 2026, Audrey: "Maybe we need a shortcut to feed the treats too"): each coop without one today
+    // gets a treat from the pantry; none: why (all had one, or no vegetables to give)
+    const TQ = J.treat;
+    if (TQ) {
+      if (!J.open) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), lock, null, true);
+      else if (!TQ.due) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t('fj_treat_none'));
+      else if (!TQ.n) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t('fj_treat_veg'));
+      else tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t(TQ.n === 1 ? 'fj_treat_n1' : 'fj_treat_n', { n: TQ.n }), go('🥕 ' + this.t('fj_treat_go'), J.treatAll));
+    }
     // a game of fetch with Biscuit
     if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🔒 ' + this.t('dec_level', { n: J.dogLv }), null, true);
     else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
@@ -2316,6 +2334,7 @@ export class GameUI {
       else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), sad ? sad + hearts : '🪿 ' + this.t('fj_geese_l'), go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
       else tile('geese', 'jobs/geese.webp', name, sad + hearts + (sad ? '' : ' ' + this.t('geese_lv' + G.level)), go('👋 ' + this.t('fj_visit'), J.geeseGo));
     }
+    wrap.style.setProperty('--n', wrap.children.length);      // (all in one row: five with the treats, 13 Dec 2026)
     return wrap;
   }
   // the first new outfit: how to change any time (tap the farmer)
