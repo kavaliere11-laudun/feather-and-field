@@ -76,8 +76,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1796982717") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1796982717") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1797160061") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1797160061") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -128,7 +128,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1796982717") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1797160061") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -182,7 +182,9 @@
                padding: 13px 24px; border: 0; cursor: pointer; font-family: Nunito, system-ui, sans-serif; white-space: nowrap;
                background: #2b2118; color: #f6e7c4; box-shadow: 0 3px 14px rgba(43, 33, 24, 0.4); }
   body.game #replaybtn { left: max(14px, calc(env(safe-area-inset-left) + 8px)); transform: none; bottom: calc(max(26px, calc(env(safe-area-inset-bottom) + 22px)) + 214px); font-size: 13px; padding: 8px 12px; zoom: 1; opacity: 0.94; }      /* (the game: small, at the side over the left column of buttons) */
-  #replaybtn.bad { background: #8f2f22; color: #fff; }
+  body.game .gstat #replaybtn.greplay { position: static; left: auto; bottom: auto; transform: none; zoom: 1; opacity: 1; height: 38px; padding: 0 14px; font-size: 14px; font-weight: 700; border: 0; background: #2b2118; color: #f6e7c4; box-shadow: 0 2px 8px rgba(43, 33, 24, 0.3); }      /* (in the top row beside the coins and the farm moment's pill: 13 Dec 2026) */
+  @media (max-width: 355px) { body.game .gstat #replaybtn.greplay { height: 34px; padding: 0 10px; font-size: 13px; } }
+  #replaybtn.bad { background: #8f2f22; color: #fff; } body.game .gstat #replaybtn.greplay.bad { background: #8f2f22; color: #fff; }
   #replaybtn[hidden], #film[hidden] { display: none; }
   #farm.film { filter: sepia(0.92) contrast(1.16) brightness(1.62) saturate(0.82); }
   html:has(body.replaying), body.replaying { background: #0b0805; }          /* (the gate weave shows no green at the edges) */
@@ -391,14 +393,16 @@
   .gsg-cls { font-size: 10.5px; font-weight: 800; border-radius: 7px; padding: 1px 6px; color: #fff; white-space: nowrap; flex: none; }
   .gsg-kv { background: #5f9e64; } .gsg-kc { background: #3f7fc4; } .gsg-kn { background: #9a55c4; }
   .gsg-pw { position: relative; } .gsg-pic { height: 48px !important; }
-  .gsg-add { position: absolute; right: 6px; bottom: 5px; border: 0; border-radius: 12px; background: #d2462f; color: #fff; font: 700 12.5px/1.2 Nunito, sans-serif; padding: 5px 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); -webkit-tap-highlight-color: transparent; }
+  .gsheet .gsg-tile .gsg-add { margin: auto 8px 0; padding: 6px 10px; font-size: 13px; width: auto; }      /* (at the tile's foot, the four tiles' buttons in a line: 13 Dec 2026, Audrey: "Boxes on this windows aren't great") */
+  .gsg-l { margin: 0 8px 6px; font-size: 12px; line-height: 1.25; }
+  .gsg-tile { position: relative; } .gsg-tight .gsg-pic { height: 30px !important; } .gsg-tight .gsg-bistile .gfd-e { height: 30px; line-height: 30px; font-size: 19px; } .gsheet .gsg-tight .gsg-ent { margin: 1px 6px; padding: 2px 7px; }
+  .gsheet .gsg-tighter .gsg-tile .gsg-add { position: absolute; top: 3px; right: 5px; margin: 0; padding: 4px 9px; font-size: 12px; }      /* (the last step: the button on the picture, as before 13 Dec 2026) */
   .gsg-sub { margin: 0 0 4px; }
-  .gsg-add:active { background: #b53a26; }
   .gsg-bonus { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
   .gsg-bo { background: #fff4d6; border-radius: 12px; padding: 5px 9px; font-size: 12px; font-weight: 700; display: flex; gap: 7px; align-items: center; line-height: 1.25; } .gsg-bo.won { background: #e3f3df; }
   .gsg-boi { font-size: 18px; } .gsg-bo b { font: 600 13px var(--display, Fredoka), sans-serif; }
   .gsg-bistile { align-items: center; text-align: center; padding: 0 6px 6px; gap: 2px; } .gsg-bistile .gfd-e { font-size: 24px; height: 48px; line-height: 48px; width: calc(100% + 12px); background: #f6efdc; }
-  .gsg-bistile .gbk-tn { margin: 2px 0 0; font: 600 14px/1.15 var(--display, Fredoka), sans-serif; } .gsg-bistile .gbk-tb { margin: 0; font-size: 12px; } .gsg-bistile .gbtn { margin-top: 2px; padding: 6px 10px; font-size: 13px; }
+  .gsg-bistile .gbk-tn { margin: 2px 0 0; font: 600 14px/1.15 var(--display, Fredoka), sans-serif; } .gsg-bistile .gbk-tb { margin: 0; font-size: 12px; } .gsg-bistile .gbtn { margin-top: auto; padding: 6px 10px; font-size: 13px; }
   .gsg-more { font: 600 12px Nunito, sans-serif; color: #7a7e70; }
   .gsg-in { display: flex; gap: 12px; } .gsg-hens { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; align-content: start; } .gsg-cls-l { flex: 1.05; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .gsg-hen { display: flex; gap: 7px; align-items: center; background: #fffaf0; border: 2px solid #efe4c8; border-radius: 14px; padding: 5px 7px; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -438,15 +442,16 @@
   .gward-t.on { box-shadow: inset 0 0 0 2px #7cbf6b; }
   /* the farmer's jobs (2 Dec 2026): four tiles in a row sideways, two upright; a picture each, its name, how things stand, one button */
   .gfar-tabs { align-items: center; } .gfar-tabs .gchip.gfar-find { flex: 0 0 auto; white-space: nowrap; background: #e6efd9; border-color: #e6efd9; }      /* (Find him, at the end of the tabs' row: 3 Dec 2026) */
-  .gbk-tiles.gfjobs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
+  .gbk-tiles.gfjobs { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; margin-top: 0; }
   @media (orientation: portrait) { .gbk-tiles.gfjobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .gfj-t { display: flex; flex-direction: column; align-items: stretch; text-align: center; min-width: 0; }
-  .gfj-i { width: 100%; aspect-ratio: 1.85; object-fit: cover; display: block; border-radius: 12px; margin-bottom: 4px; background: #e9f2df; }
+  .gfjobs { --fja: 1.85; } .gfj-i { width: 100%; aspect-ratio: var(--fja); object-fit: cover; display: block; border-radius: 12px; margin-bottom: 4px; background: #e9f2df; }
   .gfj-t.glock .gfj-i { filter: saturate(0.85); opacity: 0.9; }
   .gfj-t .gbk-tn { margin: 0; line-height: 1.2; }
   .gfj-l { margin: 2px 0 6px; line-height: 1.25; flex: 1 1 auto; }
-  @media (max-height: 390px) { .gfj-i { aspect-ratio: 2.7; } .gfj-l { font-size: 12.5px; } }      /* (a small phone sideways: shorter pictures, so the four tiles fit with nothing to scroll: the screens test, 4 Dec 2026) */
-  .gfj-t .gbtn { margin: 0; width: 100%; white-space: normal; text-wrap: balance; line-height: 1.2; padding-left: 6px; padding-right: 6px; }      /* (on two lines rather than cut: "♥ Câliner tout le monde" on an iPad, the release check, 6 Dec 2026) */
+  @media (max-height: 390px) { .gfjobs { --fja: 2.7; } .gfj-l { font-size: 12.5px; } }      /* (a small phone sideways: shorter pictures, so the four tiles fit with nothing to scroll: the screens test, 4 Dec 2026) */
+  .gfj-t .gbtn { margin: 0; width: 100%; white-space: normal; text-wrap: balance; line-height: 1.2; padding-left: 6px; padding-right: 6px; }
+  .gsheet .gfj-t .gbtn { font-size: 14px; padding-top: 7px; padding-bottom: 7px; border-radius: 14px; }      /* (smaller, so his card fits without scrolling with five jobs: 13 Dec 2026, Audrey on her Mac: "we shouldn't have to scroll to see the CTa") */      /* (on two lines rather than cut: "♥ Câliner tout le monde" on an iPad, the release check, 6 Dec 2026) */
   .gfar-tabs { margin-bottom: 8px; }
   .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
   .gdog-play { display: flex; gap: 8px; flex-wrap: wrap; } .gdog-play .gbtn { flex: 1 1 0; margin: 0; } .gdog-more { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; } .gdog-more .gbtn { flex: 1 1 0; margin: 0; }
@@ -1451,6 +1456,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1796982717"></script>
+<script src="app.js?v=1797160061"></script>
 </body>
 </html>
