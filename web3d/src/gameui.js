@@ -401,7 +401,7 @@ export class GameUI {
         const A = this.o.account;
         // a farm saved online: "Sign in" there brings it to this phone (account.js). Google's sign-in is got ready only
         // once that's tapped (privacy: a new phone's welcome doesn't reach Google by itself), then "Sign in with Google"
-        if (A && A.on && !(this.o.age && this.o.age.child())) {      // (not for a player under 13: age.js)
+        if (A && A.on && !(this.o.age && this.o.age.noAccount())) {      // (not for a player under 13, under 14 in Canada: age.js)
           const si = el('button', 'glink gwelcome-signin', this.t('welcome_signin')); si.type = 'button';
           si.addEventListener('click', () => {
             const box = el('div', 'gwelcome-acct');
@@ -2144,8 +2144,9 @@ export class GameUI {
     const A = this.o.ads, card = el('div', 'gcard gpage gdec giap giap-ad gfree'), info = el('div', 'gpage-i'), pic = el('div', 'gpic giap-adpic', '🎬');
     const left = A.left(), line = el('p', 'gpage-s gfree-left', left ? this.t('free_left', { n: left }) : this.t('free_none'));
     const amt = el('p', 'gpage-s gdec-p gfree-n'); amt.append(el('span', 'gcoin gcoin-s'), document.createTextNode('+' + ADS.coins.toLocaleString(this.g.locale())));      // (the coins, as a bag's; the words when its picture is tapped)
-    info.append(el('span', 'gcard-t', this.t('free_t')), el('p', 'gnote gdec-l', this.t('free_l', { n: ADS.coins })), amt, line);
-    if (left) {
+    const kids = this.o.age && this.o.age.noVideos();      // (under 13 in Canada: no videos, a line saying so instead of the count and the button: age.js)
+    info.append(el('span', 'gcard-t', this.t('free_t')), el('p', 'gnote gdec-l', this.t('free_l', { n: ADS.coins })), amt, ...(kids ? [el('p', 'gnote gfree-kids', this.t('free_kids'))] : [line]));
+    if (left && !kids) {
       const go = el('button', 'gbtn gsmallbtn gpage-go giap-watch', this.t('free_btn')); go.type = 'button';
       go.addEventListener('click', async () => {
         if (go.disabled) return;
@@ -2842,8 +2843,8 @@ export class GameUI {
     const draw = () => {
       card.replaceChildren();
       const hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '☁️'), el('span', 'gcard-t', this.t('acct_t'))); card.append(hd);
-      const kid = !A.user && this.o.age && this.o.age.child();      // (a player under 13: only the line saying the farm stays here: age.js)
-      if (kid) card.append(el('p', 'gnote gacct-kids', this.t('acct_kids')));
+      const kid = !A.user && this.o.age && this.o.age.noAccount();      // (a player under 13, under 14 in Canada: only the line saying the farm stays here: age.js)
+      if (kid) card.append(el('p', 'gnote gacct-kids', this.t('acct_kids', { n: this.o.age.accountAge() })));
       else if (!A.user) {
         card.append(el('p', 'gnote', this.t(A.native ? 'acct_how_app' : 'acct_how')));
         const ins = el('div', 'gacct-ins'); ins.append(...this.signInBtns(A, 'gbtn gsmallbtn', null, () => draw())); card.append(ins);
@@ -2897,7 +2898,7 @@ export class GameUI {
   // question first (ageAsk), the buttons (or that line) once it's answered (asked(): the card drawn again instead)
   signInBtns(A, cls, then, asked) {
     const G = this.o.age;
-    if (G && G.child()) return [el('p', 'gnote gacct-kids', this.t('acct_kids'))];
+    if (G && G.noAccount()) return [el('p', 'gnote gacct-kids', this.t('acct_kids', { n: G.accountAge() }))];
     if (G && !G.band()) { const q = this.ageAsk(() => { if (asked) asked(); else q.replaceWith(...this.signInBtns(A, cls, then)); }); return [q]; }
     return (A.native ? ['apple', 'google'] : ['google']).map(k => {
       const b = el('button', cls + ' gacct-in' + (k === 'apple' ? ' gacct-apple' : ' gacct-google')); b.type = 'button';

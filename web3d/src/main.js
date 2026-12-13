@@ -86,7 +86,7 @@ function paidBack(ids) {
   if (document.getElementById('loading') !== null) { setTimeout(() => paidBack(ids), 1000); return; }
   for (const id of ids) { const p = plots.find(x => x.gc && x.gc.id === id && !x.draft); if (p && game.coop(id)) retier(p); }
 }
-const store = GAME_MODE && !params.has('poster') ? new Store(game, { onBack: ids => paidBack(ids), onAdopt: list => paidTrios(list), onCoins: () => { if (gameUI) { gameUI.refresh(); gameUI.bumpCoins(); } } }) : null;
+const store = GAME_MODE && !params.has('poster') ? new Store(game, { onCanada: () => { if (age) { age.where(true); if (age.noAccount() && account && account.user) account.signOut(); } }, onBack: ids => paidBack(ids), onAdopt: list => paidTrios(list), onCoins: () => { if (gameUI) { gameUI.refresh(); gameUI.bumpCoins(); } } }) : null;
 // a rare trio bought has arrived (in its colour's coop, or the basket by the fire with its Pagoda to put down): said, and
 // the birds of a coop already on the farm shown at once (the page again: the simplest way they all come in right)
 function paidTrios(list) {
@@ -824,7 +824,7 @@ async function start() {
     try { if (sessionStorage.getItem('ff3d.loaded')) { sessionStorage.removeItem('ff3d.loaded'); hint(game.t('code_loaded', { n: game.level })); } } catch (e) { /* */ }      // (a farm code just loaded, or the farm from online)
     if (account) account.start();                          // (signed in here before: the farm kept in step with the one online)
     if (age) age.atStart().then(() => {                    // (where the law asks for it, Apple's age range now: age.js)
-      if (age.child() && account && account.user) account.signOut();      // (under 13: no account; the farm stays on this phone)
+      if (age.noAccount() && account && account.user) account.signOut();      // (under 13, under 14 in Canada: no account; the farm stays on this phone)
     });
     if (!welcome && game.data.lastSeen && openedAt - game.data.lastSeen >= AWAY_MIN) AWAY = { from: game.data.lastSeen };      // (away a while: the summary first)
     gameTick(Date.now(), true);                            // (the eggs laid while away, at once)
@@ -13624,7 +13624,7 @@ window.__farm = {
       // (tests: what's said for a breed's first egg or a rare find)      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
   notes: () => notes,                                       // (the store app's reminders: notetest.mjs)
   ads: () => ads && { on: ads.on, left: ads.left(), privacy: ads.privacy, busy: ads.busy },
-  age: () => age && { band: age.band(), st: age.st, api: age.api },
+  age: () => age && { band: age.band(), st: age.st, api: age.api, ca: age.canada(), noAccount: age.noAccount(), noVideos: age.noVideos() },
   account: () => account && { on: account.on, user: account.user, status: account.status, savedAt: account.savedAt, st: account.st, info: account.info, nudge: account.nudgeDue() },
   get birds() { return plots[0] ? plots[0].birds : []; }, allBirds, plots, view, renderer, scene, camera, quality: () => q, meter,
   watched: () => WATCHED.last, watchPlay: (i, fresh, kind) => watchPlay(gamePlots()[i], fresh, kind),

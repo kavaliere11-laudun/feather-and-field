@@ -47,9 +47,19 @@
   {
    "h": "Bambini",
    "p": [
-    "Tutti possono giocare. Prima del primo accesso o del primo video, il gioco chiede il tuo anno di nascita oppure, nell’app per iPhone e iPad dove la legge lo richiede, usa la fascia d’età condivisa dal tuo Apple Account. Viene conservata solo la fascia d’età (meno di 13 anni, da 13 a 17, o adulto), sul tuo telefono; l’anno in sé non viene conservato né inviato da nessuna parte.",
+    "Tutti possono giocare. Prima del primo accesso o del primo video, il gioco chiede il tuo anno di nascita oppure, nell’app per iPhone e iPad dove la legge lo richiede, usa la fascia d’età condivisa dal tuo Apple Account. Viene conservata solo la fascia d’età (meno di 13 anni, 13, da 14 a 17, o adulto), sul tuo telefono; l’anno in sé non viene conservato né inviato da nessuna parte.",
     "I giocatori con meno di 13 anni non possono accedere, quindi online non viene conservato nulla su di loro. Se scelgono di guardare un video, Google viene informato che è per un bambino: è adatto ai bambini, nulla sul bambino viene usato per sceglierlo, e Google usa i dati del dispositivo solo per mostrarlo, contarlo e proteggerlo dalle frodi.",
     "Se pensi che un bambino con meno di 13 anni abbia effettuato l’accesso, scrivici e cancelleremo l’account."
+   ]
+  },
+  {
+   "h": "Giocatori in Canada",
+   "p": [
+    "In Canada il gioco segue le regole del Québec per i giocatori giovani: chi ha meno di 14 anni non può accedere, e a chi ha meno di 13 anni non vengono proposti i video per monete gratis.",
+    "Il gioco sa di essere in Canada dal paese dell’App Store nell’app per iPhone e iPad, oppure dal fuso orario o dalla regione del tuo dispositivo. Viene conservata solo una nota «in Canada», sul tuo telefono, con la fascia d’età; nulla su dove ti trovi viene inviato.",
+    "La persona responsabile della protezione delle informazioni personali è {owner}, che crea il gioco. Puoi scriverle a {email}.",
+    "Se accedi, il tuo account e la tua fattoria online sono conservati fuori dal Canada, {where}.",
+    "Puoi chiedere di vedere o correggere ciò che è conservato su di te, o ritirare il tuo consenso, scrivendoci. Puoi anche presentare un reclamo all’<a href=\"https://www.priv.gc.ca\">Office of the Privacy Commissioner of Canada</a> o, in Québec, alla <a href=\"https://www.cai.gouv.qc.ca\">Commission d’accès à l’information</a>."
    ]
   },
   {

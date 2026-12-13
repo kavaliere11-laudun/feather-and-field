@@ -10,9 +10,9 @@ import DeclaredAgeRange
 // for the person on the device, and COPPA / the UK Children's code ask for age-appropriate defaults (web3d/src/age.js).
 //   required(): whether the law asks for it here, for this person (iOS 26.4+: requiredRegulatoryFeatures has
 //     declaredAgeRangeRequired; iOS 26.2-26.3: isEligibleForAgeFeatures); { required, api }
-//   range(): the system's sheet asking to share the age range (gates 13, 16, 18); { status: sharing | declined |
+//   range(): the system's sheet asking to share the age range (gates 13, 15, 18, each range at least two years wide as Apple asks: 13-14 counts as under 14 in Canada, 13 Dec 2026); { status: sharing | declined |
 //     unavailable, lower?, upper?, controls? } (lower absent: under 13; upper absent: 18 or over)
-// Nothing is kept here; the game keeps only the band (under 13, 13-17, adult).
+// Nothing is kept here; the game keeps only the band (under 13, 13 (13-14 from Apple), 14-17, adult).
 @objc(FFAgePlugin)
 public class FFAgePlugin: CAPInstancePlugin, CAPBridgedPlugin {
     public let identifier = "FFAgePlugin"
@@ -62,7 +62,7 @@ public class FFAgePlugin: CAPInstancePlugin, CAPBridgedPlugin {
             Task { @MainActor in
                 guard let vc = self.bridge?.viewController else { call.resolve(["status": "unavailable"]); return }
                 do {
-                    let r = try await AgeRangeService.shared.requestAgeRange(ageGates: 13, 16, 18, in: vc)
+                    let r = try await AgeRangeService.shared.requestAgeRange(ageGates: 13, 15, 18, in: vc)
                     switch r {
                     case let .sharing(a):
                         var o: [String: Any] = ["status": "sharing", "controls": !a.activeParentalControls.isEmpty]

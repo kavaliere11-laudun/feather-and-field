@@ -47,9 +47,19 @@
   {
    "h": "Kinder",
    "p": [
-    "Alle können spielen. Vor der ersten Anmeldung oder dem ersten Video fragt das Spiel nach deinem Geburtsjahr oder nutzt in der iPhone- und iPad-App, wo das Gesetz es verlangt, die Altersgruppe, die dein Apple Account teilt. Nur die Altersgruppe (unter 13, 13 bis 17 oder erwachsen) wird gespeichert, auf deinem Handy; das Jahr selbst wird weder gespeichert noch irgendwohin gesendet.",
+    "Alle können spielen. Vor der ersten Anmeldung oder dem ersten Video fragt das Spiel nach deinem Geburtsjahr oder nutzt in der iPhone- und iPad-App, wo das Gesetz es verlangt, die Altersgruppe, die dein Apple Account teilt. Nur die Altersgruppe (unter 13, 13, 14 bis 17 oder erwachsen) wird gespeichert, auf deinem Handy; das Jahr selbst wird weder gespeichert noch irgendwohin gesendet.",
     "Spieler unter 13 können sich nicht anmelden, daher wird online nichts über sie gespeichert. Wenn sie ein Video ansehen, erfährt Google, dass es für ein Kind ist: Es ist für Kinder geeignet, nichts über das Kind wird zur Auswahl genutzt, und Google nutzt die Gerätedaten nur, um es zu zeigen, zu zählen und vor Betrug zu schützen.",
     "Wenn du glaubst, dass sich ein Kind unter 13 angemeldet hat, schreib uns, und wir löschen das Konto."
+   ]
+  },
+  {
+   "h": "Spieler in Kanada",
+   "p": [
+    "In Kanada folgt das Spiel den Regeln Quebecs für junge Spieler: Spieler unter 14 können sich nicht anmelden, und Spielern unter 13 werden keine Videos für Gratis-Münzen angeboten.",
+    "Das Spiel erkennt Kanada am Land des App Store in der iPhone- und iPad-App oder an der Zeitzone oder Region deines Geräts. Nur ein Vermerk „in Kanada“ wird mit der Altersgruppe auf deinem Handy gespeichert; nichts darüber, wo du bist, wird irgendwohin gesendet.",
+    "Verantwortlich für den Schutz personenbezogener Daten ist {owner}, die das Spiel macht. Du kannst ihr an {email} schreiben.",
+    "Wenn du dich anmeldest, werden dein Konto und dein Online-Hof außerhalb Kanadas gespeichert, {where}.",
+    "Du kannst verlangen, die über dich gespeicherten Daten zu sehen oder zu berichtigen, oder deine Einwilligung widerrufen, indem du uns schreibst. Du kannst dich auch beim <a href=\"https://www.priv.gc.ca\">Office of the Privacy Commissioner of Canada</a> oder, in Quebec, bei der <a href=\"https://www.cai.gouv.qc.ca\">Commission d’accès à l’information</a> beschweren."
    ]
   },
   {

@@ -34,7 +34,8 @@ export class Ads {
     this.busy = true;
     try {
       const G = this.o.age, band = G ? G.band() : null;      // (a player under 13, or not known: child-directed videos, no consent asked of them: age.js)
-      const r = await within(this.P.watch({ next: this.left() > 1, child: band !== 'adult' && band !== 'teen' }), 300e3);      // (Google's consent message and the video itself are in this wait)
+      if (G && G.noVideos()) return 'kids';      // (under 13 in Canada: no videos at all, Quebec's ban on adverts aimed at children: age.js)
+      const r = await within(this.P.watch({ next: this.left() > 1, child: band !== 'adult' && band !== 'teen' && band !== 'young' }), 300e3);      // (Google's consent message and the video itself are in this wait)
       if (r && typeof r.privacy === 'boolean') this.keepPrivacy(r.privacy);
       if (!r || r.earned !== true) return 'stopped';
       if (!this.g.adWatched()) return 'out';

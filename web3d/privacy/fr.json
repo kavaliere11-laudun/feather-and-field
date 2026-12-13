@@ -47,9 +47,19 @@
   {
    "h": "Les enfants",
    "p": [
-    "Tout le monde peut jouer. Avant une première connexion ou une première vidéo, le jeu demande votre année de naissance ou, dans l’app iPhone et iPad là où la loi le demande, utilise la tranche d’âge que partage votre compte Apple. Seule la tranche d’âge (moins de 13 ans, 13 à 17 ans ou adulte) est gardée, sur votre téléphone ; l’année elle-même n’est ni gardée ni envoyée.",
+    "Tout le monde peut jouer. Avant une première connexion ou une première vidéo, le jeu demande votre année de naissance ou, dans l’app iPhone et iPad là où la loi le demande, utilise la tranche d’âge que partage votre compte Apple. Seule la tranche d’âge (moins de 13 ans, 13 ans, 14 à 17 ans ou adulte) est gardée, sur votre téléphone ; l’année elle-même n’est ni gardée ni envoyée.",
     "Les joueurs de moins de 13 ans ne peuvent pas se connecter : rien les concernant n’est gardé en ligne. S’ils choisissent de regarder une vidéo, Google est prévenu qu’elle est destinée à un enfant : elle convient aux enfants, rien sur l’enfant ne sert à la choisir, et Google n’utilise les données de l’appareil que pour la montrer, la compter et la protéger de la fraude.",
     "Si vous pensez qu’un enfant de moins de 13 ans s’est connecté, écrivez-nous et nous supprimerons le compte."
+   ]
+  },
+  {
+   "h": "Joueurs au Canada",
+   "p": [
+    "Au Canada, le jeu suit les règles du Québec pour les jeunes joueurs : les joueurs de moins de 14 ans ne peuvent pas se connecter, et les vidéos pour des pièces gratuites ne sont pas proposées aux joueurs de moins de 13 ans.",
+    "Le jeu sait qu’il est au Canada grâce au pays de l’App Store dans l’app iPhone et iPad, ou grâce au fuseau horaire ou à la région de votre appareil. Seule une mention « au Canada » est gardée, sur votre téléphone, avec la tranche d’âge ; rien sur l’endroit où vous êtes n’est envoyé.",
+    "La personne responsable de la protection des renseignements personnels est {owner}, qui crée le jeu. Vous pouvez lui écrire à {email}.",
+    "Si vous vous connectez, votre compte et votre ferme en ligne sont gardés hors du Canada, {where}.",
+    "Vous pouvez demander à consulter ou corriger ce qui est gardé sur vous, ou retirer votre consentement, en nous écrivant. Vous pouvez aussi porter plainte auprès du <a href=\"https://www.priv.gc.ca\">Commissariat à la protection de la vie privée du Canada</a> ou, au Québec, de la <a href=\"https://www.cai.gouv.qc.ca\">Commission d’accès à l’information</a>."
    ]
   },
   {

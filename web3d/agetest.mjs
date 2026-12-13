@@ -82,7 +82,7 @@ ok('1: the question in words', (await A.evaluate(() => document.querySelector('.
 await shot(A, '1_ask');
 await answer(A, Y - 11);
 c = await acct(A);
-ok('2: under 13: the line, no buttons', c && !c.ask && c.ins.length === 0 && c.kids === await T(A, 'acct_kids'), c);
+ok('2: under 13: the line, no buttons', c && !c.ask && c.ins.length === 0 && c.kids === await T(A, 'acct_kids', { n: 13 }), c);
 ok('2: kept as the age group only (no year)', (await stored(A)) === '{"b":"child","by":"asked"}', await stored(A));
 await shot(A, '2_kids');
 await A.reload({ waitUntil: 'domcontentloaded' }); await farmOpen(A); await settings(A);
@@ -106,7 +106,7 @@ await shot(B, '3_adult');
 
 // ---- 4: the edges, and what's kept on the phone
 const at = new Date(Y, 5, 1);
-ok('4: the years on the edge go to the younger side', bandOfYear(Y - 13, at) === 'child' && bandOfYear(Y - 14, at) === 'teen' && bandOfYear(Y - 18, at) === 'teen' && bandOfYear(Y - 19, at) === 'adult' && bandOfYear(Y - 5, at) === 'child', [Y - 13, Y - 14, Y - 18, Y - 19].map(y => bandOfYear(y, at)));
+ok('4: the years on the edge go to the younger side (14 years ago: maybe 13, its own group for Canada since 13 Dec)', bandOfYear(Y - 13, at) === 'child' && bandOfYear(Y - 14, at) === 'young' && bandOfYear(Y - 15, at) === 'teen' && bandOfYear(Y - 18, at) === 'teen' && bandOfYear(Y - 19, at) === 'adult' && bandOfYear(Y - 5, at) === 'child', [Y - 13, Y - 14, Y - 18, Y - 19].map(y => bandOfYear(y, at)));
 for (const bad of ['{"b":"grown","by":"asked"}', '{"b":"adult","by":"me"}', 'adult', '{"b":["adult"],"by":"asked"}']) {
   await B.evaluate(v => localStorage.setItem('ff3d.age', v), bad);
   await B.reload({ waitUntil: 'domcontentloaded' }); await farmOpen(B); await settings(B);

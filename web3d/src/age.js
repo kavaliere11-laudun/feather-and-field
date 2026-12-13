@@ -11,13 +11,20 @@
 //     under 13 (the safe side).
 // Kept on this phone apart from the farm (AGE_KEY: a new farm doesn't ask again, so a child can't answer again to get
 // round it), as the band only, never the year; checked when read. window.__fakeAge stands in for Apple's in the tests.
+// Players in Canada (13 Dec 2026, the January update; Audrey, 6 Dec: "Ok with your recommendation"): Quebec's law asks a
+// parent's consent under 14, and bans adverts aimed at children under 13. So in Canada no sign-in under 14 (a fourth band,
+// 'young': 13, or a year that may still make them 13) and no free-coins videos at all under 13. In Canada: the App Store's
+// country (the app: store.js, its storefront), or the phone's time zone or region set to Canada; once seen, kept (`ca`
+// with the band), so a changed clock can't get round it. Where they are is never sent anywhere.
 export const AGE_KEY = 'ff3d.age';
-const BANDS = ['child', 'teen', 'adult'];
+const BANDS = ['child', 'young', 'teen', 'adult'];
 function read() {
   try {
     const v = JSON.parse(localStorage.getItem(AGE_KEY) || 'null');
-    if (!v || !BANDS.includes(v.b) || !['apple', 'asked', 'law'].includes(v.by)) return null;
-    return { b: v.b, by: v.by };
+    if (!v || typeof v !== 'object') return null;
+    const ca = v.ca === true;                           // (seen in Canada once: kept even before an age is known)
+    if (!BANDS.includes(v.b) || !['apple', 'asked', 'law'].includes(v.by)) return ca ? { b: null, by: null, ca } : null;
+    return ca ? { b: v.b, by: v.by, ca } : { b: v.b, by: v.by };
   } catch (e) { return null; }
 }
 function plugin() {
@@ -28,15 +35,32 @@ function plugin() {
   const call = m => o => C.nativePromise('FFAge', m, o || {});
   return { hello: call('hello'), required: call('required'), range: call('range') };
 }
-// an age from a birth year, on the safe side: born this year minus 13 may still be 12, so a child; minus 18 may be 17
-export const bandOfYear = (y, now = new Date()) => { const a = now.getFullYear() - y; return a <= 13 ? 'child' : a <= 18 ? 'teen' : 'adult'; };
-const bandOfRange = r => (r.lower == null || r.lower < 13 ? 'child' : r.lower >= 18 ? 'adult' : 'teen');
+// an age from a birth year, on the safe side: born this year minus 13 may still be 12, so a child; minus 14 may be 13
+// (young: under 14 for Canada); minus 18 may be 17
+export const bandOfYear = (y, now = new Date()) => { const a = now.getFullYear() - y; return a <= 13 ? 'child' : a <= 14 ? 'young' : a <= 18 ? 'teen' : 'adult'; };
+export const bandOfRange = r => (r.lower == null || r.lower < 13 ? 'child' : r.lower < 14 ? 'young' : r.lower >= 18 ? 'adult' : 'teen');
+// Canada from the phone itself (the website, or the app before the App Store answers): its time zone, or its region
+const CA_ZONES = /^(America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Creston|Cambridge_Bay|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Swift_Current|Thunder_Bay|Nipigon|Rainy_River|Pangnirtung|Yellowknife|Atikokan|Blanc-Sablon|Coral_Harbour)|Canada\/.+)$/;
+export function phoneInCanada() {
+  if (typeof Intl === 'undefined' || typeof navigator === 'undefined') return false;
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* */ }
+  const langs = [...(navigator.languages || []), navigator.language || ''];
+  return CA_ZONES.test(tz) || langs.some(l => /^[a-z]{2,3}[-_]CA$/i.test(String(l)));
+}
 
 export class Age {
-  constructor() { this.P = plugin(); this.st = read(); this.api = false; this.ready = this.P ? this.P.hello().then(r => { this.api = !!(r && r.api); }, () => {}) : Promise.resolve(); }
+  constructor() { this.P = plugin(); this.st = read(); this.api = false; this.ready = this.P ? this.P.hello().then(r => { this.api = !!(r && r.api); }, () => {}) : Promise.resolve(); if (phoneInCanada()) this.where(true); }
   band() { return this.st ? this.st.b : null; }
   child() { return this.band() === 'child'; }
-  keep(b, by) { this.st = { b, by }; try { localStorage.setItem(AGE_KEY, JSON.stringify(this.st)); } catch (e) { /* */ } return b; }
+  // in Canada (seen once: kept); where(true) from the App Store's country or the phone's own settings
+  canada() { return !!(this.st && this.st.ca); }
+  where(ca) { if (!ca || this.canada()) return; this.st = { ...(this.st || { b: null, by: null }), ca: true }; this.save(); }
+  // what the band decides: no sign-in under 13 (under 14 in Canada); no free-coins videos under 13 in Canada
+  noAccount() { const b = this.band(); return b === 'child' || (b === 'young' && this.canada()); }
+  noVideos() { return this.canada() && this.child(); }
+  accountAge() { return this.canada() ? 14 : 13; }
+  save() { try { localStorage.setItem(AGE_KEY, JSON.stringify(this.st)); } catch (e) { /* */ } }
+  keep(b, by) { this.st = this.canada() ? { b, by, ca: true } : { b, by }; this.save(); return b; }
   // at the app's start: where the law asks for it here, Apple's age range now (the system's own sheet); where it isn't
   // shared there, under 13 (the safe side, until Apple shares it)
   async atStart() {
@@ -45,7 +69,7 @@ export class Age {
     const r = await this.P.required().catch(() => null);
     if (!r || !r.required) return;
     const b = await this.fromApple();
-    if (!b && !this.st) this.keep('child', 'law');
+    if (!b && !this.band()) this.keep('child', 'law');
   }
   async fromApple() {
     if (!this.P || !this.api) return null;
