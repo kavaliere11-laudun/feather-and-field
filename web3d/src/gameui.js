@@ -1199,7 +1199,7 @@ export class GameUI {
         info.append(el('span', 'gcard-t', g.fishName(id)), el('p', 'gnote gpage-l gfishrare', this.t('fish_rare' + R.rare)));
         info.append(el('p', 'gpage-s' + (c ? ' gfound' : ''), c ? (c.n === 1 ? this.t('book_fish_caught1', { cm: c.best }) : this.t('book_fish_caught', { n: c.n, cm: c.best })) : open ? this.t('book_fish_not') : this.t('book_fish_level', { n: FISHING[w] })));
         info.append(el('p', 'gnote gpage-l', this.t('book_fish_size', { a: R.cm[0], b: R.cm[1] }) + ' · ' + (R.rare === 2 ? this.t('book_fish_photo', { c: R.price }) : this.t('book_fish_price', { c: fishPrice(id, Math.round((R.cm[0] + R.cm[1]) / 2)) }))));
-        if (!c && open && (R.when || R.rare === 2)) info.append(el('p', 'gnote gpage-l gfishwhen', '🕒 ' + this.t(R.rare === 2 ? 'book_fish_legend' : R.when[0] < 11 ? 'book_fish_am' : R.when[0] < 16 ? 'book_fish_noon' : 'book_fish_eve')));      // (not caught yet: when it bites)
+        if (!c && open && (R.when || R.rare === 2)) info.append(el('p', 'gnote gpage-l gfishwhen', '🕒 ' + this.t(R.rare === 2 ? 'book_fish_legend' : R.when[0] < 11 ? 'book_fish_am' : R.when[0] < 16 ? 'book_fish_noon' : 'book_fish_eve') + (R.rare === 2 ? '' : this.t('book_fish_wkd'))));      // (any hour at weekends: 13 Dec 2026)      // (not caught yet: when it bites)
         card.append(pic, info); b.append(card);
       }
     }
@@ -2335,8 +2335,21 @@ export class GameUI {
       else if (!TQ.n) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t('fj_treat_veg'));
       else tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t(TQ.n === 1 ? 'fj_treat_n1' : 'fj_treat_n', { n: TQ.n }), go('🥕 ' + this.t('fj_treat_go'), J.treatAll));
     }
-    // a game of fetch with Biscuit
-    if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🔒 ' + this.t('dec_level', { n: J.dogLv }), null, true);
+    // worms from everyone (13 Dec 2026, the test players: asked bird by bird; her "Worms in one go"): every bird's worms for the
+    // day into the tin at once; none: why (all given, the tin full, no fishing yet)
+    const WQ = J.worms;
+    if (WQ) {
+      if (!J.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), lock, null, true);
+      else if (!WQ.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🔒 ' + this.t('fj_worms_lock'), null, true);
+      else if (J.night) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '💤 ' + this.t('fj_night'));
+      else if (!WQ.n) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_worms_none'));
+      else if (!WQ.room) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_worms_full'));
+      else tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_worms_n', { n: Math.min(WQ.n, WQ.room) }), go('🪱 ' + this.t('fj_worms_go'), J.wormsAll));
+    }
+    // a game of fetch with Biscuit; not yet his: from his level, where to find him (13 Dec 2026: "Comes at level 10" was still
+    // said at level 16; her "Dog: clearer")
+    if (!J.dog && J.dogShop && g.level >= J.dogLv) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), this.t('fj_dog_shop', { c: fmt(J.dogPrice) }), go('🐾 ' + this.t('fj_dog_see'), J.dogShop));
+    else if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🔒 ' + this.t('dec_level', { n: J.dogLv }), null, true);
     else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
     else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '🎾 ' + this.t('fj_dog_l'), go('🎾 ' + this.t('fj_play'), J.dogPlay));
     // the geese: a visit (as their own card's), a cuddle once they're friends

@@ -10375,10 +10375,10 @@ function farmerCard() {
   holdBird(null); henOff();
   // (2 Dec 2026, Audrey's farmer card: "Jobs first, wardrobe tab"): what he can do for the whole farm, and with Biscuit and the geese
   const night = farmerAsleep() || DAY.hour >= 21.8 || DAY.hour < 6.3, D = farmDog, T = game.geeseTrust ? game.geeseTrust() : null;
-  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(), treat: game.gardenOpen() ? game.treatAllQuote() : null,
-    dog: game.animalOwned('dog') && D ? { name: dogName, asleep: !!(D.asleep || D.bedtime) } : null, dogLv: ANIMALS.dog.level,
+  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(), treat: game.gardenOpen() ? game.treatAllQuote() : null, worms: game.wormsAllQuote(),
+    dog: game.animalOwned('dog') && D ? { name: dogName, asleep: !!(D.asleep || D.bedtime) } : null, dogLv: ANIMALS.dog.level, dogPrice: ANIMALS.dog.price, dogShop: () => gameUI.shopSheet(shopHands(), 'animals'),
     geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy, lost: T.lost, fadeIn: T.fadeIn } : null, geeseLv: ANIMALS.geese.level,
-    cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(), treatAll: () => treatAll(),
+    cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(), treatAll: () => treatAll(), wormsAll: () => wormsAll(),
     dogPlay: () => { gameUI.close(); if (!farmLife || farmLife.home || farmLife.running || !D) { hint(game.t('up_busy', { farmer: farmerName() })); return; } if (dogFetch(farmLife, true)) { const p = D.dog.pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 2.4 : 3.0)); } else hint(game.t('up_busy', { farmer: farmerName() })); },
     geeseGo: () => { const r = geeseVisit(); if (r && geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.0 : 3.6)); } },
     geesePlay: () => geesePlay() };
@@ -11032,6 +11032,22 @@ function treatAll() {
     for (let k = 0; k < 3; k++) { v.set(P2.throwAt[0], 0.5, P2.throwAt[1]); P2.scatter(v, 8, q.crop); }
   }
   hint(game.t(done.length === 1 ? 'fj_treat_done1' : 'fj_treat_done', { n: done.length })); wake(1500);
+  return done;
+}
+// worms from everyone (13 Dec 2026, the farmer's Jobs): every bird's worms at once into the tin; the farmer goes to the nearest
+// of them if he's free (her worms dropped in his palm, as a bird's own), a heart over each of the others
+function wormsAll() {
+  gameUI.close();
+  if (farmerAsleep()) return null;
+  const busy = !!farmerJob() || JOBQ.length > 0, done = game.wormsAll(); gameUI.refresh(); if (!done.length) return null;
+  let walked = false;
+  done.sort((x, y) => (birdOf(x.id) || {}).kind === 'rooster' ? 1 : (birdOf(y.id) || {}).kind === 'rooster' ? -1 : 0);      // (a hen to his hand, her worms seen: the rooster stands taller in front)
+  for (const q of done) {
+    const b = birdOf(q.id); if (!b) continue;
+    if (!walked && !busy && !b.isGoose && farmLife && !farmLife.home && !farmLife.running && !b.busy() && !b.nightNow(0.3)) { const P = penSpec(b.plot); if (P && farmLife.visitPen(P, 'worms', b, q.n)) { walked = true; continue; } }
+    heartsOver(b, 1);
+  }
+  hint(game.t('fj_worms_done', { n: done.reduce((a, q) => a + q.n, 0), w: game.worms() })); wake(1500);
   return done;
 }
 // little bits flying: seed from his hand onto the field, straw as he cuts, a golden puff over the field when it's done
@@ -13639,6 +13655,7 @@ window.__farm = {
     state: () => { const it = DEC.items.garden; return { at: it ? it.d.pos : null, deg: it ? it.d.deg : null, shown: GARDEN_UI.shown.slice(), loaded: !!parts.garden, bub: GARDEN_UI.bub && !GARDEN_UI.bub.hidden ? GARDEN_UI.bub.textContent : null, bubs: (GARDEN_UI.bubs || []).map(B => B.hidden ? null : B.textContent), owned: it ? owned(fieldAt(it.d.pos[0], it.d.pos[1])) : null,
       visible: it ? it.group.userData.beds.map(B => BED_GROWN.flatMap(k => [B.sign[k].visible ? 'sign_' + k : null, ...B.crop[k].map((g, j) => g.visible ? k + '_' + (j + 1) : null)]).filter(Boolean)) : null }; },
     spot: i => { const S = bedSpot(i); return S && S.at; }, mid: i => { const it = DEC.items.garden; if (!it) return null; const v = new THREE.Vector3(GARDEN_BEDX[i], 0.2, GARDEN_BEDZ[i]).applyMatrix4(it.d.m); return [v.x, v.y, v.z]; }, buyBed: () => buyBed(), foot: () => GARDEN_FOOT.slice(), frames: () => { const it = DEC.items.garden; return it ? it.group.userData.beds.map(B => B.frame ? B.frame.visible : true) : null; } },
+  worms: { all: () => wormsAll() },      // (tests: Worms from everyone)
   treat: { all: () => treatAll(), card: id => treatCard(id), give: (id, k) => giveTreat(id, k), corn: i => { const C = gamePlots()[i].corn; return C ? C.g.filter(q => !q.eaten).map(q => q.kind) : []; } },
   visitor: { start: () => visitStart(), state: () => { const f = VISIT.f, m = game.moment(), p = f ? f.pos : null; let sc = null; if (p) { bubV.set(p.x, p.y + 0.7, p.z).project(camera); sc = { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight }; }
     return { phase: VISIT.phase, ok: VISIT.ok, at: p ? [+p.x.toFixed(2), +p.z.toFixed(2)] : null, spot: VISIT.spot, s: +VISIT.s.toFixed(2), len: VISIT.cum ? +VISIT.cum[VISIT.cum.length - 1].toFixed(2) : 0, visible: !!(f && f.root.visible), opacity: f ? f.opacity : 0, screen: sc,

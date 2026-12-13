@@ -84,5 +84,16 @@ if (ONLY.includes('treat')) {
   const f = await F(); console.log('treat', ok, sc, JSON.stringify(f));
   await snap('treat', [f[0], f[1]], 1.35);
 }
+// ---- worms (13 Dec 2026, the farmer's Worms from everyone): a hen pecking worms into the farmer's hand, crouched in her yard
+if (ONLY.includes('worms')) {
+  for (let i = 0; i < 40; i++) { const f = await F(); if (f && !f[3] && f[2] !== 'pen') break; await run(1); }
+  await p.evaluate(() => { const g = window.__farm.game(); for (const b of g.data.birds) { b.trust = 15; delete b.worm; } g.fishBag().worms = 0; g.save(); });
+  const ok = await p.evaluate(() => { const r = window.__farm.worms.all(); return r ? r.length : 0; });
+  let dig = false;
+  for (let i = 0; i < 120 && !dig; i++) { await run(0.4); dig = await p.evaluate(() => { const L = window.__farm.farmLife(); return !!(L && L.want && /^cup/.test(L.want.pose || '')); }); }
+  await run(1.6);
+  const f = await F(); console.log('worms', ok, dig, JSON.stringify(f));
+  await snap('worms', [f[0], f[1]], 1.2);
+}
 if (errs.length) console.log('page errors', errs.slice(0, 3));
 await b.close();
