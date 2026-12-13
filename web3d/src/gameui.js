@@ -1485,6 +1485,10 @@ export class GameUI {
       for (const e of ents.slice(-2)) { const bd = g.bird(e.b); if (!bd) continue; const r = el('div', 'gsg-ent'), top = el('div', 'gsg-et'); top.append(el('span', 'gsg-en', (MEDAL[e.pl - 1] || '') + ' ' + bd.name), el('span', 'gsg-sc', e.s + '/100')); r.append(top, el('div', 'gsg-es', this.t('sg_row', { p: this.t('sg_p' + e.pl), cls: this.t('tier_' + e.c) }))); t.append(r); }      // (23:37, Audrey: "not too sure what the different chickens mean": her medal and name, her score out of 100; her place and class said under)
       if (!ents.length) { t.classList.add('gsg-empty'); t.append(el('p', 'gnote gsg-l', this.t(k === 'race' ? 'fd_race_l' : 'sg_' + k + '_l'))); }      // (no hen in it yet: its picture bigger, filling the tile: 13 Dec 2026, Audrey: "if no hen is enrolled make the photo bigger")      // (no hen in it yet: what it is, 13 Dec 2026, Audrey: "Boxes on this windows aren't great": no empty tiles)
       if (h.enter && g.sunFull(k)) t.append(el('p', 'gnote gsg-l gsg-full', '✓ ' + this.t('sg_full')));      // (all three classes run today: no button, 13 Dec 2026)
+      else if (h.enter && ents.length && !g.sunCanAny(k)) {      // (no hen of hers can go in for the classes left today: what the next asks, no button that can't do anything: 13 Dec 2026)
+        const nc = SUNDAY.classes.find(c => !g.sunTaken(k, c)), C = SUNDAY.cls[nc], LV = ['', 'trust_lv1', 'trust_lv2', 'trust_lv3'];
+        t.append(el('p', 'gnote gsg-l gsg-next', '✓ ' + this.t('sg_next', { cls: this.t('tier_' + nc) }) + ' · ' + this.t('sg_need', { b: (k === 'race' ? '🏃🚧 ' : k === 'dash' ? '🏃 ' : '🚧 ') + this.t('ar_lv', { n: C.lv }), love: this.t(LV[C.trust]) })));
+      }
       else if (h.enter) { const go = el('button', 'gbtn gsmallbtn gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); t.append(go); }      // (at the tile's foot, as Best in show's: 13 Dec 2026; on the picture before)
       tiles.append(t);
     }

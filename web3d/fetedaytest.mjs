@@ -107,6 +107,12 @@ if (back.kind === 'feteday') { await close(); await run(1); }
 if (upOk) { await run(1); const k = await p.evaluate(() => window.__farm.gameUI().kind); ok('a coop\'s new look just before the race: its card not over the race, after it', !upMid && k === 'upgraded', { upMid, k }); await close(); await run(0.3); }
 else ok('a coop\'s new look just before the race (its button)', false, 'no upgrade button');
 await shot('7_back');
+// no other hen of hers fit for County yet: what the next class asks in place of the button (13 Dec 2026: no button that can't do anything)
+const nx = await p.evaluate(() => { const g = window.__farm.game(), can = g.sunCanAny('race'); window.__farm.feteDay(); const t = document.querySelector('.gsheet:not([hidden]) [data-sg="race"]'); return { can, btn: !!t.querySelector('[data-sgenter]'), t: t.innerText.replace(/\s+/g, ' ') }; });
+ok('…no hen fit for County yet: no Enter button, "✓ Next: County · needs … Level 4, Trusting"', !nx.can && !nx.btn && (fr ? /✓ Ensuite : Régional · il faut .*4.*En confiance/ : /✓ Next: County · needs .*Level 4, Trusting/).test(nx.t), nx);
+await shot('7b_next'); await close();
+// another hen made fit for County (level 5, Trusting): the button back
+await p.evaluate(id => { const g = window.__farm.game(), o = g.data.birds.find(b => b.sex === 'h' && b.id !== id); o.trust = 8; o.sk = { d: g.skillPtsAt(5), c: g.skillPtsAt(5) }; g.save(); }, id);
 // the card again: her entry in the race tile; she can't go in the race again (✓), another hen can
 await p.evaluate(() => window.__farm.feteDay()); await run(0.2);
 c = await card();

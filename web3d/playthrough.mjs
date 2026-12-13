@@ -34,6 +34,12 @@ let seed = +(process.env.SEED || 7); const rnd = () => { seed = (seed * 11035152
 const MONEY = (process.env.MONEY || '').split(',').filter(Boolean).map(x => { const [what, r] = x.split('@'), [d, how] = (r || '0').split(':'); return { what, day: +d, how: how || 'bought', done: false, tries: 0 }; });
 const STORE = MONEY.length > 0 || process.env.PEEK === '1', bought = [];
 const RAINTAP = +(process.env.RAINTAP ?? 1), SHELFBUY = process.env.SHELF === '1';
+// (13 Dec 2026, Audrey: "run our personas … mostly about fine tuning the existing": the play-through brought up to date. JOBS=0: not
+// the farmer's shortcuts (Cuddle everyone, Fill every feeder, Treat everyone: his card's Jobs, as a player finds them); SUNPLAY:
+// how many classes of each Sunday game a player goes in for (1: the best she can, 3: all she can; 0: none), the game itself
+// stood in for by its score (PLAY: how well the player plays, 0 to 1; the course, the dash and the race are played by touch in
+// their own tests); EASY=1: Easier timing switched on in Settings (its taps a little better: +0.12 on PLAY))
+const JOBS = process.env.JOBS !== '0', SUNPLAY = +(process.env.SUNPLAY ?? 1), EASY = process.env.EASY === '1', PLAY = Math.min(1, +(process.env.PLAY ?? 0.75) + (EASY ? 0.12 : 0));
 let taps = {}; const tally = (k, n = 1) => { taps[k] = (taps[k] || 0) + n; };
 fs.mkdirSync(OUT, { recursive: true });
 const LOC = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES', it: 'it-IT', pt: 'pt-BR' }[LANG];
@@ -420,6 +426,40 @@ async function daily() {
 
 let tabsSeen = false;
 // ---- a visit
+// the farmer's shortcuts (his card, Jobs): Cuddle everyone, Fill every feeder, Treat everyone, each when it's there
+async function farmerJobs() {
+  for (const k of ['cuddle', 'feed', 'treat']) {
+    await waitFarmer(60); { const c = await cardNow(); if (c && c.kind !== 'farmer') await cards('before the farmer'); }
+    if (((await cardNow()) || {}).kind !== 'farmer') { await p.evaluate(() => { window.__farm.gameUI().close(); window.__farm.farmerCard(); }); await act(0.4); }
+    await once('card:farmer', 'card_farmer_jobs');
+    const c = await cardNow(); if (c && !seen.has('fjtext:' + c.text.length)) { seen.add('fjtext:' + c.text.length); await note('card farmer', c.text); }
+    if (await click(`.gsheet [data-job="${k}"] .gbtn:not(:disabled)`)) { tally('job ' + k); await act(2); await hintNow(); await waitFarmer(90); await act(1); }
+  }
+  if (await cardNow()) await closeCard();
+}
+// the Sunday games (30 Nov 2026; once a class each since 13 Dec): for each game, the best hen for the best class she can go in
+// for, entered through its card (her card, the class, Enter); the game itself stood in for by its score (PLAY)
+async function sundayGames() {
+  if (!SUNPLAY || !(await p.evaluate(() => window.__farm.game().feteDayOn()))) return;
+  for (const k of ['race', 'course', 'dash']) for (let n = 0; n < SUNPLAY; n++) {
+    await waitFarmer(30); await closeCard(); await p.evaluate(() => window.__farm.feteDay()); await act(0.4);
+    await once('card:feteday', 'card_feteday');
+    if (!(await click(`[data-sgenter="${k}"]`))) { if (n === 0) await note('sunday ' + k, 'no Enter a hen: ' + ((await p.evaluate(k => { const t = document.querySelector(`[data-sg="${k}"]`); return t ? t.innerText.replace(/\s+/g, ' ') : ''; }, k)) || '?')); break; }
+    tally('sunday enter'); await act(0.3); await once('card:sunenter:' + k, 'card_sunenter_' + k);
+    const pick = await p.evaluate(k => { const G = window.__farm.game(), S = document.querySelector('.gsheet:not([hidden])'); if (!S) return null;
+      const ids = [...S.querySelectorAll('button[data-sghen]')].map(t => t.dataset.sghen);
+      for (const c of ['n', 'c', 'v']) for (const id of ids) if (!G.sunWhy(G.bird(id), k, c)) return { id, c };
+      return null; }, k);
+    if (!pick) { await note('sunday ' + k, 'no hen for a class left: ' + (await cardNow() || {}).text?.replace(/\s+/g, ' ').slice(0, 400)); await closeCard(); break; }
+    await click(`[data-sghen="${pick.id}"]`); tally('sunday pick'); await run(0.1); await click(`[data-sgcls="${pick.c}"]`); await run(0.1);
+    const play = Math.max(0, Math.min(100, Math.round(100 * (PLAY + (rnd() - 0.5) * 0.25))));
+    const r = await p.evaluate(([id, k, c, play]) => { const G = window.__farm.game(); window.__farm.gameUI().close(); const c0 = G.data.coins; if (!G.sunGo(id, k, c)) return null; const r = G.sunDone(id, k, c, play); G.save(); return r && { ...r, name: G.bird(id).name, cost: c0 - G.data.coins + r.coins }; }, [pick.id, k, pick.c, play]);
+    tally('sunday play', k === 'dash' ? 30 : k === 'course' ? 14 : 20);      // (the taps the game itself takes, about)
+    await note('sunday ' + k, r ? `${r.name} in ${pick.c}: play ${play}, form ${r.form}, score ${r.score}, place ${r.place}, +${r.coins} coins (fee ${r.cost}), +${r.xp} XP${r.crown ? ', TRIPLE CROWN +' + r.crown.coins : ''}${r.sweep ? ', CLEAN SWEEP +' + r.sweep.coins : ''}` : 'not entered');
+    await act(0.5);
+  }
+  await p.evaluate(() => window.__farm.feteDay()); await act(0.3); await once('card:feteday:after', 'card_feteday_after'); { const c = await cardNow(); if (c) await note('card feteday after', c.text); } await closeCard();
+}
 async function visit(first = false) {
   const s = await state(); await note('VISIT', `day ${s.day} ${s.hm}`); taps = {}; tabsSeen = false; const t0 = await p.evaluate(() => window.__T);
   await cards('opening');
@@ -444,6 +484,7 @@ async function visit(first = false) {
     if (await click('.gsheet [data-ord=deliver]')) { tally('orders'); await act(2); for (let i = 0; i < 40 && await p.evaluate(() => !!window.__farm.orders.run()); i++) await act(1); }
     else await p.evaluate(() => window.__farm.gameUI().close());
   });
+  if (JOBS) await safe('farmer jobs', farmerJobs);
   // a cuddle (and the worms) for each bird, the farmer's visits one after another
   for (const id of S.birds) await safe('cuddle', async () => {
     await waitFarmer(25);
@@ -522,7 +563,7 @@ async function visit(first = false) {
   // the honey
   if (SHOP && await p.evaluate(() => { const h = window.__farm.deco.honey.state(); return !!h.bub; })) await safe('honey', async () => { await waitFarmer(25); const at = await p.evaluate(() => { const it = window.__farm.deco.items().find(x => x.id === 'beehives'); return it && it.at; }); if (at) { await look(at[0], at[1], 2.6); await once('honeypot', 'honey_pot'); } await p.evaluate(() => { const b = document.querySelector('.gbub.ghoney'); if (b) b.click(); else window.__farm.deco.honey.tap(); }); await act(1); for (let i = 0; i < 20 && await p.evaluate(() => !!window.__farm.deco.honey.state().work); i++) await act(1); });
   // the latest (29 Nov 2026)
-  await safe('fete day', feteDay); await safe('training ground', trainingGround); await safe('tomatoes', tomatoes); await safe('daily cards', daily);
+  await safe('fete day', feteDay); await safe('sunday games', sundayGames); await safe('training ground', trainingGround); await safe('tomatoes', tomatoes); await safe('daily cards', daily);
   // the doors shut at night, once the fox has called (as his card says)
   if (SHOP && (await state()).hm >= '17:00' && await p.evaluate(() => !!window.__farm.game().foxLast())) await safe('doors', async () => {
     await waitFarmer(20); await act(20);      // (everyone in for the night)
@@ -586,6 +627,7 @@ await load();
 for (let k = 0; k < 8; k++) { const c = await cardNow(); if (!c) break; await note('intro ' + c.kind, c.text); await once('intro' + k, 'intro_' + k); await p.evaluate(() => { const n = [...document.querySelectorAll('.gsheet .gbtn')].find(x => !x.classList.contains('galt')); if (n) n.click(); }); await act(0.6); }
 await note('guide', await p.evaluate(() => { const e = document.querySelector('.gguide'); return e ? e.innerText : '(no guide card)'; }));
 await shoot('guide_1');
+if (EASY) { await p.evaluate(() => window.__farm.gameUI().settings()); await run(0.4); await p.evaluate(() => { const e = document.querySelector('.geasy'); if (e) e.scrollIntoView({ block: 'center' }); }); if (await click('.geasy .gchip:nth-child(1)')) { tally('settings easy'); await note('settings', 'Easier timing on'); await once('settings:easy', 'settings_easy'); } await closeCard(); }
 await visit(true);
 await note('guide after the first visit', await p.evaluate(() => { const e = document.querySelector('.gguide'); return e ? e.innerText : '(no guide card)'; }));
 // then 19:00 the first day, and 8:00 and 19:00 after: the app opened afresh each time
