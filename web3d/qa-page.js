@@ -24,7 +24,7 @@
     for (const R of roots) {
       const rr = R.getBoundingClientRect();
       if (rr.left < -1 || rr.top < -1 || rr.right > W + 1 || rr.bottom > H + 1) add('off the screen', (R.id || R.className.split(' ')[0]) + ' ' + [rr.left, rr.top, rr.right, rr.bottom].map(Math.round).join(','), here + R.className);
-      const leaves = [...R.querySelectorAll('*'), R].filter(e => vis(e) && !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+      const leaves = [...R.querySelectorAll('*'), R].filter(e => vis(e) && !e.closest('svg') && !e.classList.contains('gcoin-t') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));      // (gcoin-t: the coin's emoji, kept unseen inside the gold coin on purpose: 13 Dec 2026)
       const scroller = R.querySelector('.gsheet-body');
       for (const e of leaves) {
         const r = e.getBoundingClientRect(), cs = getComputedStyle(e), t = words(e);
