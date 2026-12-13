@@ -32,7 +32,7 @@ import { Corn } from './penvisit.js';
 import { DecorLife, Butterflies, balloonSway, GreenTomatoes } from './decorlife.js';
 import { checkFarm, FARM_JOBS, GROOM, SHOWS, FIXED, GARDEN, SUNFIELD, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
 const BED_GROWN = CROP_IDS.filter(k => !CROPS[k].gh);      // (what a bed's drawn growing: the sunflowers too, one sown in a bed before their field came, 7 Dec 2026)
-import { GameUI } from './gameui.js';
+import { coinText, GameUI } from './gameui.js';
 import { Account } from './account.js';
 import { Notes } from './notify.js';
 import { Store, productOf, setOf, bagOf, trioOf, shelfOf, TRIO_ALL, SHELVES } from './store.js';
@@ -12116,7 +12116,7 @@ function rainTap(x, y) {
 }
 // a few words that float up from (x, y) on the screen and fade
 function floatWord(t, x, y, cls = '') {
-  const e = document.createElement('div'); e.className = 'gfloat' + (cls ? ' ' + cls : ''); e.textContent = t; e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.append(e);
+  const e = document.createElement('div'); e.className = 'gfloat' + (cls ? ' ' + cls : ''); coinText(e, t); e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.append(e);
   const a = e.animate ? e.animate([{ transform: 'translate(-50%, -50%) scale(0.7)', opacity: 0 }, { transform: 'translate(-50%, -120%) scale(1.1)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%, -260%) scale(1)', opacity: 0 }], { duration: 1100, easing: 'ease-out', fill: 'both' }) : null;
   if (a) a.onfinish = () => e.remove(); else setTimeout(() => e.remove(), 1100);
 }
@@ -12908,7 +12908,7 @@ const HINT_NEXT = [];                                    // (words to say once t
 // doesn't work": the answer ("Your basket is full of carrots…", or "Added to Arthur's list…") was hidden, sideways, under
 // the card)
 function hint(t) { if (navigator.webdriver) { const L = window.__hints || (window.__hints = []); L.push(t); if (L.length > 200) L.shift(); }      // (the automated checks: everything said, in order)
-  hintEl.textContent = t; hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = 4.5;  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
+  coinText(hintEl, t); hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = 4.5;  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
 // (over a card: in the room between the coins (and a moment's tag beside them) and the gear, not on them. 28 Nov 2026, the
 // tablet play-through: "2 new orders from the village" lay over "Mrs Potts is here!". Too little room beside the tag: the
 // tag fades for the words' time and they take the room from the coins)

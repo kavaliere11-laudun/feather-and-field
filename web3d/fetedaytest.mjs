@@ -50,6 +50,8 @@ await run(0.5); await p.waitForTimeout(1000);      // (the pictures loaded)
 let c = await card();
 ok('the card (30 Nov 2026, the Sunday games): "Three games till 9 pm", the hen race, the obstacle course, the track dash (their pictures, + Enter a hen), the Triple crown and the Clean sweep, Best in show; no scrolling', c && /🎪/.test(c.title) && (fr ? /Trois jeux jusqu’à 21 h/ : /Three games till 9 pm/).test(c.t) && JSON.stringify(c.games) === '["race","course","dash"]' && c.pics === 3 && c.adds === 3 && (fr ? /Triple couronne.*Grand chelem/ : /Triple crown.*Clean sweep/).test(c.t) && (fr ? /Plus belle volaille/ : /Best in show/).test(c.t) && !c.scroll, c);
 await shot('2_card');
+const pics = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) .gsg-tile .gsg-pic')].map(e => Math.round(e.getBoundingClientRect().height)));
+ok('no hen in any game yet: the three pictures all one size, filling their tiles (13 Dec 2026, Audrey)', pics.length === 3 && pics.every(h => h === pics[0]) && pics[0] >= 48, pics);
 // (the QA of 29 Nov 2026) a coop's new look just before the race: its card waits till the race is over (it had popped up
 // over the race, opening while the race loaded)
 await close(); await p.evaluate(() => { window.__farm.game().data.coins += 5000; }); await p.evaluate(() => window.__farm.coopCard(0)); await run(0.3);
@@ -113,6 +115,19 @@ ok('the card again: her name, class and score in the race\'s tile, + Enter a hen
 await p.evaluate(() => document.querySelector('[data-sgenter="race"]').click()); await run(0.2);
 const again = await p.evaluate(id => { const t = document.querySelector(`.gsheet:not([hidden]) [data-sghen="${id}"]`); return t ? { btn: t.matches('button'), t: t.innerText } : null; }, id);
 ok('who\'s going again: she\'s ✓ in it, not to pick again', again && !again.btn && /✓/.test(again.t), again);
+const vrow = await p.evaluate(() => { const r = document.querySelector('.gsheet:not([hidden]) [data-sgcls="v"]'); return r ? { btn: r.matches('button'), t: r.innerText.replace(/\s+/g, ' ') } : null; });
+ok('…and the race\'s Village class run today: "✓ … done today", not to pick (each game once a class a Sunday: 13 Dec 2026)', vrow && !vrow.btn && (fr ? /✓.*déjà fait aujourd’hui/ : /✓.*done today/).test(vrow.t), vrow);
+await close();
+// all three classes run in the race: no more today (13 Dec 2026, Audrey: "each race should be only playable up to 3 times and 1 per level")
+const full = await p.evaluate(() => { const g = window.__farm.game(), S = g.sun(), id = S.race[0].b, keep = JSON.stringify(S.race), o = g.data.birds.filter(b => b.id !== id), a = o[0] || g.bird(id), a2 = o[1] || a;      // (whoever: the tile only shows names)
+  S.race.push({ b: a.id, c: 'c', p: 50, f: 50, s: 50, pl: 4, pay: 0 }, { b: a2.id, c: 'n', p: 50, f: 50, s: 50, pl: 4, pay: 0 });
+  const why = g.sunWhy(g.bird(id), 'race', 'v'); window.__farm.feteDay(); const t = document.querySelector('.gsheet:not([hidden]) [data-sg="race"]');
+  const out = { why, btn: !!t.querySelector('[data-sgenter]'), t: t.innerText.replace(/\s+/g, ' '), others: [!!document.querySelector('[data-sgenter="course"]'), !!document.querySelector('[data-sgenter="dash"]')] };
+  S.race = JSON.parse(keep); g.save(); return out; });
+ok('the race run in all three classes: "✓ Done for today", no Enter button; the other games still open', full.why === 'taken' && !full.btn && (fr ? /✓ Fini pour aujourd’hui/ : /✓ Done for today/).test(full.t) && full.others.every(Boolean), full);
+await shot('8b_race_full');
+const mix = await p.evaluate(() => [...document.querySelectorAll('.gsheet:not([hidden]) .gsg-tile[data-sg]')].map(t => ({ k: t.dataset.sg, e: t.classList.contains('gsg-empty'), h: Math.round(t.querySelector('.gsg-pic').getBoundingClientRect().height) })));
+ok('the race with hens, the other two without: their pictures bigger, filling their tiles, both one size', mix.length === 3 && !mix[0].e && mix[1].e && mix[2].e && mix[1].h === mix[2].h && mix[1].h > mix[0].h, mix);
 await close();
 ok('her first race\'s help: seen, not again', await p.evaluate(() => window.__farm.game().data.raceHelp === true));
 // ---- Best in show (as drawn): "Judged at 7 pm", "Enter <her best bird>"; entered; judged at 4; watched; its result; a sash

@@ -100,8 +100,8 @@ ok('her card: "🏆 Triple crown ×1"', (fr ? /🏆 Triple couronne ×1/ : /🏆
 await close();
 // the Clean sweep: C first in the course, D (now a Best friend) first in the dash (A has the race): three hens, one each
 const sweep = await p.evaluate(([cId, eId]) => { const g = window.__farm.game(); for (const id of [cId, eId]) { const b = g.bird(id); b.trust = 15; b.sk = { d: g.skillPtsAt(9), c: g.skillPtsAt(9) }; } const out = [];
-  g.sunGo(cId, 'course', 'v'); out.push(g.sunDone(cId, 'course', 'v', 100)); g.sunGo(eId, 'dash', 'v'); out.push(g.sunDone(eId, 'dash', 'v', 100));
-  return { places: out.map(r => r && r.place), sweep: out[1] && out[1].sweep, sweeps: g.data.sweeps, cs: g.data.fd.sg.cs, again: (g.sunGo(cId, 'course', 'v'), g.data.fd.sg.go) }; }, [C, E || D]);
+  g.sunGo(cId, 'course', 'c'); out.push(g.sunDone(cId, 'course', 'c', 100)); g.sunGo(eId, 'dash', 'n'); out.push(g.sunDone(eId, 'dash', 'n', 100));      // (Village already run in both by A: each game once a class, 13 Dec 2026)
+  return { places: out.map(r => r && r.place), scores: out.map(r => r && r.score), sweep: out[1] && out[1].sweep, sweeps: g.data.sweeps, cs: g.data.fd.sg.cs, again: (g.sunGo(cId, 'course', 'n'), g.data.fd.sg.go) }; }, [C, E || D]);
 ok('the Clean sweep: three different hens first in one game each, their prizes twice over, counted; a hen can\'t go in a game twice', sweep.places.every(x => x === 1) && sweep.sweep && sweep.sweep.hens.length === 3 && new Set(sweep.sweep.hens).size === 3 && sweep.sweeps === 1 && sweep.cs === true && !sweep.again, sweep);
 await p.evaluate(() => window.__farm.feteDay()); await run(0.3);
 const cardT = await p.evaluate(() => document.querySelector('.gsheet:not([hidden])').innerText.replace(/\s+/g, ' '));

@@ -68,7 +68,17 @@ const BOOK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const BASKET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h17l-1.8 9.2a1.5 1.5 0 0 1-1.5 1.3H6.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8 10l3-6M16 10l-3-6"/><path d="M9 13.5v4M12 13.5v4M15 13.5v4"/></svg>';
 const ROS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><circle cx="12" cy="9" r="2.4"/><path d="M8.9 14.1L7.4 21.5l2.9-1.4 1.7 2M15.1 14.1l1.5 7.4-2.9-1.4-1.7 2"/></svg>';
 
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+// the coin in words (13 Dec 2026, Audrey: "This one looks like a moon can we use the one from the header in gold?"): every
+// 🪙 in a line shown is the game's own gold coin, the bar's; the emoji kept inside it, unseen, for screen readers and copying
+const COIN = '🪙';
+export function coinText(e, t) {
+  const s = t == null ? '' : String(t);
+  if (!s.includes(COIN)) { e.textContent = s; return e; }
+  e.textContent = ''; const parts = s.split(COIN);
+  parts.forEach((x, i) => { if (x) e.append(x); if (i < parts.length - 1) { const c = document.createElement('span'), h = document.createElement('span'); c.className = 'gcoin gcoin-i'; h.className = 'gcoin-t'; h.textContent = COIN; c.append(h); e.append(c); } });
+  return e;
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) coinText(e, text); return e; };
 // (the celebration's showpieces, 7 Dec 2026: a golden rosette with green ribbon tails, its number laid over it; an egg)
 const ROSETTE_SVG = (() => {
   const ring = (R, r, n, rot = 0) => Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2 + rot, q = i % 2 ? r : R; return (100 + Math.sin(a) * q).toFixed(1) + ',' + (100 - Math.cos(a) * q).toFixed(1); }).join(' ');
@@ -1473,8 +1483,9 @@ export class GameUI {
       const im = el('img', 'gsg-pic'); im.decoding = 'async'; im.src = 'runs/' + PIC[k] + '.webp' + (this.o.bust || ''); im.alt = ''; const pw = el('div', 'gsg-pw'); pw.append(im); t.append(pw, el('p', 'gsg-n', IC[k] + ' ' + this.t('sg_' + k)));      // (+ Enter a hen on the picture: room for her hens under)
       const ents = S[k].filter(e => g.bird(e.b)); if (ents.length > 2) t.querySelector('.gsg-n').append(el('span', 'gsg-more', ' +' + (ents.length - 2)));      // (the last two; how many more before them, by the game's name)
       for (const e of ents.slice(-2)) { const bd = g.bird(e.b); if (!bd) continue; const r = el('div', 'gsg-ent'), top = el('div', 'gsg-et'); top.append(el('span', 'gsg-en', (MEDAL[e.pl - 1] || '') + ' ' + bd.name), el('span', 'gsg-sc', e.s + '/100')); r.append(top, el('div', 'gsg-es', this.t('sg_row', { p: this.t('sg_p' + e.pl), cls: this.t('tier_' + e.c) }))); t.append(r); }      // (23:37, Audrey: "not too sure what the different chickens mean": her medal and name, her score out of 100; her place and class said under)
-      if (!ents.length) t.append(el('p', 'gnote gsg-l', this.t(k === 'race' ? 'fd_race_l' : 'sg_' + k + '_l')));      // (no hen in it yet: what it is, 13 Dec 2026, Audrey: "Boxes on this windows aren't great": no empty tiles)
-      if (h.enter) { const go = el('button', 'gbtn gsmallbtn gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); t.append(go); }      // (at the tile's foot, as Best in show's: 13 Dec 2026; on the picture before)
+      if (!ents.length) { t.classList.add('gsg-empty'); t.append(el('p', 'gnote gsg-l', this.t(k === 'race' ? 'fd_race_l' : 'sg_' + k + '_l'))); }      // (no hen in it yet: its picture bigger, filling the tile: 13 Dec 2026, Audrey: "if no hen is enrolled make the photo bigger")      // (no hen in it yet: what it is, 13 Dec 2026, Audrey: "Boxes on this windows aren't great": no empty tiles)
+      if (h.enter && g.sunFull(k)) t.append(el('p', 'gnote gsg-l gsg-full', '✓ ' + this.t('sg_full')));      // (all three classes run today: no button, 13 Dec 2026)
+      else if (h.enter) { const go = el('button', 'gbtn gsmallbtn gsg-add', '+ ' + this.t('sg_enter')); go.type = 'button'; go.dataset.sgenter = k; go.addEventListener('click', () => h.enter(k)); t.append(go); }      // (at the tile's foot, as Best in show's: 13 Dec 2026; on the picture before)
       tiles.append(t);
     }
     const bon = el('div', 'gsg-bonus');
@@ -1518,7 +1529,7 @@ export class GameUI {
         const P = g.sunPay(c, 1);
         row.append(el('span', 'gsg-cls gsg-k' + c, this.t('tier_' + c)), el('span', 'gsg-ct', C.fee ? this.t('sg_fee', { c: C.fee.toLocaleString(g.locale()) }) : this.t('sg_free')), el('span', 'gsg-cp', this.t('sg_first', { c: P.coins.toLocaleString(g.locale()) })));
         const need = c === 'v' ? this.t('sg_riv', { n: C.mean }) : this.t('sg_riv', { n: C.mean }) + ' · ' + this.t('sg_need', { b: (game === 'race' ? '🏃🚧 ' : game === 'dash' ? '🏃 ' : '🚧 ') + this.t('ar_lv', { n: C.lv }), love: this.t(LOVE[C.trust]) });      // (her level in that game: 3 Dec 2026)
-        row.append(el('span', 'gsg-cd', (why === 'fit' || why === 'love' ? '🔒 ' : '') + need + (why && !['no', 'done', 'fit', 'love'].includes(why) ? ' · ' + this.t('sg_why_' + why) : '')));      // (shut for her: a padlock; no coins, or not the day: said)
+        row.append(el('span', 'gsg-cd', (why === 'fit' || why === 'love' ? '🔒 ' : why === 'taken' ? '✓ ' : '') + need + (why && !['no', 'done', 'fit', 'love'].includes(why) ? ' · ' + this.t('sg_why_' + why) : '')));      // (shut for her: a padlock; no coins, or not the day: said)
         if (!why) { row.type = 'button'; row.addEventListener('click', () => { cls = c; draw(); }); }
         right.append(row);
       }
