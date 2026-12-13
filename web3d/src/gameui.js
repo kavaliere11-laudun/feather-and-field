@@ -3029,6 +3029,11 @@ export class GameUI {
     { const tb = el('button', 'gbtn galt gsmallbtn gsound-test', '🔊 ' + this.t('sound_test')), tn = el('p', 'gnote gsound-res'); tb.type = 'button'; tn.hidden = true;      // (a way to check the sound is alive: two notes, and a word on what to look at if they aren't heard)
       tb.addEventListener('click', () => { const r = this.o.soundTest ? this.o.soundTest() : 'none'; tn.textContent = this.t(r === 'running' ? 'sound_test_ok' : r === 'none' ? 'sound_test_none' : 'sound_test_wait'); tn.hidden = false; dg.textContent = ''; setTimeout(() => { if (dg.isConnected) dg.textContent = this.o.soundDiag ? this.o.soundDiag() : ''; }, 1200); });
       const dg = el('p', 'gnote gsound-diag'); b.append(tb, tn, dg); }
+    // Easier timing (13 Dec 2026, the January update): more time for every timed tap (easy.js); on or off, at once
+    { const c = group(sec.game, 'gset-easy', '⏱️', ''), row = el('div', 'grow geasy'), ch = el('div', 'gchips'); row.append(el('span', 'glabel', this.t('settings_easy')));
+      for (const on of [true, false]) { const x = el('button', 'gchip' + (g.easyOn() === on ? ' on' : ''), this.t(on ? 'music_on' : 'music_off')); x.type = 'button'; x.dataset.easy = on ? '1' : '0';
+        x.addEventListener('click', () => { if (g.easyOn() === on) return; g.setEasy(on); for (const y of ch.children) y.classList.toggle('on', y === x); if (this.o.easy) this.o.easy(on); }); ch.append(x); }
+      row.append(ch); c.append(row, el('p', 'gnote geasy-note', this.t('settings_easy_note'))); }
     if (this.o.notes && this.o.notes.on) group(sec.game, 'gset-notes', '🔔', '').append(...this.notesRow());      // (the store app: its reminders, notify.js)
     if (IAP_DEMO || this.o.pay) { const c = el('div', 'gcard giap-restore'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '🧾'), el('span', 'gcard-t', this.dt('restore_t'))); const r = el('button', 'gbtn galt gsmallbtn', this.dt('restore')); r.type = 'button'; if (this.o.pay) r.addEventListener('click', () => this.o.pay.restore()); c.append(hd, el('p', 'gnote', this.dt(this.o.pay ? 'restore_real' : 'restore_note')), r); this.restoreCard = c; } else this.restoreCard = null;
     if (this.o.ads && this.o.ads.on && this.o.ads.privacy) {      // (the free-coins videos: Google's ad privacy choices, where the law asks Google to offer them)

@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { Fish } from './fish.js';
 import { makeRod } from './farmer.js';
+import { easyFight } from './easy.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sm = u => u * u * (3 - 2 * u);
@@ -202,7 +203,7 @@ export class Fishing {
   // how to fish (its card: main.js); by itself the first time he's ready to cast, while no fish is in yet
   anyCaught() { const g = this.o.game.data && this.o.game.data.fish && this.o.game.data.fish.got; return !!g && Object.keys(g).length > 0; }
   help() { if (this.o.help) this.o.help(!this.anyCaught()); }
-  fight() { return this.easy ? fightAt(0, 0) : fightAt(this.bite.rare, this.trip || 0); }      // (the very first catch ever: the easiest there is)
+  fight() { return easyFight(this.easy ? fightAt(0, 0) : fightAt(this.bite.rare, this.trip || 0)); }      // (Easier timing: a bigger green, a slower marker: easy.js)      // (the very first catch ever: the easiest there is)
   refreshBar() {
     const n = this.o.game.worms(), t = this.o.t;
     this.wormsEl.textContent = '🪱 ' + (n === 1 ? t('fish_worms1') : n ? t('fish_worms', { n }) : t('fish_worms0'));

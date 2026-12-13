@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Farmer } from './farmer.js';
+import { easyDt } from './easy.js';
 
 export const ARCADE = { pud: 'a', secs: 45, v0: 1.45, v1: 2.75, g: 7.5, hop: 2.39, boost: 5, boostT: 0.26, duckT: 0.85, wait: 0.08, h: 0.3, hd: 0.15, w: 0.08, bumpT: 1.1, x0: -1.6,
   ready: 2.2, after: 2.6, el: 6, size: 1.3, lift: 0.95 };      // (lift: the view's height, the track low on the screen, the country above it; 0.95 since 10 Dec 2026, was 0.72: Audrey, "The white band at the bottom is now a bit odd and empty. Can we just make the game full screen ?": the track near the bottom, the empty ground in front of it a thin strip under the words)
@@ -237,6 +238,7 @@ export class ArcadeRun {
   }
   update(dt) {
     if (this.done) return;
+    if (this.phase !== 'ready') dt = easyDt(dt);      // (Easier timing: the run in slow motion, the same course: easy.js)
     this.lit();
     this.t += dt; const A = ARCADE, ctx = this.ctx, say = k => { if (k && !this.said[k]) { this.said[k] = true; if (ctx.say) ctx.say(k); } };
     let fw = { pose: 'wave', face: 'happy', props: {} };

@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { ShowGround } from './showground.js';
 import { Farmer } from './farmer.js';
+import { easyGreen } from './easy.js';
 
 export const TRAIN = { cx: -0.3, cz: 4.05, a: 2.45, b: 1.0, tilt: 0.42, speed: 0.62, ready: 1.6, cue: 1.3, green: [0.7, 1.08], after: 2.2,
   hurdles: [{ k: 'bale', u: 0.19 }, { k: 'fence', u: 0.31 }, { k: 'tyre', u: 0.69 }, { k: 'puddle', u: 0.81 }] };
@@ -193,7 +194,7 @@ export class TrainRun {
   }
   get speed() { return this.ctx.speed || this.RUN.speed; }      // (its level's: 3 Dec 2026)
   leadOf(H) { return H.mode === 'hop' ? 0.12 : H.mode === 'side' ? 0.3 : H.mode === 'hold' ? (H.len || 0.7) / 2 + 0.08 : H.mode === 'tip' ? 0 : H.mode === 'weave' ? (H.len || 0.86) / 2 + 0.1 : 0.2; }
-  get green() { const g = this.ctx.green || this.RUN.green, t = this.worn ? 1.4 : this.ctx.tired || 0; return t ? [g[0] + 0.12 * t, g[1] - 0.04 * t] : g; }      // (tired: the green moment shorter, 3 Dec 2026; worn out, shorter still)
+  get green() { const g = easyGreen(this.ctx.green || this.RUN.green), t = this.worn ? 1.4 : this.ctx.tired || 0; return t ? [g[0] + 0.12 * t, g[1] - 0.04 * t] : g; }      // (Easier timing: the green moment wider, easy.js)      // (tired: the green moment shorter, 3 Dec 2026; worn out, shorter still)
   // her own steps (main.js Bird, its drive): round the circuit at an even trot, over each obstacle in its way
   step(dt) {
     const b = this.hen, o = { walking: false, peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0 };
@@ -252,7 +253,7 @@ export class TrainRun {
       if (this.cue) {
         const c = this.cue; c.k = 1 - to / win;
         if (c.mode === 'weave') { if (!this.fx && to <= 0) { this.fx = { mode: 'weave', sC: hs, len: H.len || 0.86, n: 0 }; c.on = true; } if (this.fx) this.fx.n = c.n; }
-        const decide = c.mode === 'weave' ? false : to <= 0 || (c.tapped && (c.mode === 'jump' || c.mode === 'hop') && c.k >= this.green[0] - 0.02);
+        const decide = c.mode === 'weave' ? false : to <= 0 || (c.tapped && (c.mode === 'jump' || c.mode === 'hop') && c.k >= Math.max(this.green[0], (this.ctx.green || this.RUN.green)[0]) - 0.02);      // (an early good tap with Easier timing on: she still takes off at the usual moment)
         if (decide && !c.decided) { c.decided = true; this.over(H, hs, c); }
       }
       if (this.fx) this.fxStep(dt, hs);

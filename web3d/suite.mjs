@@ -16,7 +16,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 
 // each test's area of the game, in Audrey's words (a test not listed goes under "Other", so a new one is never left out)
 export const AREAS = {
-  'Start, story and settings': ['gametest', 'storytest', 'firstdaytest', 'sidewaystest', 'turntest', 'herotest', 'awaytest', 'codetest', 'agetest', 'accounttest', 'langtest', 'soundtest', 'notetest'],
+  'Start, story and settings': ['gametest', 'easytest', 'storytest', 'firstdaytest', 'sidewaystest', 'turntest', 'herotest', 'awaytest', 'codetest', 'agetest', 'accounttest', 'langtest', 'soundtest', 'notetest'],
   'Coops: building, moving, looks': ['toytest', 'movetest', 'movealwaystest', 'fittest', 'growtest', 'deluxetest', 'captest', 'upgradetest', 'looktest', 'doortest', 'dusktest', 'dechoptest', 'rarecooptest'],
   'Seasonal buildings and dresses': ['themetest', 'wintertest', 'gingertest', 'icetest', 'lifttest', 'obstest', 'patistest', 'pavtest', 'posttest', 'dresstest', 'snowtest', 'snowchecktest', 'xmastest'],
   'Hens: eggs, chicks, cuddles, breeds': ['eggtest', 'chicktest', 'cuddletest', 'birdtabstest', 'breedtest', 'silktest', 'raretest', 'poltest', 'shelftest', 'booktest', 'eggbooktest', 'favtest', 'wormtest', 'appletest', 'playtest', 'tricktest'],

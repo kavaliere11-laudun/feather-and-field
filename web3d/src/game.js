@@ -220,7 +220,7 @@ export const TEXT = {
     champ_c: 'County champion', champ_n: 'National champion', show_new_c: 'The County show: entry {f}, 1st prize {p} coins', show_new_n: 'The National Championship: entry {f}, 1st prize {p} coins',
     book_sil: 'White Silkie', egg_rir: 'Brown eggs', egg_orp: 'Light brown eggs', egg_sil: 'Cream-tinted eggs', egg_leg: 'Blue eggs', egg_bra: 'Light brown eggs', egg_pol: 'White eggs', egg_aya: 'Cream eggs', egg_sus: 'Cream eggs', egg_mar: 'Chocolate-brown eggs', egg_ara: 'Turquoise eggs', egg_coc: 'Light brown eggs', egg_call: 'Pale green duck eggs', egg_pea: 'Big cream peafowl eggs',
     coins_body: 'Coins come from your eggs and your grown chicks. You’ll spend them on feed, land, coops and more.',
-    settings_music: 'Music', settings_sounds: 'Sounds', music_on: 'On', music_off: 'Off', settings_music_note: 'The music comes now and then, by day and of an evening.',
+    settings_music: 'Music', settings_sounds: 'Sounds', settings_easy: 'Easier timing', settings_easy_note: 'More time for every tap: the track dash, the obstacle course, fishing and grooming.', music_on: 'On', music_off: 'Off', settings_music_note: 'The music comes now and then, by day and of an evening.',
     settings_lang: 'Language', settings_new: 'Start a new farm', settings_new_sure: 'Tap again to start again from nothing',
     settings_edited: 'This farm was changed outside the game: everything in it has been checked.',
     settings_version: 'Version {v}',
@@ -636,7 +636,7 @@ export const TEXT = {
     champ_c: 'Champion régional', champ_n: 'Champion national', show_new_c: 'Le concours régional : inscription {f}, 1er prix {p} pièces', show_new_n: 'Le championnat national : inscription {f}, 1er prix {p} pièces',
     book_sil: 'Poule soie blanche', egg_rir: 'Œufs bruns', egg_orp: 'Œufs brun clair', egg_sil: 'Œufs teintés crème', egg_leg: 'Œufs bleus', egg_bra: 'Œufs brun clair', egg_pol: 'Œufs blancs', egg_aya: 'Œufs crème', egg_sus: 'Œufs crème', egg_mar: 'Œufs brun chocolat', egg_ara: 'Œufs turquoise', egg_coc: 'Œufs brun clair', egg_call: 'Œufs de cane vert pâle', egg_pea: 'Gros œufs de paonne crème',
     coins_body: 'Les pièces viennent de vos œufs et de vos poussins devenus grands. Elles servent à acheter du grain, des terrains, des poulaillers et plus encore.',
-    settings_music: 'Musique', settings_sounds: 'Sons', music_on: 'Oui', music_off: 'Non', settings_music_note: 'La musique vient de temps en temps, le jour et le soir.',
+    settings_music: 'Musique', settings_sounds: 'Sons', settings_easy: 'Rythme plus doux', settings_easy_note: 'Plus de temps pour chaque geste : le sprint du chemin, le parcours d’obstacles, la pêche et le toilettage.', music_on: 'Oui', music_off: 'Non', settings_music_note: 'La musique vient de temps en temps, le jour et le soir.',
     settings_lang: 'Langue', settings_new: 'Commencer une nouvelle ferme', settings_new_sure: 'Touchez encore pour tout recommencer',
     settings_edited: 'Cette ferme a été modifiée hors du jeu : tout son contenu a été vérifié.',
     settings_version: 'Version {v}',
@@ -1829,7 +1829,8 @@ export function checkFarm(d, now = Date.now()) {
   const oldSk = d.skv !== 2;      // (a save from before the new training levels, 7 Dec 2026: its hens' points brought over)
   out.made = int(d.made, 0, now, now);
   out.lang = langOk(d.lang);                                      // (a language the game speaks; else English)
-  if (d.music === false) out.music = false;                       // (the music switched off in the settings; on unless)
+  if (d.music === false) out.music = false;
+  if (d.easy === true) out.easy = true;                           // (Easier timing switched on in the settings, 13 Dec 2026; off unless)                       // (the music switched off in the settings; on unless)
   if (d.sounds === false) out.sounds = false;                     // (the farm's sounds switched off; on unless)
   if (d.acctAsk === 1) out.acctAsk = 1;                            // (My account suggested once, a few days in: account.js nudgeDue)
   out.coins = int(d.coins, 0, 1e9, 0);
@@ -4093,6 +4094,8 @@ export class Game {
   setMusic(on) { if (!this.data) return; if (on) delete this.data.music; else this.data.music = false; this.save(); }
   soundsOn() { return !this.data || this.data.sounds !== false; }
   setSounds(on) { if (!this.data) return; if (on) delete this.data.sounds; else this.data.sounds = false; this.save(); }
+  easyOn() { return !!this.data && this.data.easy === true; }      // (Easier timing, 13 Dec 2026: easy.js; off unless)
+  setEasy(on) { if (!this.data) return; if (on) this.data.easy = true; else delete this.data.easy; this.save(); }
   // ---- saving: on the phone, sealed; every load checked
   save() {
     if (!this.data || !this.store) return;

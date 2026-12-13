@@ -48,6 +48,7 @@ import { ArcadeRun, ARCADE } from './arcade.js';
 import { ShowDay } from './showday.js';
 import { openGroom } from './groom.js';
 import { buildIntro } from './intro.js';
+import { EASY, easyFrom, easyFight, easyGreen, easyDt, easyGroom } from './easy.js';
 import { initPlay, addToys, addWinter, removeWinter, winterGarden, snowPrints, tickSnowPrints, printsLive, tickToys, wantPlay, startPlay, endPlay, playStep, tickPlayFx, playFxLive } from './play.js';
 import { LOOKS, lookChunks, lookGround, clumpGeo, lookPost } from './looks.js';
 
@@ -71,6 +72,7 @@ if (LOOK) lookChunks(THREE, LOOK);
 const LOOK_POST = lookPost(LOOK);      // (the farm drawn into a picture first: a look's lines, glow, darker corners)
 if (!STORY_LOOK) document.body.classList.add('oldlook');
 const game = GAME_MODE ? new Game() : null;
+easyFrom(() => !!game && game.easyOn());      // (Easier timing, kept with the farm: easy.js)
 let gameUI = null;
 // My account (release 7: account.js): the farm saved online with a Google account (only once the game has its Firebase
 // project, or ?account=fake for the tests); a farm brought from online opens the way a farm code does (the page again)
@@ -8810,7 +8812,7 @@ function groomFor(id, bid) {
   let live = null; try { live = groomLive(b, img); } catch (e) { live = null; if (GROOM_LIVE.on) { GROOM_LIVE.on = false; applyDaylight(clockHour()); } }      // (her, alive: else her picture)
   const pct = g => Math.round(game.showChance(b, id, g).rosette * 100), end = () => { GROOMING = null; if (live) live.dispose(); document.body.classList.remove('grooming'); };
   document.body.classList.add('grooming');
-  GROOMING = openGroom({ img, live, name: b.name, show: game.showName(id), fee: SHOWS[s.tier].fee, secs: (navigator.webdriver && window.__FF_GROOM_SECS) || GROOM.secs, t: (k, v) => game.t(k, v, b.sex === 'h'), chance: pct,
+  GROOMING = openGroom({ img, live, name: b.name, show: game.showName(id), fee: SHOWS[s.tier].fee, secs: (navigator.webdriver && window.__FF_GROOM_SECS) || easyGroom(GROOM.secs), t: (k, v) => game.t(k, v, b.sex === 'h'), chance: pct,
     onGo: g => { end(); enterShowNow(id, bid, g); }, onSkip: () => { end(); enterShowNow(id, bid, 0); }, onClose: () => { end(); showsSheet(); } });
 }
 // a bird's picture, her alone, as she is on the farm (her breed, hen or rooster, her colour), see-through round her: one of
@@ -13630,7 +13632,7 @@ window.__farm = {
   setQuality: (n) => { n = Math.max(0, Math.min(QUALITY.length - 1, n)); if (n > q) slowAt = view.size; wantQ = null; setQuality(n); },      // (tests; it used to wait on stepDown, which only asks for the next frame: it never returned)
   groom: { start: (id, bid) => groomFor(id, bid), now: () => GROOMING, portrait: (bid, url) => { const c = birdPortrait(typeof bid === 'object' ? bid : game.bird(bid)); return c ? (url ? { url: c.toDataURL('image/png'), head: c.head || null } : [c.width, c.height]) : null; } },      // (tests: the grooming game)
   viewAt: () => [+view.target.x.toFixed(2), +view.target.z.toFixed(2), +view.size.toFixed(2)],
-  focus: (x, z, size) => focusOn(x, z, size),      // (tests: the view to a place)
+  focus: (x, z, size) => focusOn(x, z, size), easy: () => ({ on: EASY.on, groom: easyGroom(GROOM.secs), fish: easyFight({ green: 0.3, sweep: 1.6 }), green: easyGreen([0.7, 1.08]), dt: easyDt(1) }),      // (tests: Easier timing's state, easy.js)      // (tests: the view to a place)
   say: t => hint(t),      // (tests: words said as the game says them: hintcheck.mjs)
   xpFor: L => xpFor(L),                            // (tests: the XP a level needs)
   garden: { bedCard: i => gardenCard(i), bedTap: i => bedTap(i), tap: b => gardenTap(b), sow: (i, k) => sowBed(i, k), pick: i => pickBed(i), work: () => GARDEN_UI.work && GARDEN_UI.work.kind, open: () => openGarden(), move: () => startDecor('garden'),
