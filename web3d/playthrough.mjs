@@ -51,7 +51,7 @@ const QA = process.env.QA === '1';
 if (QA) await ctx.addInitScript({ path: '/home/claude/ff-source/web3d/qa-page.js'.replace('/home/claude/ff-source/web3d', process.cwd()) });
 // (29 Nov 2026: START, the first day (2026-11-09; from 2026-11-23 the fête's weeks, the winter buildings in season, snow in December))
 const START = process.env.START || '2026-11-09', T0 = new Date(START + 'T10:00:00+00:00').getTime();
-await ctx.addInitScript(([t0, start]) => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); window.__START = start; Date.now = () => Math.floor(window.__T);      /* (whole milliseconds, as a phone: 9 Dec 2026, a fractional clock dropped the lying snow on every reopening) */ }, [T0, START]);
+await ctx.addInitScript(([t0, start]) => { let t = null; try { t = sessionStorage.getItem('__T'); } catch (e) { /* */ } window.__T = +(t || t0); window.__START = start; Date.now = () => Math.floor(window.__T); { const D0 = Date; window.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(Math.floor(window.__T)); } static now() { return Math.floor(window.__T); } }; }      /* (13 Dec 2026: a new Date() with no time given is the farm's clock too, as on a phone: the sky, the night and which fish bite went by the computer's own clock before) */      /* (whole milliseconds, as a phone: 9 Dec 2026, a fractional clock dropped the lying snow on every reopening) */ }, [T0, START]);
 if (STORE) await ctx.addInitScript(() => {
   const get = (k, d) => { try { const v = sessionStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set = (k, v) => sessionStorage.setItem(k, JSON.stringify(v));
   const price = id => /coins\.purse$/.test(id) ? '£0.99' : /coins\.basket$/.test(id) ? '£2.99' : /coins\.sack$/.test(id) ? '£4.99' : /coins\.cart$|winter\.all$/.test(id) ? '£9.99' : /silkie\.all$/.test(id) ? '£19.99' : /silkie\./.test(id) ? '£6.99' : '£1.99';
@@ -69,7 +69,7 @@ if (STORE) await ctx.addInitScript(() => {
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
 const log = [], seen = new Set(); let pic = 0, lastHint = '';
-const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp`;      // (nbsp: French spaces as players see them, 28 Nov 2026)
+const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp&clock`;      // (clock: the farm's hour from its clock, as on a phone: the sky, the night, which fish bite; 13 Dec 2026, before it was always 12:30 under the script)      // (nbsp: French spaces as players see them, 28 Nov 2026)
 let qaSeen = 0, qaAll = [], qaBusy = false;
 const qaPoll = async () => {
   if (!QA) return;

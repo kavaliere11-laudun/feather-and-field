@@ -310,7 +310,7 @@ const NOON_FROM = new THREE.Vector3(-SUN_DIR.x, 0, -SUN_DIR.z).normalize();     
 const dayStart = (() => {                      // ?time=HH:MM and ?daylapse=minutes for a whole day
   const t = /^(\d{1,2})(?::(\d{2}))?$/.exec(params.get('time') || (params.has('visit') ? '23:30' : '')), lapse = parseFloat(params.get('daylapse') || '0');
   // automated tests (a browser driven by a script) see midday unless they ask for a time, so they don't depend on the clock
-  const fixed = t ? Math.min(24, +t[1] + (+t[2] || 0) / 60) : navigator.webdriver ? 12.5 : null;
+  const fixed = t ? Math.min(24, +t[1] + (+t[2] || 0) / 60) : navigator.webdriver && !params.has('clock') ? 12.5 : null;      // (?clock: the page's own clock, as on a phone: the play-through, 13 Dec 2026)
   return { fixed, lapse: lapse > 0 ? lapse : 0, at: performance.now() };
 })();
 function clockHour() {
