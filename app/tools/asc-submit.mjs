@@ -20,7 +20,7 @@ const api = async (method, p, body) => {
   const r = await fetch('https://api.appstoreconnect.apple.com' + p, { method, headers: { Authorization: 'Bearer ' + auth(), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 204) return null;
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`${method} ${p.split('?')[0]} ${r.status} ${JSON.stringify((j.errors || []).map(e => (e.source && e.source.pointer ? e.source.pointer + ': ' : '') + (e.code ? e.code + ' ' : '') + (e.detail || e.title)))}`);
+  if (!r.ok) throw new Error(`${method} ${p.split('?')[0]} ${r.status} ${JSON.stringify((j.errors || []).map(e => (e.source && e.source.pointer ? e.source.pointer + ': ' : '') + (e.code ? e.code + ' ' : '') + (e.detail || e.title) + (e.meta && e.meta.associatedErrors ? ' | why: ' + JSON.stringify(e.meta.associatedErrors) : '')))}`);
   return j;
 };
 const stop = m => { console.log('STOPPED, nothing submitted:', m); process.exit(1); };
@@ -33,7 +33,9 @@ const v = vs[0];
 if (!v) stop(`no version ${VERSION}`);
 const vState = v.attributes.appVersionState || v.attributes.appStoreState;
 console.log('version', VERSION, '|', vState, '| release:', v.attributes.releaseType);
-if (!['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'].includes(vState)) stop(`version ${VERSION} is ${vState}`);
+const vSent = ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(vState);      // (sent at 18:40: the event then goes on its own)
+if (vSent) console.log('version already with Apple: left as it is');
+else if (!['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'].includes(vState)) stop(`version ${VERSION} is ${vState}`);
 
 // 2. its build, ready
 const b = (await api('GET', `/v1/appStoreVersions/${v.id}/build`)).data;
@@ -50,11 +52,22 @@ for (const l of locs) console.log('words', l.attributes.locale, '| what\'s new:'
 const evs = (await api('GET', `/v1/apps/${app.id}/appEvents?limit=50`)).data;
 const ev = evs.find(x => x.attributes.referenceName === EVENT);
 console.log('event', EVENT, '|', ev ? ev.attributes.eventState : 'not found');
+if (ev) {      // (its words and pictures, each language: what Apple needs before it can be reviewed)
+  const a = ev.attributes; console.log('event', '| badge', a.badge, '| purpose', a.purpose, '| priority', a.priority, '| needs', a.purchaseRequirement, '| primary', a.primaryLocale, '| deep link', a.deepLink || 'none', '| schedules', JSON.stringify(a.territorySchedules));
+  const el = (await api('GET', `/v1/appEvents/${ev.id}/localizations?limit=50`)).data;
+  for (const l of el) {
+    const x = l.attributes; let pics = '';
+    try { pics = (await api('GET', `/v1/appEventLocalizations/${l.id}/appEventScreenshots`)).data.map(p => p.attributes.appEventAssetType + ':' + (p.attributes.assetDeliveryState?.state || '?') + (p.attributes.assetDeliveryState?.errors?.length ? JSON.stringify(p.attributes.assetDeliveryState.errors) : '')).join(' '); } catch (e) { pics = 'not read: ' + e.message; }
+    let vids = ''; try { vids = (await api('GET', `/v1/appEventLocalizations/${l.id}/appEventVideoClips`)).data.length + ' videos'; } catch (e) { vids = ''; }
+    console.log('event words', x.locale, '| name', (x.name || '').length, '| short', (x.shortDescription || '').length, '| long', (x.longDescription || '').length, '|', pics, vids);
+  }
+}
 
 // 5. one review submission: an open one reused; one already sent: stop
 const subs = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=20`)).data;
 for (const s of subs) console.log('review submission', s.id.slice(0, 8), '|', s.attributes.state, '|', s.attributes.submittedDate || '');
-if (subs.some(s => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(s.attributes.state))) stop('a submission is already with Apple');
+if (!vSent && subs.some(s => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(s.attributes.state))) stop('a submission is already with Apple');
+if (vSent && !(ev && ['DRAFT', 'READY_FOR_REVIEW'].includes(ev.attributes.eventState))) { console.log('nothing more to send'); process.exit(0); }
 let sub = subs.find(s => s.attributes.state === 'READY_FOR_REVIEW');
 try {
   if (!sub) { sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data; console.log('review submission made'); }
@@ -68,9 +81,14 @@ const add = async (rel, type, id) => {
   try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, [rel]: { data: { type, id } } } } }); console.log(rel, 'added'); return true; }
   catch (e) { console.log(rel, 'NOT added:', e.message); return false; }
 };
-if (!(await add('appStoreVersion', 'appStoreVersions', v.id))) stop('the version could not be added');
-if (ev && ['DRAFT', 'READY_FOR_REVIEW'].includes(ev.attributes.eventState)) await add('appEvent', 'appEvents', ev.id);
+if (!vSent && !(await add('appStoreVersion', 'appStoreVersions', v.id))) stop('the version could not be added');
+let evIn = false;
+if (ev && ['DRAFT', 'READY_FOR_REVIEW'].includes(ev.attributes.eventState)) evIn = await add('appEvent', 'appEvents', ev.id);
 else console.log('event not added (', ev ? ev.attributes.eventState : 'not found', ')');
+if (vSent && !evIn) {      // (an empty submission isn't left open)
+  try { await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { canceled: true } } }); console.log('empty submission cancelled'); } catch (e) { console.log('empty submission left:', e.message); }
+  stop('the event could not be added');
+}
 
 // 6. sent
 try { await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } }); console.log('SUBMITTED for review'); }
