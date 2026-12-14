@@ -111,7 +111,7 @@ jobs:
           for L in en fr de es it pt; do
             xcrun simctl uninstall "$UDID" $ID || true
             xcrun simctl install "$UDID" "$APP"
-            LOC=$(case $L in en) echo en_GB;; fr) echo fr_FR;; de) echo de_DE;; es) echo es_ES;; it) echo it_IT;; pt) echo pt_BR;; esac)
+            LOC=en_GB; [ $L = fr ] && LOC=fr_FR; [ $L = de ] && LOC=de_DE; [ $L = es ] && LOC=es_ES; [ $L = it ] && LOC=it_IT; [ $L = pt ] && LOC=pt_BR
             xcrun simctl launch --stdout="$GITHUB_WORKSPACE/shots/tour/out-$L.txt" --stderr="$GITHUB_WORKSPACE/shots/tour/err-$L.txt" "$UDID" $ID -AppleLanguages "($L)" -AppleLocale $LOC
             for s in $(seq -w 1 110); do
               sleep 2; xcrun simctl io "$UDID" screenshot --type=jpeg ../shots/tour/$L-$s.jpg 2>/dev/null || true
