@@ -36,7 +36,7 @@ if (process.env.INTRO) {      // (the simulator check only, 14 Dec 2026: a playe
 }
 if (process.env.TOUR) {      // (the simulator check only, 14 Dec 2026: the card audit in the iPhone's own Safari engine, test/tour.js made by web3d/_tourgen.mjs from cardaudit.mjs)
   fs.copyFileSync(path.join(HERE, 'test', 'tour.js'), path.join(out, 'tour.js'));
-  once('<script>window.__ffApp = true;</script>\n', '<script>window.__ffApp = true;</script>\n<script src="tour.js"></script>\n');
+  once('<script>window.__ffApp = true;</script>\n', '<script>window.__ffApp = true;' + (process.env.TOUR_HOLD ? ' window.__tourHold = ' + (+process.env.TOUR_HOLD || 6000) + ';' : '') + '</script>\n<script src="tour.js"></script>\n');
   console.log('(the card tour put in: every card, each held 6 s, its findings in the app log as FFTOUR lines)');
 }
 fs.writeFileSync(path.join(out, 'index.html'), page);

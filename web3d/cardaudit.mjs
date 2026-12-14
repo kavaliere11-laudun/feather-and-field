@@ -26,7 +26,7 @@ const AUDIT = () => {
   const vis = e => { if (!e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05; };
   if (R.left < -1 || R.top < -1 || R.right > W + 1 || R.bottom > H + 1) out.push(['off the screen', [R.left, R.top, R.right, R.bottom].map(Math.round)]);
   const words = e => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-  const leaves = [...s.querySelectorAll('*')].filter(e => vis(e) && !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+  const leaves = [...s.querySelectorAll('*')].filter(e => vis(e) && !e.closest('svg') && !e.classList.contains('gcoin-t') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
   const stick = s.querySelector('.gstick, .gsheet-body > .gbtn:last-child');
   let scrolling = false;
   const look = (where) => {
@@ -71,6 +71,11 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('ff3d.age')) localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } });      // (an adult's age group already given: agetest.mjs tests the question)
   if (process.env.QA === '1') await ctx.addInitScript({ path: process.cwd() + '/qa-page.js' });      // (28 Nov 2026, the tablet QA: blurry pictures and words not ready too, written at the end)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  // (14 Dec 2026: an iPhone held sideways keeps its sides clear of the camera's island and its corners: INSETS=auto gives each
+  // phone its own (left, top, right, bottom, in px), as on a real one; Chrome's tests had none, and on the iPhone simulator
+  // some French cards came out too narrow for their words)
+  if (process.env.INSETS) { const IN = { '874x402': [62, 0, 62, 20], '956x440': [62, 0, 62, 20], '852x393': [59, 0, 59, 21], '932x430': [59, 0, 59, 21], '844x390': [47, 0, 47, 21], '667x375': [0, 0, 0, 0], '667x320': [0, 0, 0, 0] }[`${W}x${H}`] || [0, 0, 0, 0];
+    const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: IN[0], top: IN[1], right: IN[2], bottom: IN[3] } }); }
   await p.addInitScript(() => { window.__T = new Date('2026-11-06T10:00:00Z').getTime(); Date.now = () => window.__T; });
   await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00&nbsp&firstday`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 }); await p.waitForTimeout(600);

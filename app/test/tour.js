@@ -10,7 +10,7 @@
     const vis = e => { if (!e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05; };
     if (R.left < -1 || R.top < -1 || R.right > W + 1 || R.bottom > H + 1) out.push(['off the screen', [R.left, R.top, R.right, R.bottom].map(Math.round)]);
     const words = e => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-    const leaves = [...s.querySelectorAll('*')].filter(e => vis(e) && !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+    const leaves = [...s.querySelectorAll('*')].filter(e => vis(e) && !e.closest('svg') && !e.classList.contains('gcoin-t') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
     const stick = s.querySelector('.gstick, .gsheet-body > .gbtn:last-child');
     let scrolling = false;
     const look = (where) => {
@@ -52,7 +52,7 @@
   let tag = null;
   const label = t => { if (!tag) { tag = document.createElement('div'); tag.style.cssText = 'position:fixed;left:50%;top:1px;transform:translateX(-50%);z-index:2147483647;font:700 10px/1.2 -apple-system,sans-serif;background:#ffe600;color:#000;padding:1px 6px;border-radius:5px;pointer-events:none'; } tag.textContent = t; document.body.append(tag); };
   const settle = async () => { await sleep(150); document.getAnimations().forEach(a => { try { if (a.animationName !== 'gsken') a.finish(); } catch (e) { /* */ } }); await sleep(250); };
-  const audit = (name) => { let a = null; try { a = AUDIT(); } catch (e) { log({ name, error: String(e && e.message || e) }); return; } log({ name, W: innerWidth, H: innerHeight, kind: a && a.kind, centred: a && a.centred, R: a && a.R && a.R.map(Math.round), out: a ? a.out.filter(x => x[1] !== '🪙').slice(0, 8) : 'not open' }); };      // (🪙: the coin's hidden emoji, unseen on purpose)
+  const audit = (name) => { let a = null; try { a = AUDIT(); } catch (e) { log({ name, error: String(e && e.message || e) }); return true; } log({ name, W: innerWidth, H: innerHeight, kind: a && a.kind, centred: a && a.centred, R: a && a.R && a.R.map(Math.round), out: a ? a.out.filter(x => x[1] !== '🪙').slice(0, 8) : 'not open' }); return !a || a.out.some(x => x[1] !== '🪙'); };      // (🪙: the coin's hidden emoji, unseen on purpose)
   const until = async (fn, ms = 120000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const v = fn(); if (v) return v; } catch (e) { /* */ } await sleep(250); } return null; };
   (async () => {
     const sk = await until(() => document.querySelector('.gstory-skip'), 90000);
@@ -74,7 +74,7 @@
     for (const [name, js] of cards) {
       try { const u = window.__farm.gameUI(); if (u.isOpen || u.kind) u.close(); } catch (e) { /* */ }
       try { (0, eval)('void (' + js + ')'); } catch (e) { log({ name, error: String(e && e.message || e) }); continue; }
-      await settle(); audit(name); label(name); await sleep(HOLD);
+      await settle(); const bad = audit(name); label(name); await sleep(bad ? Math.max(HOLD, 8000) : HOLD);      // (a card with something found: long enough to be pictured)
     }
     try { window.__farm.gameUI().close(); } catch (e) { /* */ }
     label('done'); log({ name: 'done', n: cards.length });

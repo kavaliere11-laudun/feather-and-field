@@ -25,7 +25,7 @@ jobs:
   simulator:
     if: (github.event_name != 'push' && !inputs.status) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]'))
     runs-on: macos-26
-    timeout-minutes: 80
+    timeout-minutes: 110
     permissions:
       contents: write      # (only to put the pictures on the branch app-check)
     steps:
@@ -97,24 +97,24 @@ jobs:
         # web3d/cardaudit.mjs by web3d/_tourgen.mjs: the story, the welcome, the five first-day cards and every card the audit
         # opens, each held 6 s with its name in a yellow label at the top; what the audit finds, in the app's own log as FFTOUR
         # lines: tour-<language>.txt; a picture every 4 s)
-        timeout-minutes: 30
+        timeout-minutes: 50
         working-directory: app
         run: |
           set -x
-          TOUR=1 node make-www.mjs ../site/3d
+          TOUR=1 TOUR_HOLD=3000 node make-www.mjs ../site/3d
           npx cap copy ios
           (cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 5)
           APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           ID=com.featherandfield.game
           mkdir -p ../shots/tour
-          for L in en fr; do
+          for L in en fr de es it pt; do
             xcrun simctl uninstall "$UDID" $ID || true
             xcrun simctl install "$UDID" "$APP"
-            LOC=en_GB; [ $L = fr ] && LOC=fr_FR
+            LOC=$(case $L in en) echo en_GB;; fr) echo fr_FR;; de) echo de_DE;; es) echo es_ES;; it) echo it_IT;; pt) echo pt_BR;; esac)
             xcrun simctl launch --stdout="$GITHUB_WORKSPACE/shots/tour/out-$L.txt" --stderr="$GITHUB_WORKSPACE/shots/tour/err-$L.txt" "$UDID" $ID -AppleLanguages "($L)" -AppleLocale $LOC
-            for s in $(seq -w 1 130); do
-              sleep 4; xcrun simctl io "$UDID" screenshot --type=jpeg ../shots/tour/$L-$s.jpg 2>/dev/null || true
+            for s in $(seq -w 1 110); do
+              sleep 2; xcrun simctl io "$UDID" screenshot --type=jpeg ../shots/tour/$L-$s.jpg 2>/dev/null || true
               if grep -q 'FFTOUR {"name":"done"' "$GITHUB_WORKSPACE/shots/tour/out-$L.txt" 2>/dev/null; then break; fi
             done
             xcrun simctl terminate "$UDID" $ID || true

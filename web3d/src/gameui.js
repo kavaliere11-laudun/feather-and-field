@@ -490,8 +490,8 @@ export class GameUI {
       t.addEventListener('click', () => { this.birdTab = k; for (const x of tabs.children) x.classList.toggle('on', x === t); for (const x of panes.children) x.hidden = x !== pn; });
     }
     body.append(tabs, panes);
-    const tight = () => { if (!tabs.isConnected || !tabs.clientWidth) return; tabs.classList.add('gmeasure'); const need = tabs.scrollWidth, have = tabs.clientWidth; tabs.classList.remove('gmeasure'); if (need > have + 1) tabs.classList.add('gtight'); };      // (each tab at its full width for a moment: do they all fit?)
-    tight(); requestAnimationFrame(tight);      // (too long for one line, in German say: the picked tab's words, the others their picture)
+    const tight = () => { if (!tabs.isConnected || !tabs.clientWidth) return; tabs.classList.add('gmeasure'); const need = tabs.scrollWidth, have = tabs.clientWidth; tabs.classList.remove('gmeasure'); if (need > have - 8) tabs.classList.add('gtight'); };      // (8 px to spare: an iPhone's words come out a little wider than Chrome's, 14 Dec 2026)      // (each tab at its full width for a moment: do they all fit?)
+    tight(); requestAnimationFrame(tight); try { document.fonts.ready.then(() => requestAnimationFrame(tight)); } catch (e) { /* */ }      // (and again once the fonts are in)      // (too long for one line, in German say: the picked tab's words, the others their picture)
     // the trust: the hearts, cuddles to the next level (on the Tricks tab, which it opens; About when there are none)
     const trust = el('div', 'gcard-h gbird-trust'), hearts = el('span', 'ghearts'); for (let i = 1; i <= 3; i++) hearts.append(el('span', i <= lv ? 'on' : '', i <= lv ? '♥' : '♡'));
     trust.append(hearts, el('span', 'gcard-t', this.t('trust_lv' + lv)));
@@ -1511,6 +1511,11 @@ export class GameUI {
     b.append(tiles, bon);
     // (with her hens in the games, each tile taller: the pictures shorter, then the buttons onto them, till nothing scrolls)
     requestAnimationFrame(() => { const sc = this.body; if (!tiles.isConnected) return; for (const k of ['gsg-tight', 'gsg-tighter']) if (sc.scrollHeight > sc.clientHeight + 1) tiles.classList.add(k); });
+    // (14 Dec 2026, the iPhone's sides kept clear: "Recorrido de obstáculos" cut on its one line. The names of the games with no
+    // hen yet a little smaller until they all fit, all the same size, so their pictures stay one size; again once the fonts are in)
+    const fitNames = () => { if (!tiles.isConnected) return; const ns = [...tiles.querySelectorAll('.gsg-empty .gsg-n')]; if (!ns.length) return; ns.forEach(n => { n.style.fontSize = ''; });
+      for (let px = 14; px >= 10.5; px -= 0.5) { ns.forEach(n => { n.style.fontSize = px + 'px'; }); if (ns.every(n => n.scrollWidth <= n.clientWidth)) return; } };
+    requestAnimationFrame(fitNames); try { document.fonts.ready.then(() => requestAnimationFrame(fitNames)); } catch (e) { /* */ }
   }
   // who's going in a Sunday game (30 Nov 2026, as drawn): her hens (Friendly or more; the best form first; one already in it: ✓),
   // each with her form; the three classes (Village free; County and National their fee, their ⚡ and love, the first's prize, the
