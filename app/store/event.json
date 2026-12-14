@@ -1,0 +1,73 @@
+{
+ "_about": "The Sunday fête as an In-App Event on the App Store (14 Dec 2026, Audrey: \"Sunday fête as an In-App Event\", her \"Yes, 20 December (Recommended)\"): made in App Store Connect by app/tools/asc-event.mjs ([asc-event]); submitted for review by Audrey, with 1.1. 9 am to 9 pm on the players' own Sunday: a schedule per region (UTC).",
+ "referenceName": "Sunday fête 20 Dec 2026",
+ "badge": "COMPETITION",
+ "purpose": "APPROPRIATE_FOR_ALL_USERS",
+ "priority": "NORMAL",
+ "purchaseRequirement": "NO_COST_ASSOCIATED",
+ "primaryLocale": "en-GB",
+ "schedules": [
+  {
+   "_where": "the UK: 9 am to 9 pm GMT",
+   "territories": [
+    "GBR"
+   ],
+   "publishStart": "2026-12-16T09:00:00Z",
+   "eventStart": "2026-12-20T09:00:00Z",
+   "eventEnd": "2026-12-20T21:00:00Z"
+  },
+  {
+   "_where": "the US: 9 am Eastern to 9 pm Pacific",
+   "territories": [
+    "USA"
+   ],
+   "publishStart": "2026-12-16T09:00:00Z",
+   "eventStart": "2026-12-20T14:00:00Z",
+   "eventEnd": "2026-12-21T05:00:00Z"
+  },
+  {
+   "_where": "New Zealand and Australia: 9 am in Auckland (NZDT) to 9 pm in Perth (AWST)",
+   "territories": [
+    "NZL",
+    "AUS"
+   ],
+   "publishStart": "2026-12-16T09:00:00Z",
+   "eventStart": "2026-12-19T20:00:00Z",
+   "eventEnd": "2026-12-20T13:00:00Z"
+  }
+ ],
+ "words": {
+  "en-GB": {
+   "name": "The Sunday Fête",
+   "short": "Race your hens for rosettes at the village fête",
+   "long": "Every Sunday on the show field: a race, an obstacle course and a dash. Cheer your hens on and win Best in show!"
+  },
+  "fr-FR": {
+   "name": "La fête du dimanche",
+   "short": "Vos poules en course à la fête du village",
+   "long": "Chaque dimanche au pré du concours : une course, un parcours d’obstacles et un sprint. Visez la Plus belle volaille !"
+  },
+  "de-DE": {
+   "name": "Das Sonntagsfest",
+   "short": "Deine Hühner im Rennen beim Dorffest",
+   "long": "Jeden Sonntag auf der Festwiese: ein Rennen, ein Hindernisparcours und ein Sprint. Feuere deine Hühner an!"
+  },
+  "es-ES": {
+   "name": "La fiesta del domingo",
+   "short": "Tus gallinas compiten en la fiesta del pueblo",
+   "long": "Cada domingo en el prado: una carrera, obstáculos y un sprint. ¡Anima a tus gallinas y gana el Mejor de la exposición!"
+  },
+  "it": {
+   "name": "La festa della domenica",
+   "short": "Le tue galline in gara alla festa del paese",
+   "long": "Ogni domenica sul prato: una corsa, un percorso a ostacoli e uno sprint. Fai il tifo per le tue galline!"
+  },
+  "pt-BR": {
+   "name": "A festa de domingo",
+   "short": "Suas galinhas na corrida da festa da vila",
+   "long": "Todo domingo no gramado: corrida, obstáculos e sprint. Torça pelas suas galinhas e ganhe o Melhor da exposição!"
+  }
+ },
+ "card": "event/card.jpg",
+ "page": "event/page.jpg"
+}
