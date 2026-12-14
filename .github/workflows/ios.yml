@@ -374,7 +374,7 @@ jobs:
   asc-status:
     if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[asc-status]')) || (github.event_name == 'workflow_dispatch' && inputs.status)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -388,3 +388,5 @@ jobs:
           node-version: 22
       - name: Ask App Store Connect
         run: node app/tools/asc-status.mjs
+      - name: The prices in each country (read only)
+        run: node app/tools/asc-prices.mjs
