@@ -47,6 +47,28 @@ const upsert = async (type, list, locale, attrs, rel) => {
 const app = (await api('GET', '/v1/apps?filter[bundleId]=com.featherandfield.game')).data[0];
 if (!app) { console.log('no app with that ID in App Store Connect'); process.exit(1); }
 console.log('app:', app.attributes.name, '| primary language:', app.attributes.primaryLocale);
+// ---- a new version to prepare (14 Dec 2026, Audrey: "Yes, prepare 1.1 (Recommended)"): listing.json _app.newVersion, made
+// if there's no version waiting yet (released by hand: MANUAL), and the newest build of it Apple has checked (VALID) put in it.
+// Nothing is submitted: Audrey does that.
+const NEWV = (L._app || {}).newVersion;
+if (NEWV) {
+  const vs = await all(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
+  let v = vs.find(x => x.attributes.versionString === NEWV);
+  if (!v && vs.some(x => /PREPARE_FOR_SUBMISSION|REJECTED/.test(x.attributes.appVersionState || x.attributes.appStoreState || ''))) console.log('another version is waiting: no new one made');
+  else if (!v) {
+    try { v = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: NEWV, releaseType: 'MANUAL' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data; console.log('version', NEWV, 'made: done (released by hand once approved)'); }
+    catch (e) { console.log('version', NEWV, 'NOT made:', e.message); }
+  } else console.log('version', NEWV, 'already there:', v.attributes.appVersionState || v.attributes.appStoreState);
+  if (v && /PREPARE_FOR_SUBMISSION|REJECTED/.test(v.attributes.appVersionState || v.attributes.appStoreState || 'PREPARE_FOR_SUBMISSION')) {
+    try {
+      const pre = (await api('GET', `/v1/preReleaseVersions?filter[app]=${app.id}&filter[version]=${NEWV}&filter[platform]=IOS`)).data[0];
+      const builds = pre ? await all(`/v1/builds?filter[preReleaseVersion]=${pre.id}&filter[processingState]=VALID&filter[expired]=false&sort=-uploadedDate&limit=10`) : [];
+      const b = builds[0];
+      if (b) { await api('PATCH', `/v1/appStoreVersions/${v.id}/relationships/build`, { data: { type: 'builds', id: b.id } }); console.log('build', b.attributes.version, 'put in version', NEWV, ': done'); }
+      else console.log('no checked build of', NEWV, 'yet: none put in');
+    } catch (e) { console.log('build: NOT put in:', e.message); }
+  }
+}
 // ---- the App Information (name, subtitle, privacy page): the one being edited
 const infos = await all(`/v1/apps/${app.id}/appInfos`);
 const info = infos.find(i => /PREPARE|REJECTED|WAITING|DEVELOPER/.test(i.attributes.state || i.attributes.appStoreState || '')) || infos[0];

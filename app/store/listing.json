@@ -4,7 +4,8 @@
   "subcategory": "GAMES_SIMULATION",
   "copyright": "2026 Audrey Bellegarde",
   "_why": "24 Nov 2026, Audrey: \"Games › Simulation (Recommended)\", \"2026 Audrey Bellegarde (Recommended)\"",
-  "_why_subtitle": "14 Dec 2026, Audrey: \"Subtitle with chicken farm (Recommended)\", \"Yes, use these (Recommended)\": the words people search for (Apple: title, subtitle and keywords count; the keywords no longer repeat the subtitle's words)"
+  "_why_subtitle": "14 Dec 2026, Audrey: \"Subtitle with chicken farm (Recommended)\", \"Yes, use these (Recommended)\": the words people search for (Apple: title, subtitle and keywords count; the keywords no longer repeat the subtitle's words)",
+  "newVersion": "1.1"
  },
  "_about": "The App Store page in each language (24 Nov 2026, Audrey: \"App Store ready (Recommended)\"). Each language's support page: the game's help page, support.html?lang=xx (asc-listing.mjs). name and subtitle: 30 characters at most; promo: 170; keywords: 100, commas, no spaces after them; description: 4000. app/tools/asc-listing.mjs puts them into App Store Connect (never submits). Drafts until Audrey says yes.",
  "en-GB": {
