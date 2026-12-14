@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir -p shots
           xcodebuild -version
+          ls -d /Applications/Xcode* || true      # (which Xcodes this Mac has: an iOS 27 simulator needs Xcode 27)
           xcrun simctl list runtimes
       - name: The app's web folder and the iPhone project
         working-directory: app
@@ -89,6 +90,25 @@ jobs:
             xcrun simctl launch "$UDID" $ID -AppleLanguages "($L)" -AppleLocale $LOC
             sleep 2;  xcrun simctl io "$UDID" screenshot shots/$L-0-opening.png
             sleep 50; xcrun simctl io "$UDID" screenshot shots/$L-1-welcome.png
+            xcrun simctl terminate "$UDID" $ID || true
+          done
+      - name: A new player's first-day pictures (tapped through by themselves, for this check only)
+        timeout-minutes: 15
+        working-directory: app
+        run: |
+          set -x
+          INTRO=1 node make-www.mjs ../site/3d
+          npx cap copy ios
+          (cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 5)
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          ID=com.featherandfield.game
+          for L in en fr; do
+            xcrun simctl uninstall "$UDID" $ID || true
+            xcrun simctl install "$UDID" "$APP"
+            LOC=en_GB; [ $L = fr ] && LOC=fr_FR
+            xcrun simctl launch "$UDID" $ID -AppleLanguages "($L)" -AppleLocale $LOC
+            for s in 1 2 3 4 5 6 7 8 9 10 11 12; do sleep 7; xcrun simctl io "$UDID" screenshot ../shots/$L-intro-$s.png; done
             xcrun simctl terminate "$UDID" $ID || true
           done
       - name: A farm in the app (a test farm put in for this check only)

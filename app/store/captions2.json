@@ -1,14 +1,15 @@
 {
- "_about": "The App Store's second set of pictures (27 Nov 2026, Audrey: \"they need better finishing and polish\"; her picks: the wooden farm sign, \"My 8\" and fishing). Each picture: [scene, title, line under it], in order; compose2.mjs puts them on the farm sign. Scenes from web3d/storescenes.mjs (hero, farm, coop, snow, groom, shop, fish) and web3d/intropics.mjs (7 the breeds mingling, 4 the show).",
+ "_about": "The App Store's second set of pictures (27 Nov 2026, Audrey: \"they need better finishing and polish\"; her picks: the wooden farm sign, \"My 8\" and fishing). Each picture: [scene, title, line under it], in order; compose2.mjs puts them on the farm sign. Scenes from web3d/storescenes.mjs (hero, farm, coop, snow, groom, shop, fish) and web3d/intropics.mjs (7 the breeds mingling, 4 the show). 14 Dec 2026 (version 1.1, her picks): two new, the lesson (\"Follow me!\", the hen listening: tricks) and the Sunday games (fete), both from storescenes.mjs; \"See every breed in 3D\" (shop) dropped.",
  "scenes": [
   "hero",
   "farm",
   "mingle",
+  "tricks",
   "coop",
   "groom",
   "show",
+  "fete",
   "snow",
-  "shop",
   "fish"
  ],
  "screens": [
@@ -34,6 +35,10 @@
    "From fluffy Silkies to a peacock in full fan"
   ],
   [
+   "Teach them tricks",
+   "Lesson by lesson, they learn"
+  ],
+  [
    "A dream coop for every breed",
    "Five looks each, with toys they love"
   ],
@@ -46,12 +51,12 @@
    "Your best bird in front of the judge"
   ],
   [
-   "Special seasonal coops",
-   "The winter collection, snow and all"
+   "Win the Sunday games",
+   "A race, an obstacle course and a dash"
   ],
   [
-   "See every breed in 3D",
-   "Everything can be earned by playing"
+   "Special seasonal coops",
+   "The winter collection, snow and all"
   ],
   [
    "Fish the pond and the river",
@@ -72,6 +77,10 @@
    "Des Soies duveteuses au paon qui fait la roue"
   ],
   [
+   "Elles apprennent des tours",
+   "Leçon après leçon"
+  ],
+  [
    "Un poulailler de rêve pour chaque race",
    "Cinq looks chacun, et des jeux qu’elles adorent"
   ],
@@ -84,12 +93,12 @@
    "Votre plus bel oiseau devant le juge"
   ],
   [
-   "Des poulaillers de saison uniques",
-   "La collection d’hiver, neige comprise"
+   "Gagnez les jeux du dimanche",
+   "Course, parcours d’obstacles et sprint"
   ],
   [
-   "Découvrez chaque race en 3D",
-   "Tout peut se gagner en jouant"
+   "Des poulaillers de saison uniques",
+   "La collection d’hiver, neige comprise"
   ],
   [
    "Pêchez dans l’étang et la rivière",
@@ -110,6 +119,10 @@
    "Vom flauschigen Seidenhuhn bis zum Pfau, der ein Rad schlägt"
   ],
   [
+   "Bring ihnen Tricks bei",
+   "Lektion für Lektion"
+  ],
+  [
    "Ein Traumstall für jede Rasse",
    "Je fünf Looks, mit Spielzeug, das sie lieben"
   ],
@@ -122,12 +135,12 @@
    "Dein schönstes Huhn vor dem Preisrichter"
   ],
   [
-   "Besondere Saison-Ställe",
-   "Die Winterkollektion, mit Schnee"
+   "Gewinne die Sonntagsspiele",
+   "Rennen, Hindernisparcours und Sprint"
   ],
   [
-   "Sieh dir jede Rasse in 3D an",
-   "Alles lässt sich auch erspielen"
+   "Besondere Saison-Ställe",
+   "Die Winterkollektion, mit Schnee"
   ],
   [
    "Angle im Teich und im Fluss",
@@ -148,6 +161,10 @@
    "De las Sedosas al pavo real con la cola abierta"
   ],
   [
+   "Enséñales trucos",
+   "Lección a lección"
+  ],
+  [
    "Un gallinero de ensueño para cada raza",
    "Cinco estilos cada uno, con juguetes que les encantan"
   ],
@@ -160,12 +177,12 @@
    "Tu mejor ave ante el juez"
   ],
   [
-   "Gallineros de temporada únicos",
-   "La colección de invierno, con nieve"
+   "Gana los juegos del domingo",
+   "Carrera, obstáculos y sprint"
   ],
   [
-   "Mira cada raza en 3D",
-   "Todo se puede ganar jugando"
+   "Gallineros de temporada únicos",
+   "La colección de invierno, con nieve"
   ],
   [
    "Pesca en el estanque y en el río",
@@ -186,6 +203,10 @@
    "Dalle Moroseta al pavone che fa la ruota"
   ],
   [
+   "Insegna loro dei trucchi",
+   "Lezione dopo lezione"
+  ],
+  [
    "Un pollaio da sogno per ogni razza",
    "Cinque look ciascuno, con giochi che adorano"
   ],
@@ -198,12 +219,12 @@
    "Il tuo pennuto migliore davanti al giudice"
   ],
   [
-   "Pollai stagionali speciali",
-   "La collezione invernale, neve compresa"
+   "Vinci i giochi della domenica",
+   "Corsa, percorso a ostacoli e sprint"
   ],
   [
-   "Guarda ogni razza in 3D",
-   "Tutto si può guadagnare giocando"
+   "Pollai stagionali speciali",
+   "La collezione invernale, neve compresa"
   ],
   [
    "Pesca nello stagno e nel fiume",
@@ -224,6 +245,10 @@
    "Das Sedosas ao pavão de cauda aberta"
   ],
   [
+   "Ensine truques a elas",
+   "Lição por lição"
+  ],
+  [
    "Um galinheiro dos sonhos para cada raça",
    "Cinco visuais cada, com brinquedos que elas amam"
   ],
@@ -236,17 +261,23 @@
    "Sua melhor ave diante do juiz"
   ],
   [
-   "Galinheiros sazonais especiais",
-   "A coleção de inverno, com neve"
+   "Vença os jogos de domingo",
+   "Corrida, obstáculos e sprint"
   ],
   [
-   "Veja cada raça em 3D",
-   "Tudo pode ser conquistado jogando"
+   "Galinheiros sazonais especiais",
+   "A coleção de inverno, com neve"
   ],
   [
    "Pesque no lago e no rio",
    "Vinte peixes e algumas lendas"
   ]
  ],
- "_notes": "27 Nov 2026, Audrey: picture 3 says adopt, not collect (\"change collectioner for adopter\"); picture 7 is the seasonal coops (\"this one should be special coops instead\"); no number on picture 3 (\"this number will increase so better to not mention it\"); French picture 3: her choice \"Trouvez votre race préférée\""
+ "_notes": "27 Nov 2026, Audrey: picture 3 says adopt, not collect (\"change collectioner for adopter\"); picture 7 is the seasonal coops (\"this one should be special coops instead\"); no number on picture 3 (\"this number will increase so better to not mention it\"); French picture 3: her choice \"Trouvez votre race préférée\"",
+ "phone": {
+  "fete": {
+   "w": 1150,
+   "x": 110
+  }
+ }
 }

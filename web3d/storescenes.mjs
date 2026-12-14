@@ -208,15 +208,16 @@ const SCENES = {
   // (13 Dec 2026, the store pictures for 1.1, her picks "Sunday fête games" and "Tricks with your hens")
   // tricks: a hen who knows her tricks hops up into the farmer's scooped hands (Hop up), in her Deluxe garden
   tricks: {
-    time: process.env.KTIME || '10:30', date: '2026-11-26T10:30:00Z', arg: { breed: process.env.BREED || 'rir', trick: process.env.TRICK || 'hop', tk: +(process.env.TK || 7), tl: +(process.env.TL || 0) },
+    time: process.env.KTIME || '10:30', date: '2026-11-26T10:30:00Z', arg: { breed: process.env.BREED || 'rir', trick: process.env.TRICK || 'follow', tk: +(process.env.TK || 0), tl: +(process.env.TL ?? 1) },
     prep: (f, arg) => { const g = f.game(), c = g.data.coops.find(x => x.breed === arg.breed), hs = c ? g.data.birds.filter(b => b.coop === c.id && b.sex === 'h') : []; for (const h of hs) { h.trust = 15; h.tk = arg.tk; delete h.tl; if (arg.tl) h.tl = arg.tl; delete h.td; delete h.tdk; } if (hs[0]) sessionStorage.setItem('ff.hen', hs[0].id); g.data.acctAsk = 1; g.save(); },
     setup: (f, arg) => {
       const g = f.game(), id = sessionStorage.getItem('ff.hen'), B = f.allBirds.find(x => x.gid === id); window.__pl = B && B.plot;
       if (B) { const w = B.plot.frame.getWorldPosition(new f.THREE.Vector3()); window.__at = [w.x, w.z]; f.lookAt(w.x, w.z, 2.2); }
-      window.__hid = id; window.__trk = arg.trick;
+      window.__hid = id; window.__trk = arg.trick; window.__alone = !arg.tk;
       return { id, tricks: B ? g.tricksOf(g.bird(id)).map(t => [t.id, t.learned]) : null };
     },
-    secs: +(process.env.SECS || 14.2),      // (the hen hopping up to him, his hands open low: 13 Dec 2026, Audrey: at the catch "it looks like the farmer is strangling the chicken")
+    secs: +(process.env.SECS || 13.7),      // (a lesson: "Follow me!" and the hen looking up at him: 14 Dec 2026, Audrey: "the farmer teaching something and the chicken actively listening and learning")
+         // (the hen hopping up to him, his hands open low: 13 Dec 2026, Audrey: at the catch "it looks like the farmer is strangling the chicken")
     each: (f, t) => {
       const L = f.farmLife(); if (L && !L.home) window.__at = [L.pos.x, L.pos.z];
       if (!window.__thin) { window.__thin = true; for (const pl of f.gamePlots()) if (pl.gc && ['aya', 'sil_black'].includes(pl.gc.breed)) pl.birds.slice(1).forEach(b => { b.root.visible = false; });      // (one black bird behind, not two on top of each other: 13 Dec 2026, Audrey)
@@ -224,10 +225,10 @@ const SCENES = {
       if (!window.__tried && L && !L.home && !L.running && !f.farmerJob()) {      // (once he's out and free: her card, its Tricks tab, Try it)
         const B0 = f.allBirds.find(x => x.gid === window.__hid), B = (B0 && B0.plot ? B0.plot.birds : []).find(x => x.kind === 'hen' && !x.busy() && !x.cuddle) || null; if (!B) return; window.__hid = B.gid; f.gameUI().close(); f.openBirdCard(B);      // (a hen of the coop free just now)
         const tab = document.querySelector('.gsheet [data-btab="tricks"]'); if (tab) tab.click();
-        const btn = document.querySelector(`.gsheet [data-try=${window.__trk}]`); if (btn) { btn.click(); window.__tried = t; }
+        const btn = document.querySelector(`.gsheet [data-try=${window.__trk}]`); if (btn) { btn.click(); window.__tried = t; if (window.__alone) B.plot.birds.forEach(b => { if (b !== B) b.root.visible = false; }); }      // (a lesson: her alone, her coop's rooster not cut in half in front: 14 Dec 2026)
       }
     },
-    shot: { rel: [0.7, 0.85, -0.35], dist: 4.4, el: 12, fov: 30, az: 205 },      // (from the hen's side, the farmer right of the sign)
+    shot: { rel: [0.06, 0.8, -0.59], dist: 3.7, el: 10, fov: 30, az: 218, say: true, sayY: 1.5 },      // (side on: the two face to face, his words over him, right of the sign)
   },
   // the Sunday fête: a hen on the obstacle course in the Village class, cleared spot on, caught mid-jump on the show field
   fete: {
@@ -324,8 +325,8 @@ for (const name of ONLY) {
     if (cam && o.say) {      // (his words over his head, the game's own bubble (.fsay), placed for this camera: 14 Dec 2026, the teaching picture)
       const L = f.farmLife(), c = document.querySelector('canvas'); let e = document.querySelector('.shotsay');
       if (!e) { e = document.createElement('div'); e.className = 'fsay shotsay'; document.body.append(e); const st = document.createElement('style'); st.textContent = '.fsay:not(.shotsay){display:none!important}'; document.head.append(st); }
-      const on = L && L.bubbleT > 0; e.hidden = !on; out.said = on ? L.bubbleText : null; { const v0 = new f.THREE.Vector3(L.pos.x, L.pos.y, L.pos.z).project(cam), v1 = new f.THREE.Vector3(L.pos.x, L.pos.y + 1.72, L.pos.z).project(cam); out.dbg = [c.clientWidth, c.clientHeight, innerWidth, innerHeight, +L.pos.y.toFixed(2), +v0.y.toFixed(3), +v1.y.toFixed(3), cam.aspect.toFixed(3), cam.fov.toFixed(2)]; }
-      if (on) { const v = new f.THREE.Vector3(L.pos.x, L.pos.y + (o.sayY || 1.72), L.pos.z).project(cam); e.textContent = L.bubbleText; e.style.opacity = 1; e.style.transform = `translate(${((v.x + 1) / 2 * c.clientWidth).toFixed(1)}px, ${((1 - v.y) / 2 * c.clientHeight).toFixed(1)}px) translate(-50%, -100%)`; }
+      const on = L && L.bubbleT > 0; e.hidden = !on; out.said = on ? L.bubbleText : null;
+      if (on) { const v = new f.THREE.Vector3(L.pos.x, L.pos.y + (o.sayY || 1.72), L.pos.z).project(cam); e.textContent = L.bubbleText; e.style.opacity = 1; e.style.transform = `translate(${((v.x + 1) / 2 * c.clientWidth).toFixed(1)}px, ${((1 - v.y) / 2 * c.clientHeight).toFixed(1)}px) translate(-50%, -100%) scale(${o.sayK || c.clientWidth / 956})`; e.style.transformOrigin = '50% 100%'; }      // (sayK: the iPad's bigger picture, the bubble as big beside him as on the phone)
     }
     return out;
   }, shot || null);
