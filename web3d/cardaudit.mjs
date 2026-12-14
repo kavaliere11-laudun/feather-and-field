@@ -72,7 +72,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
   if (process.env.QA === '1') await ctx.addInitScript({ path: process.cwd() + '/qa-page.js' });      // (28 Nov 2026, the tablet QA: blurry pictures and words not ready too, written at the end)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { window.__T = new Date('2026-11-06T10:00:00Z').getTime(); Date.now = () => window.__T; });
-  await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00&nbsp`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00&nbsp&firstday`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 }); await p.waitForTimeout(600);
   const report = async (name, a) => {
     checked++;

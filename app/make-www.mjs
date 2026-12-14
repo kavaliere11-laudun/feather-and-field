@@ -34,6 +34,11 @@ if (process.env.INTRO) {      // (the simulator check only, 14 Dec 2026: a playe
   once('<script>window.__ffApp = true;</script>\n', `<script>window.__ffApp = true;\n(function () { const nx = () => { const b = document.querySelector('.gsheet.gintro .gstick .gbtn:not(.galt)'); if (b) b.click(); }; let sk = 0; const t = setInterval(() => { const st = document.querySelector('.gstory-skip'); if (st && !sk) { sk = 1; setTimeout(() => st.click(), 4000); return; } const go = document.querySelector('.gsheet.gwelcome .gsheet-body > .gbtn:not(.galt)'); if (!go) return; clearInterval(t); setTimeout(() => go.click(), 3000); setTimeout(nx, 15000); setTimeout(nx, 25000); }, 500); })();</script>\n`);
   console.log('(the first-day pictures tapped through by themselves)');
 }
+if (process.env.TOUR) {      // (the simulator check only, 14 Dec 2026: the card audit in the iPhone's own Safari engine, test/tour.js made by web3d/_tourgen.mjs from cardaudit.mjs)
+  fs.copyFileSync(path.join(HERE, 'test', 'tour.js'), path.join(out, 'tour.js'));
+  once('<script>window.__ffApp = true;</script>\n', '<script>window.__ffApp = true;</script>\n<script src="tour.js"></script>\n');
+  console.log('(the card tour put in: every card, each held 6 s, its findings in the app log as FFTOUR lines)');
+}
 fs.writeFileSync(path.join(out, 'index.html'), page);
 let n = 0, bytes = 0;
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else { n++; bytes += fs.statSync(p).size; } } })(out);

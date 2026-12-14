@@ -25,7 +25,7 @@ jobs:
   simulator:
     if: (github.event_name != 'push' && !inputs.status) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]'))
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 80
     permissions:
       contents: write      # (only to put the pictures on the branch app-check)
     steps:
@@ -92,24 +92,35 @@ jobs:
             sleep 50; xcrun simctl io "$UDID" screenshot shots/$L-1-welcome.png
             xcrun simctl terminate "$UDID" $ID || true
           done
-      - name: A new player's first-day pictures (tapped through by themselves, for this check only)
-        timeout-minutes: 15
+      - name: Every card in the iPhone's own Safari engine (the card audit, for this check only)
+        # (14 Dec 2026: a first player's first-day card broke on an iPhone 18 Pro, fine in Chrome. test/tour.js, made from
+        # web3d/cardaudit.mjs by web3d/_tourgen.mjs: the story, the welcome, the five first-day cards and every card the audit
+        # opens, each held 6 s with its name in a yellow label at the top; what the audit finds, in the app's own log as FFTOUR
+        # lines: tour-<language>.txt; a picture every 4 s)
+        timeout-minutes: 30
         working-directory: app
         run: |
           set -x
-          INTRO=1 node make-www.mjs ../site/3d
+          TOUR=1 node make-www.mjs ../site/3d
           npx cap copy ios
           (cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 5)
           APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           ID=com.featherandfield.game
+          mkdir -p ../shots/tour
           for L in en fr; do
             xcrun simctl uninstall "$UDID" $ID || true
             xcrun simctl install "$UDID" "$APP"
             LOC=en_GB; [ $L = fr ] && LOC=fr_FR
-            xcrun simctl launch "$UDID" $ID -AppleLanguages "($L)" -AppleLocale $LOC
-            for s in 1 2 3 4 5 6 7 8 9 10 11 12; do sleep 7; xcrun simctl io "$UDID" screenshot ../shots/$L-intro-$s.png; done
+            xcrun simctl launch --stdout="$GITHUB_WORKSPACE/shots/tour/out-$L.txt" --stderr="$GITHUB_WORKSPACE/shots/tour/err-$L.txt" "$UDID" $ID -AppleLanguages "($L)" -AppleLocale $LOC
+            for s in $(seq -w 1 130); do
+              sleep 4; xcrun simctl io "$UDID" screenshot --type=jpeg ../shots/tour/$L-$s.jpg 2>/dev/null || true
+              if grep -q 'FFTOUR {"name":"done"' "$GITHUB_WORKSPACE/shots/tour/out-$L.txt" 2>/dev/null; then break; fi
+            done
             xcrun simctl terminate "$UDID" $ID || true
+            grep -o 'FFTOUR .*' "$GITHUB_WORKSPACE/shots/tour/out-$L.txt" | cut -c8- > ../shots/tour-$L.txt || true
+            echo "$L: $(wc -l < ../shots/tour-$L.txt) cards seen"
+            grep -E '"out":\[\[|"error"|not open' ../shots/tour-$L.txt | head -n 40 || true
           done
       - name: A farm in the app (a test farm put in for this check only)
         timeout-minutes: 15
