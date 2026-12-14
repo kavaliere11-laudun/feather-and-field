@@ -37,9 +37,11 @@ export function register(prefix, table) {
   return table;
 }
 // a word in a language: the pack's, or the pair's French, or its English
+// (14 Dec 2026: the farmer's sayings, say.*, are kept with a language's text, not its words: looked for there too. Before,
+// German, Spanish, Italian and Portuguese players saw his bubbles in English)
 export function tr(lang, id, vars) {
   const a = REG[id];
-  let s = !a ? id : lang === 'fr' ? (a[1] ?? a[0]) : lang === 'en' ? a[0] : ((PACKS[lang] && PACKS[lang].words && PACKS[lang].words[id]) ?? a[0]);
+  let s = !a ? id : lang === 'fr' ? (a[1] ?? a[0]) : lang === 'en' ? a[0] : ((PACKS[lang] && ((PACKS[lang].words && PACKS[lang].words[id]) ?? (PACKS[lang].text && PACKS[lang].text[id]))) ?? a[0]);
   if (vars) s = elide(lang, s, vars).replace(/\{(\w+)\}/g, (m, x) => (vars[x] !== undefined ? vars[x] : m));
   return lang === 'fr' ? frSpaces(s) : lang === 'de' ? deIn(s) : s;
 }

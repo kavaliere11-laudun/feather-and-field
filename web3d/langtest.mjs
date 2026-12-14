@@ -63,6 +63,10 @@ for (const L of LANGS) {
   }
   const hen = await p.evaluate(() => { const f = window.__farm, g = f.game(), b = g.data.birds.find(x => x.sex === 'h'); return { breed: g.breedName(b.breed), pers: g.persName(b.pers, 'h') }; });
   ok(`${L}: a hen's breed and personality in it`, hen.breed === flat(tr['breed.rir.name'])[0], hen);
+  // (14 Dec 2026: the farmer's bubbles, say.*, were in English for these four languages)
+  const says = await p.evaluate(() => { const L = window.__farm.farmLife(); return ['follow', 'goodtry', 'hop', 'come'].map(k => L.T(k)); });
+  const PK = (await import(`./src/lang/${L}.js`)).default, want = ['follow', 'goodtry', 'hop', 'come'].map(k => PK.text['say.' + k]);
+  ok(`${L}: the farmer's words in his bubbles in it`, want.every(Boolean) && says.join('|') === want.join('|'), { says, want });
   // another language from Settings
   const other = 'fr';                                       // (always there)
   await p.evaluate(o => { window.__farm.gameUI().settings(); const s = document.querySelector('.gsheet .gselect'); if (s) { s.value = o; s.dispatchEvent(new Event('change')); } else [...document.querySelectorAll('.gsheet .gchip')].find(c => c.lang === o).click(); }, other);
