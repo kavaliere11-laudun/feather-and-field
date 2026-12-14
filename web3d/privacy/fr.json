@@ -63,6 +63,15 @@
    ]
   },
   {
+   "h": "Joueurs en Australie et en Nouvelle-Zélande",
+   "p": [
+    "Le jeu tient partout les mêmes promesses : votre ferme reste sur votre téléphone, et rien sur vous n’en sort sauf si vous vous connectez, ou si vous regardez une vidéo pour des pièces gratuites dans l’app iPhone et iPad.",
+    "Si vous vous connectez, votre compte et votre ferme en ligne sont gardés hors d’Australie et de Nouvelle-Zélande, {where}.",
+    "Vous pouvez demander à voir ou corriger ce qui est gardé sur vous en écrivant à {email}. Si la réponse ne vous convient pas, vous pouvez vous plaindre auprès de l’<a href=\"https://www.oaic.gov.au\">Office of the Australian Information Commissioner</a> ou du <a href=\"https://www.privacy.org.nz\">Privacy Commissioner</a> de Nouvelle-Zélande.",
+    "Si un jour un problème touchait ce qui est gardé sur vous, nous vous le dirions, ainsi qu’au Privacy Commissioner quand la loi le demande."
+   ]
+  },
+  {
    "h": "Vos droits",
    "p": [
     "Vous pouvez demander à voir, corriger ou supprimer ce qui est gardé sur vous, ou vous opposer à son utilisation, en écrivant à {email}. Vous pouvez aussi supprimer vous-même votre compte et votre ferme en ligne à tout moment dans les Réglages. Aucune décision vous concernant n’est prise automatiquement.",
