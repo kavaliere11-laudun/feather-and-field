@@ -65,7 +65,14 @@ ok('a tap cuts them at once: 10 heads\' seeds to the pantry, +14 XP, back to soi
 // a full pantry: they wait on the plants
 const full = await p.evaluate(() => { const g = window.__farm.game(), B = g.vegBasket(); g.data.sunf.ripe = window.__T - 1000; B.sunf = g.shelf('sunf'); window.__farm.sunfield.tap(); return { st: g.sunfStage(), seeds: B.sunf, shelf: g.shelf('sunf') }; });
 await run(0.3);
-ok('pantry full: they wait on the plants, said', full.st === 'ripe' && full.seeds === full.shelf && (fr ? /Plus de place au garde-manger/ : /No room in your pantry/).test(await said()), { full, said: await said() });
+const pan = await p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s ? { text: s.textContent, sell: !!s.querySelector('[data-sell=sunf]') } : null; });
+ok('pantry full: they wait on the plants; the pantry opens, its line saying so, the seeds there to sell (as the garden\'s vegetables: 14 Dec 2026)', full.st === 'ripe' && full.seeds === full.shelf && !!pan && pan.sell && (fr ? /Plus de place pour les graines de tournesol/ : /No room left for sunflower seeds/).test(pan.text), { full, pan: pan && { sell: pan.sell, text: pan.text.slice(0, 160) } });
+await shot('6_full_pantry');
+await p.evaluate(() => { const b = document.querySelector('.gsheet:not([hidden]) [data-sell=sunf]'); if (b) b.click(); }); await run(0.4);
+const sold = await p.evaluate(() => { const g = window.__farm.game(); return { seeds: g.vegBasket().sunf, shelf: g.shelf('sunf') }; });
+await p.evaluate(() => { window.__farm.gameUI().close(); window.__farm.sunfield.tap(); }); await run(0.5);
+const cut2 = await p.evaluate(() => ({ st: window.__farm.game().sunfStage() }));
+ok('some sold: then cut', sold.seeds < sold.shelf && cut2.st === 'soil', { sold, cut2 });
 await p.evaluate(() => { const g = window.__farm.game(); g.vegBasket().sunf = 0; g.data.sunf.ripe = 0; g.save(); }); await run(0.5);
 // the beds: no sunflowers to sow; one growing them from before finishes and is picked
 const beds = await p.evaluate(() => { const f = window.__farm, g = f.game(), G = g.garden(); G.beds[0] = { crop: null, ripe: 0 }; g.data.coins = 1000; const sow = g.sowBed(0, 'sunf'); G.beds[1] = { crop: 'sunf', ripe: window.__T - 1000 }; const st = g.bedStage(1), pick = g.pickBed(1); g.save(); return { sow, st, pick }; });

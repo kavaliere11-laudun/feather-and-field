@@ -9601,8 +9601,9 @@ function jobsSheet() {
   }, fete: () => feteSheet() });
 }
 // ---- the pantry (10 Nov 2026; game.js pantry, gameui.js pantrySheet): a shelf sold: its coins, said; the card again
-function pantrySheet(note) {
+function pantrySheet(note, shelf = null) {      // (shelf: brought into view, its Sell button with it: a crop with no room left, 14 Dec 2026)
   holdBird(null); henOff();
+  if (shelf) requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector(`.gsheet:not([hidden]) [data-sell=${shelf}]`); const row = b && (b.closest('.gcard') || b.parentElement); if (row) row.scrollIntoView({ block: 'center' }); }));
   gameUI.pantrySheet({ note, bigCoins: () => { if (!game.buyShelves()) return; hint(game.t('pantry_big_on')); gameUI.refresh(); gameUI.bumpCoins(); pantrySheet(); }, sell: (k, all, n) => {
     const r = game.sellShelf(k, all, n); if (!r) return;
     hint(game.t('pantry_sold', { n: r.n.toLocaleString(game.locale()), c: r.coins.toLocaleString(game.locale()) })); gameUI.refresh(); gameUI.bumpCoins(); pantrySheet();
@@ -10766,7 +10767,7 @@ function sowSunf() {
 function cutSunf() {
   const r = game.cutSunf(); if (!r) return false;
   gameUI.close(); gameUI.refresh();
-  if (!r.n) { hint(game.t('sunf_full')); return true; }
+  if (!r.n) { pantrySheet(game.t('garden_full', { crop: game.t('crop_l_sunf') }), 'sunf'); return true; }      // (no room for their seeds: the pantry, to sell some or keep them for an order, as the garden's vegetables: 14 Dec 2026, Audrey: "This should harvest and sale like the other vegetables")
   sunfBits('#f6c221', 5, { speed: 0.8, up: 1.8, life: 1.0, size: 0.05, g: 5 }); sunfBits('#5d3b1f', 2, { speed: 0.6, up: 1.4, life: 0.9, size: 0.03, g: 5 });
   showSunfield(); hint(game.t('sunf_done', { n: r.n, xp: r.xp })); return true;
 }
@@ -11002,7 +11003,7 @@ function sowBed(i, crop) {
 function pickBed(i) {
   if (GARDEN_UI.work) GARDEN_UI.work.seq.finish();
   const was = game.data.garden.beds[i].crop, r = game.pickBed(i); if (!r) return false;
-  if (r.kept) { pantrySheet(game.t('garden_full', { crop: game.t('crop_l_' + r.crop) })); return true; }      // (no room on that shelf: the pantry, to sell some or keep them; Audrey 10 Nov 2026: "I should be offered to keep it sell")
+  if (r.kept) { pantrySheet(game.t('garden_full', { crop: game.t('crop_l_' + r.crop) }), r.crop); return true; }      // (no room on that shelf: the pantry, to sell some or keep them; Audrey 10 Nov 2026: "I should be offered to keep it sell")
   gameUI.close(); gameUI.refresh();
   const C = CROPS[r.crop];
   GARDEN_UI.hold[i] = null; tickGarden(); bedBurst(i, CROP_COLOUR[r.crop] || '#ef8a2c', 8, '#5b9440');      // (picked at once: 20 Nov 2026, as sowing)
