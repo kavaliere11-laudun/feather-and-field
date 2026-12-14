@@ -75,8 +75,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1797248784") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1797248784") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1797254658") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1797254658") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -127,7 +127,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1797248784") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1797254658") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -1068,8 +1068,8 @@
   .gstick-wrap .gbtn { white-space: normal; line-height: 1.15; }
   /* the pictures before the first day, and the first day's guide (release 1 step 10) */
   .gsheet.gintro { max-height: 92%; }
-  .gintro-pic { width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 70%, #f6f1dc 0, #dbe7c6 100%); touch-action: pan-y; }
-  .gintro-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gintro-pic { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 70%, #f6f1dc 0, #dbe7c6 100%); touch-action: pan-y; }
+  .gintro-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }      /* (laid over its frame: the picture's own size never sizes the card, 14 Dec 2026) */
   .gintro-pic.none img { display: none; }
   .gintro-t { margin: 10px 2px 4px; }
   .gdots { display: flex; justify-content: center; gap: 7px; margin: 6px 0 10px; }
@@ -1088,9 +1088,12 @@
   .gdots span.on { background: var(--meadow); width: 20px; border-radius: 4px; }
   /* sideways: the picture whole beside its words (1 Nov: as a thin strip across the card it lost the hens and the farmer) */
   @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
-    .gsheet.gintro { width: min(640px, 76vw); }
-    .gsheet.gintro .gsheet-body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: center; }
-    .gsheet.gintro .gintro-pic { grid-row: 1 / span 2; width: auto; height: min(calc(100vh - 236px), 240px); aspect-ratio: 4 / 3; }
+    /* (14 Dec 2026, a first player on an iPhone 18 Pro: the picture gone and the words squeezed off the card's edge. The
+       picture's column was "auto", sized by its shape: Chrome did, the iPhone's Safari engine sized it by the picture file's
+       own width instead. Now the picture's size is written out, 4 : 3, and its column the same width) */
+    .gsheet.gintro { width: min(640px, 76vw); --iph: min(calc(100vh - 236px), 240px); --ipw: calc(var(--iph) * 4 / 3); }
+    .gsheet.gintro .gsheet-body { display: grid; grid-template-columns: var(--ipw) minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: center; }
+    .gsheet.gintro .gintro-pic { grid-row: 1 / span 2; width: var(--ipw); height: var(--iph); aspect-ratio: auto; }
     .gsheet.gintro .gintro-t { grid-column: 2; align-self: end; margin: 0; }
     .gsheet.gintro .gdots { grid-column: 2; align-self: start; justify-content: flex-start; margin: 6px 0 0 2px; }
     .gsheet.gintro .gstick { grid-column: 1 / -1; margin-top: 6px; }
@@ -1466,6 +1469,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1797248784"></script>
+<script src="app.js?v=1797254658"></script>
 </body>
 </html>
