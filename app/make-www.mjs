@@ -30,8 +30,8 @@ if (process.env.FARM) {
   once('<script>window.__ffApp = true;</script>\n', `<script>window.__ffApp = true;\ntry { const ls = ${JSON.stringify(ls).replace(/</g, '\\u003c')}; if (!localStorage.getItem('ff3d.farm')) for (const k in ls) localStorage.setItem(k, ls[k]); } catch (e) {}</script>\n`);
   console.log('(a test farm put in: ' + process.env.FARM + ')');
 }
-if (process.env.INTRO) {      // (the simulator check only, 14 Dec 2026: a player's first-day pictures broke on an iPhone 18 Pro; the welcome's Start tapped by itself, then Next twice, ten seconds apart, so the pictures can be taken)
-  once('<script>window.__ffApp = true;</script>\n', `<script>window.__ffApp = true;\n(function () { const nx = () => { const b = document.querySelector('.gsheet.gintro .gstick .gbtn:not(.galt)'); if (b) b.click(); }; const t = setInterval(() => { const go = document.querySelector('.gsheet.gwelcome .gsheet-body > .gbtn:not(.galt)'); if (!go) return; clearInterval(t); setTimeout(() => go.click(), 3000); setTimeout(nx, 15000); setTimeout(nx, 25000); }, 500); })();</script>\n`);
+if (process.env.INTRO) {      // (the simulator check only, 14 Dec 2026: a player's first-day pictures broke on an iPhone 18 Pro; the story's Skip and the welcome's Start tapped by themselves, then Next twice, ten seconds apart, so the pictures can be taken)
+  once('<script>window.__ffApp = true;</script>\n', `<script>window.__ffApp = true;\n(function () { const nx = () => { const b = document.querySelector('.gsheet.gintro .gstick .gbtn:not(.galt)'); if (b) b.click(); }; let sk = 0; const t = setInterval(() => { const st = document.querySelector('.gstory-skip'); if (st && !sk) { sk = 1; setTimeout(() => st.click(), 4000); return; } const go = document.querySelector('.gsheet.gwelcome .gsheet-body > .gbtn:not(.galt)'); if (!go) return; clearInterval(t); setTimeout(() => go.click(), 3000); setTimeout(nx, 15000); setTimeout(nx, 25000); }, 500); })();</script>\n`);
   console.log('(the first-day pictures tapped through by themselves)');
 }
 fs.writeFileSync(path.join(out, 'index.html'), page);
