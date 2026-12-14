@@ -38,8 +38,9 @@ const iaps = await all(`/v1/apps/${app.id}/inAppPurchasesV2?limit=200`);
 let missing = 0;
 for (const p of iaps.data) {
   try {
-    const a = await api(`/v2/inAppPurchases/${p.id}/inAppPurchaseAvailability?include=availableTerritories&limit[availableTerritories]=200`);
-    const t = new Set((a.included || []).filter(x => x.type === 'territories').map(x => x.id)), lack = ADD.filter(c => !t.has(c));
+    const a = await api(`/v2/inAppPurchases/${p.id}/inAppPurchaseAvailability`);      // (its countries read in pages: Apple gives 50 at most at a time)
+    const tl = await all(`/v1/inAppPurchaseAvailabilities/${a.data.id}/availableTerritories?limit=200`);
+    const t = new Set(tl.data.map(x => x.id)), lack = ADD.filter(c => !t.has(c));
     if (lack.length) { missing++; console.log('to buy:', p.attributes.productId, '| not sold in', lack.join(', '), '| new countries automatically:', a.data?.attributes?.availableInNewTerritories); }
   } catch (e) { console.log('to buy:', p.attributes.productId, 'could not be read:', e.message.slice(0, 160)); }
 }
