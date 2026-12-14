@@ -1067,8 +1067,8 @@
   .gstick-wrap .gbtn { white-space: normal; line-height: 1.15; }
   /* the pictures before the first day, and the first day's guide (release 1 step 10) */
   .gsheet.gintro { max-height: 92%; }
-  .gintro-pic { width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 70%, #f6f1dc 0, #dbe7c6 100%); touch-action: pan-y; }
-  .gintro-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gintro-pic { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 70%, #f6f1dc 0, #dbe7c6 100%); touch-action: pan-y; }
+  .gintro-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }      /* (laid over its frame: the picture's own size never sizes the card, 14 Dec 2026) */
   .gintro-pic.none img { display: none; }
   .gintro-t { margin: 10px 2px 4px; }
   .gdots { display: flex; justify-content: center; gap: 7px; margin: 6px 0 10px; }
@@ -1087,9 +1087,12 @@
   .gdots span.on { background: var(--meadow); width: 20px; border-radius: 4px; }
   /* sideways: the picture whole beside its words (1 Nov: as a thin strip across the card it lost the hens and the farmer) */
   @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
-    .gsheet.gintro { width: min(640px, 76vw); }
-    .gsheet.gintro .gsheet-body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: center; }
-    .gsheet.gintro .gintro-pic { grid-row: 1 / span 2; width: auto; height: min(calc(100vh - 236px), 240px); aspect-ratio: 4 / 3; }
+    /* (14 Dec 2026, a first player on an iPhone 18 Pro: the picture gone and the words squeezed off the card's edge. The
+       picture's column was "auto", sized by its shape: Chrome did, the iPhone's Safari engine sized it by the picture file's
+       own width instead. Now the picture's size is written out, 4 : 3, and its column the same width) */
+    .gsheet.gintro { width: min(640px, 76vw); --iph: min(calc(100vh - 236px), 240px); --ipw: calc(var(--iph) * 4 / 3); }
+    .gsheet.gintro .gsheet-body { display: grid; grid-template-columns: var(--ipw) minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: center; }
+    .gsheet.gintro .gintro-pic { grid-row: 1 / span 2; width: var(--ipw); height: var(--iph); aspect-ratio: auto; }
     .gsheet.gintro .gintro-t { grid-column: 2; align-self: end; margin: 0; }
     .gsheet.gintro .gdots { grid-column: 2; align-self: start; justify-content: flex-start; margin: 6px 0 0 2px; }
     .gsheet.gintro .gstick { grid-column: 1 / -1; margin-top: 6px; }
