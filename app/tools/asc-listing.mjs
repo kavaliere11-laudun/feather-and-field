@@ -78,7 +78,7 @@ const vlocs = await all(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizat
 for (const loc of LOCALES) {
   const v = L[loc];
   let vid;
-  try { vid = await upsert('appStoreVersionLocalizations', vlocs, loc, { description: v.description, keywords: v.keywords, promotionalText: v.promo, supportUrl: `${SUPPORT}?lang=${loc.slice(0, 2)}`, marketingUrl: MARKETING }, { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } }); console.log(loc, 'description, keywords, promotional text, help page, website: done'); }
+  try { vid = await upsert('appStoreVersionLocalizations', vlocs, loc, { description: v.description, keywords: v.keywords, promotionalText: v.promo, ...(v.whatsNew ? { whatsNew: v.whatsNew } : {}), supportUrl: `${SUPPORT}?lang=${loc.slice(0, 2)}`, marketingUrl: MARKETING }, { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } }); console.log(loc, 'description, keywords, promotional text, help page, website: done'); }
   catch (e) { console.log(loc, 'description, keywords, promotional text: NOT done:', e.message); continue; }
   if (!SHOTS) continue;
   for (const [folder, SHOT_TYPE] of SETS.map(k => SET_DIRS[k])) {

@@ -145,6 +145,7 @@ await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load()
 const sr = await p.evaluate(() => { const g = window.__farm.game(), o = g.data.orders.list[0]; return { got: o && o.got.apple, edited: !!g.edited }; });
 ok('a reload: the apple egg still set aside for her, not flagged', sr.got === 1 && !sr.edited, sr);
 const rows = await p.evaluate(() => { window.__farm.orders.sheet(); const c = document.querySelector('.gsheet:not([hidden]) [data-order="o90"]'); return c ? c.textContent : null; });
+await shot('3_order');
 ok('the orders card: her apple egg, 1 / 1, and Deliver', !!rows && (fr ? /Œufs dorés 1 \/ 1/ : /Apple eggs 1 \/ 1/).test(rows) && (fr ? /Livrer/ : /Deliver/).test(rows), rows);
 await p.evaluate(() => window.__farm.gameUI().close());
 const dl = await p.evaluate(() => { const g = window.__farm.game(), c0 = g.data.coins, r = g.deliverOrder('o90'); return { r, gain: g.data.coins - c0, pay: r && r.coins }; });
