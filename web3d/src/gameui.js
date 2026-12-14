@@ -1325,7 +1325,7 @@ export class GameUI {
   pantrySheet(h = {}) {
     const g = this.g, b = this.open('pantry', '🧺 ' + this.t('pantry_title')), fmt = n => n.toLocaleString(g.locale()), rows = g.pantry(), first = !g.pantryBag().seen;
     this.bird = null; g.pantrySeen(); this.refresh();
-    const icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) };
+    const icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', apple: '🍎', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) };
     if (h.note) b.append(el('p', 'gtext gpan-note', h.note));
     b.append(el('p', 'gnote', first && g.pantryBag().eggs ? this.t('pantry_first') : this.t('pantry_sub')));
     const list = el('div', 'gcatch gpan');
@@ -1853,7 +1853,7 @@ export class GameUI {
   ordersSheet(h = {}) {
     const g = this.g, b = this.open('orders', this.t('ord_title')), fmt = n => n.toLocaleString(g.locale());
     this.bird = null;
-    const list = g.orders(), icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) }, store = k => k !== 'fish';      // (the grain and the vegetables come from their store when it goes)
+    const list = g.orders(), icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', apple: '🍎', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) }, store = k => k !== 'fish' && k !== 'apple';      // (the grain and the vegetables come from their store when it goes; an apple egg is set aside as it's tapped)
     b.append(el('p', 'gnote', this.t('ord_sub') + (g.gardenOpen() ? ' ' + this.t('ord_sub_veg') : '')));
     for (const o of list) {
       const ready = g.orderReady(o), P = g.orderPayOf(o), c = el('div', 'gcard gorder' + (ready ? ' gorder-ready' : '')), hd = el('div', 'gcard-h');
@@ -1867,6 +1867,7 @@ export class GameUI {
         const row = el('div', 'gorder-i'), bar = el('div', 'gbar-xp'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(100 * have / n) + '%'; bar.append(fill);
         row.append(el('span', 'gtext', icon[k] + ' ' + this.t('ord_' + k) + ' ' + (store(k) ? fmt(n) + ' ' + this.t(k === 'grain' ? 'ord_grain_have' : 'ord_veg_have', { n: fmt(g.storeOf(k)) }) : have + ' / ' + n)), bar);
         c.append(row);
+        if (k === 'apple' && have < n) c.append(el('p', 'gnote gorder-how', this.t('ord_apple_how')));      // (where one comes from)
       }
       const foot = el('div', 'gjobrow'); foot.append(el('span', 'gnote', '🪙 ' + this.t('ord_pay', { c: fmt(P.coins), x: P.xp }) + (P.surprise ? ' · ' + this.t('ord_surprise') : '')));
       c.append(foot);
@@ -1882,7 +1883,7 @@ export class GameUI {
   // (double), how long she can wait; Give her it (only when you have it all; else how many more are needed: no button that
   // can't do anything), Not today
   visitCard(m, h = {}) {
-    const g = this.g, fmt = n => n.toLocaleString(g.locale()), icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) }[m.item] || '🧺';
+    const g = this.g, fmt = n => n.toLocaleString(g.locale()), icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', apple: '🍎', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) }[m.item] || '🧺';
     const b = this.open('visit', g.villagerEmoji(m.who) + ' ' + g.villagerName(m.who) + ' · ' + this.t('vil_' + m.who + '_r'));
     this.bird = null;
     const have = g.storeOf(m.item), P = g.visitPay(m), c = el('div', 'gcard gvisit');
@@ -2279,11 +2280,22 @@ export class GameUI {
     b.append(panes);
     if (J) P.jobs.append(this.farmJobs(J, fmt));
     // (13 Dec 2026, Audrey on her Mac: "On this popup I feel we shouldn't have to scroll to see the CTa"): the jobs' pictures
-    // shorter till the card has nothing to scroll (they're 1.85 wide for each 1 tall to begin with, or a small phone's 2.7)
+    // shorter till the card has nothing to scroll (they start a little taller than wide: 14 Dec 2026, her "Idea 1")
     const fitJobs = () => { const w = P.jobs && P.jobs.querySelector('.gfjobs'); if (!w || P.jobs.hidden || !w.isConnected) return; w.style.removeProperty('--fja');
-      let a = parseFloat(getComputedStyle(w).getPropertyValue('--fja')) || 1.85; const sc = this.body;
-      for (let k = 0; k < 16 && sc.scrollHeight > sc.clientHeight + 1 && a < 3.2; k++) { a = +(a * 1.12).toFixed(3); w.style.setProperty('--fja', a); } };
-    requestAnimationFrame(fitJobs); this.fitJobs = fitJobs;
+      let a = parseFloat(getComputedStyle(w).getPropertyValue('--fja')) || 0.9; const sc = this.body, im = w.querySelector('.gfj-i');
+      // (the pictures made just as much shorter as the card has to scroll: all of them the same, so the row goes up by as much)
+      for (let k = 0; k < 6 && im && sc.scrollHeight > sc.clientHeight + 1 && a < 3.6; k++) {
+        const iw = im.getBoundingClientRect().width; if (!iw) break;
+        const h = iw / a, nh = Math.max(iw / 3.6, h - (sc.scrollHeight - sc.clientHeight) - 1); a = +(iw / nh).toFixed(3); w.style.setProperty('--fja', a);
+      }
+      // (each button's words on one line, whole: a little smaller where a language's word is long, all the buttons alike)
+      const bs = [...w.querySelectorAll('.gfj-t .gbtn')]; for (const x of bs) { x.style.removeProperty('font-size'); x.style.removeProperty('padding-left'); x.style.removeProperty('padding-right'); }
+      const cut = () => bs.some(x => x.scrollWidth > x.clientWidth + 1);
+      if (cut()) for (const x of bs) { x.style.paddingLeft = '3px'; x.style.paddingRight = '3px'; }
+      let fs = bs.length ? parseFloat(getComputedStyle(bs[0]).fontSize) : 0; for (let k = 0; k < 10 && fs > 10 && cut(); k++) { fs -= 0.5; for (const x of bs) x.style.fontSize = fs + 'px'; } };
+    requestAnimationFrame(fitJobs); this.fitJobs = fitJobs; const again = () => { if (this.fitJobs === fitJobs) fitJobs(); };
+    for (const ms of [180, 500]) setTimeout(again, ms); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    if (P.jobs) for (const x of P.jobs.querySelectorAll('.gfj-i')) if (!x.complete) x.addEventListener('load', again, { once: true });      // (again once the card is up and its pictures are in: a small phone's card had 10 px to scroll, 14 Dec 2026)
     const tiles = el('div', 'gbk-tiles gward');
     const ids = Object.keys(OUTFITS).sort((a, c) => (g.outfitOwned(c) ? 1 : 0) - (g.outfitOwned(a) ? 1 : 0));      // (his own first)
     for (const id of ids) {
@@ -2304,62 +2316,66 @@ export class GameUI {
   // how many coops); Biscuit's fetch and the geese once they're on the farm (before: the level they come at)
   farmJobs(J, fmt) {
     const g = this.g, wrap = el('div', 'gbk-tiles gfjobs');
-    const tile = (k, pic, name, line, btn, lock) => {
+    // each job: its picture with what's waiting written at its foot (badge), its name, then one button, or where there's
+    // nothing to do, a pale label the same size saying why (act: a button, or the label's words) (14 Dec 2026, Audrey on her
+    // Mac: "CTa need to be all the same size. It doesn't works the images are too small now"; her "Idea 1: one row")
+    const tile = (k, pic, name, badge, act, lock) => {
       const t = el('div', 'gbk-tile gfj-t' + (lock ? ' glock' : '')); t.dataset.job = k;
-      const im = el('img', 'gfj-i'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || '');
-      t.append(im, el('p', 'gbk-tn', name), el('p', 'gnote gfj-l' + (lock ? ' glock-lv' : ''), line)); if (btn) t.append(btn);
+      const pw = el('div', 'gfj-pw'), im = el('img', 'gfj-i'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || ''); pw.append(im);
+      if (badge) pw.append(el('span', 'gfj-b gfj-l', badge));
+      t.append(pw, el('p', 'gbk-tn', name), typeof act === 'string' ? el('p', 'gfj-s gfj-l' + (lock ? ' glock-lv' : ''), act) : act);
       wrap.append(t); return t;
     };
     const go = (label, f) => { const x = el('button', 'gbtn gsmallbtn', label); x.type = 'button'; x.addEventListener('click', () => { if (!x.disabled) f(); }); return x; };
-    const lock = '🔒 ' + this.t('fj_lock', { n: J.need, have: J.have });
+    const lock = '🔒 ' + this.t('fj_lock_s', { n: J.need }), night = '💤 ' + this.t('fj_night');
     // cuddle everyone
-    if (!J.open) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), lock, null, true);
-    else if (J.night) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '💤 ' + this.t('fj_night'));
-    else if (!J.due) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '♥ ' + this.t('fj_cuddle_none'));
-    else tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '♥ ' + this.t(J.due === 1 ? 'fj_cuddle_n1' : 'fj_cuddle_n', { n: J.due }), go('♥ ' + this.t('fj_cuddle_go'), J.cuddleAll));
+    if (!J.open) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, lock, true);
+    else if (J.night) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, night);
+    else if (!J.due) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, '✓ ' + this.t('fj_cuddle_none'));
+    else tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '♥ ' + this.t('fj_b_cuddle', { n: J.due }), go('♥ ' + this.t('fj_cuddle_go'), J.cuddleAll));
     // fill every feeder: its coins (the coin and the price), or the wheat field's grain alone, or as far as the coins go
     const F = J.feed;
-    if (!J.open) tile('feed', 'jobs/feed.webp', this.t('fj_feed'), lock, null, true);
-    else if (!F.n) tile('feed', 'jobs/feed.webp', this.t('fj_feed'), '🌾 ' + this.t('fj_feed_none'));
+    if (!J.open) tile('feed', 'jobs/feed.webp', this.t('fj_feed'), null, lock, true);
+    else if (!F.n) tile('feed', 'jobs/feed.webp', this.t('fj_feed'), null, '✓ ' + this.t('fj_feed_none'));
     else {
       const btn = F.cost && !F.short ? this.coinFill(go('', J.feedAll), F.cost) : go('🌾 ' + this.t(F.short ? 'fj_feed_some' : 'fj_feed_go'), J.feedAll);
       if (F.cost && !F.short) { btn.classList.remove('gshort'); btn.setAttribute('aria-label', this.t('fj_feed') + ' · ' + fmt(F.cost)); }
-      tile('feed', 'jobs/feed.webp', this.t('fj_feed'), '🌾 ' + this.t(F.n === 1 ? 'fj_feed_n1' : 'fj_feed_n', { n: F.n }), btn);
+      tile('feed', 'jobs/feed.webp', this.t('fj_feed'), '🌾 ' + this.t('fj_b_feed', { n: F.n }), btn);
     }
     // treats for everyone (13 Dec 2026, Audrey: "Maybe we need a shortcut to feed the treats too"): each coop without one today
     // gets a treat from the pantry; none: why (all had one, or no vegetables to give)
     const TQ = J.treat;
     if (TQ) {
-      if (!J.open) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), lock, null, true);
-      else if (!TQ.due) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t('fj_treat_none'));
-      else if (!TQ.n) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t('fj_treat_veg'));
-      else tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t(TQ.n === 1 ? 'fj_treat_n1' : 'fj_treat_n', { n: TQ.n }), go('🥕 ' + this.t('fj_treat_go'), J.treatAll));
+      if (!J.open) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), null, lock, true);
+      else if (!TQ.due) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), null, '✓ ' + this.t('fj_s_done'));
+      else if (!TQ.n) tile('treat', 'jobs/treat.webp', this.t('fj_treat'), null, '🌱 ' + this.t('fj_s_veg'));
+      else tile('treat', 'jobs/treat.webp', this.t('fj_treat'), '🥕 ' + this.t(TQ.n === 1 ? 'fj_b_treat1' : 'fj_b_treat', { n: TQ.n }), go('🥕 ' + this.t('fj_treat_go'), J.treatAll));
     }
     // worms from everyone (13 Dec 2026, the test players: asked bird by bird; her "Worms in one go"): every bird's worms for the
     // day into the tin at once; none: why (all given, the tin full, no fishing yet)
     const WQ = J.worms;
     if (WQ) {
-      if (!J.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), lock, null, true);
-      else if (!WQ.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🔒 ' + this.t('fj_worms_lock'), null, true);
-      else if (J.night) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '💤 ' + this.t('fj_night'));
-      else if (!WQ.n) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_worms_none'));
-      else if (!WQ.room) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_worms_full'));
-      else tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_worms_n', { n: Math.min(WQ.n, WQ.room) }), go('🪱 ' + this.t('fj_worms_go'), J.wormsAll));
+      if (!J.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, lock, true);
+      else if (!WQ.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '🔒 ' + this.t('fj_worms_lock'), true);
+      else if (J.night) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, night);
+      else if (!WQ.n) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '✓ ' + this.t('fj_worms_none'));
+      else if (!WQ.room) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '🪱 ' + this.t('fj_s_full'));
+      else tile('worms', 'jobs/worms.webp', this.t('fj_worms'), '🪱 ' + this.t('fj_b_worms', { n: Math.min(WQ.n, WQ.room) }), go('🪱 ' + this.t('fj_worms_go'), J.wormsAll));
     }
     // a game of fetch with Biscuit; not yet his: from his level, where to find him (13 Dec 2026: "Comes at level 10" was still
     // said at level 16; her "Dog: clearer")
-    if (!J.dog && J.dogShop && g.level >= J.dogLv) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), this.t('fj_dog_shop', { c: fmt(J.dogPrice) }), go('🐾 ' + this.t('fj_dog_see'), J.dogShop));
-    else if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🔒 ' + this.t('dec_level', { n: J.dogLv }), null, true);
-    else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
+    if (!J.dog && J.dogShop && g.level >= J.dogLv) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🪙 ' + fmt(J.dogPrice), go('🐾 ' + this.t('fj_dog_see'), J.dogShop));      // (his price on his picture; the button to the shop)
+    else if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), null, '🔒 ' + this.t('dec_level', { n: J.dogLv }), true);
+    else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), null, '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
     else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '🎾 ' + this.t('fj_dog_l'), go('🎾 ' + this.t('fj_play'), J.dogPlay));
     // the geese: a visit (as their own card's), a cuddle once they're friends
     const G = J.geese;
-    if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), '🔒 ' + this.t('dec_level', { n: J.geeseLv }), null, true);
+    if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), null, '🔒 ' + this.t('dec_level', { n: J.geeseLv }), true);
     else {
       const hearts = '♥'.repeat(G.level) + '♡'.repeat(3 - G.level), name = this.t('fj_geese0');
       // (their love fading, 8 Dec 2026: hearts gone while he was away, or today the last day before one goes: 💔 and a word)
       const sad = !G.today && (G.lost > 0 || G.fadeIn === 1) ? '💔 ' + this.t('geese_fade_s') + ' · ' : '';
-      if (J.night) tile('geese', 'jobs/geese.webp', name, '💤 ' + this.t('fj_night'));
+      if (J.night) tile('geese', 'jobs/geese.webp', name, null, night);
       else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), sad ? sad + hearts : '🪿 ' + this.t('fj_geese_l'), go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
       else tile('geese', 'jobs/geese.webp', name, sad + hearts + (sad ? '' : ' ' + this.t('geese_lv' + G.level)), go('👋 ' + this.t('fj_visit'), J.geeseGo));
     }

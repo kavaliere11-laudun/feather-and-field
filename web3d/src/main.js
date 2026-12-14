@@ -6402,7 +6402,8 @@ function appleEggTap(plot) {
   const A = plot.apple, r = A && game.sellAppleEgg(plot.gc.id); if (!r) return;
   plot.gc = game.coop(plot.gc.id); A.eggFly = 1e-4; A.popT = 0;
   A.eggDone = () => { const v = A.egg.getWorldPosition(new THREE.Vector3()); v.project(camera); gameUI.flyEggs({ x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }, 3, APPLE_GOLD); };
-  hint(game.t('apple_egg_sold', { c: r.coins, xp: r.xp }));
+  hint(r.order ? game.t('apple_egg_order', { name: game.villagerIn(r.order.who), xp: r.xp }) : game.t('apple_egg_sold', { c: r.coins, xp: r.xp }));      // (an order waiting for one: set aside for it, 14 Dec 2026)
+  if (r.order) gameUI.refresh();
   wake(1500);
 }
 function appleTreeTap(plot) {
@@ -12224,11 +12225,19 @@ function maskDraw(objs) {
 let STRAY_PATCH = null;
 function strayPatch() {
   if (STRAY_PATCH) return STRAY_PATCH;
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), r = rng(7);
-  const G = c.createRadialGradient(64, 64, 2, 64, 64, 62); G.addColorStop(0, 'rgba(126,106,82,1)'); G.addColorStop(0.4, 'rgba(116,128,78,0.95)'); G.addColorStop(0.72, 'rgba(112,140,80,0.75)'); G.addColorStop(1, 'rgba(160,178,150,0)');      // (trodden earth where she scratched most, the grass round it)
-  c.fillStyle = G; c.fillRect(0, 0, 128, 128);
-  c.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 260; k++) { const a = r() * 6.28, d = 34 + r() * 30; c.fillStyle = 'rgba(0,0,0,' + (0.35 + r() * 0.5) + ')'; c.fillRect(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 2 + r() * 5, 2 + r() * 5); } c.globalCompositeOperation = 'source-over';      // (a frayed edge, the snow showing through)
-  for (let k = 0; k < 40; k++) { const a = r() * 6.28, d = r() * 40, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d; c.strokeStyle = 'rgba(70,54,36,0.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a + 1) * 5, y + Math.sin(a + 1) * 5); c.stroke(); }      // (scratch marks)
+  // (14 Dec 2026, Audrey: "The hen out kills the snow": the trodden earth and green grass read as the snow gone; now the snow
+  // stays, scuffed a little bluer where she's scratched about, her three-toed prints all round her, as the coops' own prints)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'), r = rng(7);
+  const G = c.createRadialGradient(128, 128, 4, 128, 128, 124); G.addColorStop(0, 'rgba(146,166,198,0.68)'); G.addColorStop(0.45, 'rgba(166,186,214,0.45)'); G.addColorStop(1, 'rgba(200,214,234,0)');
+  c.fillStyle = G; c.fillRect(0, 0, 256, 256);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (let k = 0; k < 34; k++) {      // (her prints: three toes forward, one back, each a little turned)
+    const a = r() * 6.28, d = 18 + r() * 92, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, h = r() * 6.28, L = 7 + r() * 2;
+    c.strokeStyle = 'rgba(98,120,160,' + (0.62 + r() * 0.3) + ')'; c.lineWidth = 2.8; c.beginPath();
+    for (const t of [-0.55, 0, 0.55]) { c.moveTo(x, y); c.lineTo(x + Math.cos(h + t) * L, y + Math.sin(h + t) * L); }
+    c.moveTo(x, y); c.lineTo(x - Math.cos(h) * L * 0.45, y - Math.sin(h) * L * 0.45); c.stroke();
+  }
+  for (let k = 0; k < 22; k++) { const a = r() * 6.28, d = r() * 60, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d; c.strokeStyle = 'rgba(120,140,176,0.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a + 1) * 9, y + Math.sin(a + 1) * 9); c.stroke(); }      // (a few scratches in the snow)
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.CircleGeometry(0.95, 28).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   m.material.userData.noSnow = true; nightGrade(m.material); m.receiveShadow = true; m.renderOrder = 1; m.visible = false; scene.add(m);
@@ -13795,7 +13804,7 @@ window.__farm = {
   tall: o => { TALL = o && o.a0 ? { a0: o.a0, up: o.up ?? 1 } : null; placeCamera(); },
   closeShot: (o) => { const cam = new THREE.PerspectiveCamera(o.fov || 30, canvas.clientWidth / canvas.clientHeight, 0.05, 200), t = new THREE.Vector3(...o.at); tallCam(cam, canvas.clientWidth / canvas.clientHeight);
     const dir = new THREE.Vector3(0, Math.sin((o.el ?? 25) * DEG), Math.cos((o.el ?? 25) * DEG)).applyAxisAngle(new THREE.Vector3(0, 1, 0), 45 * DEG + (o.az || 0) * DEG);
-    cam.position.copy(t).addScaledVector(dir, o.dist || 3); cam.lookAt(t); cam.updateMatrixWorld(); for (const p of plots) for (const b of p.birds) placeBlob(b); drawFarmerShadows(renderer); renderFarm(scene, cam); return true; },
+    cam.position.copy(t).addScaledVector(dir, o.dist || 3); cam.lookAt(t); cam.updateMatrixWorld(); for (const p of plots) for (const b of p.birds) placeBlob(b); drawFarmerShadows(renderer); renderFarm(scene, cam); return cam; },      // (its camera: the store pictures put his words over him, as the game does)
   poster: () => poster, intro: () => intro, posterShot: (o) => {                // the welcome picture (and the onboarding pictures): a perspective camera on the stage
     const P = poster || intro, cam = new THREE.PerspectiveCamera(o.fov || 24, o.aspect || 0.93, 0.1, 200), t = new THREE.Vector3(...(o.at || [0.15, 0.4, 0.05]));
     P.g.updateMatrixWorld(true); const tw = P.g.localToWorld(t.clone()), dir = new THREE.Vector3(0, Math.sin((o.el || 26) * DEG), Math.cos((o.el || 26) * DEG)).applyAxisAngle(new THREE.Vector3(0, 1, 0), 45 * DEG + (o.az || 0) * DEG);

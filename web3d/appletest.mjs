@@ -125,6 +125,30 @@ ok('mended: the tree still just outside its bigger pen', spot1.outside && spot1.
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
 s = await st();
 ok('a reload: the tree and its four apples, not flagged', s.tree && s.n === 4 && s.shown >= 3 && !s.edited, s);
+// orders that ask for an apple egg (14 Dec 2026, Audrey: "I think some orders can ask for an apple egg"; her "Yes, now and
+// then"): with the tree on the farm they can; an apple egg tapped while one waits goes to it (not sold), said so, kept on a
+// reload, and the order paid when it's taken
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = Math.max(g.data.xp, f.xpFor(6) + 5); g.data.lvSeen = Math.max(g.data.lvSeen || 0, 6);
+  g.data.orders = { list: [{ id: 'o90', who: 'potts', t: window.__T, items: { apple: 1 }, got: {} }], next: window.__T + 3 * 3600e3, seq: 91, done: 0 }; g.data.coops[0].ap.egg = true; g.save(); });
+await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
+const oc = await p.evaluate(() => { const g = window.__farm.game(), r = () => 0.01; let asked = 0; const B = g.orderBook();
+  const keep = JSON.stringify(B.list); for (let i = 0; i < 400; i++) { B.list = []; const o = g.newOrder(window.__T, Math.random); if (o && o.items.apple) asked++; } B.list = JSON.parse(keep);
+  return { can: g.orderCan('apple'), asked, list: B.list.map(o => ({ ...o })) }; });
+ok('an apple tree on the farm: orders may ask for an apple egg (now and then: a few in 400)', oc.can && oc.asked > 0 && oc.asked < 120 && oc.list.length === 1 && oc.list[0].items.apple === 1, oc);
+const oAt = await p.evaluate(() => { const f = window.__farm, A = f.gamePlots()[0].apple, w = A.egg.getWorldPosition(new f.THREE.Vector3()); f.lookAt(w.x, w.z, 1.4); f.step(1 / 30, 10); f.draw(); return { at: f.screenOf(w.x, w.z, w.y), shown: A.egg.visible }; });
+const s1 = await st();
+await p.touchscreen.tap(oAt.at.x, oAt.at.y); await run(1.2);
+const so = await p.evaluate(() => { const g = window.__farm.game(), o = g.data.orders.list[0]; return { got: o && o.got.apple, ready: o && g.orderReady(o), egg: g.data.coops[0].ap.egg, coins: g.data.coins, hint: document.getElementById('hint').textContent }; });
+ok('an apple egg tapped while Mrs Potts waits for one: set aside for her, not sold (no coins yet), said so; her order ready', oAt.shown && so.got === 1 && so.ready && so.egg === false && so.coins === s1.coins && (fr ? /Un œuf doré mis de côté pour/ : /An apple egg set aside for/).test(so.hint), { so, s1: s1.coins });
+await p.evaluate(() => window.__farm.gameUI().close());
+await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
+const sr = await p.evaluate(() => { const g = window.__farm.game(), o = g.data.orders.list[0]; return { got: o && o.got.apple, edited: !!g.edited }; });
+ok('a reload: the apple egg still set aside for her, not flagged', sr.got === 1 && !sr.edited, sr);
+const rows = await p.evaluate(() => { window.__farm.orders.sheet(); const c = document.querySelector('.gsheet:not([hidden]) [data-order="o90"]'); return c ? c.textContent : null; });
+ok('the orders card: her apple egg, 1 / 1, and Deliver', !!rows && (fr ? /Œufs dorés 1 \/ 1/ : /Apple eggs 1 \/ 1/).test(rows) && (fr ? /Livrer/ : /Deliver/).test(rows), rows);
+await p.evaluate(() => window.__farm.gameUI().close());
+const dl = await p.evaluate(() => { const g = window.__farm.game(), c0 = g.data.coins, r = g.deliverOrder('o90'); return { r, gain: g.data.coins - c0, pay: r && r.coins }; });
+ok('her order taken: paid (more than selling the egg: 18)', dl.r && dl.gain >= 18 + 5 && dl.gain === dl.pay, { dl, rows });
 // apples put up from outside: checked, flagged
 await p.evaluate(() => { const raw = JSON.parse(localStorage.getItem('ff3d.farm')); raw.d.coops[0].ap = { n: 50, at: window.__T + 9e8, ate: 7, egg: 'yes' }; localStorage.setItem('ff3d.farm', JSON.stringify(raw)); });
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();

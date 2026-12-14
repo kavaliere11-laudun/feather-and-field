@@ -13,7 +13,7 @@ const ONLY = (process.env.ONLY || 'hero').split(',');
 // the play things in a garden, in the order the birds are sent to them (a coop's toys object also holds its bookkeeping:
 // 'P', 'clock', 'garden', 'prints' are not things to play with: a bird sent to 'clock' stood about "busy")
 const TOYS = (process.env.TOYS || 'chute,igloo,ice,swing,xylo,dust,cabbage,pool,ball').split(',');
-const HIDE = '#hint, #tag, #foxbtn, #replaybtn, #farmerbtn, #henbtns, #compass, #findfarmer, .gbar, .gacts, .gguide, .gbub, .vignette, .gpill, #moment { display: none !important; }';
+const HIDE = '.gtrain-ring, .grace-tip, .gskip, .graceb, .gstraybub, #hint, #tag, #foxbtn, #replaybtn, #farmerbtn, #henbtns, #compass, #findfarmer, .gbar, .gacts, .gguide, .gbub, .vignette, .gpill, #moment { display: none !important; }';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errs = [];
 const run = (p, secs, fn, arg) => p.evaluate(async ([secs, fn, arg]) => {
@@ -205,6 +205,52 @@ const SCENES = {
     },
     shot: { rel: [2.0, 0.3, 0.8], dist: 12, el: 26, fov: 32, az: 125 },      // (Audrey: "the coop is cut on the right bottom corner": the whole garden, right of the sign)      // (the whole coop and garden in, from its garden side: "the coop is cut", "a better angle")
   },
+  // (13 Dec 2026, the store pictures for 1.1, her picks "Sunday fête games" and "Tricks with your hens")
+  // tricks: a hen who knows her tricks hops up into the farmer's scooped hands (Hop up), in her Deluxe garden
+  tricks: {
+    time: process.env.KTIME || '10:30', date: '2026-11-26T10:30:00Z', arg: { breed: process.env.BREED || 'rir', trick: process.env.TRICK || 'hop', tk: +(process.env.TK || 7), tl: +(process.env.TL || 0) },
+    prep: (f, arg) => { const g = f.game(), c = g.data.coops.find(x => x.breed === arg.breed), hs = c ? g.data.birds.filter(b => b.coop === c.id && b.sex === 'h') : []; for (const h of hs) { h.trust = 15; h.tk = arg.tk; delete h.tl; if (arg.tl) h.tl = arg.tl; delete h.td; delete h.tdk; } if (hs[0]) sessionStorage.setItem('ff.hen', hs[0].id); g.data.acctAsk = 1; g.save(); },
+    setup: (f, arg) => {
+      const g = f.game(), id = sessionStorage.getItem('ff.hen'), B = f.allBirds.find(x => x.gid === id); window.__pl = B && B.plot;
+      if (B) { const w = B.plot.frame.getWorldPosition(new f.THREE.Vector3()); window.__at = [w.x, w.z]; f.lookAt(w.x, w.z, 2.2); }
+      window.__hid = id; window.__trk = arg.trick;
+      return { id, tricks: B ? g.tricksOf(g.bird(id)).map(t => [t.id, t.learned]) : null };
+    },
+    secs: +(process.env.SECS || 14.2),      // (the hen hopping up to him, his hands open low: 13 Dec 2026, Audrey: at the catch "it looks like the farmer is strangling the chicken")
+    each: (f, t) => {
+      const L = f.farmLife(); if (L && !L.home) window.__at = [L.pos.x, L.pos.z];
+      if (!window.__thin) { window.__thin = true; for (const pl of f.gamePlots()) if (pl.gc && ['aya', 'sil_black'].includes(pl.gc.breed)) pl.birds.slice(1).forEach(b => { b.root.visible = false; });      // (one black bird behind, not two on top of each other: 13 Dec 2026, Audrey)
+      }
+      if (!window.__tried && L && !L.home && !L.running && !f.farmerJob()) {      // (once he's out and free: her card, its Tricks tab, Try it)
+        const B0 = f.allBirds.find(x => x.gid === window.__hid), B = (B0 && B0.plot ? B0.plot.birds : []).find(x => x.kind === 'hen' && !x.busy() && !x.cuddle) || null; if (!B) return; window.__hid = B.gid; f.gameUI().close(); f.openBirdCard(B);      // (a hen of the coop free just now)
+        const tab = document.querySelector('.gsheet [data-btab="tricks"]'); if (tab) tab.click();
+        const btn = document.querySelector(`.gsheet [data-try=${window.__trk}]`); if (btn) { btn.click(); window.__tried = t; }
+      }
+    },
+    shot: { rel: [0.7, 0.85, -0.35], dist: 4.4, el: 12, fov: 30, az: 205 },      // (from the hen's side, the farmer right of the sign)
+  },
+  // the Sunday fête: a hen on the obstacle course in the Village class, cleared spot on, caught mid-jump on the show field
+  fete: {
+    time: process.env.FTIME2 || '11:00', date: '2026-11-29T11:00:00Z', hud: false, arg: { game: process.env.SGAME || 'course', cls: process.env.SCLS || 'n' },
+    prep: (f) => { const g = f.game(); for (const b of g.data.birds) if (b.sex === 'h') { b.trust = 15; b.sk = { d: g.skillPtsAt(9), c: g.skillPtsAt(9) }; b.en = 100; b.end = null; } g.data.raceHelp = true; g.data.coins = Math.max(g.data.coins, 5000); g.data.acctAsk = 1; g.save(); },      // (her hens fit for any class: the National's course has the tunnel, the poles and the seesaw)
+    setup: (f, arg) => {
+      f.gameUI().close(); f.feteDay();
+      const go = document.querySelector(`[data-sgenter="${arg.game}"]`); if (go) go.click();
+      const pick = document.querySelector('.gsheet:not([hidden]) button[data-sghen]'); if (pick) pick.click();
+      const cl = document.querySelector(`.gsheet:not([hidden]) [data-sgcls="${arg.cls}"]`); if (cl && cl.click) cl.click();
+      const enter = document.querySelector('.gsheet:not([hidden]) [data-sggo]'); if (enter) enter.click();
+      return { fete: f.game().feteDayOn(), entered: !!enter, hen: pick && pick.dataset.sghen };
+    },
+    secs: +(process.env.SECS || 4.7),      // (just over the first hurdle, running on: 13 Dec 2026, Audrey: mid-jump "the legs are straight")
+    each: (f) => {
+      const S = f.showDay(); if (!S) return; const u = f.gameUI(); if (u.isOpen && u.kind !== 'sunres') u.close();
+      if (S.ctx && !S.ctx.__quiet) { S.ctx.hearts = () => {}; S.ctx.__quiet = true; }      // (no hearts in the picture: 13 Dec 2026, Audrey: "a cut heart")
+      if (S.cue && !S.cue.tapped && S.press && S.cue.k >= (S.green ? S.green[0] + 0.12 : 0.85)) S.press(S.cue.side || 1);      // (each move spot on)
+      const h = S.hen && S.hen.root; if (h) { const w = h.getWorldPosition(new f.THREE.Vector3()); window.__at = [w.x, w.z]; window.__air = !!S.air; }
+    },
+    shot: { rel: [-1.5, 0.55, -0.65], dist: 5.0, el: 14, fov: 30, az: 245 },      // (the farmer cheering by the start, the stream, the tunnel and the poles)
+    ready: () => { const S = window.__farm.showDay(); return !!(S && S.ctx); },
+  },
   // a winter themed building (the Silkies' Ice Palace) worn by its coop, the hens at play in its snowy garden
   theme: {
     time: '11:00', date: '2026-12-15T11:00:00Z', arg: { breed: process.env.BREED || 'sil', size: +(process.env.SIZE || 1.7), ox: +(process.env.OX || 0), oz: +(process.env.OZ || 0) },
@@ -257,6 +303,7 @@ for (const name of ONLY) {
   if (process.env.FS) await p.evaluate(v => { window.__FS = v; }, +process.env.FS);
   const info = await p.evaluate(([fn, arg]) => new Function('f', 'arg', fn)(window.__farm, arg), [S.setup.toString().replace(/^[^{]*{/, '').replace(/}\s*$/, ''), S.arg || {}]);
   await p.evaluate(([t, d]) => { window.__TOYS = t; window.__sharp = d; }, [TOYS, DSF]);
+  if (S.ready) await p.waitForFunction(S.ready, null, { timeout: 120000 });      // (a scene that loads first, the fête's show field: 13 Dec 2026)
   if (process.env.TALL) await p.evaluate(o => window.__farm.tall(o), { a0: +(process.env.A0 || 956 / 440), up: +process.env.TALL });      // (the iPad's pictures: the phone's framing kept, TALL the share of the extra height above it)      // (the play things, for the scenes' steps in the page)
   if (process.env.EVAL) console.log('eval', JSON.stringify(await p.evaluate(process.env.EVAL)));      // (a look at the farm, for staging)
   const shot = process.env.SHOT ? JSON.parse(process.env.SHOT) : S.shot;
@@ -270,9 +317,16 @@ for (const name of ONLY) {
     if (!window.__keepUI) { const u = f.gameUI(); if (u.isOpen) u.close(); }
     const out = { birds: pl ? pl.birds.map(x => [x.kind, !!x.cuddle, x.busy && x.busy() ? (x.busy().kind || 'busy') : '']) : null, hugAll: pl && pl.hugAll, went: window.__went, life: (() => { const L = f.farmLife(); return L ? { home: L.home, running: L.running } : null; })() };
     if (o && o.rel && window.__at) { o = { ...o, at: [window.__at[0] + o.rel[0], o.rel[1], window.__at[1] + o.rel[2]] }; }
+    { const L0 = f.farmLife && f.farmLife(); out.tried = window.__tried; out.task = L0 && L0.task ? L0.task.name : null; out.want = L0 && L0.want ? L0.want.pose : null; out.air = window.__air; if (window.__hid && L0) { const hb = f.allBirds.filter(x => x.gid === window.__hid).pop(); if (hb) { const w = hb.root.getWorldPosition(new f.THREE.Vector3()); out.pair = [+L0.pos.x.toFixed(2), +L0.pos.z.toFixed(2), +w.x.toFixed(2), +w.z.toFixed(2), +L0.heading.toFixed(2)]; } } }
     const L = f.farmLife && f.farmLife(); if (o && o.relF && L) { o = { ...o, at: [L.pos.x + o.relF[0], o.relF[1], L.pos.z + o.relF[2]] }; out.farmer = [+L.pos.x.toFixed(2), +L.pos.z.toFixed(2)]; }
     const sh = window.__sharp && f.sharp; if (sh) f.sharp(window.__sharp);      // (drawn at the screen's full sharpness, 3x: the game keeps to 2x)
-    if (o) f.closeShot(o); else if (!window.__keepUI || sh) f.draw();
+    const cam = o ? f.closeShot(o) : null; if (!o && (!window.__keepUI || sh)) f.draw();
+    if (cam && o.say) {      // (his words over his head, the game's own bubble (.fsay), placed for this camera: 14 Dec 2026, the teaching picture)
+      const L = f.farmLife(), c = document.querySelector('canvas'); let e = document.querySelector('.shotsay');
+      if (!e) { e = document.createElement('div'); e.className = 'fsay shotsay'; document.body.append(e); const st = document.createElement('style'); st.textContent = '.fsay:not(.shotsay){display:none!important}'; document.head.append(st); }
+      const on = L && L.bubbleT > 0; e.hidden = !on; out.said = on ? L.bubbleText : null; { const v0 = new f.THREE.Vector3(L.pos.x, L.pos.y, L.pos.z).project(cam), v1 = new f.THREE.Vector3(L.pos.x, L.pos.y + 1.72, L.pos.z).project(cam); out.dbg = [c.clientWidth, c.clientHeight, innerWidth, innerHeight, +L.pos.y.toFixed(2), +v0.y.toFixed(3), +v1.y.toFixed(3), cam.aspect.toFixed(3), cam.fov.toFixed(2)]; }
+      if (on) { const v = new f.THREE.Vector3(L.pos.x, L.pos.y + (o.sayY || 1.72), L.pos.z).project(cam); e.textContent = L.bubbleText; e.style.opacity = 1; e.style.transform = `translate(${((v.x + 1) / 2 * c.clientWidth).toFixed(1)}px, ${((1 - v.y) / 2 * c.clientHeight).toFixed(1)}px) translate(-50%, -100%)`; }
+    }
     return out;
   }, shot || null);
   const file = SNAPS.length > 1 ? `${name}_${at}` : name;

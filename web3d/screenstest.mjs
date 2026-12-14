@@ -61,6 +61,7 @@ const look = fit => p => p.evaluate(fit => {
   for (const e of S.querySelectorAll('*')) { if (e.offsetParent === null) continue; const r = e.getBoundingClientRect(); if (r.width > 0 && !e.closest('svg') && (r.right > sr.right + 2 || r.left < sr.left - 2) && !scroller(e)) { const o = getComputedStyle(e.parentElement).overflowX; if (o !== 'auto' && o !== 'scroll' && o !== 'hidden') out.wide.push(name(e)); } }
   out.wide = [...new Set(out.wide)].slice(0, 6);
   if (fit) out.scroll = [S, ...S.querySelectorAll('*')].some(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 4; });
+  if (fit && out.scroll) out.scrollers = [S, ...S.querySelectorAll('*')].filter(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 4; }).map(e => e.className + ' ' + e.scrollHeight + '/' + e.clientHeight).slice(0, 4);
   out.kind = window.__farm.gameUI().kind;
   return out;
 }, fit);
@@ -93,7 +94,7 @@ for (const [W, H] of SIZES) {
     await p.screenshot({ path: `${OUT}/${k}_${W}x${H}_${LG}.png` }).catch(() => {});
     ok(`${W}x${H} ${label}: every button whole on the screen and in its card, its words not cut`, !o.off.length && !o.cut.length, { off: o.off, cut: o.cut, n: o.n });
     ok(`${W}x${H} ${label}: every button looks like a button`, !o.flat.length, { flat: o.flat });
-    ok(`${W}x${H} ${label}: nothing wider than the card` + (fit ? ', nothing to scroll' : ''), !o.wide.length && !o.scroll, { wide: o.wide, scroll: o.scroll });
+    ok(`${W}x${H} ${label}: nothing wider than the card` + (fit ? ', nothing to scroll' : ''), !o.wide.length && !o.scroll, { wide: o.wide, scroll: o.scroll, by: o.scrollers });
   }
   await ctx.close();
 }

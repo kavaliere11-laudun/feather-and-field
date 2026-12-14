@@ -34,7 +34,8 @@ const card = () => p.evaluate(() => {
   const S = document.querySelector('.gsheet:not([hidden])'); if (!S) return null;
   const tiles = [...S.querySelectorAll('.gfj-t')].map(t => { const r = t.getBoundingClientRect(), bt = t.querySelector('button');
     return { k: t.dataset.job, name: t.querySelector('.gbk-tn').textContent, line: t.querySelector('.gfj-l').textContent, lock: t.classList.contains('glock'), btn: bt ? bt.textContent : null, coin: !!(bt && bt.querySelector('.gcoin')), whole: r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5, vis: !t.closest('[hidden]'),
-      cut: bt ? bt.scrollWidth > bt.clientWidth + 1 : false }; });
+      cut: bt ? bt.scrollWidth > bt.clientWidth + 1 : false, act: (q => q ? [q.width, q.height, q.top].map(v => +v.toFixed(1)) : null)((t.querySelector('button, .gfj-s') || { getBoundingClientRect: () => null }).getBoundingClientRect()),
+      pic: (q => q ? [+q.width.toFixed(1), +q.height.toFixed(1)] : null)(t.querySelector('.gfj-i') && t.querySelector('.gfj-i').getBoundingClientRect()) }; });
   const tabs = [...S.querySelectorAll('.gfar-tabs .gchip:not([data-findfarmer])')].map(c => ({ k: c.dataset.tab, on: c.classList.contains('on'), t: c.textContent }));
   const sc = S.querySelector('.gsheet-b') || S; return { kind: window.__farm.gameUI().kind, title: (S.querySelector('h2, .gsheet-t') || {}).textContent || '', tabs, tiles, ward: S.querySelectorAll('.gward-t').length, wardShown: !!S.querySelector('[data-pane="wear"]:not([hidden]) .gward-t'), scroll: sc.scrollHeight > sc.clientHeight + 2 }; });
 const tile = (c, k) => c.tiles.find(t => t.k === k) || {};
@@ -55,7 +56,9 @@ await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
 let c = await card();
 ok('the farmer tapped: his card, the Jobs tab first, an Outfits tab beside it', c && c.kind === 'farmer' && c.tabs.length === 2 && c.tabs[0].k === 'jobs' && c.tabs[0].on && c.tabs[1].k === 'wear' && (fr ? /Tâches/ : /Jobs/).test(c.tabs[0].t) && (fr ? /Tenues/ : /Outfits/).test(c.tabs[1].t), c && c.tabs);
 ok('six tiles: cuddle everyone, fill every feeder, treat everyone, worms from everyone (13 Dec 2026), the dog, the geese; each whole on the screen, nothing to scroll', c.tiles.length === 6 && c.tiles.some(t => t.k === 'worms') && c.tiles.every(t => t.whole && t.vis && !t.cut) && !c.scroll, c.tiles.map(t => [t.k, t.whole, t.cut]).concat([c.scroll]));
-ok('two coops: Cuddle everyone, Fill every feeder and Worms from everyone locked, "from 3 coops", how many she has, no button', ['cuddle', 'feed', 'worms'].every(k => tile(c, k).lock && !tile(c, k).btn && (fr ? /Dès 3 poulaillers · vous en avez 2/ : /From 3 coops · you have 2/).test(tile(c, k).line)), [tile(c, 'cuddle').line, tile(c, 'feed').line, tile(c, 'worms').line]);
+ok('every tile ends in a button or a label of the very same size, all on one line (14 Dec 2026, Audrey: "CTa need to be all the same size")', (() => { const h = c.tiles.map(t => t.act); return h.every(x => x && Math.abs(x[0] - h[0][0]) < 1 && Math.abs(x[1] - h[0][1]) < 1 && Math.abs(x[2] - h[0][2]) < 1); })(), c.tiles.map(t => [t.k, t.act]));
+ok('the pictures no smaller than before: at least a third as tall as wide (14 Dec 2026: "the images are too small now")', c.tiles.every(t => t.pic && t.pic[1] >= t.pic[0] / 2.2), c.tiles.map(t => [t.k, t.pic]));
+ok('two coops: Cuddle everyone, Fill every feeder and Worms from everyone locked, "from 3 coops", no button', ['cuddle', 'feed', 'worms'].every(k => tile(c, k).lock && !tile(c, k).btn && (fr ? /Dès 3 poulaillers/ : /From 3 coops/).test(tile(c, k).line)), [tile(c, 'cuddle').line, tile(c, 'feed').line, tile(c, 'worms').line]);
 await p.screenshot({ path: '/tmp/claude-0/farmjobs_locked' + (fr ? '_fr' : '') + '.png' });
 ok('the dog and the geese not on the farm yet: locked, with the level each comes at', tile(c, 'dog').lock && !tile(c, 'dog').btn && /10/.test(tile(c, 'dog').line) && tile(c, 'geese').lock && /5/.test(tile(c, 'geese').line), [tile(c, 'dog').line, tile(c, 'geese').line]);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gfar-tabs [data-tab="wear"]').click()); await run(0.2);
@@ -69,8 +72,8 @@ const st = () => p.evaluate(() => { const g = window.__farm.game(); return { coo
 let s = await st();
 await p.evaluate(() => { window.__farm.gameUI().farmerTab = null; window.__farm.farmerCard(); }); await run(0.3);
 c = await card();
-ok('five coops: "n waiting for a cuddle" and its button', s.coops === 5 && s.due > 0 && !tile(c, 'cuddle').lock && new RegExp(s.due + (fr ? ' attendent un câlin' : ' waiting for a cuddle')).test(tile(c, 'cuddle').line) && (fr ? /Câliner tout le monde/ : /Cuddle them all/).test(tile(c, 'cuddle').btn), { s, t: tile(c, 'cuddle') });
-ok('level 12, no dog yet: "In the shop: 🪙 2,500" (not "Comes at level 10") and Go to the shop (13 Dec 2026)', !tile(c, 'dog').lock && /2[,.\s\u202f\u00a0]?500/.test(tile(c, 'dog').line) && !/10/.test(tile(c, 'dog').line) && (fr ? /Voir la boutique/ : /Go to the shop/).test(tile(c, 'dog').btn || ''), tile(c, 'dog'));
+ok('five coops: "n waiting" on the picture and its button', s.coops === 5 && s.due > 0 && !tile(c, 'cuddle').lock && new RegExp(s.due + (fr ? ' en attente' : ' waiting')).test(tile(c, 'cuddle').line) && (fr ? /Câliner/ : /Cuddle/).test(tile(c, 'cuddle').btn), { s, t: tile(c, 'cuddle') });
+ok('level 12, no dog yet: "🪙 2,500" on his picture (not "Comes at level 10") and Shop (13 Dec 2026)', !tile(c, 'dog').lock && /2[,.\s\u202f\u00a0]?500/.test(tile(c, 'dog').line) && !/10/.test(tile(c, 'dog').line) && (fr ? /Boutique/ : /Shop/).test(tile(c, 'dog').btn || ''), tile(c, 'dog'));
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="dog"] button').click()); await run(0.3);
 const shopT = await p.evaluate(() => ({ kind: window.__farm.gameUI().kind, tab: (document.querySelector('.gsheet:not([hidden]) .gchip.on') || {}).dataset?.tab }));
 ok('…tapped: the shop on its Animals', shopT.tab === 'animals', shopT);
@@ -87,7 +90,7 @@ await p.evaluate(() => { const g = window.__farm.game(); for (const c of g.data.
 s = await st();
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
 const fmt = n => n.toLocaleString(fr ? 'fr-FR' : 'en-GB');
-ok('feeders empty: "n feeders to fill", the coin and what it costs on its button', s.q.n >= 5 && new RegExp(s.q.n + (fr ? ' mangeoires à remplir' : ' feeders to fill')).test(tile(c, 'feed').line) && tile(c, 'feed').coin && tile(c, 'feed').btn.replace(/\s/g, '') === fmt(s.q.cost).replace(/\s/g, ''), { q: s.q, t: tile(c, 'feed') });
+ok('feeders empty: "n to fill", the coin and what it costs on its button', s.q.n >= 5 && new RegExp(s.q.n + (fr ? ' à remplir' : ' to fill')).test(tile(c, 'feed').line) && tile(c, 'feed').coin && tile(c, 'feed').btn.replace(/\s/g, '') === fmt(s.q.cost).replace(/\s/g, ''), { q: s.q, t: tile(c, 'feed') });
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="feed"] button').click()); await run(0.5);
 const s3 = await st(), h3 = await p.evaluate(() => document.getElementById('hint').textContent);
 ok('…tapped: every feeder full, exactly that many coins taken, said', s3.full && s.coins - s3.coins === s.q.cost && new RegExp(String(s.q.n)).test(h3), { before: s.coins, after: s3.coins, cost: s.q.cost, h3 });
@@ -95,24 +98,24 @@ await run(2);
 // treats for everyone (13 Dec 2026, Audrey: "Maybe we need a shortcut to feed the treats too")
 await p.evaluate(() => { const g = window.__farm.game(); for (const c of g.data.coops) c.treat = null; const B = g.vegBasket(); for (const k of Object.keys(B)) B[k] = 0; g.save(); }); await run(0.2);
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('treats, nothing in the pantry: "Pick vegetables in the garden first", no button', !tile(c, 'treat').btn && (fr ? /Récoltez d’abord/ : /Pick vegetables/).test(tile(c, 'treat').line), tile(c, 'treat'));
+ok('treats, nothing in the pantry: "Garden first", no button', !tile(c, 'treat').btn && (fr ? /Potager d’abord/ : /Garden first/).test(tile(c, 'treat').line), tile(c, 'treat'));
 await close();
 await p.evaluate(() => { const g = window.__farm.game(), B = g.vegBasket(); B.carrot = 9; B.lettuce = 6; g.save(); }); await run(0.2);
 const tq = await p.evaluate(() => { const g = window.__farm.game(), Q = g.treatAllQuote(); return { n: Q.n, due: Q.due, veg: { ...g.vegBasket() } }; });
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('treats: 15 vegetables, enough for 5 coops: "5 coops waiting for a treat" and its button', tq.n === 5 && tq.due === 5 && new RegExp('5 ' + (fr ? 'poulaillers attendent' : 'coops waiting')).test(tile(c, 'treat').line) && (fr ? /Leur donner/ : /Treat them all/).test(tile(c, 'treat').btn || ''), { tq, t: tile(c, 'treat') });
+ok('treats: 15 vegetables, enough for 5 coops: "5 coops" and its button', tq.n === 5 && tq.due === 5 && new RegExp('5 ' + (fr ? 'poulaillers' : 'coops')).test(tile(c, 'treat').line) && (fr ? /Régaler/ : /Treat/).test(tile(c, 'treat').btn || ''), { tq, t: tile(c, 'treat') });
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="treat"] button').click()); await run(0.5);
 const tg = await p.evaluate(() => { const g = window.__farm.game(); return { today: g.data.coops.filter(c => g.treatToday(c)).length, veg: { ...g.vegBasket() }, q: g.treatAllQuote().due, h: document.getElementById('hint').textContent }; });
 ok('…tapped: a treat for every coop, 15 vegetables used, said', tg.today === 5 && tg.q === 0 && (tg.veg.carrot || 0) + (tg.veg.lettuce || 0) === 0 && /5/.test(tg.h), tg);
 await run(2);
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('…the tile then: all had their treat today, no button', !tile(c, 'treat').btn && (fr ? /Tous ont eu leur friandise/ : /All had their treat today/).test(tile(c, 'treat').line), tile(c, 'treat'));
+ok('…the tile then: all had their treat today, no button', !tile(c, 'treat').btn && (fr ? /Fait pour aujourd’hui/ : /All done today/).test(tile(c, 'treat').line), tile(c, 'treat'));
 await close();
 // worms from everyone (13 Dec 2026): every bird's worms for the day into the tin at once
 for (let i = 0; i < 40; i++) { const busy = await p.evaluate(() => { const L = window.__farm.farmLife(); return !L || L.home || !!(L.task && /^(pen)/.test(L.task.name)); }); if (!busy) break; await run(1); }
 const wq = await p.evaluate(() => { const g = window.__farm.game(); for (const b of g.data.birds) { b.trust = Math.max(b.trust || 0, 8); delete b.worm; } g.fishBag().worms = 2; g.save(); const Q = g.wormsAllQuote(); return { ...Q, tin: g.worms() }; });
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('worms: "n worms to collect" (as many as the tin has room for) and Collect them', wq.n > 0 && new RegExp(Math.min(wq.n, wq.room) + (fr ? ' vers à ramasser' : ' worms to collect')).test(tile(c, 'worms').line) && (fr ? /Les ramasser/ : /Collect them/).test(tile(c, 'worms').btn || ''), { wq, t: tile(c, 'worms') });
+ok('worms: "n worms" (as many as the tin has room for) and Collect', wq.n > 0 && new RegExp(Math.min(wq.n, wq.room) + (fr ? ' vers' : ' worms')).test(tile(c, 'worms').line) && (fr ? /Ramasser/ : /Collect/).test(tile(c, 'worms').btn || ''), { wq, t: tile(c, 'worms') });
 await p.screenshot({ path: '/tmp/claude-0/farmjobs_worms' + (fr ? '_fr' : '') + '.png' });
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="worms"] button').click()); await run(0.5);
 const wg = await p.evaluate(() => { const g = window.__farm.game(); return { tin: g.worms(), q: g.wormsAllQuote(), h: document.getElementById('hint').textContent, given: g.data.birds.filter(b => g.wormsGiven(b)).length }; });
@@ -123,7 +126,7 @@ ok('…the tile then: all collected today, no button', !tile(c, 'worms').btn && 
 await close();
 await p.evaluate(() => { const g = window.__farm.game(); for (const b of g.data.birds) delete b.worm; g.fishBag().worms = 30; g.save(); });
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('the tin full: "Your worm tin is full", no button', !tile(c, 'worms').btn && (fr ? /boîte de vers est pleine/ : /worm tin is full/).test(tile(c, 'worms').line), tile(c, 'worms'));
+ok('the tin full: "Tin full", no button', !tile(c, 'worms').btn && (fr ? /Boîte pleine/ : /Tin full/).test(tile(c, 'worms').line), tile(c, 'worms'));
 await close();
 // the dog and the geese
 await p.evaluate(() => window.__farm.animal.buy('dog')); await run(1);

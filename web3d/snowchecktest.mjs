@@ -161,6 +161,14 @@ console.log('FAINTER', JSON.stringify(faint));
 const KEY = /^(golden egg|out of her pen|bed \d+: (ready basket|seed packet|carrot 3|lettuce 3)|wheat: (ripe|to sow)|tomatoes ripe|worm)$/;
 const weak = table.filter(t => KEY.test(t[0]) && typeof t[2] === 'number' && t[2] < 20);
 ok('hidden: what you look for or tap (the golden egg, a hen out, ready and free beds and their vegetables, ripe wheat and tomatoes) clearly seen in the snow (20 or more)', !weak.length, weak);
+// the snow round a hen out stays snow (14 Dec 2026, Audrey: "The hen out kills the snow, second time we have a bug like
+// that"): her patch only scuffed, bluer, with her prints: no green grass, no brown earth; and a picture of her
+{ const pc = await p.evaluate(() => { let m = null; window.__farm.scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry' && o.material && o.material.userData.noSnow && o.material.map && o.material.map.image && o.material.map.image.getContext) m = o; });
+    if (!m) return null; const cv = m.material.map.image, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let R = 0, G = 0, B = 0, W = 0;
+    for (let k = 0; k < d.length; k += 4) { const a = d[k + 3]; if (a < 30) continue; R += d[k] * a; G += d[k + 1] * a; B += d[k + 2] * a; W += a; }
+    return { shown: m.visible, rgb: [R / W, G / W, B / W].map(v => Math.round(v)) }; });
+  ok('a hen out in the snow: the snow round her stays snow (bluer, no green grass, no brown earth)', pc && pc.rgb[2] > pc.rgb[0] + 10 && pc.rgb[2] > pc.rgb[1] + 10, pc);
+  const hi = names.indexOf('out of her pen'); if (hi >= 0) { await p.evaluate(i => { const w = document.getElementById('dogname'), d = document.getElementById('dogname-save'); if (w && !w.hidden && d) d.click(); const f = window.__farm, u = f.gameUI(); for (let k = 0; k < 6 && u.isOpen; k++) u.close(); f.lookAtThing(i, 3); f.step(1 / 30, 2); f.draw(); }, hi); await shoot('6_henout'); } }
 
 }
 // ---- 3. with the rest of the game
