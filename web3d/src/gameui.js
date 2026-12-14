@@ -623,6 +623,21 @@ export class GameUI {
     row.append(keep, sell);
     return row;
   }
+  // ---- a first-time tip (14 Dec 2026, Audrey: "When you start the game, are all the features guided? Like this is fishing,
+  // find rare fish bla bla, this is the gold egg, hidden randomly", her "First-time tip cards"): a picture beside two or three
+  // lines, and Got it; each shown once (game.js tips). id: rarefish, goldegg, tricks, apple, honey, jobs, mile; v: the names
+  tipCard(id, v = {}, then = null) {
+    const PIC = { rarefish: 'fish/big_bertha.webp', tricks: 'tips/tricks.webp', honey: 'decor/beehives.webp', jobs: 'jobs/cuddle.webp' }, EGG = { goldegg: 'gold', apple: 'apple' }, EMO = { mile: '🏅' };
+    const b = this.open('tip', this.t('tip_' + id + '_t', v), true); this.bird = null; this.sheet.classList.add('gtip');
+    const row = el('div', 'gtip-row'), pic = el('div', 'gtip-pic gtip-' + id);
+    if (PIC[id]) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.src = PIC[id] + (this.o.bust || ''); pic.append(im); }
+    else if (EGG[id]) pic.innerHTML = eggSvg(EGG[id]);
+    else pic.append(el('span', 'gtip-emo', EMO[id] || '💡'));
+    row.append(pic, el('p', 'gtext gtip-t', this.t('tip_' + id + '_b', v)));
+    const st = el('div', 'gstick'), ok = el('button', 'gbtn', this.t('tip_ok')); ok.type = 'button'; ok.dataset.tip = id;
+    ok.addEventListener('click', () => { this.close(); if (then) then(); }); st.append(ok);
+    b.append(row, st);
+  }
   rareCard(e) {
     const g = this.g, coop = g.coop(e.coop), body = this.open('rare', this.t('rare_card_t', { line: g.breedName(e.line) })), f = e.sex === 'h';
     this.bird = null;

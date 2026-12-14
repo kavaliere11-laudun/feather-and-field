@@ -262,6 +262,14 @@ export const TEXT = {
     feed_how: 'Your hens lay while there’s food in it. Full, it feeds your trio for three days.', feed_how_duck: 'Your ducks lay while there’s food in it. Full, it feeds your trio for three days.', feed_how_pea: 'Your peahens lay while there’s food in it. Full, it feeds your trio for three days.',
     fill_grain: 'Fill it with your grain (free)', fill_grain_c: 'Fill it · {c} coins + your grain', feed_grain: 'Your grain from the wheat field: {n} (used first).',
     filled_grain: 'Feeder filled with your own grain', farmer_grain: '{farmer} is on the way with your grain',
+    // the first-time tips (14 Dec 2026, Audrey: "When you start the game, are all the features guided?", her "First-time tip cards"): each once
+    tip_ok: 'Got it', tip_rarefish_t: 'Rare fish and legends', tip_rarefish_b: 'Some fish bite only at certain hours: your Book shows when. At weekends the rare ones bite at any hour. Legends like Big Bertha are rarer still: keep casting!',
+    tip_goldegg_t: 'A golden egg to find', tip_goldegg_b: 'Every day one of your hens hides a golden egg somewhere on the farm: by a coop, in the grass, under a bush. Find it for coins, and more for each day in a row.',
+    tip_tricks_t: '{name} trusts you completely', tip_tricks_b: 'Teach her tricks: open her card, then Tricks. Follow me, Up you come, Come here: lesson by lesson, she learns.',
+    tip_apple_t: '{name}’s apple tree', tip_apple_b: '{name} the Glutton slips out for its apples. Now and then she lays an apple egg under it: tap it to sell it, or keep it for an order.',
+    tip_honey_t: 'Honey from your bees', tip_honey_b: 'Your bees make honey every day. Tap the hives to collect the jars: sell them, or keep them for the villagers’ orders.',
+    tip_jobs_t: '{farmer} can do the rounds', tip_jobs_b: 'With three coops, {farmer} can cuddle everyone, fill every feeder, and give treats and worms from everyone in one go. Tap {farmer}, then Jobs.',
+    tip_mile_t: 'Milestones', tip_mile_b: 'Your farm earns keepsakes as it grows. See them in your Book, under Milestones, and collect their coins.',
     wheat_title: 'Your wheat field', sunf_title: 'Your sunflower field', sunf_wild: '🌻 Sunflower field · from level {n}', sunf_soil: 'Raked and ready to sow.', sunf_sown: 'Sown: the first shoots soon.', sunf_sprouts: 'The first green shoots.', sunf_growing: 'Tall and leafy, the buds still green.', sunf_ripe: 'In flower and ready to cut!', sunf_left: 'In flower in {t}', sunf_store: 'Sunflower seeds in your pantry: {n} of {max}', sunf_sow: 'Sow · {c} coins', sunf_cut: 'Cut them', sunf_broke: 'Not enough coins to sow yet', sunf_sowed: '🌻 Sunflowers sown · −{c} coins. In flower in 6 hours.', sunf_done: '🌻 {n} sunflower heads cut: their seeds to your pantry · +{xp} XP', sunf_full: '🌻 No room in your pantry for more sunflower seeds: use some, then cut them.', wheat_soil: 'Ploughed and ready to sow.', wheat_sown: 'Sown: the first shoots soon.', wheat_sprouts: 'The first green shoots.', wheat_growing: 'Growing tall and green.', wheat_ripe: 'Golden and ready to harvest!',
     wheat_how: 'Sow it for {c} coins; 4 hours later it’s ripe. Harvested, it gives {g} grain for your feeders (they use it before coins) and {xp} XP.',
     wheat_left: 'Ripe in {t}', wheat_store: 'Grain in store: {n} of {max}', wheat_sow: 'Sow · {c} coins', wheat_harvest: 'Harvest', wheat_move: 'Move the field', wheat_broke: 'Not enough coins to sow yet',
@@ -677,6 +685,13 @@ export const TEXT = {
     feed_how: 'Vos poules pondent tant qu’elle contient du grain. Pleine, elle nourrit votre trio pendant trois jours.', feed_how_duck: 'Vos canes pondent tant qu’elle contient du grain. Pleine, elle nourrit votre trio pendant trois jours.', feed_how_pea: 'Vos paonnes pondent tant qu’elle contient du grain. Pleine, elle nourrit votre trio pendant trois jours.',
     fill_grain: 'La remplir avec votre grain (gratuit)', fill_grain_c: 'La remplir · {c} pièces + votre grain', feed_grain: 'Votre grain du champ de blé : {n} (utilisé d’abord).',
     filled_grain: 'Mangeoire remplie avec votre propre grain', farmer_grain: '{farmer} arrive avec votre grain',
+    tip_ok: 'Compris', tip_rarefish_t: 'Poissons rares et légendes', tip_rarefish_b: 'Certains poissons ne mordent qu’à certaines heures : votre Livre dit lesquelles. Le week-end, les rares mordent à toute heure. Les légendes comme Grosse Berthe sont plus rares encore : continuez à lancer !',
+    tip_goldegg_t: 'Un œuf d’or à trouver', tip_goldegg_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur la ferme : près d’un poulailler, dans l’herbe, sous un buisson. Trouvez-le pour des pièces, et plus encore chaque jour de suite.',
+    tip_tricks_t: '{name} a toute confiance en vous', tip_tricks_b: 'Apprenez-lui des tours : ouvrez sa fiche, puis Tours. Suis-moi, Hop dans mes bras, Viens ici : leçon après leçon, elle apprend.',
+    tip_apple_t: 'Le pommier de {name}', tip_apple_b: '{name} la Gourmande s’échappe pour ses pommes. De temps en temps, elle pond un œuf doré dessous : touchez-le pour le vendre, ou gardez-le pour une commande.',
+    tip_honey_t: 'Le miel de vos abeilles', tip_honey_b: 'Vos abeilles font du miel chaque jour. Touchez les ruches pour ramasser les pots : vendez-les, ou gardez-les pour les commandes du village.',
+    tip_jobs_t: '{farmer} peut faire la tournée', tip_jobs_b: 'Avec trois poulaillers, {farmer} peut câliner tout le monde, remplir chaque mangeoire, donner les friandises et ramasser les vers en une fois. Touchez {farmer}, puis Tâches.',
+    tip_mile_t: 'Objectifs', tip_mile_b: 'Votre ferme gagne des souvenirs en grandissant. Retrouvez-les dans votre Livre, sous Objectifs, et récupérez leurs pièces.',
     wheat_title: 'Votre champ de blé', sunf_title: 'Votre champ de tournesols', sunf_wild: '🌻 Champ de tournesols · à partir du niveau {n}', sunf_soil: 'Ratissé et prêt à semer.', sunf_sown: 'Semé\u00a0: les premières pousses bientôt.', sunf_sprouts: 'Les premières pousses vertes.', sunf_growing: 'Hauts et feuillus, les boutons encore verts.', sunf_ripe: 'En fleur et prêts à couper\u00a0!', sunf_left: 'En fleur dans {t}', sunf_store: 'Graines de tournesol au garde-manger\u00a0: {n} sur {max}', sunf_sow: 'Semer · {c} pièces', sunf_cut: 'Les couper', sunf_broke: 'Pas encore assez de pièces pour semer', sunf_sowed: '🌻 Tournesols semés · −{c} pièces. En fleur dans 6 heures.', sunf_done: '🌻 {n} têtes de tournesol coupées\u00a0: leurs graines au garde-manger · +{xp} XP', sunf_full: '🌻 Plus de place au garde-manger pour les graines de tournesol\u00a0: utilisez-en, puis coupez-les.', wheat_soil: 'Labouré et prêt à semer.', wheat_sown: 'Semé : les premières pousses bientôt.', wheat_sprouts: 'Les premières pousses vertes.', wheat_growing: 'Il pousse, haut et vert.', wheat_ripe: 'Doré et prêt à récolter !',
     wheat_how: 'Semez-le pour {c} pièces ; 4 heures plus tard, il est mûr. Récolté, il donne {g} de grain pour vos mangeoires (utilisé avant les pièces) et {xp} XP.',
     wheat_left: 'Mûr dans {t}', wheat_store: 'Grain en réserve : {n} sur {max}', wheat_sow: 'Semer · {c} pièces', wheat_harvest: 'Récolter', wheat_move: 'Déplacer le champ', wheat_broke: 'Pas encore assez de pièces pour semer',
@@ -1563,6 +1578,9 @@ export const treatEggAt = (t, henId, k) => Math.round(t + (GARDEN.eggAt[k] + GAR
 // rules): once the farm has been played on 3 different days, and at most once in 4 months (Apple shows it at most 3 times
 // a year itself); never for a player under 13 (main.js asks age.js); the app only (review.js)
 export const REVIEW = { days: 3, gap: 120 * 86400e3 };
+// the first-time tips (14 Dec 2026, Audrey: "When you start the game, are all the features guided?", her "First-time tip
+// cards", "Yes, put them in"): each shown once, at most one a visit (main.js), in this order of need; the ones shown kept
+export const TIP_IDS = ['goldegg', 'rarefish', 'tricks', 'apple', 'honey', 'jobs', 'mile'];
 export const huntPay = streak => { const k = Math.min(HUNT.week, Math.max(1, streak)); return { coins: HUNT.coins + HUNT.coinsDay * k, xp: HUNT.xp + HUNT.xpDay * k }; };          // (the tin's worms, the sack's grain, half again in coins)
 // ---- the peacock's feathers (Audrey, 1 Nov: "His dropped feathers (Recommended)"): now and then (one every 12 hours) he
 // drops a feather from his train in his yard, three lying there at most; a tap on one: picked up and sold, a fine one
@@ -1838,6 +1856,7 @@ export function checkFarm(d, now = Date.now()) {
   out.made = int(d.made, 0, now, now);
   out.lang = langOk(d.lang);                                      // (a language the game speaks; else English)
   if (d.music === false) out.music = false;
+  if (Array.isArray(d.tips)) { const t = [...new Set(d.tips.filter(x => TIP_IDS.includes(x)))]; if (t.length) out.tips = t; }      // (the tips already shown: only the game's own)
   { const R = d.rv && typeof d.rv === 'object' ? d.rv : null;      // (Apple's rating stars, 14 Dec 2026: days played, the day last counted, when last asked)
     if (R) out.rv = { d: int(R.d, 0, 9999, 0), k: typeof R.k === 'string' && /^\d{8}$/.test(R.k) && R.k <= dayKey(now + TZ_SLACK) ? R.k : '', t: Number.isFinite(R.t) && R.t >= 0 && R.t <= now + TZ_SLACK ? R.t : 0 }; }
   if (d.easy === true) out.easy = true;                           // (Easier timing switched on in the settings, 13 Dec 2026; off unless)                       // (the music switched off in the settings; on unless)
@@ -4117,6 +4136,23 @@ export class Game {
   easyOn() { return !!this.data && this.data.easy === true; }      // (Easier timing, 13 Dec 2026: easy.js; off unless)
   setEasy(on) { if (!this.data) return; if (on) this.data.easy = true; else delete this.data.easy; this.save(); }
   // ---- saving: on the phone, sealed; every load checked
+  // the first-time tips: shown already; marked shown; the first one due now (and its names), null
+  tipSeen(id) { return !!(this.data && Array.isArray(this.data.tips) && this.data.tips.includes(id)); }
+  tipMark(id) { if (!this.data || !TIP_IDS.includes(id)) return; const T = Array.isArray(this.data.tips) ? this.data.tips : (this.data.tips = []); if (!T.includes(id)) T.push(id); this.save(); }
+  tipDue() {
+    const d = this.data; if (!d) return null;
+    for (const id of TIP_IDS) {
+      if (this.tipSeen(id)) continue;
+      if (id === 'goldegg' && this.level >= HUNT.level) return { id };
+      if (id === 'rarefish' && d.fish && d.fish.got && Object.keys(d.fish.got).length) return { id };
+      if (id === 'tricks') { const b = (d.birds || []).find(x => x.sex === 'h' && x.trust >= TRUST_AT[3]); if (b) return { id, v: { name: b.name } }; }
+      if (id === 'apple') { const c = (d.coops || []).find(x => x.ap && x.ap.side), h = c && this.gluttons(c)[0]; if (h) return { id, v: { name: h.name } }; }
+      if (id === 'honey' && d.honey) return { id };
+      if (id === 'jobs' && this.farmJobsOpen()) return { id, v: { farmer: this.farmerName() } };
+      if (id === 'mile' && this.milesReady() > 0) return { id };
+    }
+    return null;
+  }
   // the rating stars: a day played counted (once a day, at the farm's saves); due after a win when REVIEW allows; asked
   reviewDay(now) { if (!this.data) return; const R = this.data.rv || (this.data.rv = { d: 0, k: '', t: 0 }), k = dayKey(now); if (R.k !== k) { R.k = k; R.d = Math.min(9999, (R.d || 0) + 1); } }
   reviewDue(now = Date.now()) { const R = this.data && this.data.rv; return !!R && R.d >= REVIEW.days && (!R.t || now - R.t >= REVIEW.gap); }
