@@ -1558,6 +1558,7 @@ export class GameUI {
   // in order (the village's three with their owners, hers); the Triple crown or the Clean sweep if they've just been won
   sunResult(r = {}, name = '') {
     const g = this.g, IC = { race: '🏃', course: '🚧', dash: '🕹️' }, MEDAL = ['🥇', '🥈', '🥉', '🎀'], b = this.open('sunres', IC[r.game] + ' ' + this.t('sg_' + r.game), true);
+    if (r.place === 1) this.wonShown = true;      // (a Sunday game won: the rating stars may follow, main.js)
     this.bird = null;
     const top = el('div', 'gsg-rtop'), sc = el('div', 'gsg-big'); sc.append(String(r.score), el('small', '', ' / 100'));
     const mid = el('div', 'gsg-rmid'); mid.append(sc, el('p', 'gnote gsg-mix', this.t('sg_res', { p: r.play, f: r.form })));
@@ -1924,6 +1925,7 @@ export class GameUI {
       const ic = el('span', 'gros-i gros-big'); ic.innerHTML = rosette(r.place <= 3 ? r.place : 9, r.place === 1 && r.id[0] !== 'v');
       hd.append(ic, el('span', 'gtext', r.place <= 3 ? this.t('res_place', { name, place: g.place(r.place, true), show: g.showName(r.id) }) : this.t('res_none', { name, show: g.showName(r.id), place: g.place(r.place, f), of: r.of }, f)));
       c.append(hd);
+      if (r.place === 1) this.wonShown = true;      // (a rosette: Apple's rating stars may follow once this card is closed, main.js)
       const won1 = r.place === 1 && r.id[0] !== 'v' && b && g.rosettesOf(b)[SHOW_TIERS.indexOf(r.id[0]) * 3] === 1;      // (her first win there: a champion now)
       if (won1) c.append(el('p', 'gtext gchamp', '🏆 ' + this.t('res_champ', { name }, f)));
       if (r.dress) c.append(el('p', 'gtext gchamp', '🎄 ' + this.t('res_dress', { name: g.dressName(r.dress) })));

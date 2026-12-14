@@ -1559,6 +1559,10 @@ export const BED_CROPS = CROP_IDS.filter(k => !CROPS[k].gh && !CROPS[k].field); 
 export const SUNFIELD = { level: 24, sow: 40, grow: 6 * 3600e3, heads: 10, xp: 14 };
 // a treat's extra egg k from a hen: 20 or 50 minutes after it (and a few minutes of her own)
 export const treatEggAt = (t, henId, k) => Math.round(t + (GARDEN.eggAt[k] + GARDEN.eggSpread * hash01('treat|' + henId + '|' + t + '|' + k)) * 60e3);
+// Apple's own rating stars, asked for after a win (14 Dec 2026, Audrey: "Ask for a rating after a win", her yes to the
+// rules): once the farm has been played on 3 different days, and at most once in 4 months (Apple shows it at most 3 times
+// a year itself); never for a player under 13 (main.js asks age.js); the app only (review.js)
+export const REVIEW = { days: 3, gap: 120 * 86400e3 };
 export const huntPay = streak => { const k = Math.min(HUNT.week, Math.max(1, streak)); return { coins: HUNT.coins + HUNT.coinsDay * k, xp: HUNT.xp + HUNT.xpDay * k }; };          // (the tin's worms, the sack's grain, half again in coins)
 // ---- the peacock's feathers (Audrey, 1 Nov: "His dropped feathers (Recommended)"): now and then (one every 12 hours) he
 // drops a feather from his train in his yard, three lying there at most; a tap on one: picked up and sold, a fine one
@@ -1834,6 +1838,8 @@ export function checkFarm(d, now = Date.now()) {
   out.made = int(d.made, 0, now, now);
   out.lang = langOk(d.lang);                                      // (a language the game speaks; else English)
   if (d.music === false) out.music = false;
+  { const R = d.rv && typeof d.rv === 'object' ? d.rv : null;      // (Apple's rating stars, 14 Dec 2026: days played, the day last counted, when last asked)
+    if (R) out.rv = { d: int(R.d, 0, 9999, 0), k: typeof R.k === 'string' && /^\d{8}$/.test(R.k) && R.k <= dayKey(now + TZ_SLACK) ? R.k : '', t: Number.isFinite(R.t) && R.t >= 0 && R.t <= now + TZ_SLACK ? R.t : 0 }; }
   if (d.easy === true) out.easy = true;                           // (Easier timing switched on in the settings, 13 Dec 2026; off unless)                       // (the music switched off in the settings; on unless)
   if (d.sounds === false) out.sounds = false;                     // (the farm's sounds switched off; on unless)
   if (d.acctAsk === 1) out.acctAsk = 1;                            // (My account suggested once, a few days in: account.js nudgeDue)
@@ -4111,8 +4117,13 @@ export class Game {
   easyOn() { return !!this.data && this.data.easy === true; }      // (Easier timing, 13 Dec 2026: easy.js; off unless)
   setEasy(on) { if (!this.data) return; if (on) this.data.easy = true; else delete this.data.easy; this.save(); }
   // ---- saving: on the phone, sealed; every load checked
+  // the rating stars: a day played counted (once a day, at the farm's saves); due after a win when REVIEW allows; asked
+  reviewDay(now) { if (!this.data) return; const R = this.data.rv || (this.data.rv = { d: 0, k: '', t: 0 }), k = dayKey(now); if (R.k !== k) { R.k = k; R.d = Math.min(9999, (R.d || 0) + 1); } }
+  reviewDue(now = Date.now()) { const R = this.data && this.data.rv; return !!R && R.d >= REVIEW.days && (!R.t || now - R.t >= REVIEW.gap); }
+  reviewAsked(now = Date.now()) { if (!this.data) return; this.reviewDay(now); this.data.rv.t = now; this.save(); }
   save() {
     if (!this.data || !this.store) return;
+    this.reviewDay(Date.now());      // (a new day played: counted for the rating stars)
     // (the milestones' "coins earned": every time the purse has grown since the last save)
     if (this._coins !== undefined && this.data.coins > this._coins) { const T = this.data.tally || (this.data.tally = {}); T.coins = Math.min(1e9, (T.coins || 0) + this.data.coins - this._coins); }
     this._coins = this.data.coins;

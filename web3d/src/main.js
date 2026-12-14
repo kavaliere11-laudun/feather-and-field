@@ -38,6 +38,7 @@ import { Notes } from './notify.js';
 import { Store, productOf, setOf, bagOf, trioOf, shelfOf, TRIO_ALL, SHELVES } from './store.js';
 import { Ads } from './ads.js';
 import { Age } from './age.js';
+import { makeReview } from './review.js';
 import { Sound, FARM } from './sound.js';
 import { register, tr, urlLang, registered } from './lang.js';
 import { TEXT, TEXT_F, PERS_INFO as PERS_WORDS, MILE_IDS, MOMENTS, EGG_LOOK, FETE, SUNDAY, arcRate, THEMES, ADVENT } from './game.js';
@@ -78,6 +79,7 @@ let gameUI = null;
 // project, or ?account=fake for the tests); a farm brought from online opens the way a farm code does (the page again)
 const farmLoaded = () => { try { sessionStorage.setItem('ff3d.loaded', '1'); } catch (e) { /* */ } location.reload(); };
 const age = GAME_MODE && !params.has('poster') ? new Age() : null;      // (the player's age group, on this phone: age.js)
+let review = null;      // (Apple's rating stars after a win: review.js; made with the game)
 const account = GAME_MODE && !params.has('poster') ? new Account(game, { age, bust: BUST, say: t => hint(t), loaded: farmLoaded, ask: (here, online) => gameUI.twoFarms(here, online) }) : null;
 const notes = GAME_MODE && !params.has('poster') ? new Notes(game) : null;      // (the store app's reminders: notify.js; nothing outside the app)
 // the app's shop for real money (store.js): what Apple says is owned, asked now and whenever the app comes back; a coop
@@ -5816,6 +5818,9 @@ function openBirdCard(b) {
 function gameSheetClosed(k) { holdBird(null); if (k === 'bird' && BIRD_BACK) setTimeout(() => { if (gameUI.kind === 'bird') return; const B = BIRD_BACK; BIRD_BACK = null; if (B && !gameUI.isOpen && !pointers.size) focusOn(B.x, B.z, B.size); }, 0); if (k === 'bisres') game.bisSeen(); if (k === 'trainres' && ARC_NEXT) { const N = ARC_NEXT; ARC_NEXT = null; arcadeAgain(N.id, N.n, !!N.course); } else if (k === 'showres' || k === 'feterace' || k === 'bisres' || k === 'trainres' || k === 'sunres') endShowDay();
   // a Sunday game's result closed: back to the fête's card, not the farm (6 Dec 2026, Audrey: "after a run of the Sunday fete,
   // let's not go back to the farm but to the Sunday fete panel"); not if its trophy's being put down
+  // a win's card closed (a rosette, a Sunday game won): Apple's rating stars if they're due (review.js), a moment later,
+  // not during a game
+  if ((k === 'showres' || k === 'sunres') && gameUI.wonShown) { gameUI.wonShown = false; setTimeout(() => { if (SHOWDAY || document.body.classList.contains('fishing')) return; if (!review && game.data) review = makeReview(game, age); if (review) review.won(); }, 1200); }
   if (k === 'sunres') setTimeout(() => { if (!gameUI.isOpen && !SHOWDAY && !DMOVE.id && game.feteDayOn()) feteDaySheet(); }, 0); if (k === 'intro') { GUIDE_UI.intro = false; GUIDE_UI.on = true; } wake(300); }
 
 // ---- the game's eggs and feed (game.js has the rules; here they're seen). Once a second: the lays that are due. A hen
