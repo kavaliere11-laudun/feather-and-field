@@ -23,7 +23,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    if: (github.event_name != 'push' && !inputs.status) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]') && !contains(github.event.head_commit.message, '[asc-event]') && !contains(github.event.head_commit.message, '[asc-submit]'))
+    if: (github.event_name != 'push' && !inputs.status) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]') && !contains(github.event.head_commit.message, '[asc-event]') && !contains(github.event.head_commit.message, '[asc-submit]') && !contains(github.event.head_commit.message, '[asc-release]'))
     runs-on: macos-26
     timeout-minutes: 110
     permissions:
@@ -348,6 +348,26 @@ jobs:
           node-version: 22
       - name: The Sunday fête event
         run: node app/tools/asc-event.mjs
+
+  # Released to players: a push whose message has [asc-release] (15 Dec 2026, Audrey: "Yes, you release it now"):
+  # app/tools/asc-release.mjs releases the version only if Apple approved it and it waits for its release.
+  asc-release:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[asc-release]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: app/tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Release 1.1
+        run: node app/tools/asc-release.mjs
 
   # Sent to Apple for review: a push whose message has [asc-submit] (14 Dec 2026, Audrey: "do it": version 1.1 and the Sunday
   # fête event). app/tools/asc-submit.mjs checks the version and its build first and stops if anything isn't as expected;
