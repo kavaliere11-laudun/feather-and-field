@@ -49,6 +49,13 @@ const FAIR = (A, B, v, slack) => { const KA = KINDS[A], KB = KINDS[B]; return v 
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 const _warm = new THREE.Color();
+// (15 Dec 2026, Audrey: "The arcade game is smooth but difficult for the eye to follow as things are moving too fast and blurry. I
+// don't think we need to slow down the game but there must be a way to make it easier to look at"): the run as fast as ever, the
+// country going by calmer (CALM): fewer, softer marks on the track; the fence's posts further apart and slower, with the hedge
+// behind it, so the things on the track are the only sharp things at her speed; a lamp every 4.7 (was 2.8: three a stretch, not five), their posts softer; the hedge,
+// trees and hills slower still and a little paler with distance. ?calm=0: as before (the before/after film)
+const CALM = !(typeof location !== 'undefined' && /[?&]calm=0\b/.test(location.search));
+const HAZE = (c, t) => CALM ? '#' + new THREE.Color(c).lerp(new THREE.Color('#d8eaf2'), t).getHexString() : c;
 export class ArcadeRun {
   static get A() { return ARCADE; }      // (its settings, for the pictures' scripts)
   // ctx: { scene, grade, newBird, plots, allBirds, r, at: { x, z }, look, runner: { breed, kind, colour }, say(key), hearts(world),
@@ -101,12 +108,12 @@ export class ArcadeRun {
     this.layers = [];
     const layer = (k, wrap, fill) => { const L = { k, wrap, g: new THREE.Group(), x: 0 }; G.add(L.g); fill(L.g); merged(L.g); L.g2 = L.g.clone(); G.add(L.g2); this.layers.push(L); return L; };      // (two of each, side by side: no gap as it slides)
     // the track's ruts, pebbles and tufts, and flowers on the verges
-    layer(1, span, g => { for (let i = 0; i < 70; i++) { const x = -span / 2 + r() * span, z = -0.25 + r() * 0.5;
-      if (i % 3 === 0) this.mesh(new THREE.BoxGeometry(0.22 + r() * 0.2, 0.004, 0.025), '#b48c5a', x, 0.007, z * 0.6, g, false).material = this.M2('#b48c5a', 0.35);
-      else if (i % 3 === 1) this.mesh(new THREE.DodecahedronGeometry(0.012 + r() * 0.012, 0), '#a8a39a', x, 0.01, z, g, false);
-      else { const zz = -(0.38 + r() * 0.9); this.mesh(new THREE.ConeGeometry(0.02, 0.07 + r() * 0.05, 5), '#5f9a3a', x, 0.04, zz, g, false); } } });      // (10 Dec 2026, Audrey: no flowers, nothing in front of the track: tufts behind it only)
+    layer(1, span, g => { for (let i = 0; i < (CALM ? 33 : 70); i++) { const x = -span / 2 + r() * span, z = -0.25 + r() * 0.5;
+      if (i % 3 === 0) this.mesh(new THREE.BoxGeometry(0.22 + r() * 0.2, 0.004, 0.025), '#b48c5a', x, 0.007, z * 0.6, g, false).material = this.M2(CALM ? '#c39d6b' : '#b48c5a', 0.35);
+      else if (i % 3 === 1) this.mesh(new THREE.DodecahedronGeometry(0.012 + r() * 0.012, 0), CALM ? '#bcb4a6' : '#a8a39a', x, 0.01, z, g, false);
+      else { const zz = -(0.38 + r() * 0.9); this.mesh(new THREE.ConeGeometry(0.02, 0.07 + r() * 0.05, 5), CALM ? '#78ad4f' : '#5f9a3a', x, 0.04, zz, g, false); } } });      // (10 Dec 2026, Audrey: no flowers, nothing in front of the track: tufts behind it only)
     // the fence behind the track (its posts go by; its rails are long)
-    layer(1, span, g => { for (let x = -span / 2; x < span / 2; x += 0.7) this.mesh(new THREE.BoxGeometry(0.05, 0.36, 0.05), '#8a6a48', x, 0.18, -0.62, g); });
+    layer(CALM ? 0.6 : 1, span, g => { for (let x = -span / 2; x < span / 2; x += CALM ? 1.0 : 0.7) this.mesh(new THREE.BoxGeometry(0.05, 0.36, 0.05), CALM ? '#9a7b59' : '#8a6a48', x, 0.18, -0.62, g); });
     // street lamps along the track (3 Dec 2026, Audrey: "I prefer it to follow real time of the day but you can defo add public
     // light"): an iron post behind the fence's line, its arm over the track and a lantern; by night the lanterns glow and warm
     // pools of light lie on the track under them (lit(): their glow with the farm's night)
@@ -114,23 +121,23 @@ export class ArcadeRun {
       const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
       const pool = this.poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); pool.userData.noGrade = true;
-      layer(1, span, g => { for (let x = -span / 2 + 1.2; x < span / 2; x += 2.8) {
-        this.mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.86, 8), '#2e3a33', x, 0.43, -0.5, g);
-        this.mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.06, 8), '#2e3a33', x, 0.03, -0.5, g);
-        const arm = this.mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.36, 6), '#2e3a33', x, 0.84, -0.33, g); arm.rotation.x = Math.PI / 2;
-        this.mesh(new THREE.ConeGeometry(0.07, 0.06, 8), '#2e3a33', x, 0.82, -0.16, g);
+      layer(1, span, g => { for (let x = -span / 2 + 1.2; x < span / 2; x += CALM ? 14 / 3 : 2.8) { const P = CALM ? '#4d5a52' : '#2e3a33';
+        this.mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.86, 8), P, x, 0.43, -0.5, g);
+        this.mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.06, 8), P, x, 0.03, -0.5, g);
+        const arm = this.mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.36, 6), P, x, 0.84, -0.33, g); arm.rotation.x = Math.PI / 2;
+        this.mesh(new THREE.ConeGeometry(0.07, 0.06, 8), P, x, 0.82, -0.16, g);
         const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.07, 8), glass); gl.position.set(x, 0.765, -0.16); g.add(gl);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0).rotateX(-Math.PI / 2), pool); pl.position.set(x, 0.012, -0.05); pl.renderOrder = 2; g.add(pl); } }); }
     for (const y of [0.16, 0.3]) this.mesh(new THREE.BoxGeometry(80, 0.035, 0.025), '#9b7a55', 0, y, -0.62, G);
     // the hedge
-    layer(0.6, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) this.mesh(new THREE.SphereGeometry(s * (0.7 + 0.3 * r()), 8, 6), r() < 0.5 ? '#4f8a35' : '#5b9a3e', x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } });
+    layer(CALM ? 0.45 : 0.6, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) this.mesh(new THREE.SphereGeometry(s * (0.7 + 0.3 * r()), 8, 6), HAZE(r() < 0.5 ? '#4f8a35' : '#5b9a3e', 0.12), x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } });
     // trees
-    layer(0.35, 24, g => { for (let x = -12; x < 12; x += 1.8 + r() * 1.6) { const h = 0.45 + r() * 0.3; this.mesh(new THREE.CylinderGeometry(0.045, 0.065, h, 7), '#7a5a3a', x, h / 2, -3.2, g);
-      for (let k = 0; k < 4; k++) this.mesh(new THREE.SphereGeometry(0.2 + r() * 0.1, 9, 7), ['#4c8a34', '#5a9a3c', '#437c2e'][k % 3], x + (r() - 0.5) * 0.3, h + 0.12 + (r() - 0.3) * 0.2, -3.2 + (r() - 0.5) * 0.3, g); } });
+    layer(CALM ? 0.25 : 0.35, 24, g => { for (let x = -12; x < 12; x += 1.8 + r() * 1.6) { const h = 0.45 + r() * 0.3; this.mesh(new THREE.CylinderGeometry(0.045, 0.065, h, 7), HAZE('#7a5a3a', 0.2), x, h / 2, -3.2, g);
+      for (let k = 0; k < 4; k++) this.mesh(new THREE.SphereGeometry(0.2 + r() * 0.1, 9, 7), HAZE(['#4c8a34', '#5a9a3c', '#437c2e'][k % 3], 0.2), x + (r() - 0.5) * 0.3, h + 0.12 + (r() - 0.3) * 0.2, -3.2 + (r() - 0.5) * 0.3, g); } });
     // hills, far off
-    layer(0.1, 60, g => { for (let x = -30; x < 30; x += 5 + r() * 4) { const m = this.mesh(new THREE.SphereGeometry(1, 16, 10), r() < 0.5 ? '#9cc565' : '#8cbb5a', x, 0, -6.5 - r() * 1.2, g, false); m.scale.set(3 + r() * 2.5, 0.35 + r() * 0.3, 1.2); } });
+    layer(CALM ? 0.07 : 0.1, 60, g => { for (let x = -30; x < 30; x += 5 + r() * 4) { const m = this.mesh(new THREE.SphereGeometry(1, 16, 10), r() < 0.5 ? '#9cc565' : '#8cbb5a', x, 0, -6.5 - r() * 1.2, g, false); m.scale.set(3 + r() * 2.5, 0.35 + r() * 0.3, 1.2); } });
     // clouds, drifting
-    layer(0.05, 70, g => { for (let x = -35; x < 35; x += 7 + r() * 5) for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.32 + r() * 0.2, 10, 8), this.M('#ffffff', true)); m.position.set(x + k * 0.38, 1.05 + r() * 0.35 + (k % 2) * 0.12, -8.5); m.scale.y = 0.6; g.add(m); } });
+    layer(CALM ? 0.04 : 0.05, 70, g => { for (let x = -35; x < 35; x += 7 + r() * 5) for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.32 + r() * 0.2, 10, 8), this.M('#ffffff', true)); m.position.set(x + k * 0.38, 1.05 + r() * 0.35 + (k % 2) * 0.12, -8.5); m.scale.y = 0.6; g.add(m); } });
     // (10 Dec 2026, Audrey: "On the arcade can you remove the flowers on the 1st plan because it hides the view for the obstacles
     // plus it's confusing with the gold eggs you collect during the race": the tall grass and flowers in front of the track gone,
     // and the little flowers on its verges; the only round gold things by the track are the corn and her golden eggs)
