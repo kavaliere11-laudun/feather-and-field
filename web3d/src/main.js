@@ -214,6 +214,11 @@ const sun = new THREE.DirectionalLight('#fff1dc', parseFloat(params.get('sun') |
 sun.castShadow = true;
 scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(0.55, -0.72, -0.62).normalize();
+// (16 Dec 2026, the arcade, Audrey: "the shadows of the objects are not always relevant I mean not following the objects properly":
+// the real sun, low in winter and to one side, threw each thing's shadow far off along the verge, away from its feet; on her run
+// the light comes from high in front, as in a picture book: each shadow falls just behind its thing, at its foot. ?calm=0: the sun)
+const ARC_SUN = new THREE.Vector3(0.28, -0.82, -0.5).normalize();
+const arcSun = a => a && params.get('calm') !== '0' ? ARC_SUN : null;
 const CLEAR = { at: -1e9, rects: [], sel: '.gbar button, .gacts button, #findfarmer, #compass, #farmerbtn, #dogbtn, #replaybtn, #foxbtn' };      // (the buttons the farm's bubbles keep clear of: bubAt)
 const SHADOW_REACH = 15;                                  // metres round the view that get shadows
 let shadowAt = null;
@@ -279,12 +284,12 @@ function aimShadows(force) {
   if (!force && shadowAt && !!shadowAt.arc === arc && shadowAt.p.distanceTo(t) < reach * 0.35 && shadowAt.reach >= reach * 0.99) return;
   shadowAt = { p: t.clone(), reach, arc };
   sun.target.position.set(t.x, 0, t.z);
-  sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, -40);
+  sun.position.copy(sun.target.position).addScaledVector(arcSun(arc) || SUN_DIR, -40);
   DAY.shadowDir.copy(SUN_DIR);                              // (only ever called once the page has loaded)
   const s = sun.shadow;
   const px = arc ? 1024 : QUALITY[q].shadow; s.mapSize.set(px, px);
   s.camera.left = -reach; s.camera.right = reach; s.camera.top = reach; s.camera.bottom = -reach; s.camera.near = 5; s.camera.far = 80;
-  s.bias = -0.0005; s.normalBias = 0.03; s.radius = 3;
+  s.bias = -0.0005; s.normalBias = arc && params.get('calm') !== '0' ? 0.008 : 0.03; s.radius = arc && params.get('calm') !== '0' ? 2 : 3;      // (16 Dec 2026, the arcade: "some things on the race are no touching the floor properly": its map is fine (8 by 8 metres), so a shadow can start right at a thing's foot; the farm's offset left a gap under a small log or bucket)
   s.camera.updateProjectionMatrix();
   if (s.map && s.map.width !== px) { s.map.dispose(); s.map = null; }
   sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
@@ -361,13 +366,13 @@ function applyDaylight(h) {
   if (SNOWF.k > 0) { const k = SNOWF.k; sun.intensity *= 1 - 0.42 * k; hemi.color.lerp(SNOWF.sky, 0.35 * k); hemi.intensity *= 1 + 0.15 * k; scene.background.lerp(SNOWF.bg, 0.55 * k); }
   // the farmer's own shadow (farmer.js FarmerShadow): the sun's way, and as dark as the light it takes away (the sun's
   // share of what lights the ground; a little less, as the farm's soft-edged shadows are)
-  FARMER_SHADOW.dir.copy(SUN_DIR);
+  FARMER_SHADOW.dir.copy(arcSun(!!(SHOWDAY && SHOWDAY.arcade)) || SUN_DIR);
   { const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, S = lum(sun.color) * sun.intensity * Math.max(0, -SUN_DIR.y), H = lum(hemi.color) * hemi.intensity;
     FARMER_SHADOW.dark = 0.9 * S / (S + H + 1e-6); }
   // the shadows are drawn again when the light has moved a little (not every frame: they're the costly part)
   const now = performance.now();
   if (SUN_DIR.angleTo(DAY.shadowDir) > 0.6 * DEG && now - DAY.shadowAt > 400) { DAY.shadowDir.copy(SUN_DIR); DAY.shadowAt = now; aimShadows(true); }
-  else if (shadowAt) { sun.position.copy(sun.target.position).addScaledVector(DAY.shadowDir, -40); }
+  else if (shadowAt) { sun.position.copy(sun.target.position).addScaledVector(arcSun(shadowAt.arc) || DAY.shadowDir, -40); }
 }
 // lamps, lanterns and lit windows: their own materials (glow, window) gain a warm light of their own as night falls
 function lightUp(mat) {

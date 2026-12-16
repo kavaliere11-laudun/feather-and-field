@@ -54,6 +54,14 @@ const _warm = new THREE.Color();
 // country going by calmer (CALM): fewer, softer marks on the track; the fence's posts further apart and slower, with the hedge
 // behind it, so the things on the track are the only sharp things at her speed; a lamp every 4.7 (was 2.8: three a stretch, not five), their posts softer; the hedge,
 // trees and hills slower still and a little paler with distance. ?calm=0: as before (the before/after film)
+// (16 Dec 2026, Audrey, 1.2 in TestFlight: "much better! Really nice to watch now. The only thing is please the shadows of the
+// objects are not always relevant I mean not following the objects properly and some things on the race are no touching the
+// floor properly": what goes by slower than her (the fence, hedge, trees, hills) no longer casts or takes shadows: a tree's
+// shadow slid over the hedge at the tree's pace, the fence's over the ground at the fence's; only the things at her speed (she,
+// the things on her way, the lamps) cast them, on the ground that keeps her speed. Their shadows now start at their feet
+// (main.js aimShadows: the arcade's smaller offset). The old tree with the bough stands just in front of the fence now (it was
+// behind it, yet went by faster than it). The hedge's bushes sit on the ground (some floated above it); the light on her run comes
+// from high in front (main.js ARC_SUN), so each shadow falls just behind its thing.
 const CALM = !(typeof location !== 'undefined' && /[?&]calm=0\b/.test(location.search));
 const HAZE = (c, t) => CALM ? '#' + new THREE.Color(c).lerp(new THREE.Color('#d8eaf2'), t).getHexString() : c;
 export class ArcadeRun {
@@ -106,7 +114,7 @@ export class ArcadeRun {
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(90, 30), this.M('#a9d6f2', true)); sky.position.set(0, 12, -9); G.add(sky);
     { const far = new THREE.Mesh(new THREE.PlaneGeometry(90, 6), this.M('#9cc565')); far.rotation.x = -Math.PI / 2; far.position.set(0, -0.01, -8); G.add(far); }
     this.layers = [];
-    const layer = (k, wrap, fill) => { const L = { k, wrap, g: new THREE.Group(), x: 0 }; G.add(L.g); fill(L.g); merged(L.g); L.g2 = L.g.clone(); G.add(L.g2); this.layers.push(L); return L; };      // (two of each, side by side: no gap as it slides)
+    const layer = (k, wrap, fill) => { const L = { k, wrap, g: new THREE.Group(), x: 0 }; G.add(L.g); fill(L.g); if (CALM && k !== 1) for (const m of L.g.children) if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } merged(L.g); L.g2 = L.g.clone(); G.add(L.g2); this.layers.push(L); return L; };      // (two of each, side by side: no gap as it slides)
     // the track's ruts, pebbles and tufts, and flowers on the verges
     layer(1, span, g => { for (let i = 0; i < (CALM ? 33 : 70); i++) { const x = -span / 2 + r() * span, z = -0.25 + r() * 0.5;
       if (i % 3 === 0) this.mesh(new THREE.BoxGeometry(0.22 + r() * 0.2, 0.004, 0.025), '#b48c5a', x, 0.007, z * 0.6, g, false).material = this.M2(CALM ? '#c39d6b' : '#b48c5a', 0.35);
@@ -130,7 +138,8 @@ export class ArcadeRun {
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0).rotateX(-Math.PI / 2), pool); pl.position.set(x, 0.012, -0.05); pl.renderOrder = 2; g.add(pl); } }); }
     for (const y of [0.16, 0.3]) this.mesh(new THREE.BoxGeometry(80, 0.035, 0.025), '#9b7a55', 0, y, -0.62, G);
     // the hedge
-    layer(CALM ? 0.45 : 0.6, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) this.mesh(new THREE.SphereGeometry(s * (0.7 + 0.3 * r()), 8, 6), HAZE(r() < 0.5 ? '#4f8a35' : '#5b9a3e', 0.12), x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } });
+    layer(CALM ? 0.45 : 0.6, span, g => { for (let x = -span / 2; x < span / 2; x += 0.5) { const s = 0.2 + r() * 0.09; for (let k = 0; k < 3; k++) { const rad = s * (0.7 + 0.3 * r()); this.mesh(new THREE.SphereGeometry(rad, 8, 6), HAZE(r() < 0.5 ? '#4f8a35' : '#5b9a3e', 0.12), x + (k - 1) * 0.18, s * 0.8 + k * 0.04, -1.25 - r() * 0.2, g); } }
+      if (CALM) this.mesh(new THREE.BoxGeometry(span, 0.16, 0.34), HAZE('#4a8532', 0.12), 0, 0.08, -1.36, g, false); });      // (calm: a low, dense foot along the hedge, so it stands on the ground: some bushes floated a hand above it)
     // trees
     layer(CALM ? 0.25 : 0.35, 24, g => { for (let x = -12; x < 12; x += 1.8 + r() * 1.6) { const h = 0.45 + r() * 0.3; this.mesh(new THREE.CylinderGeometry(0.045, 0.065, h, 7), HAZE('#7a5a3a', 0.2), x, h / 2, -3.2, g);
       for (let k = 0; k < 4; k++) this.mesh(new THREE.SphereGeometry(0.2 + r() * 0.1, 9, 7), HAZE(['#4c8a34', '#5a9a3c', '#437c2e'][k % 3], 0.2), x + (r() - 0.5) * 0.3, h + 0.12 + (r() - 0.3) * 0.2, -3.2 + (r() - 0.5) * 0.3, g); } });
@@ -182,8 +191,8 @@ export class ArcadeRun {
     else if (k === 'bucket') { m(this.geo('Cylinder', 0.1, 0.085, 0.28, 16, 1, true), '#a8aeb4', 0, 0.14, 0).material.side = THREE.DoubleSide; m(this.geo('Circle', 0.085, 14), '#8f959b', 0, 0.002, 0).rotation.x = -Math.PI / 2;
       const h = m(this.geo('Torus', 0.1, 0.006, 5, 16, Math.PI), '#6b7076', 0, 0.28, 0); h.rotation.y = Math.PI / 2; m(this.geo('Circle', 0.095, 14), '#7fb0cf', 0, 0.25, 0).rotation.x = -Math.PI / 2; }
     else if (k === 'branch') {      // (an old tree just behind the fence, a leafy bough hanging low over the track)
-      m(this.geo('Cylinder', 0.09, 0.12, 1.1, 8), '#6e5034', -0.05, 0.55, -0.85); m(this.geo('Sphere', 0.45, 10, 8), '#4c8a34', -0.05, 1.2, -0.85);
-      const b = m(this.geo('Cylinder', 0.025, 0.04, 0.9, 7), '#6e5034', 0, 0.62, -0.42); b.rotation.x = Math.PI / 2 + 0.55;
+      const tz = CALM ? -0.55 : -0.85; m(this.geo('Cylinder', 0.09, 0.12, 1.1, 8), '#6e5034', -0.05, 0.55, tz); m(this.geo('Sphere', 0.45, 10, 8), '#4c8a34', -0.05, 1.2, tz);
+      const b = CALM ? m(this.geo('Cylinder', 0.025, 0.04, 0.73, 7), '#6e5034', 0, 0.55, -0.285) : m(this.geo('Cylinder', 0.025, 0.04, 0.9, 7), '#6e5034', 0, 0.62, -0.42); b.rotation.x = Math.PI / 2 + (CALM ? 0.756 : 0.55);
       const bb = m(this.geo('Cylinder', 0.018, 0.025, 0.56, 6), '#6e5034', 0, 0.3, 0); bb.rotation.z = Math.PI / 2;
       for (let i = 0; i < 7; i++) m(this.geo('Sphere', 0.06 + (i % 3) * 0.012, 8, 6), i % 2 ? '#4f8a35' : '#5f9e40', -0.24 + i * 0.08, 0.285 + (i % 2) * 0.04, (i % 3 - 1) * 0.06); }
     else if (k === 'line') {      // (two posts behind the track, their arms over it, the washing line along it: shirts and socks pegged on)
