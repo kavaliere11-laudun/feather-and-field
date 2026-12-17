@@ -68,6 +68,8 @@ async function play(n, act = true) {
   let c = await sheet();
   if (c && c.kind === 'trainhelp') { const run0 = Object.keys(LEVEL).find(x => LEVEL[x] === n) || 'x'; if (!seenHelp[run0]) seenHelp[run0] = c.t; await p.evaluate(() => document.querySelector('[data-traingo]').click()); }
   await p.waitForFunction(() => { const S = window.__farm.showDay(); return S && S.tap; }, null, { timeout: 60000 });
+  { const w = await p.evaluate(() => { const S = window.__farm.showDay(), L = S.K.LEN; let near = 9, on = 9; for (const H of S.st) for (const c of [H.s, H.s - L]) { const d = Math.abs(S.s0 - c); if (H.k === 'stone') near = Math.min(near, d); else on = Math.min(on, d); } return { near: +near.toFixed(2), on: +on.toFixed(2), s0: +S.s0.toFixed(2) }; });
+    ok(`level ${n}: she lines up out of the water and clear of every obstacle (17 Dec 2026, Audrey: "the starting position of the hen is in the water")`, w.near > 0.27 && w.on > 0.2, w); }
   const green = await p.evaluate(() => window.__farm.showDay().green);
   await run(2);
   const seen = { modes: {}, drops: 0, wade: 0, hid: 0, shot: false, lapTip: '', green }; let holding = false;

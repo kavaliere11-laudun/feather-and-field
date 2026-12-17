@@ -73,6 +73,28 @@ const btn1 = await p.evaluate(() => (document.querySelector('.gsheet [data-try=f
   await p.evaluate(() => { window.__T += 24 * 3600e3; });
   const r2 = await card(ids.best), fo2 = r2.find(q => q.id === 'follow'), b2 = await p.evaluate(() => (document.querySelector('.gsheet [data-try=follow]') || {}).textContent || '');
   ok('the next day: lesson 2', fo2.btn && (fr ? /Leçon 2/ : /Lesson 2/).test(b2), { fo2, b2 }); }
+// (17 Dec 2026, Audrey: "The farmer was busy on a task and I added to the queue the trick with a chicken. I had the message that the
+// chicken learned the trick a little and will try again tomorrow but the farmer never made it to the coop") a lesson asked while
+// he's busy with another hen's: done and said at once as before (her 10 Nov "validate the action"), "comes as soon as possible",
+// and his visit on his list; when its turn comes and she's busy that moment (laying, say), it waits, still on his list; then he
+// goes to her and gives the lesson
+{ const two = await p.evaluate(() => { const g = window.__farm.game(), hs = g.data.birds.filter(b => b.sex === 'h'); const c = hs[1]; c.trust = 15; c.tl = 0; c.td = null; c.tdk = 0; const a = hs[0]; a.tl = 0; a.td = null; a.tdk = 0; g.save(); return c.id; });
+  await card(ids.best); await tryIt('follow');      // (he's off with the first hen)
+  const busy = await p.evaluate(() => !!window.__farm.farmerJob());
+  await p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.openBirdCard(f.allBirds.find(x => x.gid === id)); document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* */ } }); }, two);
+  const q = await tryIt('follow');
+  const st0 = await p.evaluate(id => { const f = window.__farm, b = f.game().bird(id); return { tl: b.tl || 0, today: f.game().tricksOf(b).find(t => t.id === 'follow').today, jobs: f.jobList().map(j => j.key) }; }, two);
+  ok('a lesson while he\'s busy: done and said at once ("Lesson 1 of 3"), "comes as soon as possible"; his visit on his list', busy && (fr ? /Leçon 1 sur 3.*dès que possible/ : /Lesson 1 of 3.*as soon as possible/).test(q.hint) && st0.tl === 1 && st0.today && st0.jobs.includes('trick:' + two), { busy, q, st0 });
+  // its turn: he's in the house that moment
+  const turn = await p.evaluate(id => { const f = window.__farm; let n = 0; for (; n < 30 * 120 && f.farmerJob(); n++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); } /* (his list not run meanwhile: the moment he is free, caught) */ const B = f.allBirds.find(x => x.gid === id); B.busy = () => true; let still = 0; for (let i = 0; i < 30 * 2; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.tickJobs(); if (f.jobList().some(j => j.key === 'trick:' + id)) still++; } delete B.busy; return { n, still }; }, two);      // (she's busy that moment: laying, say)
+  const st1 = await p.evaluate(id => { const b = window.__farm.game().bird(id); return { tl: b.tl || 0 }; }, two);
+  ok('…its turn, she\'s busy that moment: his visit waits on his list', turn.still >= 55, { turn, st1 });
+  const hints = []; const w = await (async () => { const r = await p.evaluate(id => { const f = window.__farm, seen = new Set(); let out = 0; for (let i = 0; i < 30 * 70; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); const B = f.allBirds.find(x => x.gid === id); if (B && B.plot && B.plot.kind === 'stray') out++; const h = document.getElementById('hint').textContent; if (h) seen.add(h); } sessionStorage.setItem('__T', window.__T); f.draw(); const b = f.game().bird(id); return { out, tl: b.tl || 0, today: f.game().tricksOf(b).find(t => t.id === 'follow').today, seen: [...seen].slice(-4) }; }, two); return r; })();
+  ok('…then he goes to her: out with him for her lesson (counted once: one lesson had)', w.out > 30 && w.tl === 1 && w.today, w);
+  await free();
+  await p.evaluate(id => { const f = window.__farm; for (let i = 0; i < 30 * 60; i++) { const B = f.allBirds.find(x => x.gid === id); if (B && B.plot && B.plot.kind === 'coop' && !B.busy()) break; window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); }, two);      // (back in her coop before the next trick: a trick out on the farm takes one hen at a time)
+  await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.trust = 0; b.tl = 0; b.td = null; b.tdk = 0; g.save(); }, two);      // (the shy hen again)
+}
 // each trick at its third lesson: learned, as before
 await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); b.tl = 2 | (2 << 2) | (2 << 4); b.td = null; b.tdk = 0; g.save(); }, ids.best);
 for (const [trick, secs] of [['follow', 75], ['hop', 40], ['come', 40]]) {
