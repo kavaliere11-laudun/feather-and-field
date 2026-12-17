@@ -102,9 +102,9 @@ for (const loc of LOCALES) {
   let vid;
   try { vid = await upsert('appStoreVersionLocalizations', vlocs, loc, { description: v.description, keywords: v.keywords, promotionalText: v.promo, ...(v.whatsNew ? { whatsNew: v.whatsNew } : {}), supportUrl: `${SUPPORT}?lang=${loc.slice(0, 2)}`, marketingUrl: MARKETING }, { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } }); console.log(loc, 'description, keywords, promotional text, help page, website: done'); }
   catch (e) { console.log(loc, 'description, keywords, promotional text: NOT done:', e.message); continue; }
-  if (!SHOTS) continue;
+  if (!SHOTS || (A.shotLocs && !A.shotLocs.includes(loc))) continue;      // (_app.shotLocs: pictures only for these languages, 17 Dec 2026)
   for (const [folder, SHOT_TYPE] of SETS.map(k => SET_DIRS[k])) {
-  const dir = path.join(STORE, folder, loc); if (!fs.existsSync(dir)) { console.log(loc, folder, 'no pictures'); continue; }
+  const dir = path.join(STORE, folder, v._shots || loc);      // (_shots: another language's pictures, French (Canada) France's) if (!fs.existsSync(dir)) { console.log(loc, folder, 'no pictures'); continue; }
   const files = fs.readdirSync(dir).filter(f => /\.(jpe?g|png)$/i.test(f)).sort();
   try {
     const sets = await all(`/v1/appStoreVersionLocalizations/${vid}/appScreenshotSets`);
