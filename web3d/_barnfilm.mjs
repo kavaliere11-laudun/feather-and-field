@@ -9,6 +9,7 @@ const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-un
 const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: fr ? 'fr-FR' : 'en-GB', timezoneId: 'Europe/London' });
 ctx.setDefaultTimeout(240000); ctx.setDefaultNavigationTimeout(240000);
 const T0 = new Date(process.env.DATE || '2026-06-17T10:30:00+01:00').getTime();
+await ctx.addInitScript(() => { addEventListener('DOMContentLoaded', () => { const h = document.getElementById('hint'); if (!h) return; new MutationObserver(() => { h.style.visibility = /Show barn|grange|🎀|🪙/.test(h.textContent) ? '' : 'hidden'; }).observe(h, { childList: true, subtree: true, characterData: true }); }); });      // (the film: only the barn's words)
 await ctx.addInitScript(t0 => { window.__T = t0; Date.now = () => window.__T; try { localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } }, T0);
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
