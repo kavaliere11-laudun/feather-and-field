@@ -1,9 +1,10 @@
-// Version 1.1 and the Sunday fête event sent to Apple for review (14 Dec 2026, 18:38, Audrey, after "Your part: add
+// Sent to Apple for review: 1.1 (14 Dec 2026, 18:38, Audrey, after "Your part: add
 // version 1.1 for review, add the Sunday fête 20 Dec 2026 event to it, then press Submit": "do it"). Run in the workflow's
 // asc-submit job (a push whose message has [asc-submit]) with the key from the repository's secrets; prints only what it
 // did and the states, never the key. Checks first and stops, submitting nothing, if anything isn't as expected: the
 // version (VERSION, "1.1") waiting to be submitted, with the build (BUILD, "319") in it and that build ready. Then one
 // review submission with the version and, if it is still a draft, the event (EVENT, its reference name); submitted.
+// 1.2 with build 335 (18 Dec 2026, 09:37, Audrey: "Yes, send it now (Recommended)"); no event (paused).
 // The version keeps its release by hand: once Apple approves it, it waits for Audrey to release it.
 import crypto from 'node:crypto';
 const { ASC_KEY_ID: kid, ASC_ISSUER_ID: iss, ASC_KEY_P8: p8 } = process.env;
