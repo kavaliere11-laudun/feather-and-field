@@ -1,0 +1,17 @@
+PASS no page errors · []
+PASS a fresh phone: the welcome, no close button, no top bar yet · {"title":"Welcome to your farm","close":false,"bar":false}
+PASS the farmer: her, the name cleaned of code · {"look":"f","name":"bRosie/b"}
+PASS the farm: level 1, 100 coins, the top bar · ["1","100"]
+PASS a rustic Red Barn on the first patch, and nothing else built · [{"index":0,"breed":"rir","rustic":true}]
+PASS the trio: a rooster and two hens, three different personalities, no good mum rooster · [["Barnaby","r","brave"],["Dotty","h","mum"],["Lulu","h","rebel"]]
+PASS the same birds on the farm · [{"name":"Barnaby","kind":"rooster","pers":"brave","gid":"b2"},{"name":"Dotty","kind":"hen","pers":"mum","gid":"b3"},{"name":"Lulu","kind":"hen","pers":"rebel","gid":"b4"}]
+PASS no geese, dog or decorations yet · [false,false,1]
+PASS saved on the phone, not flagged · true
+PASS a real tap on each bird: her card in the phone's language · [["Barnaby","brave","rooster","Barnaby\n\nRhode Island Red · Rooster\n\n☆☆☆","od · Lives in: Red Barn (rustic) · On your farm since 18 December 2026"],["Dotty","mum","hen","Dotty\n\nRhode Island Red · Hen\n\n☆☆☆☆☆\n0 /","od · Lives in: Red Barn (rustic) · On your farm since 18 December 2026"],["Lulu
+FAIL the same farm after a reload · [false,false,[]]
+PASS a save changed outside the game: everything checked · {"xp":0,"coins":1000000000,"level":1,"rooster":"brave","name":"img srcx onerrorwind","n":3,"trust":15,"tier":0,"edited":true,"hacked":false,"imgInCard":false,"warned":true,"settings":"Settings"}
+PASS …and flagged in Settings · [true,true]
+PASS at night: the trio in bed; inside the coop, its title in the language · [[true,true,true],"Inside the Red Barn · 3 asleep"]
+PASS Settings: the other language · {"lang":"fr","html":"fr","title":"Réglages"}
+PASS Settings: a new farm (tap twice): the welcome again · {"save":null,"modal":true}
+SOME FAILED

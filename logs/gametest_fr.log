@@ -1,0 +1,17 @@
+PASS no page errors · []
+PASS a fresh phone: the welcome, no close button, no top bar yet · {"title":"Bienvenue dans votre ferme","close":false,"bar":false}
+PASS the farmer: her, the name cleaned of code · {"look":"f","name":"bRosie/b"}
+PASS the farm: level 1, 100 coins, the top bar · ["1","100"]
+PASS a rustic Red Barn on the first patch, and nothing else built · [{"index":0,"breed":"rir","rustic":true}]
+PASS the trio: a rooster and two hens, three different personalities, no good mum rooster · [["Barnaby","r","brave"],["Mabel","h","mum"],["Willow","h","rebel"]]
+PASS the same birds on the farm · [{"name":"Barnaby","kind":"rooster","pers":"brave","gid":"b2"},{"name":"Mabel","kind":"hen","pers":"mum","gid":"b3"},{"name":"Willow","kind":"hen","pers":"rebel","gid":"b4"}]
+PASS no geese, dog or decorations yet · [false,false,1]
+PASS saved on the phone, not flagged · true
+PASS a real tap on each bird: her card in the phone's language · [["Barnaby","brave","rooster","Barnaby\n\nRhode Island Red · Coq\n\n☆☆☆☆☆\n0","bite : Grange rouge (rustique) · À la ferme depuis le 18 décembre 2026"],["Mabel","mum","hen","Mabel\n\nRhode Island Red · Poule\n\n☆☆☆☆☆\n0","bite : Grange rouge (rustique) · À la ferme depuis le 18 décembre 2026"],["Wil
+FAIL the same farm after a reload · [false,false,[]]
+PASS a save changed outside the game: everything checked · {"xp":0,"coins":1000000000,"level":1,"rooster":"brave","name":"img srcx onerrorwind","n":3,"trust":15,"tier":0,"edited":true,"hacked":false,"imgInCard":false,"warned":true,"settings":"Réglages"}
+PASS …and flagged in Settings · [true,true]
+PASS at night: the trio in bed; inside the coop, its title in the language · [[true,true,true],"Grange rouge · 3 endormis"]
+PASS Settings: the other language · {"lang":"en","html":"en","title":"Settings"}
+PASS Settings: a new farm (tap twice): the welcome again · {"save":null,"modal":true}
+SOME FAILED

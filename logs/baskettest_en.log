@@ -1,0 +1,22 @@
+PASS level 1: no basket yet · {"lv":1,"due":false}
+PASS level 3, the farm opened: Mrs Potts' basket by itself, seven in a row, day 1 lit, the seventh's golden egg shown · {"on":true,"n":7,"today":0,"done":0,"last":"Day 7 🥚 Golden egg","btn":"🪙 Take 85 coins","text":"🧺 Mrs Potts’ basket\n\nMrs Potts left a basket by your stall: “A little something for you, dear!”\n\nDay 1\n🪙\n85\nDay 2\n🧺\nD","cut":["🪙"],"scroll":false}
+FAIL the card whole on the screen, nothing cut · {"on":true,"cut":["🪙"],"scroll":false}
+PASS Take: day 1's coins given, said, the card gone, not again today · {"coins":185,"open":false,"hint":"🧺 From Mrs Potts: 85 coins","due":false,"bk":{"d":"20261218","i":1},"before":100}
+PASS a reload the same day: no basket
+PASS day 2: 5 worms into the bag · {"r":{"k":"worms","n":5,"i":1},"was":{"coins":185,"xp":400,"worms":3,"grain":0,"veg":{"carrot":0,"straw":0,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":185,"xp":400,"worms":8,"grain":0,"veg":{"carrot":0,"straw":0,"pump":
+PASS day 3: 6 carrots into the basket (coins in their place before the garden opens) · {"garden":true,"r":{"k":"carrot","n":6,"i":2},"was":{"coins":185,"xp":400,"worms":8,"grain":0,"veg":{"carrot":0,"straw":0,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":185,"xp":400,"worms":8,"grain":0,"veg":{"carrot":6,"s
+PASS day 4: a sack of grain · {"r":{"k":"grain","n":30,"i":3},"was":{"coins":185,"xp":3000,"worms":8,"grain":0,"veg":{"carrot":6,"straw":0,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":185,"xp":3000,"worms":8,"grain":30,"veg":{"carrot":6,"straw":0,"pu
+PASS day 5: coins · {"r":{"k":"coins","c":192,"i":4},"was":{"coins":185,"xp":3000,"worms":8,"grain":30,"veg":{"carrot":6,"straw":0,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":377,"xp":3000,"worms":8,"grain":30,"veg":{"carrot":6,"straw":0,"
+PASS day 6, the garden open: 4 strawberries into the basket (or coins before their level) · {"r":{"k":"straw","n":4,"i":5},"was":{"coins":377,"xp":3000,"worms":8,"grain":30,"veg":{"carrot":6,"straw":0,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":377,"xp":3000,"worms":8,"grain":30,"veg":{"carrot":6,"straw":4,"pu
+PASS day 7: a golden egg: coins and XP · {"r":{"k":"gold","c":240,"xp":20,"i":6},"was":{"coins":377,"xp":3000,"worms":8,"grain":30,"veg":{"carrot":6,"straw":4,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":617,"xp":3020,"worms":8,"grain":30,"veg":{"carrot":6,"str
+PASS day 1 again, then day 2 with a full bag of worms: coins in their place · {"r":{"k":"coins","c":120,"i":0},"was":{"coins":617,"xp":3020,"worms":30,"grain":30,"veg":{"carrot":6,"straw":4,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":737,"xp":3020,"worms":30,"grain":30,"veg":{"carrot":6,"straw":4
+PASS a full bag on worms' day: coins · {"r":{"k":"coins","c":40,"i":1},"was":{"coins":737,"xp":3020,"worms":30,"grain":30,"veg":{"carrot":6,"straw":4,"pump":0,"lettuce":0,"peas":0,"corn":0,"beet":0,"sunf":0,"tomato":0}},"now":{"coins":777,"xp":3020,"worms":30,"grain":30,"veg":{"carrot":6,"straw":4,
+PASS three days away: the next basket in turn waits (nothing lost) · {"due":true,"next":2}
+FAIL the card mid-week: two taken faded, today lit, nothing cut · {"on":true,"n":7,"today":2,"done":2,"last":"Day 7 🥚 Golden egg","btn":"🥕 Take 6 carrots","text":"🧺 Mrs Potts’ basket\n\nMrs Potts left a basket by your stall: “A little something for you, dear!”\n\nDay 1\n🪙\n120\nDay 2\n🪙\n","cut":["🪙","🪙"],"scroll":fal
+(node:5022) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/feather-and-field/feather-and-field/web3d/src/game.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/feather-and-field/feather-and-field/web3d/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS save checks: a basket ahead of today or past the seventh dropped, a good one kept · {"ahead":null,"past7":null,"good":{"d":"20261218","i":3},"junk":null}
+PASS no page errors · []
+2 FAILED

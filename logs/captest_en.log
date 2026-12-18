@@ -1,0 +1,15 @@
+{"level":50,"land":30,"wait":["orp","sil","aya","call","sus","leg","pol","mar","bra","sil_black","pea"]}
+{"breed":"rir","placed":true,"at":[-30,-13.75,90],"fit":[true,true,true,true]}
+{"breed":"orp","placed":true,"at":[-24,-13.5,90],"fit":[true,true,true,true]}
+{"breed":"sil","placed":true,"at":[-18,-12.5,0],"fit":[true,true,false,false]}
+{"breed":"aya","placed":true,"at":[-13.5,-17.5,135],"fit":[true,true,true,false]}
+{"breed":"call","placed":true,"at":[-8.75,-21,90],"fit":[true,true,true,true]}
+{"breed":"sus","placed":true,"at":[-3.25,-18,0],"fit":[true,true,false,false]}
+{"breed":"leg","placed":true,"at":[1.75,-24,0],"fit":[true,true,true,true]}
+{"breed":"pol","placed":true,"at":[10.25,-16.25,45],"fit":[true,true,true,true]}
+{"breed":"mar","placed":true,"at":[14.5,-11.5,45],"fit":[true,true,true,true]}
+{"breed":"bra","placed":true,"at":[19.5,-7.5,315],"fit":[true,true,true,true]}
+{"breed":"sil_black","placed":true,"at":[16.25,-1,0],"fit":[true,true,true,true]}
+{"breed":"pea","placed":true,"at":[18.75,4.75,0],"fit":[true,true,true,true]}
+{"pts":3254,"box":[-45,44,-45,44],"moved":[["rir",{"x":-16,"z":-40,"deg":0}],["orp",{"x":-15,"z":-27,"deg":90}],["sil",{"x":-9,"z":-26,"deg":0}],["aya",{"x":-14,"z":-21,"deg":0}],["call",{"x":-2,"z":-27,"deg":0}],["sus",{"x":-8,"z":-20,"deg":0}],["leg",{"x":4,"z":-22,"deg":270}],["pol",{"x":-25,"z":-19,"deg":0}],["mar",{"x":-31,"z":-17,"deg":270}],["bra",{"x":10,"z":-15,"deg":90}],["sil_black",{"x":-21,"z":-14,"deg":0}],["pea",{"x":-29,"z":-11,"deg":0}]],"extra":12,"spots":[[-16,-40,"rir"],[-15,-27,"orp"],[-9,-26,"sil"],[-14,-21,"aya"],[-2,-27,"call"],[-8,-20,"sus"],[4,-22,"leg"],[-25,-19,"pol"],[-31,-17,"mar"],[10,-15,"bra"],[-21,-14,"sil_black"],[-29,-11,"pea"],[5,-9,"extra"],[11,-3,"extra"],[17,0,"extra"],[10,2,"extra"],[-10,5,"extra"],[17,6,"extra"],[2,7,"extra"],[-3,8,"extra"],[2,12,"extra"],[9,13,"extra"],[5,19,"extra"],[3,28,"extra"]],"fieldOf":[8,0,9,5,11,11,11,3,0,18,3,0,17,23,23,20,16,27,19,16,22,25,25,28]}
+errors []

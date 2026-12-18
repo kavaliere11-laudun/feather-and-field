@@ -1,0 +1,19 @@
+PASS a farm played today: one day counted · {"d":1,"k":"20261218","t":0}
+PASS the website (not the app): nothing asked after a win · {"d":3,"k":"20261218","t":0}
+PASS 2 days played: not yet
+PASS 3 days played, a second place: not asked
+PASS a player under 13: never asked · "child"
+PASS a rosette: not at once (the card just closed)
+PASS a moment later: Apple's stars asked for once, the time kept · {"d":3,"k":"20261218","t":1797617940180}
+PASS a Sunday game won the same day: not again
+PASS 119 days later: still not
+PASS 121 days later, a Sunday game won: asked again
+PASS the days played: once a day (two saves the same day: no more; a new day: one more) · {"d0":3,"same":3,"next":4}
+PASS kept with the farm · {"has":true,"d":4}
+PASS the save's checks: sane values kept, the rest made safe · {"good":{"d":4,"k":"20261213","t":1797617953645},"bad":{"d":0,"k":"","t":0}}
+(node:3520) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/feather-and-field/feather-and-field/web3d/src/game.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/feather-and-field/feather-and-field/web3d/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS no page errors · []
+all passed
