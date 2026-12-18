@@ -21,9 +21,17 @@ export const TRAIN = { cx: -0.3, cz: 4.05, a: 2.45, b: 1.0, tilt: 0.42, speed: 0
 // which chicken to train"; her choices "Put it where you like, free", "Right there on the farm"): the same circuit, a little
 // smaller, as a decoration on her land (main.js: 'training_ground', its course drawn with trainCourse in its own frame, its
 // front towards +z); the hurdles further apart on its straights, so each ring has its own moment
-export const FARM_TRAIN = { cx: 0, cz: 0, a: 1.65, b: 0.75, tilt: 0.35,      // (a=1.9, b=0.85 till the QA of 29 Nov 2026: at level 4 it had no room on the land)
+// (18 Dec 2026, Audrey, her picture of level 5: "the chicken now starts before the pond and jumps the pond itself that’s confusing.
+// Increase the size of the loop if you cannot fit everything in": the oval longer (a 1.65 → 2.05, the lap 7.8 → 9.3 m), every
+// obstacle still the same distance from the start line as on the old oval (base: where the levels were laid out, uOn), so the
+// extra 1.5 m is a clear run-up before the line: she lines up on it with nothing between her and the line, the first ring
+// with its full time)
+const FARM_BASE = { cx: 0, cz: 0, a: 1.65, b: 0.75, tilt: 0.35 };
+export const FARM_TRAIN = { cx: 0, cz: 0, a: 2.05, b: 0.75, tilt: 0.35, base: FARM_BASE,      // (a=1.9, b=0.85 till the QA of 29 Nov 2026: at level 4 it had no room on the land)
   hurdles: [{ k: 'bale', u: 0.16 }, { k: 'fence', u: 0.34 }, { k: 'tyre', u: 0.66 }, { k: 'puddle', u: 0.84 }] };
 const sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+// an obstacle's place round a circuit's lap: u as laid out (on its base oval, if it has one), the same distance from the start line
+const uOn = (S, u) => S.base ? track(S).uAt(track(S.base).sOf(u)) : u;
 // a circuit (spec: its middle, its half-lengths, its turn): at(u), a point of it (u: 0 to 1 round it, the start line at 0):
 // where, and the way she faces (n: its outward normal); its length, and u for a distance along it (an even pace on the
 // straights and round the ends)
@@ -56,8 +64,8 @@ const { at, sOf } = track(S), out = {};
   { const p = at(0); add(new THREE.BoxGeometry(0.6, 0.009, 0.045), '#f6f3ea', p.x, 0.007, p.z, p.yaw + Math.PI / 2, false);      // (the start line across the way, and its flag on a pole outside it)
     const x = p.x + p.n[0] * 0.38, z = p.z + p.n[1] * 0.38; add(new THREE.CylinderGeometry(0.015, 0.015, 0.7, 8), '#f4f0e6', x, 0.35, z);
     const fl = add(new THREE.BoxGeometry(0.2, 0.13, 0.008), '#d9473a', x + 0.1, 0.62, z); fl.rotation.y = 0.3; out.flag = fl; }
-  out.hurdles = S.hurdles.map(H => {
-    const p = at(H.u), grp = new THREE.Group(); grp.position.set(p.x, 0, p.z); grp.rotation.y = p.yaw; g.add(grp);
+  out.hurdles = S.hurdles.map(H0 => {
+    const H = { ...H0, u: uOn(S, H0.u) }, p = at(H.u), grp = new THREE.Group(); grp.position.set(p.x, 0, p.z); grp.rotation.y = p.yaw; g.add(grp);
     const put = (geo, c, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; grp.add(m); return m; };
     if (H.k === 'bale') { put(new THREE.BoxGeometry(0.5, 0.17, 0.2), '#d8b55f', 0, 0.085, 0); for (const x of [-0.13, 0.13]) put(new THREE.BoxGeometry(0.012, 0.175, 0.205), '#b0843e', x, 0.085, 0);
       for (let i = 0; i < 7; i++) put(new THREE.BoxGeometry(0.06, 0.006, 0.012), '#f0d27a', -0.2 + i * 0.065, 0.172, -0.06 + (i % 3) * 0.05, 0, i * 0.5); }
@@ -92,8 +100,9 @@ export function runCourse(g, grade, S, kind, layout) {
   const mats = {}, M = (c, std) => { const k = c + (std ? 's' : ''); if (!mats[k]) { mats[k] = std ? new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.05 }) : new THREE.MeshLambertMaterial({ color: c }); mats[k].userData.snowMax = std ? 0 : 0.3; if (grade) grade(mats[k]); } return mats[k]; };
   const piece = (H) => { const p = at(H.u), q = new THREE.Group(); q.position.set(p.x, 0, p.z); q.rotation.y = p.yaw; grp.add(q); return q; };
   const put = (q, geo, c, x, y, z, rx = 0, ry = 0, rz = 0, shadow = true) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; q.add(m); return m; };
-  let st = layout ? [] : R.st;
-  const streams = layout ? layout.filter(H => H.k === 'stream').map(H => H.u) : kind === 'stones' ? R.streams : [];
+  if (layout) layout = layout.map(H => ({ ...H, u: uOn(S, H.u) }));      // (as laid out, on the base oval: uOn)
+  let st = layout ? [] : (R.st || []).map(H => ({ ...H, u: uOn(S, H.u) }));
+  const streams = layout ? layout.filter(H => H.k === 'stream').map(H => H.u) : kind === 'stones' ? R.streams.map(u => uOn(S, u)) : [];
   if (streams.length) {      // (a little stream across the way, three stones over it, each a hop)
     if (!layout) st = [];
     for (const u0 of streams) {
