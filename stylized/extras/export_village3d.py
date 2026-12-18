@@ -61,6 +61,7 @@ BUILD.update({'fountain': (lambda: grand.fountain_dec(part='stone'), 30000), 'fo
               'clean_sweep': (lambda: grand.clean_sweep_dec(stars=0), 14000), 'clean_sweep_star': (lambda: grand.clean_sweep_dec(part='star', name='clean_sweep_star'), 200)})      # (the Sunday games' Clean Sweep trophy, 2 Dec 2026: its stars put on by the browser)      # (the Sunday fête's first keepsake, 28 Nov 2026)
 for _st in ('soil', 1, 2, 3, 'wild'):      # (the farm's sunflower field at each stage, 7 Dec 2026: web3d/models/sunfield.glb)
     BUILD['sunfield_%s' % _st] = ((lambda st=_st: village3d.sunfield_v(st, 'sunfield_%s' % st)), {'soil': 1500, 1: 6000, 2: 14000, 3: 22000, 'wild': 9000}[_st])
+if os.environ.get('SHOWBARN'): BUILD['pasture_shelter'] = (lambda: village3d.show_barn_v(pens=int(os.environ.get('SHOWBARN'))), 40000)      # (the Show barn's mock in the shelter's place, 18 Dec 2026)
 names = []
 for n in WANT:
     fn, budget = BUILD[n]; BUDGET[n] = budget; one(n, fn); names.append(n)

@@ -2821,3 +2821,152 @@ def field_wild_v(name='field_wild', seed=177):
     objs.append(box('gwstake', (0.04, 0.04, 0.5), (0, -Y + 0.02, 0.25), m=stake, bevel=0.0)); objs.append(box('gwboard', (0.32, 0.02, 0.26), (0, -Y, 0.56), m=board, bevel=0.006, segs=1))
     _padlock(objs, (0, -Y - 0.014, 0.56), 2.0, (0, -1, 0))
     return finish(objs, name)
+
+
+# ------------------------------------------------------------------ the Show barn (17 Dec 2026: a mock to show Audrey first)
+def show_barn_v(seed=171, name='pasture_shelter', pens=3):
+    """The pasture's Show barn (17 Dec 2026, Audrey: "Show barn"; "For the day", "Every day, more at weekends", "Level 8, 2,500
+    coins"), in the field shelter's place (its origin; the pasture's frame: +y to the back, the gate to the front): a little
+    white-boarded barn with sage corners and trim, its gable to the front, a warm red shingle roof, wide open doors (sage, white
+    braces) onto straw and a hay rack, a big blue rosette on the gable, pastel bunting under the eaves; in front, `pens` show pens
+    in a row (white pickets, straw, a baize-topped stand for the bird, a rosette on a post, a blank name card); by the gate a green
+    coin box on a post with a little roof and a gold slot; a bench for visitors facing the pens."""
+    random.seed(seed); objs = []
+    white = [C('sbwhite%d' % i, h, rough=0.8, var=0.05) for i, h in enumerate(('#f1ead9', '#e9e0cc', '#f5efe2'))]
+    sage, sage2 = C('sbsage', '#7f9f7a', rough=0.7, var=0.05), C('sbsage2', '#6d8c69', rough=0.7)
+    roof = [C('sbroof%d' % i, h, rough=0.7, var=0.06) for i, h in enumerate(('#a8553f', '#9a4a36', '#b4644b'))]
+    wood = C('sbwood', '#86603e', rough=0.8, var=0.1); ms = straw_ms()
+    blue, blue2, gold = C('sbblue', '#3f6fb5', rough=0.5), C('sbblue2', '#5d8bd0', rough=0.5), C('sbgold', '#e2b13c', rough=0.35, metal=0.4)
+    baize, card = C('sbbaize', '#3f7a4a', rough=0.95), C('sbcard', '#fbf7ec', rough=0.9)
+    flags = [C('sbflag%d' % i, h, rough=0.8) for i, h in enumerate(('#f2a7a0', '#f6d27a', '#9fd0c6', '#b7c7ef', '#f7f2e7'))]
+    W, D, hw, hr = 2.0, 1.3, 0.85, 1.42          # width, depth, wall height, ridge height
+    def flag(objs, a, b, c, m, name='sbflag'):       # (a bunting flag: grand.py's)
+        import bmesh
+        me = bpy.data.meshes.new(name); bm = bmesh.new()
+        A, B, Cc = Vector(a), Vector(b), Vector(c); n = (B - A).cross(Cc - A).normalized() * 0.002
+        f = [bm.verts.new(v) for v in (A, B, Cc)]; bm.faces.new(f)
+        g = [bm.verts.new(v - n) for v in (A, B, Cc)]; bm.faces.new(g[::-1])
+        bm.to_mesh(me); bm.free()
+        o = link(bpy.data.objects.new(name, me)); setmat(o, m)
+        for pl in o.data.polygons: pl.use_smooth = False
+        objs.append(o)
+    def rosette(c, r, m1, m2, tails=True, face=-1):
+        c = Vector(c)
+        for k in range(12):
+            a = k / 12 * math.tau
+            objs.append(box('sbpet', (r * 1.05, 0.012, r * 0.62), tuple(c + Vector((math.cos(a) * r, face * 0.004, math.sin(a) * r))), (0, a, 0), m=m1 if k % 2 else m2, bevel=r * 0.1, segs=1))
+        objs.append(cyl('sbros', r * 0.62, 0.02, tuple(c + Vector((0, face * 0.012, 0))), (math.pi / 2, 0, 0), m=gold, verts=16))
+        if tails:
+            for t in (-1, 1): objs.append(box('sbtail', (r * 0.55, 0.008, r * 2.6), tuple(c + Vector((t * r * 0.5, face * 0.002, -r * 2.0))), (0, t * 0.2, 0), m=m1, bevel=0.003, segs=1))
+    # the barn's walls: upright white boards; the front with its wide doorway
+    door = 1.0
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            objs.append(box('sbpost', (0.09, 0.09, hw), (sx * W / 2, sy * D / 2, hw / 2), m=sage2, bevel=0.01, segs=1))
+        n = 9
+        for k in range(n):                                   # the side walls
+            y = -D / 2 + 0.07 + k * (D - 0.14) / (n - 1)
+            objs.append(box('sbboard', (0.03, (D - 0.14) / n - 0.008, hw - 0.04), (sx * W / 2, y, hw / 2), m=random.choice(white), bevel=0.004, segs=1))
+    for k in range(12):                                      # the back wall
+        x = -W / 2 + 0.07 + k * (W - 0.14) / 11
+        objs.append(box('sbboard', ((W - 0.14) / 12 - 0.008, 0.03, hw - 0.04), (x, D / 2, hw / 2), m=random.choice(white), bevel=0.004, segs=1))
+    for k in range(12):                                      # the front wall, either side of the doorway
+        x = -W / 2 + 0.07 + k * (W - 0.14) / 11
+        if abs(x) < door / 2 + 0.02: continue
+        objs.append(box('sbboard', ((W - 0.14) / 12 - 0.008, 0.03, hw - 0.04), (x, -D / 2, hw / 2), m=random.choice(white), bevel=0.004, segs=1))
+    objs.append(box('sblintel', (door + 0.16, 0.06, 0.08), (0, -D / 2 - 0.01, hw - 0.1), m=sage, bevel=0.008, segs=1))
+    for sx in (-1, 1): objs.append(box('sbjamb', (0.06, 0.06, hw - 0.1), (sx * (door / 2 + 0.03), -D / 2 - 0.01, (hw - 0.1) / 2), m=sage, bevel=0.008, segs=1))
+    for z in (0.04, hw - 0.03): objs.append(box('sbsill', (W + 0.1, D + 0.1, 0.05), (0, 0, z), m=sage2, bevel=0.008, segs=1))
+    # the doors, swung open against the front wall: sage boards, white braces (a Z)
+    for sx in (-1, 1):
+        dw, dh = door / 2 - 0.02, hw - 0.16
+        c = Vector((sx * (door / 2 + 0.06 + dw / 2), -D / 2 - 0.08, dh / 2 + 0.04))
+        objs.append(box('sbdoor', (dw, 0.035, dh), tuple(c), (0, 0, sx * 0.25), m=sage, bevel=0.008, segs=1))
+        for z in (c.z - dh / 2 + 0.07, c.z + dh / 2 - 0.07): objs.append(box('sbbrace', (dw - 0.04, 0.02, 0.05), (c.x, c.y - 0.022, z), (0, 0, sx * 0.25), m=white[2], bevel=0.004, segs=1))
+        objs.append(box('sbbrace', (math.hypot(dw - 0.08, dh - 0.2), 0.02, 0.05), (c.x, c.y - 0.024, c.z), (0, math.atan2(dh - 0.2, dw - 0.08) * sx, sx * 0.25), m=white[2], bevel=0.004, segs=1))
+    # the gables (front and back) and the roof: two slopes of red shingles, sage barge boards
+    for sy in (-1, 1):
+        objs.append(prism_gable_y(sy * D / 2, hw - 0.02, hr, W / 2 + 0.02, 0.04, white[0], 'sbgable'))
+    half = W / 2 + 0.16; a = math.atan2(hr - hw, W / 2); SL = math.hypot(W / 2, hr - hw) + 0.2
+    for sx in (-1, 1):
+        up = Vector((-sx * math.cos(a), 0, math.sin(a))); nrm = Vector((sx * math.sin(a), 0, math.cos(a)))
+        eave = Vector((sx * (W / 2 + 0.16), 0, hw - 0.12)); mid = eave + up * (SL / 2)
+        objs.append(box('sbroofb', (SL, D + 0.3, 0.03), tuple(mid), (0, sx * a, 0), m=roof[1], bevel=0.0, segs=1))
+        rows = 7
+        for r in range(rows):
+            p0 = eave + up * (r * SL / rows)
+            for k in range(10):
+                y = -(D + 0.3) / 2 + (k + 0.5 + (0.5 if r % 2 else 0)) * (D + 0.3) / 10
+                if y > (D + 0.3) / 2: continue
+                q0 = p0 + Vector((0, y, 0)) + nrm * (0.02 + 0.004 * (r % 2)); q1 = q0 + up * (SL / rows + 0.035)
+                objs.append(plank('sbsh', q0, q1, (D + 0.3) / 10 - 0.008, 0.016, tuple(nrm), random.choice(roof), jitter=0.5, bevel=0.0))
+        for sy in (-1, 1):
+            objs.append(plank('sbbarge', eave + Vector((0, sy * ((D + 0.3) / 2 + 0.01), 0.03)), Vector((0, sy * ((D + 0.3) / 2 + 0.01), hr + 0.1)), 0.07, 0.025, (0, sy, 0), sage, jitter=0.1, bevel=0.0))
+    objs.append(box('sbridge', (0.08, D + 0.34, 0.06), (0, 0, hr + 0.1), m=sage2, bevel=0.01, segs=1))
+    # the big rosette on the front gable; bunting under the front eaves
+    rosette((0, -D / 2 - 0.04, hw + 0.24), 0.1, blue, blue2)
+    pts = []
+    for i in range(25):
+        t = i / 24; x = -W / 2 - 0.1 + t * (W + 0.2); pts.append(Vector((x, -D / 2 - 0.12, hw - 0.06 - 0.12 * math.sin(math.pi * t))))
+    for i in range(24): objs.append(plank('sbstring', pts[i], pts[i + 1], 0.006, 0.006, (0, -1, 0), wood, jitter=0.0, bevel=0.0))
+    for i in range(0, 24, 2):
+        a_, b_ = pts[i], pts[i + 1] + (pts[i + 1] - pts[i]) * 0.6
+        flag(objs, tuple(a_), tuple(b_), tuple((a_ + b_) / 2 + Vector((0, 0, -0.1))), flags[(i // 2) % len(flags)], name='sbflag')
+    # inside: straw on the floor, a hay rack on the back wall
+    objs.append(box('sbstraw', (W - 0.12, D - 0.12, 0.04), (0, 0, 0.03), m=ms[0], bevel=0.01, segs=1))
+    for k in range(40):
+        x, y = random.uniform(-W / 2 + 0.1, W / 2 - 0.1), random.uniform(-D / 2 - 0.25, D / 2 - 0.1)
+        objs.append(plank('sbstrand', (x, y, 0.05), (x + random.uniform(-0.08, 0.08), y + random.uniform(-0.08, 0.08), 0.05), 0.01, 0.003, (0, 0, 1), random.choice(ms[1:]), jitter=0.0, bevel=0.0))
+    objs.append(sphere('sbhay', 0.2, (0.35, D / 2 - 0.14, 0.55), (2.0, 0.6, 0.6), m=ms[0], ico=1, disp=0.3, seed=9))
+    objs.append(box('sbrack', (0.8, 0.03, 0.03), (0.35, D / 2 - 0.26, 0.42), m=wood, bevel=0.004, segs=1))
+    TURN = Matrix.Rotation(-math.pi / 2, 4, 'Z')          # (each part built facing -y, then turned to face -x: towards the view)
+    def place(i0, at):
+        bpy.context.view_layer.update()
+        for q in objs[i0:]: q.matrix_world = Matrix.Translation(Vector(at)) @ TURN @ q.matrix_world
+    place(0, (1.4, -1.4, 0))                                 # (the pasture's (2.0, 0.2): its back to the far fence, doors to the view)
+    # the show pens, in a row in front: white pickets, straw, a baize-topped stand, a rosette on a post, a blank name card
+    for i in range(pens):
+        i0 = len(objs); cx, cy, pw, pd = 0.0, 0.0, 0.78, 0.62
+        objs.append(box('sbpstraw', (pw - 0.04, pd - 0.04, 0.025), (cx, cy, 0.0125), m=ms[2], bevel=0.008, segs=1))
+        for (x0, y0, x1, y1) in ((-1, -1, 1, -1), (-1, 1, 1, 1), (-1, -1, -1, 1), (1, -1, 1, 1)):
+            A = Vector((cx + x0 * pw / 2, cy + y0 * pd / 2, 0)); B = Vector((cx + x1 * pw / 2, cy + y1 * pd / 2, 0)); L = (B - A).length; n = max(2, round(L / 0.075))
+            for k in range(n + 1):
+                p = A.lerp(B, k / n)
+                objs.append(box('sbpick', (0.022, 0.022, 0.2), (p.x, p.y, 0.1), m=white[2], bevel=0.005, segs=1))
+                objs.append(box('sbpicktop', (0.018, 0.018, 0.018), (p.x, p.y, 0.205), (math.pi / 4, 0, math.pi / 4), m=white[2], bevel=0.0, segs=1))
+            for z in (0.06, 0.15): objs.append(plank('sbprail', A + Vector((0, 0, z)), B + Vector((0, 0, z)), 0.02, 0.012, (0, 0, 1), white[1], jitter=0.0, bevel=0.002))
+        objs.append(box('sbstand', (0.34, 0.26, 0.07), (cx, cy + 0.02, 0.06), m=wood, bevel=0.012, segs=1))
+        objs.append(box('sbbaize', (0.32, 0.24, 0.012), (cx, cy + 0.02, 0.1), m=baize, bevel=0.004, segs=1))
+        objs.append(box('sbrpost', (0.03, 0.03, 0.42), (cx + pw / 2 - 0.06, cy + pd / 2 - 0.04, 0.21), m=sage2, bevel=0.004, segs=1))
+        rosette((cx + pw / 2 - 0.06, cy + pd / 2 - 0.07, 0.38), 0.045, [blue, C('sbred', '#c8463e', rough=0.5), C('sbyel', '#e9c54a', rough=0.5)][i % 3], white[2])
+        objs.append(box('sbcard', (0.16, 0.01, 0.07), (cx, cy - pd / 2 - 0.012, 0.13), m=card, bevel=0.002, segs=1))
+        place(i0, (-0.15 - 1.1 * (i // 3), -2.35 + 0.95 * (i % 3), 0))      # (in a row before the barn; 4-6: a second row)
+    # the coin box by the gate: a green box on a post, a little roof, a gold slot and a coin on its front
+    i0 = len(objs); bx, by = 0.0, 0.0
+    objs.append(box('sbcpost', (0.06, 0.06, 0.5), (bx, by, 0.25), m=wood, bevel=0.006, segs=1))
+    objs.append(box('sbcbox', (0.2, 0.15, 0.16), (bx, by, 0.58), m=sage, bevel=0.012, segs=1))
+    for sx in (-1, 1): objs.append(box('sbcroof', (0.14, 0.2, 0.015), (bx + sx * 0.055, by, 0.69), (0, sx * 0.5, 0), m=roof[0], bevel=0.003, segs=1))
+    objs.append(box('sbcslot', (0.07, 0.02, 0.012), (bx, by - 0.005, 0.665), m=gold, bevel=0.0, segs=1))
+    objs.append(cyl('sbcoin', 0.035, 0.012, (bx, by - 0.08, 0.57), (math.pi / 2, 0, 0), m=gold, verts=16))
+    place(i0, (0.15, -3.55, 0))                              # (just inside the gate)
+    # a bench for the visitors, facing the pens
+    i0 = len(objs); bx, by = 0.0, 0.0
+    for sx in (-1, 1):
+        objs.append(box('sbbleg', (0.04, 0.2, 0.2), (bx + sx * 0.32, by, 0.1), m=wood, bevel=0.005, segs=1))
+    objs.append(box('sbbseat', (0.8, 0.2, 0.035), (bx, by, 0.215), m=sage, bevel=0.006, segs=1))
+    objs.append(box('sbbback', (0.8, 0.03, 0.14), (bx, by - 0.1, 0.33), (0.15, 0, 0), m=sage, bevel=0.006, segs=1))
+    place(i0, (-2.7, -1.4, 0))
+    return finish(objs, name)
+
+
+def prism_gable_y(y, z0, z1, half, thick, m, name='gable'):
+    """A triangular gable end at y (ridge along y): base 2*half wide at z0, apex at z1."""
+    import bmesh
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); vs = []
+    for dy in (-thick / 2, thick / 2):
+        vs += [bm.verts.new((-half, y + dy, z0)), bm.verts.new((half, y + dy, z0)), bm.verts.new((0, y + dy, z1))]
+    for f in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)): bm.faces.new([vs[i] for i in f])
+    bm.to_mesh(me); bm.free()
+    o = link(bpy.data.objects.new(name, me)); setmat(o, m)
+    for pl in o.data.polygons: pl.use_smooth = False
+    return o
