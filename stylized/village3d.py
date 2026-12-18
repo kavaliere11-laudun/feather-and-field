@@ -2947,7 +2947,7 @@ def show_barn_v(seed=171, name='pasture_shelter', pens=3, only=None):
         objs.append(box('sbrpost', (0.03, 0.03, 0.42), (cx + pw / 2 - 0.06, cy + pd / 2 - 0.04, 0.21), m=sage2, bevel=0.004, segs=1))
         rosette((cx + pw / 2 - 0.06, cy + pd / 2 - 0.07, 0.38), 0.045, [blue, C('sbred', '#c8463e', rough=0.5), C('sbyel', '#e9c54a', rough=0.5)][i % 3], white[2])
         objs.append(box('sbcard', (0.16, 0.01, 0.07), (cx, cy - pd / 2 - 0.012, 0.13), m=card, bevel=0.002, segs=1))
-        place(i0, (0, 0, 0) if only == 'pen' else (-0.15 - 1.1 * (i // 3), -2.35 + 0.95 * (i % 3), 0))      # (in a row before the barn; 4-6: a second row, main.js BARN_PENS)
+        place(i0, (0, 0, 0) if only == 'pen' else (-0.15 - 1.35 * (i // 3), -2.35 + 0.95 * (i % 3), 0))      # (in a row before the barn; 4-6: a second row, main.js BARN_PENS)
     if only == 'pen':
         for o in objs: o.name = 'sbp_' + o.name
         return finish(objs, name)

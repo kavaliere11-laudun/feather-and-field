@@ -1696,7 +1696,7 @@ export class GameUI {
     const tiles = el('div', 'gtg-hens gbarn-pens');
     P.forEach((x, i) => {
       const bd = x && g.bird(x.b);
-      if (bd) { const t = el('button', 'gtg-hen gbarn-pen'); t.type = 'button'; t.dataset.pen = i; t.dataset.shown = bd.id; const info = el('span', 'gtg-i'), st = el('span', 'gstars gsmall'); for (let k = 0; k < MAX_STARS; k++) st.append(el('span', k < g.stars(bd) ? 'on' : '', k < g.stars(bd) ? '★' : '☆')); info.append(el('span', 'gtg-n', bd.name), st); t.append(this.henPic(bd.breed), info); t.setAttribute('aria-label', bd.name); t.addEventListener('click', () => h.bird && h.bird(bd.id)); tiles.append(t); return; }
+      if (bd) { const t = el('button', 'gtg-hen gbarn-pen'); t.type = 'button'; t.dataset.pen = i; t.dataset.shown = bd.id; const info = el('span', 'gtg-i'), st = el('span', 'gtg-sk', '★ ' + g.stars(bd)); info.append(el('span', 'gtg-n', bd.name), st); t.append(this.henPic(bd.breed), info); t.setAttribute('aria-label', bd.name); t.addEventListener('click', () => h.bird && h.bird(bd.id)); tiles.append(t); return; }      // (her stars as a number: five don't fit a tile)
       const free = el(open ? 'button' : 'div', 'gtg-hen gbarn-pen gbarn-free' + (open ? '' : ' gtg-off')); free.dataset.pen = i;
       free.append(el('span', 'gbarn-plus', open ? '+' : '🌙'), el('span', 'gtg-i gtg-n', this.t('barn_empty')));
       if (open) { free.type = 'button'; free.setAttribute('aria-label', this.t('barn_empty_l')); free.addEventListener('click', () => h.pick && h.pick(i)); }
@@ -1714,8 +1714,7 @@ export class GameUI {
     if (!list.some(o => !o.why)) b.append(el('p', 'gnote', this.t('barn_pick_none')));
     const tiles = el('div', 'gtg-hens');
     for (const { x, why } of list) {
-      const t = el(why ? 'div' : 'button', 'gtg-hen' + (why ? ' gtg-off' : '')), info = el('span', 'gtg-i'), st = el('span', 'gstars gsmall'); t.dataset.pick = x.id;
-      for (let k = 0; k < MAX_STARS; k++) st.append(el('span', k < g.stars(x) ? 'on' : '', k < g.stars(x) ? '★' : '☆'));
+      const t = el(why ? 'div' : 'button', 'gtg-hen' + (why ? ' gtg-off' : '')), info = el('span', 'gtg-i'), st = el('span', 'gtg-sk', '★ ' + g.stars(x)); t.dataset.pick = x.id;
       info.append(el('span', 'gtg-n', x.name), why ? el('span', 'gtg-why', this.t('barn_why_busy', { name: x.name })) : st);
       t.append(this.henPic(x.breed), info);
       if (!why) { t.type = 'button'; t.setAttribute('aria-label', this.t('barn_go_l', { name: x.name })); t.addEventListener('click', () => h.show && h.show(x.id, pen)); }

@@ -12629,7 +12629,7 @@ function tickVisit(dt) {
 // box ("+4 🪙"), and back down the lane. The box's coins over it (a tap: taken). At 6, or a new day: the birds home (a little
 // flutter and gone, then in their yards)
 const BARN3 = { prop: null, M: null, inv: null, load: null, meshes: [], penMeshes: [], pens: 0, old: null, contact: null, cIdx: -1, cM: null, plot: null, birds: new Map(), t: 0, first: true, vis: null, queue: [], held: 0, bub: null, say: null, sayT: 0, sayText: '', looks: {}, f: {}, lane: undefined, wait: 0 };
-const BARN_PEN = i => [-0.15 - 1.1 * Math.floor(i / 3), -2.35 + 0.95 * (i % 3)];      // (a pen's middle, in the barn's own frame as made: village3d.py show_barn_v)
+const BARN_PEN = i => [-0.15 - 1.35 * Math.floor(i / 3), -2.35 + 0.95 * (i % 3)];      // (a pen's middle, in the barn's own frame as made: village3d.py show_barn_v)
 const BARN_STAND = 0.106, BARN_SPEED = 0.75, BARN_LOOKS = ['p', 'j'];      // (how high the stands' baize is; the visitors' pace; Mrs Potts, the judge)
 const barnAt = (x, y, v = new THREE.Vector3()) => v.set(x, 0, -y).applyMatrix4(BARN3.M);      // (a spot of the barn's frame, x and y as made in Blender, in the world)
 const barnXZ = (x, y) => { const v = barnAt(x, y); return [v.x, v.z]; };
@@ -12664,7 +12664,7 @@ function barnDraw() {
   const pens = game.data.barn.pens;
   if (BARN3.pens !== pens && parts.show_pen) {
     for (const m of BARN3.penMeshes) scene.remove(m);
-    BARN3.penMeshes = pens > 3 ? batchOne('show_pen', Array.from({ length: pens - 3 }, (_, k) => { const [x, y] = BARN_PEN(3 + k); return BARN3.M.clone().multiply(new THREE.Matrix4().makeTranslation(x, 0, -y)); }), { cast: true }) : [];
+    BARN3.penMeshes = pens > 3 ? batchOne('show_pen', Array.from({ length: pens - 3 }, (_, k) => { const [x, y] = BARN_PEN(3 + k); return BARN3.M.clone().multiply(new THREE.Matrix4().makeTranslation(x, 0, -y)); }), { cast: true, foot: [0.16, 0.4] }) : [];      // (shaded at the foot as the barn's own pens)
     BARN3.pens = pens;
   }
 }
@@ -12742,11 +12742,12 @@ function barnLane() {
 function barnWay(pens) {
   const lane = barnLane(); if (!lane) return null;
   const W = [...lane, barnXZ(-0.75, -3.9), barnXZ(-0.75, -3.35)], stops = [];
-  const look = i => { const [, y] = BARN_PEN(i), ax = i < 3 ? -0.7 : -1.91; W.push(barnXZ(ax, y)); stops.push({ i: W.length - 1, pen: i, face: barnYaw(ax, y, 1, 0) }); };
+  const look = i => { const [, y] = BARN_PEN(i), ax = i < 3 ? -0.88 : -2.23;      // (a step back from its front: the people are big beside the pens)
+    W.push(barnXZ(ax, y)); stops.push({ i: W.length - 1, pen: i, face: barnYaw(ax, y, 1, 0) }); };
   const r2 = pens.filter(i => i >= 3).sort((a, b) => a - b), r1 = pens.filter(i => i < 3);
-  if (r2.length) { W.push(barnXZ(-1.91, -3.0)); r2.forEach(look); W.push(barnXZ(-1.91, 0.3), barnXZ(-0.7, 0.3)); r1.sort((a, b) => b - a).forEach(look); }
-  else { W.push(barnXZ(-0.7, -3.0)); r1.sort((a, b) => a - b).forEach(look); }
-  W.push(barnXZ(-0.7, -3.0), barnXZ(-0.24, -3.55)); stops.push({ i: W.length - 1, box: true, face: barnYaw(-0.24, -3.55, 1, 0) });
+  if (r2.length) { W.push(barnXZ(-2.23, -3.0)); r2.forEach(look); W.push(barnXZ(-2.23, 0.3), barnXZ(-0.88, 0.3)); r1.sort((a, b) => b - a).forEach(look); }
+  else { W.push(barnXZ(-0.88, -3.0)); r1.sort((a, b) => a - b).forEach(look); }
+  W.push(barnXZ(-0.88, -3.0), barnXZ(-0.24, -3.55)); stops.push({ i: W.length - 1, box: true, face: barnYaw(-0.24, -3.55, 1, 0) });
   W.push(barnXZ(-0.75, -3.35), barnXZ(-0.75, -3.9), ...lane.slice().reverse());
   const cum = [0]; for (let i = 1; i < W.length; i++) cum.push(cum[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]));
   return { W, cum, stops };
@@ -12771,8 +12772,9 @@ function barnVisitStart(v) {
   let k = v.look || BARN_LOOKS[Math.floor(hash01(v.t / 60e3, 7.7) * 2) % 2]; if (k === 'p' && VISIT.phase) k = 'j';      // (Mrs Potts at the stall just now: the judge)
   if (!hasLook(k)) { if ((v.tries = (v.tries || 0) + 1) > 20) { drop(); return; } barnLook(k); BARN3.queue.unshift({ ...v, look: k }); BARN3.wait = 1; return; }
   const f = BARN3.f[k] || (BARN3.f[k] = (() => { const x = new Farmer(scene, k, nightGrade, rng(k === 'p' ? 79 : 83)); x.ownShadow(); return x; })());
-  f.root.visible = true; f.fade(0); const q = barnAlong(way, 0); f.pos.set(q[0], groundY(q[0], q[1]), q[1]); f.root.rotation.y = q[2];
-  BARN3.vis = { f, way, s: 0, stop: 0, phase: 'walk', t: 0, coins: v.coins || 0, said: 0, k };
+  const s0 = Math.min(v.from || 0, way.cum[way.stops[0].i] - 1);      // (a film's visitor: from a few metres down the lane)
+  f.root.visible = true; f.fade(0); const q = barnAlong(way, s0); f.pos.set(q[0], groundY(q[0], q[1]), q[1]); f.root.rotation.y = q[2];
+  BARN3.vis = { f, way, s: s0, s0, stop: 0, phase: 'walk', t: 0, coins: v.coins || 0, said: 0, k };
   wake(1500);
 }
 function barnSay(key, secs = 2.4) { BARN3.sayText = game.t(key); BARN3.sayT = secs; }
@@ -12786,7 +12788,7 @@ function tickBarnVisitor(dt) {
   if (V0.phase === 'walk') {
     V0.s = Math.min(len, V0.s + BARN_SPEED * dt, stopS);
     const q = barnAlong(w, V0.s); f.pos.set(q[0], groundY(q[0], q[1]), q[1]); turnTo(q[2], 8);
-    W.walk = 1; W.phase = V0.s * 6.6; f.fade(Math.max(0, Math.min(1, V0.s / 1.5, (len - V0.s) / 1.5)));
+    W.walk = 1; W.phase = V0.s * 6.6; f.fade(Math.max(0, Math.min(1, (V0.s - (V0.s0 || 0)) / 1.5, (len - V0.s) / 1.5)));
     if (V0.s >= stopS - 1e-4) { V0.phase = st.box ? 'box' : 'look'; V0.t = 0; V0.done = false; }
     else if (V0.s >= len) { f.root.visible = false; f.fade(0); BARN3.vis = null; BARN3.wait = 4; return; }
   } else if (V0.phase === 'look') {
@@ -14054,7 +14056,7 @@ window.__farm = {
       vis: BARN3.vis ? { phase: BARN3.vis.phase, s: +BARN3.vis.s.toFixed(2), len: +BARN3.vis.way.cum[BARN3.vis.way.cum.length - 1].toFixed(2), stop: BARN3.vis.stop, stops: BARN3.vis.way.stops.length, k: BARN3.vis.k, x: +BARN3.vis.f.pos.x.toFixed(2), z: +BARN3.vis.f.pos.z.toFixed(2), op: +BARN3.vis.f.opacity.toFixed(2) } : null,
       queue: BARN3.queue.length, held: BARN3.held, box: game.data.barn ? game.data.barn.box : 0, meshes: BARN3.meshes.length, penMeshes: BARN3.penMeshes.length, old: (BARN3.old || []).map(o => o.visible), bub: BARN3.bub && !BARN3.bub.hidden ? BARN3.bub.textContent : null, lane: BARN3.lane ? BARN3.lane.length : 0,
       inCoop: allBirds.filter(b => b.gid && b.plot && b.plot.kind === 'coop').map(b => b.gid) }),
-    at: (x, y, h = 0) => { const v = barnAt(x, y); return [v.x, h, v.z]; }, visit: (coins = 10, look) => { game.data.barn.box += coins; BARN3.held += coins; BARN3.queue.push({ t: Date.now(), coins, n: 1, look }); BARN3.wait = 0; }, tick: () => { BARN3.t = 0; } },
+    at: (x, y, h = 0) => { const v = barnAt(x, y); return [v.x, h, v.z]; }, visit: (coins = 10, look, from = 0) => { game.data.barn.box += coins; BARN3.held += coins; BARN3.queue.push({ t: Date.now(), coins, n: 1, look, from }); BARN3.wait = 0; }, tick: () => { BARN3.t = 0; } },
   plan: () => V, THREE, toScreen: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight]; },      // (tests: where a place on the farm is on the screen)
   words: () => ({ text: { en: TEXT.en, fr: TEXT.fr }, textF: { en: TEXT_F.en, fr: TEXT_F.fr }, reg: registered(), pers: Object.fromEntries(Object.entries(PERS_WORDS).map(([k, v]) => [k, { name: v.name, line: v.line, ...(v.duck ? { duck: v.duck } : {}), ...(v.pea ? { pea: v.pea } : {}) }])) }),      // (the translation catalogue: lang/catalogue.mjs)
   sound: () => sound, henHeard: () => henHeard(),            // (the music and the hens: sound.info(), and tests may set its times)
