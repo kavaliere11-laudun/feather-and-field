@@ -75,6 +75,8 @@ await run(1.5); s0 = await st();
 const B0 = s0.birds.find(x => x.g === pick[0]);
 ok('she’s in her pen, on its stand, popped up', B0 && B0.pen === 0 && B0.pop === 1 && Math.abs(B0.y - 0.112) < 0.01 && B0.sc > 0.9, B0);
 ok('out of her coop', !s0.inCoop.includes(pick[0]), s0.inCoop);
+const pl = await p.evaluate(() => { const g = window.__farm.game(), B = g.data.barn; return { n: (B.pull || []).length, in: B.pull && B.pull[0] ? Math.round((B.pull[0].t - Date.now()) / 1000) : null }; });
+ok('a bird put in: the day’s next visit brought to soon after (about 100 s)', pl.n === 1 && pl.in > 60 && pl.in <= 100, pl);
 // another from her own card: Shows, To the Show barn
 const id1 = await p.evaluate(not => { const g = window.__farm.game(), b = g.data.birds.find(x => !g.kindOf(x.breed) && x.id !== not); g.data.birds.forEach(x => { x.exp = x.id === b.id ? 260 : x.exp; }); window.__farm.gameUI().birdCard(b); return b.id; }, pick[0]); await run(0.3);
 await click('[data-btab="shows"]'); await run(0.2);
@@ -88,10 +90,9 @@ await p.evaluate(id => window.__farm.gameUI().o.cuddle(id), id1); await run(0.3)
 ok('a cuddle asked: she’s at the barn today', (await hintText()).includes(await p.evaluate(id => window.__farm.game().bird(id).name, id1)), await hintText());
 await p.evaluate(() => window.__farm.gameUI().close()); await run(0.3);
 await look(2.2); await shot('shown');
-// a visitor: up the lane, looks at both, a coin in the box; the box's coins over it after
-await p.evaluate(() => window.__farm.barn.visit(14, 'j'));
+// a visitor soon after the first bird went in: up the lane, looks at both, a coin in the box; the box's coins over it after
 const seen = new Set(); let stopsMax = 0, sawLook = 0, start = null, boxBub = null;
-for (let k = 0; k < 140; k++) {
+for (let k = 0; k < 260; k++) {
   await run(1); const s = await st();
   if (s.vis) { seen.add(s.vis.phase); stopsMax = Math.max(stopsMax, s.vis.stop); if (!start) start = s.vis; if (s.vis.phase === 'look' && s.birds.some(x => x.look)) sawLook++; if (FILM && s.vis.phase === 'look' && sawLook === 2) await shot('visitor'); }
   if (s.vis === null && seen.size) { boxBub = s.bub; break; }
@@ -99,7 +100,7 @@ for (let k = 0; k < 140; k++) {
 const s1 = await st();
 ok('a visitor came, looked at the birds, went to the box, and went', seen.has('walk') && seen.has('look') && seen.has('box') && s1.vis === null && stopsMax >= 3, { seen: [...seen], stopsMax, start });
 ok('the birds turned to them', sawLook > 0, sawLook);
-ok('the box’s coins over it after', s1.held === 0 && s1.box >= 14 && boxBub && boxBub.includes(String(s1.box)), { boxBub, box: s1.box, held: s1.held });
+ok('the box’s coins over it after (2 a bird, and 1 more for every two of her stars)', s1.held === 0 && s1.box >= 4 && boxBub && boxBub.includes(String(s1.box)), { boxBub, box: s1.box, held: s1.held });
 await shot('box');
 // a tap on the box: the coins and XP
 const c0 = await p.evaluate(() => window.__farm.game().data.coins), x0 = await p.evaluate(() => window.__farm.game().data.xp);
@@ -130,10 +131,10 @@ ok('the evening: closed, no pen to tap', await p.evaluate(() => !document.queryS
 await p.evaluate(() => window.__farm.gameUI().close()); await run(0.3);
 // the visits of a day: 4 on a weekday, 7 at weekends, between 9 and half past 5
 const vv = await p.evaluate(() => { const g = window.__farm.game(); const wd = g.barnVisitsToday(new Date('2026-06-17T12:00:00+01:00').getTime()), we = g.barnVisitsToday(new Date('2026-06-20T12:00:00+01:00').getTime()); const hr = t => new Date(t).getHours() + new Date(t).getMinutes() / 60; return { wd: wd.length, we: we.length, lo: Math.min(...wd, ...we).valueOf(), ok: [...wd, ...we].every(t => hr(t) >= 9 && hr(t) <= 17.5) }; });
-ok('4 visits a weekday, 7 at weekends, 9 to 5:30', vv.wd === 4 && vv.we === 7 && vv.ok, vv);
+ok('9 visits a weekday, 14 at weekends, 9 to 5:30', vv.wd === 9 && vv.we === 14 && vv.ok, vv);
 // the visits while away: into the box (a bird shown, the day run on to 5 pm)
 const away = await p.evaluate(() => { const g = window.__farm.game(), d = new Date(window.__T); d.setDate(d.getDate() + 1); d.setHours(8, 30, 0, 0); window.__T = d.getTime(); g.barnTick(window.__T); g.barnCollect(); const id = g.data.birds.find(x => !g.kindOf(x.breed)).id; g.barnShow(id, window.__T); window.__T = d.setHours(17, 0, 0, 0); const r = g.barnTick(window.__T); return { visits: r.visits.length, box: g.data.barn.box, pay: r.visits[0] && r.visits[0].coins }; });
-ok('visits while away: into the box', away.visits >= 3 && away.box === away.visits * away.pay, away);
+ok('visits while away: into the box', away.visits >= 7 && away.box === away.visits * away.pay, away);
 // save checks
 const chk = await p.evaluate(() => { const g = window.__farm.game(), d = JSON.parse(JSON.stringify(g.data)), now = Date.now(), C = window.__farm.checkFarm;
   if (!C) return null;

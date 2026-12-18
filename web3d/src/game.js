@@ -1386,7 +1386,10 @@ export const DOG_NAME = 'Biscuit', KENNEL_DEG = -20;
 // a chicken of yours can be shown off in each for the day (from her card, or the barn's); home at 6. Villagers come to see
 // them: 4 visits a day, 7 at weekends, between 9 and half past 5; each visit leaves coins in the box by the gate for each
 // bird shown then (4, and 1 more for each of her stars) and an XP; a tap on the box: they're yours
-export const BARN = { level: 8, price: 2500, pens: 3, max: 6, more: [600, 900, 1200], open: 8, close: 18, from: 9, to: 17.5, visits: [4, 7], coins: 4, star: 1, xp: 1, built: 50 };
+// (18 Dec 2026, Audrey, "Am I supposed to see some visitors coming?": her "Visitor soon after", "More visits, fewer coins": about
+// one an hour, 9 a weekday and 14 at weekends, each leaving 2 coins for each bird shown and 1 more for every two of her stars; a
+// bird put in brings the day's next visit to soon after (pull: about 100 s; at most once in 40 minutes; never an extra one))
+export const BARN = { level: 8, price: 2500, pens: 3, max: 6, more: [600, 900, 1200], open: 8, close: 18, from: 9, to: 17.5, visits: [9, 14], coins: 2, star: 1, xp: 1, built: 50, pull: 100, rest: 40 };
 const barnDay = k => new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8)).getTime();      // (a day's key: its local midnight)
 // the visits of a day (its key): their times (ms), spread through the day, a little different each day
 export function barnVisits(k) {
@@ -2218,7 +2221,11 @@ export function checkFarm(d, now = Date.now()) {
       const ok = new Set(out.birds.filter(b => !kindOf(b.breed)).map(b => b.id)), used = new Set(), inn = [];
       for (let i = 0; i < pens; i++) { const x = Array.isArray(bn.in) ? bn.in[i] : null; if (x && typeof x === 'object' && typeof x.b === 'string' && ok.has(x.b) && !used.has(x.b) && Number.isFinite(x.t) && x.t <= now) { used.add(x.b); inn.push({ b: x.b, t: x.t }); } else inn.push(null); }
       const most = days * BARN.visits[1] * BARN.max * (BARN.coins + BARN.star * MAX_STARS);
-      out.barn = { t, pens, day, in: inn, box: int(bn.box, 0, Math.min(most, 1e6), 0), bx: int(bn.bx, 0, days * BARN.visits[1] * BARN.xp, 0), seen: Number.isFinite(bn.seen) ? Math.max(t, Math.min(bn.seen, now)) : now };
+      // (its visits brought forward: each a day (never ahead of today), one of its visits, a time that day no more than the pull
+      // ahead of now, when it was brought (never ahead of now); each visit once)
+      const pull = [], seenP = new Set();
+      for (const q of Array.isArray(bn.pull) ? bn.pull.slice(0, 40) : []) { if (!q || typeof q !== 'object' || typeof q.k !== 'string' || !/^\d{8}$/.test(q.k) || q.k > dayKey(now + TZ_SLACK)) continue; const i = int(q.i, 0, BARN.visits[1] - 1, -1), k = q.k + '|' + i; if (i < 0 || seenP.has(k) || !Number.isFinite(q.t) || !Number.isFinite(q.at) || q.at > now || q.t > now + BARN.pull * 2000 || q.t < q.at) continue; seenP.add(k); pull.push({ k: q.k, i, t: q.t, at: q.at }); }
+      out.barn = { t, pens, day, in: inn, pull, box: int(bn.box, 0, Math.min(most, 1e6), 0), bx: int(bn.bx, 0, days * BARN.visits[1] * BARN.xp, 0), seen: Number.isFinite(bn.seen) ? Math.max(t, Math.min(bn.seen, now)) : now };
     }
   }
   // the greenhouse's tomatoes (only with the greenhouse), as the honey: those ripe, and when the last one came (never ahead of now)
@@ -2733,11 +2740,21 @@ export class Game {
     if (this.barnCan(id, now)) return null;
     this.barnTick(now); const B = this.data.barn, P = this.barnPens(now); if (B.day !== dayKey(now)) { B.day = dayKey(now); B.in = B.in.map(() => null); }
     const i = pen >= 0 && pen < B.pens && !P[pen] ? pen : P.indexOf(null); if (i < 0) return null;
-    B.in[i] = { b: id, t: now }; this.save(); return { pen: i };
+    B.in[i] = { b: id, t: now }; this.barnPull(now); this.save(); return { pen: i };      // (a visitor soon after: barnPull)
   }
   barnHome(id, now = Date.now()) { const B = this.data && this.data.barn; if (!B) return false; const i = B.in.findIndex(x => x && x.b === id); if (i < 0) return false; B.in[i] = null; this.save(); return true; }
   // what a visit at t leaves in the box: for each bird shown then (since before t), 4 coins and 1 more for each of her stars
-  barnPay(t) { const B = this.data.barn; if (!B || B.day !== dayKey(t)) return null; const bs = B.in.filter(x => x && x.t <= t).map(x => this.bird(x.b)).filter(Boolean); return bs.length ? { coins: bs.reduce((a, b) => a + BARN.coins + BARN.star * this.stars(b, t), 0), xp: BARN.xp, n: bs.length } : null; }
+  barnPay(t) { const B = this.data.barn; if (!B || B.day !== dayKey(t)) return null; const bs = B.in.filter(x => x && x.t <= t).map(x => this.bird(x.b)).filter(Boolean); return bs.length ? { coins: bs.reduce((a, b) => a + BARN.coins + BARN.star * Math.floor(this.stars(b, t) / 2), 0), xp: BARN.xp, n: bs.length } : null; }
+  // a day's visits as they are: its own times, those brought forward at theirs
+  barnTimes(k) { const B = this.data && this.data.barn, P = B && B.pull ? B.pull.filter(q => q.k === k) : []; return barnVisits(k).map((t, i) => { const q = P.find(x => x.i === i); return q ? q.t : t; }).sort((a, b) => a - b); }
+  // a bird just put in: the day's next visit brought to soon after (not one already brought; at most once in 40 minutes)
+  barnPull(now = Date.now()) {
+    const B = this.data && this.data.barn; if (!B || !this.barnHours(now)) return null; B.pull = (B.pull || []).filter(q => q.k === dayKey(now));
+    if (B.pull.some(q => now - q.at < BARN.rest * 60e3)) return null;
+    const k = dayKey(now), T = barnVisits(k), i = T.findIndex((t, j) => t > now + BARN.pull * 1000 * 1.5 && !B.pull.some(q => q.i === j)); if (i < 0) return null;
+    if (this.barnTimes(k).some(t => t > B.seen && t <= now + BARN.pull * 1000 * 1.5)) return null;      // (one coming soon anyway)
+    const q = { k, i, t: now + BARN.pull * 1000, at: now }; B.pull.push(q); return q;
+  }
   // time on: the visits since the last counted (into the box, for the birds there then); then, a new day or past 6, its
   // birds home. Returns { visits: [{ t, coins, xp, n }], home: [ids] }
   barnTick(now = Date.now()) {
@@ -2745,7 +2762,7 @@ export class Game {
     if (now > B.seen) {
       let k = dayKey(Math.max(B.seen, now - 3 * DAY_MS));
       for (let g = 0; g < 5 && k <= dayKey(now); g++) {
-        for (const t of barnVisits(k)) if (t > B.seen && t <= now) { const P = this.barnPay(t); if (P) { B.box += P.coins; B.bx += P.xp; out.visits.push({ t, ...P }); } }
+        for (const t of this.barnTimes(k)) if (t > B.seen && t <= now) { const P = this.barnPay(t); if (P) { B.box += P.coins; B.bx += P.xp; out.visits.push({ t, ...P }); } }
         k = dayKey(barnDay(k) + 36 * 3600e3);
       }
       B.seen = now;
