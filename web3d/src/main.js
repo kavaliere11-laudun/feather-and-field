@@ -26,11 +26,11 @@ import { FishLineup } from './fish.js';
 import { Fishing } from './fishing.js';
 import { DuckFlock } from './ducks.js';
 import { CallPen } from './callpen.js';
-import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded, drawFarmerShadows, SHADOW as FARMER_SHADOW, addLook, POSES, fullPose } from './farmer.js';
+import { initFarmer, FarmerLineup, FARMER_NAME, Farmer, loadOutfit, outfitLoaded, drawFarmerShadows, SHADOW as FARMER_SHADOW, addLook, hasLook, POSES, fullPose } from './farmer.js';
 import { FarmLife } from './farmlife.js';
 import { Corn } from './penvisit.js';
 import { DecorLife, Butterflies, balloonSway, GreenTomatoes } from './decorlife.js';
-import { checkFarm, FARM_JOBS, GROOM, SHOWS, FIXED, GARDEN, SUNFIELD, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
+import { checkFarm, FARM_JOBS, GROOM, SHOWS, FIXED, GARDEN, BARN, SUNFIELD, landLevel, CROPS, CROP_IDS, BED_CROPS, GREENHOUSE, xpFor, Game, NEST_MAX, SIT_MS, GROW_MS, YOUNG_MS, HOME_COOP, DECOR, ANIMALS, WHEAT, GUIDE, gameText, baseBreed, silColour, lineColour, POL_COLOURS, KENNEL_DEG, foxAt, foxNight, nightKey, UPGRADES, FISHING as FISHING_RULE, FISH_RULES, FEATHERS, APPLES as APPLES_RULE } from './game.js';
 const BED_GROWN = CROP_IDS.filter(k => !CROPS[k].gh);      // (what a bed's drawn growing: the sunflowers too, one sown in a bed before their field came, 7 Dec 2026)
 import { coinText, GameUI } from './gameui.js';
 import { Account } from './account.js';
@@ -727,7 +727,7 @@ async function start() {
     retireOldCache();
     loading.querySelector('.msg').textContent = game.t('loading');
     turnSideways();
-    gameUI = new GameUI(game, { version: VERSION, putTrophy: () => buyDecor('clean_sweep'), fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps${meter.rest ? ' 💤' : ''}`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
+    gameUI = new GameUI(game, { version: VERSION, putTrophy: () => buyDecor('clean_sweep'), fps: () => { document.body.classList.toggle('showfps'); showReadout(); }, bust: BUST, notes, pay: payUI, ads, age, shelf: () => shelfSheet(), busy: () => farmerBusyText(), reload: () => location.reload(), say: t => hint(t), soundTest: () => sound ? sound.test() : 'none', soundDiag: () => sound ? sound.diag() : 'off', picDiag: () => `picture ${QUALITY.length - q} of ${QUALITY.length} · ${renderer.getPixelRatio().toFixed(2)}× of ${(window.devicePixelRatio || 1).toFixed(0)}× · ${Math.round(meter.fps || 0)} fps${meter.rest ? ' 💤' : ''}`, music: () => { if (sound) sound.musicChanged(); }, sounds: () => { if (sound) sound.soundsChanged(); }, loaded: farmLoaded, account, onClose: gameSheetClosed, coops: () => coopsSheet(), book: () => bookSheet(true), orders: () => ordersSheet(), shop: tab => shopSheet(tab), pantry: () => pantrySheet(), outfit: () => dressFarmer(), shows: () => showsSheet(), jobs: () => jobsSheet(), cuddle: id => gameCuddle(id), askWorms: id => gameWorms(id), train: id => trainStart(id), trick: (id, k) => gameTrick(id, k), treat: id => treatCard(id), cuddleState: () => farmerAsleep() ? 'night' : 'ok', rare: { keep: id => keepRare(id), sell: id => sellRare(id) }, showPond: () => { const D = dockInfo(); if (D) focusOn(D.end[0], D.end[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); }, barnGo: id => barnGo(id), barnHome: id => barnBack(id), showBarn: () => { if (BARN3.M) { const v = barnAt(0.6, -1.8); focusOn(v.x, v.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); } }, showRiver: () => { const R = riverInfo(); if (R) focusOn(R.mid[0], R.mid[1], Math.min(view.size, sideways() ? 2.4 : 3.2)); } });
     // (a new farm: grandma's story, then who's farming, while the farm loads; automated checks skip the story unless ?story)
     if (!game.data) welcome = (!navigator.webdriver || params.has('story') ? gameUI.story() : Promise.resolve()).then(() => gameUI.welcome());
   }
@@ -739,6 +739,7 @@ async function start() {
   if (welcome) game.newFarm(await welcome);
   if (GAME_MODE && game.data && game.gardenOpen()) await loadGarden().catch(() => null);      // (the vegetable garden's models, once it's open)
   if (GAME_MODE) await loadSunfield().catch(() => null);      // (the sunflower field's stages, 7 Dec 2026)
+  if (GAME_MODE && game.data && game.barnBuilt()) await barnLoad().catch(() => null);      // (the Show barn's models, once it's built: 18 Dec 2026)
   if (GAME_MODE) { LANG = game.lang; FARMER_LOOK = game.data.farmer.look; document.documentElement.lang = LANG; dogName = game.dogName(); setBeastLang(LANG); }
   V = plan; PEN = PEN0 = pen; COOPS = coopsInfo;      // (PEN0: the Snug pen, under any name)
   tagNature();
@@ -778,7 +779,7 @@ async function start() {
   if (GAME_MODE && DECOR_INFO) DECOR_INFO.foot.garden = GARDEN_FOOT;      // (the vegetable garden's: its three beds, the can and the trug)
   if (GAME_MODE && DECOR_INFO) DECOR_INFO.foot.kennel = [KENNEL.x0 - 0.06, -KENNEL.half - 0.06, 1.45, KENNEL.food[1] + KENNEL.r + 0.02];      // (the dog's kennel: it, his bowls, the grass in front of his door)
   if (GAME_MODE) { settleCoops(); settleDecor(); hidePebbles(); }        // (each coop and decoration where it can stand, what's under it cleared)
-  buildProps(); if (GAME_MODE) { syncDecor(); buildSunfield(); } else buildDecor();
+  buildProps(); if (GAME_MODE) { syncDecor(); buildSunfield(); barnInit(); barnDraw(); } else buildDecor();
   buildNature();
   if (GAME_MODE) outerWoods();
   buildPlots(Math.max(0, Math.min(40, parseInt(params.get('coops') || '10', 10))));
@@ -1825,6 +1826,7 @@ function contactShadows() {
     box.setFromObject(parts[p.model]); box.getSize(size); box.getCenter(mid);
     // (the patch's dark middle is about 60% of it: as big as the thing's footprint and a little more, fading out round it)
     const grow = F => p.model === 'farmhouse' ? F * 1.08 : Math.min((F + 0.14) / 0.6, F + 0.9);
+    if (p.model === 'pasture_shelter') BARN3.cIdx = list.length;      // (the Show barn: the shelter's patch gone once it's built)
     list.push(place(p.pos[0], 0, p.pos[2], p.deg, p.s || 1).multiply(new THREE.Matrix4().compose(new THREE.Vector3(mid.x, 0.0068, mid.z), new THREE.Quaternion(), new THREE.Vector3(grow(size.x), 1, grow(size.z)))));
   }
   if (!list.length) return;
@@ -1832,6 +1834,7 @@ function contactShadows() {
   nightGrade(mat);
   const k = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat, list.length);
   list.forEach((m, i) => k.setMatrixAt(i, m));
+  if (BARN3.cIdx >= 0) { BARN3.contact = k; BARN3.cM = list[BARN3.cIdx].clone(); }
   k.computeBoundingSphere(); k.renderOrder = -1; k.matrixAutoUpdate = false; scene.add(k);
 }
 
@@ -2363,7 +2366,7 @@ function makePlot(i, pos, deg, gc, r, kind, trio = null) {
     else if (gc) {                                        // the game: this coop's forever birds, each with its own name and personality
       const henAt = penOf(plot).hens.filter(h => h.model === 'hen'), rooAt = penOf(plot).hens.find(h => h.model === 'rooster'); let k = 0;
       for (const gb of trio || game.birdsIn(gc.id)) {
-        if (STRAY.gid === gb.id) continue;                // (out on the farm just now: farm moments)
+        if (STRAY.gid === gb.id || BARN3.birds.has(gb.id) || game.barnIn(gb.id)) continue;                // (out on the farm just now: farm moments; at the Show barn today)
         const h = gb.sex === 'r' ? rooAt : henAt[k++ % henAt.length];
         const b = new Bird(plot, plot.breed, gb.sex === 'r' ? 'rooster' : 'hen', plot.breed === 'sil' ? silColour(gb.breed) || 'white' : lineColour(gb.breed), h.pos, -h.yaw * DEG + Math.PI, r);      // (a Silkie in her own colour; a Polish in its shelf colour)
         b.name = gb.name; b.pers = gb.pers; b.gid = gb.id; plot.birds.push(b);
@@ -4250,7 +4253,7 @@ class Bird {
     else { this.act = { type: 'flap', left: 0.8 }; this.wait = Math.max(this.wait, 0.8); }
   }
   // ---- the farmer in the pen (farmlife.js visitPen, penvisit.js): plot.farmer is where he is in the pen's frame
-  busy() { return this.laying || this.roost || this.asleep || this.leaving || this.play || this.flight || this.stray; }      // (a hen out on the farm: farm moments)      // (the peacock: or fluttering over, flyOut)
+  busy() { return this.laying || this.roost || this.asleep || this.leaving || this.play || this.flight || this.stray || this.shown; }      // (a hen out on the farm: farm moments)      // (the peacock: or fluttering over, flyOut)
   // grown and off to a new farm (main.js chicksGo, tickFarewell): to her place in the line just inside the gate ('gather'),
   // turning to face out, hopping for joy there ('party': tickFarewell's hops; the flaps here), then out of the gate along
   // the way out ('exit'), and gone down the lane ('fade')
@@ -4715,6 +4718,9 @@ class Bird {
       const o = strayStep(this, dt);
       walking = o.walking; peckGoal = o.peck; kick = o.kick; sitGoal = o.sit; ruffle = o.ruffle; flap = o.flap;
       if (kick) { A.kickLeg = o.leg; A.kickT += dt; }
+    } else if (this.shown) {                                // (on her stand at the Show barn for the day: shownStep)
+      const o = shownStep(this, dt);
+      walking = o.walking; peckGoal = o.peck; sitGoal = o.sit; ruffle = o.ruffle; flap = o.flap; up = o.up || 0;
     } else if (this.laying) {
       song = this.layStep(dt);
       walking = song.walking; sitGoal = song.sit; flap = song.flap; ruffle = song.ruffle;
@@ -5451,6 +5457,8 @@ function tapAt(x, y) {
       if (!gdc && sfd === Infinity) { coopCard(p); return; }
       if (houseHit(p, loc) < Math.min(gdd, sfd)) { coopCard(p); return; }      // (a decoration or the sunflower field hit too: the coop only if its house is drawn in front of it)
     }
+    // the game: the paddock (the Show barn: its box, its card; 18 Dec 2026)
+    if (GAME_MODE && game.data && barnTap(ray.ray)) return;
     // the game: the pond's dock (fishing: its card)
     if (GAME_MODE && game.data && dockInfo()) { loc.copy(ray.ray).applyMatrix4(inv.copy(DOCK.inv)); nb.copy(DOCK.box); nb.max.y += 0.4; if (loc.intersectBox(nb, hitP)) { dockCard(); return; } }
     // (the river's jetty, its sign and its rack: its card)
@@ -5670,6 +5678,7 @@ let CATCH_DUE = false;      // (a trip over with fish in the keep net: its card 
 // tricks with trust (28 Nov 2026): from her card; the farmer comes and does it with her (busy: on his list); the first time
 // each, learned (its XP, said)
 function gameTrick(id, trick) {
+  if (barnAway(id)) return false;
   if (farmerAsleep()) return null;
   const gb = game.bird(id), T = gb && game.tricksOf(gb).find(t => t.id === trick); if (!T || !T.open || T.today) return null;
   gameUI.close(); holdBird(null);
@@ -5690,6 +5699,7 @@ function gameTrick(id, trick) {
   return r;
 }
 function gameWorms(id) {
+  if (barnAway(id)) return false;
   if (farmerAsleep()) return null;
   const r = game.askWorms(id); if (!r) return null;      // (10 Nov 2026, Audrey: "It should let me validate the action cuddle instead of just saying it's on the list that's confusing. Same for all CTa": accepted at once; since 17 Dec he comes for them as soon as he can)
   const b = birdOf(id), gb = game.bird(id);
@@ -5772,7 +5782,7 @@ function gatherRound(plot, held, at) {
     o.eatAt = null; o.route = r.length ? r : [best]; o.pace = 1.6; o.nextLeg();
   }
 }
-function gameCuddle(id) {      // (10 Nov 2026, Audrey: "It should let me validate the action cuddle instead of just saying it's on the list that's confusing. Same for all CTa": accepted at once; since 17 Dec he comes for it as soon as he can)
+function gameCuddle(id) { if (barnAway(id)) return false;      // (10 Nov 2026, Audrey: "It should let me validate the action cuddle instead of just saying it's on the list that's confusing. Same for all CTa": accepted at once; since 17 Dec he comes for it as soon as he can)
   const r = game.cuddle(id); if (!r || r.happy) return r;
   const b = birdOf(id), gb = game.bird(id), farmer = farmerName();
   gameUI.close(); holdBird(null);
@@ -9544,6 +9554,7 @@ function trainPick() {
 }
 // (from her card: her first session after How it works; her laps left today; the result card, closed: back to the farm)
 function trainStart(id) {
+  if (barnAway(id)) return false;
   const gb = game.bird(id); if (!gb || SHOWDAY || game.trustLevel(gb) < FETE.train.trust) return;      // (trained today: the arcade run still, for practice: 30 Nov 2026)
   gameUI.close();
   gameUI.runPickSheet(gb, { go: kind => runGo(id, kind), back: () => trainPick() });      // (30 Nov 2026, her new runs: which one, those her ⚡ opens; back: the hen picker)
@@ -12608,6 +12619,270 @@ function tickVisit(dt) {
   } else SY.hidden = true;
   wake(200);
 }
+// ---- the Show barn (18 Dec 2026, Audrey of the empty paddock: her "Show barn", "For the day", "Every day, more at weekends",
+// "Level 8, 2,500 coins"; its picture: "Yes, build it"; game.js BARN, barnTick; gameui.js barnSheet). In the pasture, in the
+// old field shelter's place: the shelter (the village's, batched) till it's built, then the barn (showbarn.glb: show_barn, with
+// its first three pens, the coin box by the gate and a bench; show_pen, the pens bought, in a second row in front). Today's
+// birds stand on the baize of their pens' stands (their own birds here, BARN3.plot; their coops' builds leave them out),
+// turning, preening, posing, facing a visitor. The visitors (Mrs Potts and the judge, by turns): up the lane to the paddock's
+// gate (open now), in, along the pens with a bird (a lean to look, a word, a heart over her, a flap from her), a coin in the
+// box ("+4 🪙"), and back down the lane. The box's coins over it (a tap: taken). At 6, or a new day: the birds home (a little
+// flutter and gone, then in their yards)
+const BARN3 = { prop: null, M: null, inv: null, load: null, meshes: [], penMeshes: [], pens: 0, old: null, contact: null, cIdx: -1, cM: null, plot: null, birds: new Map(), t: 0, first: true, vis: null, queue: [], held: 0, bub: null, say: null, sayT: 0, sayText: '', looks: {}, f: {}, lane: undefined, wait: 0 };
+const BARN_PEN = i => [-0.15 - 1.1 * Math.floor(i / 3), -2.35 + 0.95 * (i % 3)];      // (a pen's middle, in the barn's own frame as made: village3d.py show_barn_v)
+const BARN_STAND = 0.106, BARN_SPEED = 0.75, BARN_LOOKS = ['p', 'j'];      // (how high the stands' baize is; the visitors' pace; Mrs Potts, the judge)
+const barnAt = (x, y, v = new THREE.Vector3()) => v.set(x, 0, -y).applyMatrix4(BARN3.M);      // (a spot of the barn's frame, x and y as made in Blender, in the world)
+const barnXZ = (x, y) => { const v = barnAt(x, y); return [v.x, v.z]; };
+function barnYaw(x, y, dx, dy) { const a = barnAt(x, y), b = barnAt(x + dx, y + dy); return Math.atan2(b.x - a.x, b.z - a.z); }
+function barnLoad() {
+  if (!BARN3.load) BARN3.load = loadGLB('showbarn.glb').then(glb => {
+    for (const child of [...glb.scene.children]) { child.updateMatrixWorld(true); for (const m of meshesOf(child)) { richer(m.geometry, 1.22, 1.08); ambientShade(m.geometry); if (m.material) { m.material.vertexColors = true; m.material.needsUpdate = true; lightUp(m.material); } } parts[child.name] = child; }
+    return true;
+  }).catch(e => { BARN3.load = null; throw e; });
+  return BARN3.load;
+}
+// (once the village is built) the shelter's place, its own batch
+function barnInit() {
+  const p = V.props.find(q => q.model === 'pasture_shelter'); if (!p) return;
+  BARN3.prop = p; BARN3.M = place(p.pos[0], 0, p.pos[2], p.deg, p.s || 1); BARN3.inv = BARN3.M.clone().invert();
+  BARN3.old = scene.children.filter(o => o.userData && o.userData.model === 'pasture_shelter');
+}
+// the barn drawn as the farm has it: the shelter, or the barn and its pens (its contact patch under it, the shelter's gone)
+function barnDraw() {
+  if (!BARN3.M || !GAME_MODE || !game.data) return;
+  const built = game.barnBuilt() && !!parts.show_barn;
+  for (const o of BARN3.old || []) o.visible = !built;
+  if (BARN3.contact && BARN3.cIdx >= 0) { BARN3.contact.setMatrixAt(BARN3.cIdx, built ? NO_BLOB : BARN3.cM); BARN3.contact.instanceMatrix.needsUpdate = true; }
+  if (!built) return;
+  if (!BARN3.meshes.length) {
+    BARN3.meshes.push(...batchOne('show_barn', [BARN3.M.clone()], { cast: true, foot: [0.16, 0.4] }));
+    const mat = new THREE.MeshBasicMaterial({ map: contactTex(), color: '#1d2a17', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); nightGrade(mat);
+    const k = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat); k.matrixAutoUpdate = false; k.renderOrder = -1;
+    k.matrix.copy(BARN3.M).multiply(new THREE.Matrix4().compose(new THREE.Vector3(1.4, 0.0068, 1.4), new THREE.Quaternion(), new THREE.Vector3(2.3, 1, 3.0))); k.matrixWorld.copy(k.matrix);
+    scene.add(k); BARN3.meshes.push(k);
+  }
+  const pens = game.data.barn.pens;
+  if (BARN3.pens !== pens && parts.show_pen) {
+    for (const m of BARN3.penMeshes) scene.remove(m);
+    BARN3.penMeshes = pens > 3 ? batchOne('show_pen', Array.from({ length: pens - 3 }, (_, k) => { const [x, y] = BARN_PEN(3 + k); return BARN3.M.clone().multiply(new THREE.Matrix4().makeTranslation(x, 0, -y)); }), { cast: true }) : [];
+    BARN3.pens = pens;
+  }
+}
+function barnPlot() {
+  if (BARN3.plot) return BARN3.plot;
+  const frame = new THREE.Group(); frame.name = 'barn'; scene.add(frame); frame.updateMatrixWorld(true);
+  return (BARN3.plot = { kind: 'barn', frame, group: frame, birds: [], centre: new THREE.Vector3() });
+}
+// a bird into her pen (her bird in her coop gone meanwhile): popping up onto the stand with a flutter, or there already
+function barnBirdOn(gid, i, pop = true) {
+  const gb = game.bird(gid), home = strayHome(gb); if (!gb || !home) return null;
+  const old = allBirds.find(x => x.gid === gid && x.plot && x.plot.kind === 'coop'); if (old) { if (heldBird === old) holdBird(null); removeBird(old); }
+  const [x, y] = BARN_PEN(i), at = barnAt(x + 0.02, y), yaw = barnYaw(x, y, -1, 0), SP = barnPlot(), r = rng(931 + i * 7 + allBirds.length);
+  const b = new Bird(SP, home.breed, gb.sex === 'r' ? 'rooster' : 'hen', home.breed === 'sil' ? silColour(gb.breed) || 'white' : lineColour(gb.breed), [at.x, 0, at.z], yaw, r);
+  b.name = gb.name; b.pers = gb.pers; b.gid = gb.id; b.blob = freeBlobs.length ? freeBlobs.pop() : -1;
+  b.root.position.y = BARN_STAND + 0.006;
+  b.shown = { pen: i, at: [at.x, at.z], y: b.root.position.y, face: yaw, turn: 0, t: 0.8 + r() * 1.5, act: null, look: null, pop: pop ? 0 : 1, fade: 0 };
+  if (pop) b.root.scale.setScalar(0.01);
+  SP.birds.push(b); allBirds.push(b); BARN3.birds.set(gid, b); wake(1500);
+  return b;
+}
+// home: a flutter and gone (or at once), then in her own yard
+function barnBirdOff(b, fade = true) { if (!b.shown || b.shown.fade > 0) return; if (fade && b.root.visible) b.shown.fade = 0.7; else barnBirdHome(b); }
+function barnBirdHome(b) {
+  const gid = b.gid; removeBird(b); BARN3.birds.delete(gid); b.root.scale.setScalar(1);
+  const gb = game.bird(gid), home = gb && strayHome(gb);
+  if (gb && home && !game.barnIn(gid) && !allBirds.some(x => x.gid === gid)) { const nb = addGameBird(home, gb); nb.hopT = 0; nb.wait = 0.8; placeBlob(nb); }
+  wake(1500);
+}
+// the birds there as the game has them (today's, while it's open)
+function barnSync(pop = true) {
+  if (!BARN3.M || !parts.show_barn || !game.barnBuilt()) return;
+  const want = new Map(); game.barnPens().forEach((x, i) => { if (x) want.set(x.b, i); });
+  for (const [gid, b] of [...BARN3.birds]) if (want.get(gid) !== b.shown.pen) barnBirdOff(b, pop);
+  for (const [gid, i] of want) if (!BARN3.birds.has(gid)) barnBirdOn(gid, i, pop);
+}
+// each frame, a bird on her stand: turning a little this way and that, a peck at the baize, a shake of her feathers, standing
+// tall; a visitor in front: she turns to them, and a flap (shownStep)
+function shownStep(b, dt) {
+  const S = b.shown, p = b.root.position, o = { walking: false, peck: 0, kick: 0, sit: 0, ruffle: 0, flap: 0, leg: 0, up: 0 };
+  p.set(S.at[0], S.y, S.at[1]);
+  if (S.fade > 0) { S.fade = Math.max(0, S.fade - dt); const u = 1 - S.fade / 0.7; b.root.scale.setScalar(Math.max(0.01, (b.size || 1) * (1 - u * u))); p.y = S.y + u * 0.15; o.flap = 1; if (!S.fade) barnBirdHome(b); return o; }
+  if (S.pop < 1) { S.pop = Math.min(1, S.pop + dt * 1.8); const u = S.pop; b.root.scale.setScalar((b.size || 1) * Math.min(1, 0.05 + u * 1.3)); p.y = S.y + Math.sin(u * Math.PI) * 0.14; o.flap = u < 0.8 ? 1 : 0; if (S.pop >= 1) { b.root.scale.setScalar(b.size || 1); heartOver(b); } return o; }
+  const want = S.look !== null ? S.look : S.face + S.turn, d = wrapA(want - b.root.rotation.y), st = (b.turn || 4) * dt * 0.5;
+  if (Math.abs(d) > 0.03) { b.root.rotation.y += Math.max(-st, Math.min(st, d)); o.walking = true; }
+  S.t -= dt;
+  if (S.act) {
+    const A = S.act; A.left -= dt;
+    if (A.type === 'peck') o.peck = (A.left % 0.55) > 0.24 ? 1 : 0.3;
+    else if (A.type === 'ruffle') o.ruffle = Math.sin(Math.max(0, Math.min(1, 1 - A.left / 0.75)) * Math.PI);
+    else if (A.type === 'pose') o.up = Math.sin(Math.max(0, Math.min(1, 1 - A.left / A.len)) * Math.PI);
+    else if (A.type === 'flap') { o.flap = 1; o.up = 0.5; }
+    if (A.left <= 0) { S.act = null; S.t = 0.6 + b.r() * 1.2; }
+  } else if (S.t <= 0 && S.look === null) {
+    const x = b.r();
+    if (x < 0.35) { S.turn = (b.r() - 0.5) * 1.6; S.t = 1.2 + b.r() * 2; }
+    else if (x < 0.55) S.act = { type: 'peck', left: 0.9 + b.r() * 1.2 };
+    else if (x < 0.75) S.act = { type: 'ruffle', left: 0.75 };
+    else S.act = { type: 'pose', left: 1.8, len: 1.8 };
+  }
+  return o;
+}
+// ---- its visitors: the lane up to the paddock's gate (its last 14 m, the gate's end last), once
+function barnLane() {
+  if (BARN3.lane !== undefined) return BARN3.lane;
+  const g = barnAt(-0.6, -3.9); let best = null;
+  for (const l of V.paths) for (const [e, rev] of [[l[l.length - 1], false], [l[0], true]]) { const d = Math.hypot(e[0] - g.x, e[2] - g.z); if (d < 1.5 && (!best || d < best.d)) best = { d, l: rev ? [...l].reverse() : l }; }
+  if (!best) return (BARN3.lane = null);
+  const pts = best.l.map(q => [q[0], q[2]]), out = [pts[pts.length - 1]]; let acc = 0;
+  for (let i = pts.length - 1; i > 0 && acc < 14; i--) { const a = pts[i], b = pts[i - 1], s = Math.hypot(a[0] - b[0], a[1] - b[1]); if (acc + s >= 14) { const u = (14 - acc) / s; out.unshift([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); acc = 14; break; } acc += s; out.unshift(b); }
+  return (BARN3.lane = out);
+}
+// a visit's way: up the lane, in at the gate, along the pens with a bird (the second row first, then back down the first),
+// to the box, out and back down the lane; where it stops (a pen: to look; the box)
+function barnWay(pens) {
+  const lane = barnLane(); if (!lane) return null;
+  const W = [...lane, barnXZ(-0.75, -3.9), barnXZ(-0.75, -3.35)], stops = [];
+  const look = i => { const [, y] = BARN_PEN(i), ax = i < 3 ? -0.7 : -1.91; W.push(barnXZ(ax, y)); stops.push({ i: W.length - 1, pen: i, face: barnYaw(ax, y, 1, 0) }); };
+  const r2 = pens.filter(i => i >= 3).sort((a, b) => a - b), r1 = pens.filter(i => i < 3);
+  if (r2.length) { W.push(barnXZ(-1.91, -3.0)); r2.forEach(look); W.push(barnXZ(-1.91, 0.3), barnXZ(-0.7, 0.3)); r1.sort((a, b) => b - a).forEach(look); }
+  else { W.push(barnXZ(-0.7, -3.0)); r1.sort((a, b) => a - b).forEach(look); }
+  W.push(barnXZ(-0.7, -3.0), barnXZ(-0.24, -3.55)); stops.push({ i: W.length - 1, box: true, face: barnYaw(-0.24, -3.55, 1, 0) });
+  W.push(barnXZ(-0.75, -3.35), barnXZ(-0.75, -3.9), ...lane.slice().reverse());
+  const cum = [0]; for (let i = 1; i < W.length; i++) cum.push(cum[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]));
+  return { W, cum, stops };
+}
+function barnAlong(w, s) {
+  let i = 1; while (i < w.W.length - 1 && w.cum[i] < s) i++;
+  const a = w.W[i - 1], b = w.W[i], u = Math.max(0, Math.min(1, (s - w.cum[i - 1]) / Math.max(1e-6, w.cum[i] - w.cum[i - 1])));
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1])];
+}
+// a visitor's look loaded (Mrs Potts: villager.glb; the judge: judge.glb), once
+function barnLook(k) {
+  if (hasLook(k)) return Promise.resolve(true);
+  if (!BARN3.looks[k]) BARN3.looks[k] = (k === 'p' ? (visitLoad() || Promise.resolve(false)) : Promise.all([loadGLB('judge.glb'), loadJSON('judge.json')]).then(([g, j]) => { addLook(g, j); return true; })).then(ok => { if (!ok) BARN3.looks[k] = null; return ok; }).catch(() => { BARN3.looks[k] = null; return false; });
+  return BARN3.looks[k];
+}
+// a visit begins (v: { t, coins, n }; held back from the box's number till the coin's in): who, their way; their look first
+function barnVisitStart(v) {
+  const drop = () => { BARN3.held = Math.max(0, BARN3.held - (v.coins || 0)); };
+  if (!BARN3.M || !game.barnBuilt() || !parts.show_barn) { drop(); return; }
+  const P = game.barnPens(), pens = P.map((x, i) => x && BARN3.birds.has(x.b) ? i : -1).filter(i => i >= 0);
+  const way = barnWay(pens); if (!way) { drop(); return; }
+  let k = v.look || BARN_LOOKS[Math.floor(hash01(v.t / 60e3, 7.7) * 2) % 2]; if (k === 'p' && VISIT.phase) k = 'j';      // (Mrs Potts at the stall just now: the judge)
+  if (!hasLook(k)) { if ((v.tries = (v.tries || 0) + 1) > 20) { drop(); return; } barnLook(k); BARN3.queue.unshift({ ...v, look: k }); BARN3.wait = 1; return; }
+  const f = BARN3.f[k] || (BARN3.f[k] = (() => { const x = new Farmer(scene, k, nightGrade, rng(k === 'p' ? 79 : 83)); x.ownShadow(); return x; })());
+  f.root.visible = true; f.fade(0); const q = barnAlong(way, 0); f.pos.set(q[0], groundY(q[0], q[1]), q[1]); f.root.rotation.y = q[2];
+  BARN3.vis = { f, way, s: 0, stop: 0, phase: 'walk', t: 0, coins: v.coins || 0, said: 0, k };
+  wake(1500);
+}
+function barnSay(key, secs = 2.4) { BARN3.sayText = game.t(key); BARN3.sayT = secs; }
+const barnBirdIn = i => { for (const b of BARN3.birds.values()) if (b.shown.pen === i) return b; return null; };
+// each frame: the visitor walking, looking at a bird, at the box; their word over them
+function tickBarnVisitor(dt) {
+  if (!BARN3.vis) { if ((BARN3.wait -= dt) <= 0 && BARN3.queue.length) barnVisitStart(BARN3.queue.shift()); if (BARN3.say) BARN3.say.hidden = true; return; }
+  const V0 = BARN3.vis, f = V0.f, W = f.want, w = V0.way, len = w.cum[w.cum.length - 1], st = w.stops[V0.stop], stopS = st ? w.cum[st.i] : Infinity; V0.t += dt;
+  W.walk = 0; W.anim = null; W.keepArms = null; W.pose = 'stand'; W.face = 'happy'; W.props = {};
+  const turnTo = (a, k = 6) => { const d = Math.atan2(Math.sin(a - f.root.rotation.y), Math.cos(a - f.root.rotation.y)); f.root.rotation.y += d * Math.min(1, dt * k); };
+  if (V0.phase === 'walk') {
+    V0.s = Math.min(len, V0.s + BARN_SPEED * dt, stopS);
+    const q = barnAlong(w, V0.s); f.pos.set(q[0], groundY(q[0], q[1]), q[1]); turnTo(q[2], 8);
+    W.walk = 1; W.phase = V0.s * 6.6; f.fade(Math.max(0, Math.min(1, V0.s / 1.5, (len - V0.s) / 1.5)));
+    if (V0.s >= stopS - 1e-4) { V0.phase = st.box ? 'box' : 'look'; V0.t = 0; V0.done = false; }
+    else if (V0.s >= len) { f.root.visible = false; f.fade(0); BARN3.vis = null; BARN3.wait = 4; return; }
+  } else if (V0.phase === 'look') {
+    turnTo(st.face, 5); const b = barnBirdIn(st.pen);
+    W.pose = V0.t < 2.1 ? 'judge_look' : 'clap';
+    if (b && b.shown && !b.shown.fade) { b.shown.look = Math.atan2(f.pos.x - b.root.position.x, f.pos.z - b.root.position.z); if (V0.t > 1.2 && !V0.done) { V0.done = true; heartOver(b); b.shown.act = { type: 'flap', left: 0.45 }; if (V0.said < 2 && Math.random() < 0.8) { V0.said++; barnSay('barn_say_' + (1 + Math.floor(Math.random() * 3))); } } }
+    if (V0.t > 3.0) { if (b && b.shown) b.shown.look = null; V0.phase = 'walk'; V0.stop++; }
+  } else if (V0.phase === 'box') {
+    turnTo(st.face, 5); W.pose = V0.t < 1.0 ? 'feed' : 'stand';
+    if (V0.t > 0.6 && !V0.done) {
+      V0.done = true; BARN3.held = Math.max(0, BARN3.held - V0.coins);
+      if (V0.coins) { bubV.copy(barnAt(0.15, -3.55)).setY(0.8).project(camera); const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight; if (bubV.z < 1 && !gameUI.isOpen) floatWord('+' + V0.coins + ' 🪙', sx, sy - 10); }
+      if (!V0.said) barnSay('barn_say_box', 1.8);
+    }
+    if (V0.t > 1.5) { V0.phase = 'walk'; V0.stop++; }
+  }
+  if (BARN3.sayT > 0) { BARN3.sayT -= dt; const a0 = W.anim; W.anim = (P, F, t) => { if (a0) a0(P, F, t); F.mouth = Math.sin(t * 13) > 0 ? 'talk' : 'smile'; }; }
+  if (!frozen) f.update(dt);
+  bubV.set(f.pos.x, f.pos.y + 1.74, f.pos.z).project(camera);
+  const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight, off = bubV.z > 1 || sx < -40 || sx > canvas.clientWidth + 40 || sy < 20 || sy > canvas.clientHeight + 60;
+  const SY = BARN3.say || (BARN3.say = (() => { const e = document.createElement('div'); e.className = 'fsay'; e.hidden = true; document.body.append(e); return e; })());
+  if (BARN3.sayT > 0 && !inside.open && !gameUI.isOpen && !off && f.opacity > 0.5) { if (SY.textContent !== BARN3.sayText) SY.textContent = BARN3.sayText; SY.hidden = false; SY.style.transform = `translate(${sx.toFixed(1)}px, ${(sy - 4).toFixed(1)}px) translate(-50%, -100%)`; SY.style.opacity = Math.min(1, BARN3.sayT * 3).toFixed(2); }
+  else SY.hidden = true;
+  wake(200);
+}
+// the box's coins over it (those already in: a visitor's still on the way to it): a tap, they're yours
+function barnBubble() {
+  const B = BARN3.bub || (BARN3.bub = (() => { const e = document.createElement('button'); e.type = 'button'; e.className = 'gbub gbarnbub'; e.hidden = true; e.addEventListener('click', ev => { ev.stopPropagation(); barnTake(); }); document.body.append(e); return e; })());
+  const bn = game.data && game.data.barn, n = bn ? bn.box - BARN3.held : 0;
+  if (!BARN3.M || !bn || n <= 0 || !parts.show_barn || gameUI.isOpen || inside.open) { B.hidden = true; return; }
+  bubV.copy(barnAt(0.15, -3.55)).setY(0.95).project(camera);
+  const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight;
+  if (bubV.z > 1 || sx < 0 || sx > canvas.clientWidth || sy < 30 || sy > canvas.clientHeight) { B.hidden = true; return; }
+  const T = '🪙 ' + n.toLocaleString(game.locale()); if (B.textContent !== T) { B.textContent = T; B.setAttribute('aria-label', game.t('barn_box', { c: n })); }
+  bubAt(B, sx, sy);
+}
+function barnTake() {
+  const r = game.barnCollect(); if (!r) return false;
+  BARN3.held = 0; hint(game.t('barn_took', { c: r.coins.toLocaleString(game.locale()), x: r.xp }));
+  gameUI.refresh(); gameUI.bumpCoins(); wake(1500); return true;
+}
+// a tap on the paddock (before the land behind it): the box (its coins), or the barn's card; before its level, when it comes
+function barnTap(ray) {
+  if (!GAME_MODE || !game.data || !BARN3.M) return false;
+  const loc = ray.clone().applyMatrix4(BARN3.inv), hit = new THREE.Vector3(), bx = (x0, x1, y0, y1, h) => !!loc.intersectBox(new THREE.Box3(new THREE.Vector3(x0, 0, -y1), new THREE.Vector3(x1, h, -y0)), hit);
+  if (game.barnBuilt() && bx(-0.12, 0.42, -3.82, -3.28, 0.9)) { if (!barnTake()) barnCard(); return true; }
+  if (!bx(-3.6, 2.4, -3.9, 0.7, game.barnBuilt() ? 1.7 : 1.1)) return false;
+  if (!game.barnOpen()) { hint(game.t('barn_wild', { n: BARN.level })); return true; }
+  barnCard(); return true;
+}
+function barnCard() {
+  holdBird(null); henOff();
+  gameUI.barnSheet({
+    buy: () => barnBuy(),
+    pick: i => gameUI.barnPickSheet(i, { show: (id, pen) => barnGo(id, pen), back: () => barnCard() }),
+    bird: id => { const b = BARN3.birds.get(id), gb = game.bird(id); if (b) openBirdCard(b); else if (gb) gameUI.birdCard(gb); },
+    addPen: () => { const r = game.buyPen(); if (!r) return; hint(game.t('barn_added', { c: r.price.toLocaleString(game.locale()) })); gameUI.bumpCoins(); barnDraw(); const [x, y] = BARN_PEN(r.n - 1), v = barnAt(x, y); puffAt(v.x, v.z, '#f1ead9', 0.4); barnCard(); },
+    take: () => { barnTake(); barnCard(); },
+  });
+}
+async function barnBuy() {
+  const r = game.buyBarn(); if (!r) return;
+  gameUI.close(); hint(game.t('barn_built', { x: r.xp })); gameUI.bumpCoins(); gameUI.refresh();
+  await barnLoad().catch(() => null); barnDraw();
+  [[1.4, -1.4], [0.6, -0.8], [2.0, -2.2], [-0.15, -2.35], [-0.15, -0.45], [0.15, -3.55]].forEach(([x, y], i) => { const v = barnAt(x, y); puffAt(v.x, v.z, i % 2 ? '#f1ead9' : '#c9a27a', 0.7, i * 0.08); });
+  game.tipMark('barn'); setTimeout(() => { if (!gameUI.isOpen) gameUI.tipCard('barn'); }, 2200);
+  wake(3000);
+}
+// a bird to the barn today (her card, or a free pen's), or why not; brought home early
+function barnGo(id, pen = -1) {
+  const gb = game.bird(id), why = game.barnCan(id); if (!gb) return false;
+  if (why) { hint(game.t(why === 'shut' ? 'barn_why_shut' : why === 'full' ? 'barn_why_full' : 'barn_why_busy', { name: gb.name })); return false; }
+  if (!game.barnShow(id, Date.now(), pen)) return false;
+  gameUI.close(); hint(game.t('barn_shown', { name: gb.name })); barnSync(); wake(1500); return true;
+}
+function barnBack(id) { const gb = game.bird(id); if (!gb || !game.barnHome(id)) return false; gameUI.close(); hint(game.t('barn_backed', { name: gb.name })); barnSync(); return true; }
+// (a cuddle, worms, a trick, a run asked for a bird who's at the barn: she's there today)
+function barnAway(id) { if (!GAME_MODE || !game.barnIn(id)) return false; const gb = game.bird(id); hint(game.t('barn_shown', { name: gb ? gb.name : '' })); return true; }
+// each frame: every 2 s the game's time on (the visits since, into the box; the birds home at 6), the barn drawn as it is,
+// its birds; the visitor; the box's coins
+function tickBarn(dt) {
+  if (!GAME_MODE || !game.data || !BARN3.M) return;
+  if ((BARN3.t -= dt) <= 0) {
+    BARN3.t = 2;
+    if (game.barnBuilt()) {
+      const now = Date.now(), r = game.barnTick(now);
+      if (!BARN3.first && r.home.length) hintNext(game.t('barn_home_all'));
+      for (const v of r.visits) if (!BARN3.first && now - v.t < 120e3 && !document.hidden) { BARN3.held += v.coins; BARN3.queue.push(v); }
+      BARN3.first = false;
+      if (parts.show_barn) { barnDraw(); barnSync(); } else barnLoad().then(() => { barnDraw(); barnSync(false); }).catch(() => null);
+    }
+  }
+  if (!frozen) for (const b of [...BARN3.birds.values()]) { b.update(dt); if (BARN3.birds.get(b.gid) === b) placeBlob(b); }      // (its birds: their own plot's, not the farm's)
+  if (BARN3.birds.size) wake(200);
+  tickBarnVisitor(dt); barnBubble();
+}
 // a visit begins (the moments' roll): what she'd like, saved; she's on her way (her model first, if it's not loaded yet)
 function visitStart() {
   if (game.moment() || VISIT.phase || !stallSpot()) return null;
@@ -13577,7 +13852,7 @@ function frame(now) {
   if (poster) { tickPoster(dt); wake(100); }
   if (intro) { intro.update(dt); wake(100); }
   findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay();
-  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
+  if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBarn(dt); tickBand(dt); placeBubbles(); tickTurnTip(now); }
   if (!frozen) { WIND.time.value = now / 1000; WATER_T.value = (now / 1000) % 3600; }
   if (now - (DAY.lastSet || 0) > 250) { DAY.lastSet = now; applyDaylight(GROOM_LIVE.on ? 12.5 : clockHour()); }      // the light follows the clock (held at midday while a bird is groomed: groomLive)
   if (GROOM_LIVE.on) { /* (the grooming game over the farm: her drawn live, the farm not) */ }
@@ -13750,7 +14025,7 @@ window.__farm = {
     for (const p of livePlots()) { if (p === inside.plot) continue; for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } o.birds = T() - t; t = T();
     tickNotes(dt); tickPenFx(dt); tickDoors(dt, T()); o.pens = T() - t; t = T();
     tickFoxes(dt); o.life = T() - t; t = T();
-    if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBand(dt); placeBubbles(); } o.game = T() - t; t = T();
+    if (GAME_MODE) { gameTick(); tickBusy(); tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickVisit(dt); tickBarn(dt); tickBand(dt); placeBubbles(); } o.game = T() - t; t = T();
     findFarmerBtn(); tickFocus(dt); tickViewTurn(dt); placeTag(dt); tickDogBtn(dt); tickHenBtns(dt); tickReplayBtn(); tickHint(dt); tickFarmerSay(); o.ui = T() - t; t = T();
     scene.updateMatrixWorld(); o.matrices = T() - t; t = T();
     drawFarmerShadows(renderer); renderFarm(); renderer.getContext().finish(); o.draw = T() - t;
@@ -13774,6 +14049,12 @@ window.__farm = {
   turnView: deg => turnView(deg * DEG), viewAz: () => view.az / DEG, setViewAz: deg => setViewAz(deg * DEG), viewEl: () => view.el / DEG, tiltView: px => tiltView(px), viewTurning: () => !!viewTurn, compass: () => compassEl && !compassEl.hidden,
   tintCoop: (i, col) => { plots.filter(p => p.kind === 'coop')[i].col = col; batchCoops(); },       // (pictures: a test page coop in a Silkie colour)
   lookFree: (x, z, size) => { view.target.set(x, 0, z); if (size) view.size = size; applyGrass(); placeCamera(); wake(500); },      // (pictures: past the map's edge too)
+  // (the Show barn: its state, a visitor now, its spots on the screen: showbarntest, films)
+  barn: { state: () => ({ built: game.barnBuilt(), pens: game.data.barn ? game.data.barn.pens : 0, birds: [...BARN3.birds.entries()].map(([g, b]) => ({ g, pen: b.shown.pen, pop: +b.shown.pop.toFixed(2), fade: +b.shown.fade.toFixed(2), x: +b.root.position.x.toFixed(2), y: +b.root.position.y.toFixed(3), z: +b.root.position.z.toFixed(2), sc: +b.root.scale.x.toFixed(2), look: b.shown.look !== null })),
+      vis: BARN3.vis ? { phase: BARN3.vis.phase, s: +BARN3.vis.s.toFixed(2), len: +BARN3.vis.way.cum[BARN3.vis.way.cum.length - 1].toFixed(2), stop: BARN3.vis.stop, stops: BARN3.vis.way.stops.length, k: BARN3.vis.k, x: +BARN3.vis.f.pos.x.toFixed(2), z: +BARN3.vis.f.pos.z.toFixed(2), op: +BARN3.vis.f.opacity.toFixed(2) } : null,
+      queue: BARN3.queue.length, held: BARN3.held, box: game.data.barn ? game.data.barn.box : 0, meshes: BARN3.meshes.length, penMeshes: BARN3.penMeshes.length, old: (BARN3.old || []).map(o => o.visible), bub: BARN3.bub && !BARN3.bub.hidden ? BARN3.bub.textContent : null, lane: BARN3.lane ? BARN3.lane.length : 0,
+      inCoop: allBirds.filter(b => b.gid && b.plot && b.plot.kind === 'coop').map(b => b.gid) }),
+    at: (x, y, h = 0) => { const v = barnAt(x, y); return [v.x, h, v.z]; }, visit: (coins = 10, look) => { game.data.barn.box += coins; BARN3.held += coins; BARN3.queue.push({ t: Date.now(), coins, n: 1, look }); BARN3.wait = 0; }, tick: () => { BARN3.t = 0; } },
   plan: () => V, THREE, toScreen: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight]; },      // (tests: where a place on the farm is on the screen)
   words: () => ({ text: { en: TEXT.en, fr: TEXT.fr }, textF: { en: TEXT_F.en, fr: TEXT_F.fr }, reg: registered(), pers: Object.fromEntries(Object.entries(PERS_WORDS).map(([k, v]) => [k, { name: v.name, line: v.line, ...(v.duck ? { duck: v.duck } : {}), ...(v.pea ? { pea: v.pea } : {}) }])) }),      // (the translation catalogue: lang/catalogue.mjs)
   sound: () => sound, henHeard: () => henHeard(),            // (the music and the hens: sound.info(), and tests may set its times)
@@ -13783,7 +14064,7 @@ window.__farm = {
   freeze: (on) => { frozen = on; },
   pause: (on) => { paused = on; },                         // tests: stop drawing (the test browser draws slowly) and draw once on demand
   draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); drawFarmerShadows(renderer); renderFarm(); },
-  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
+  step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBarn(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
   decor: () => decorList, props: () => V.props.map(q => { const pt = parts[q.model], bx = pt ? new THREE.Box3().setFromObject(pt) : null; return { model: q.model, pos: q.pos, deg: q.deg, s: q.s || 1, h: bx ? (bx.max.y - bx.min.y) * (q.s || 1) : 1, w: bx ? Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) * (q.s || 1) : 1 }; }), sails: () => sails, decorLife: () => decorLife, decorFree: (x, z) => decorFree && decorFree(x, z), coopPlots: () => plots.filter(p => p.kind === 'coop'), penOf, penVisit: (i, kind, j = 0) => { const p = plots.filter(q => q.kind === 'coop')[i]; henBird = p && p.birds[j]; return sendToPen(kind); }, penSpec, henTap: b => henTapped(b),
   inkPass: () => INK,
   spotChar: (x, z) => { const f = fieldAt(x, z), v = new THREE.Vector3(); let bl = ''; for (const b of blockers()) { if (b.r) { if (Math.hypot(x - b.c[0], z - b.c[1]) < b.r) bl = 'o'; continue; } v.set(x, 0, z).applyMatrix4(b.inv); if (v.x > b.x0 && v.x < b.x1 && v.z > b.z0 && v.z < b.z1) bl = (b.p.model || '?')[0]; }
@@ -13797,7 +14078,7 @@ window.__farm = {
   foxes: () => foxes, foxLineup: () => foxLineup, dog: () => farmDog, kennel: KENNEL_AT, kennelName: () => kennelBoard && kennelBoard.mesh.userData.name, dogName: () => dogName, setDogName, cleanName, geeseLineup: () => geeseLineup, frogLineup: () => frogLineup, fishLineup: () => fishLineup, fishing: () => FISHING, fishers: () => FISHERS, fishSeq: () => FSEQ, dock: () => dockInfo(), dockGate: () => DGATE, dockCard, startFishing, fishWater, river: () => { const R = riverInfo(); return R && { stand: R.stand, face: R.face, deck: R.deck, mid: R.mid, s0: R.s0, ends: R.ends, pos: R.pos, bucket: [R.bucket.x, R.bucket.y, R.bucket.z] }; }, riverCard, riverWater, riverCast, groundAt: (x, z) => groundY(x, z), streamAt: (x, z) => { const R = riverInfo(); return R && streamNear(R.S, x, z); }, farmerLineup: () => farmerLineup, frogs: () => frogPond, ducks: () => duckFlock, farmer: () => farmLife, geese: () => geeseFlock, nav: () => navGrid(), visit: () => nightVisit, onBridge, penObstacles: () => PEN.obstacles, toys: () => plots.filter(p => p.toys), startPlay, endPlay, playFxLive, upgrade: (i, show) => { const r = tryUpgrade(gamePlots()[i]); if (!show) upgradeDone(true); return r; }, thShow: () => ({ on: !!THS.p, left: THS.list.length, n: THS.n, t: +THS.t.toFixed(2), swapped: THS.swapped, quick: THS.quick, at: THS.p ? gamePlots().indexOf(THS.p) : -1, scale: THS.ghost ? +THS.ghost.scale.y.toFixed(2) : null }), themeThanks: t => themeThanks(t), fingerDown: on => { if (on) pointers.set(-77, { x: 0, y: 0, x0: 0, y0: 0, t0: performance.now() }); else pointers.delete(-77); }, upShow: () => ({ on: !!UPG.p, t: +UPG.t.toFixed(2), swapped: UPG.swapped, puffs: UPG.puffs.length, card: !!UPG.card, scale: UPG.ghost ? +UPG.ghost.scale.y.toFixed(2) : null }), retier: i => retier(gamePlots()[i]), greetAt: (x, z) => greetFarmer([x, z]), nearHim: i => { const P = penSpec(gamePlots()[i]), b = gamePlots()[i].birds.find(x => x.train); return P && b ? P.nearHim(b) : null; }, apples: { spot: (i, side) => appleSpot(gamePlots()[i], side || (gamePlots()[i].gc.ap || {}).side), sideFor: i => appleSideFor(gamePlots()[i], game.data.coops.find(c => c.id === gamePlots()[i].gc.id)), foot: i => footOf(game.coop(gamePlots()[i].gc.id)), why: (i, side) => { const c = game.coop(gamePlots()[i].gc.id); return coopSpot(spotOf(c), { ...c, ap: { ...(c.ap || {}), side } }).why; }, of: i => gamePlots()[i].apple, part: () => !!parts.apple_tub, plant: i => appleTree(gamePlots()[i]), eggTap: i => appleEggTap(gamePlots()[i]), treeTap: i => appleTreeTap(gamePlots()[i]) }, penSpecOf: i => { const P = penSpec(gamePlots()[i]), f = gamePlots()[i].frame, L = q => { const v = f.worldToLocal(new THREE.Vector3(q[0], 0, q[1])); return [+v.x.toFixed(2), +v.z.toFixed(2)]; }; return P && { feederAt: L(P.feederAt), clear: L(P.clear), throwAt: L(P.throwAt), crouchAt: L(P.crouchAt), in: P.in.map(L), yard: penOf(gamePlots()[i]).yard }; }, doorTapAt: i => doorTap(gamePlots()[i]), doorOf: i => { const d = gamePlots()[i].door; return d && { goal: d.goal, s: d.s, badge: !!(d.badge && d.badge.visible), kind: d.kind }; }, coopLook: i => coopLook(gamePlots()[i]), footOf: i => footOf(game.data.coops[i]), coopSpotAt: (sp, tier, i = 0) => coopSpot(sp, { ...game.data.coops[i], tier }), moveCoopTo: (i, sp) => { const p = gamePlots()[i]; startMove(p); moveTo(sp.x, sp.z, sp.deg, true); return placeCoop(); },
   doorTap, setDoor, doors: DOORS,
   tips: () => ({ shown: TIP_SHOWN, seen: (game.data && game.data.tips) || [], due: game.tipDue() }), tipTick: () => { tipTick(); return gameUI.isOpen && gameUI.kind === 'tip'; },      // (the first-time tips: 14 Dec 2026)
-  game: () => game, gameUI: () => gameUI, openBirdCard, busyText: () => farmerBusyText(), farmerJob: () => farmerJob(), tickBusy: () => tickBusy(), billTip: b => billTip(b), bridges: () => bridgeDecks().map(B => ({ pos: B.pos, x0: B.x0, x1: B.x1, half: B.half, s: B.s, top: Math.max(...B.prof) * B.s, inv: B.inv.elements.slice() })),
+  game: () => game, gameUI: () => gameUI, checkFarm: (d, now) => checkFarm(d, now), openBirdCard, busyText: () => farmerBusyText(), farmerJob: () => farmerJob(), tickBusy: () => tickBusy(), billTip: b => billTip(b), bridges: () => bridgeDecks().map(B => ({ pos: B.pos, x0: B.x0, x1: B.x1, half: B.half, s: B.s, top: Math.max(...B.prof) * B.s, inv: B.inv.elements.slice() })),
   // tests (the game's eggs and feed): the upkeep at a given time, a coop's nest collected, its feeder's card, filled
   gameTick: (t, force = true) => { const r = gameTick(t ?? Date.now(), force); tickJobs(); return r; }, gamePlots, gameChicks: i => gameChicks(gamePlots()[i]).length, chickCard, showNews,
   youngs: i => gameChicks(gamePlots()[i]).map(b => b.young || 'chick'), farewell: i => { const F = gamePlots()[i].fw; return F ? { phase: F.phase, ready: F.ready, t: +F.t.toFixed(2), left: F.kids.filter(k => F.duck ? k.pen.kids.includes(k) : k.plot.birds.includes(k)).length, duck: !!F.duck } : null; },

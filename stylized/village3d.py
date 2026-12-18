@@ -2169,7 +2169,7 @@ def sunfield_v(stage, name, seed=145, w=3.6, d=1.8):
     return finish(objs, name)
 
 # ------------------------------------------------------------------ the pasture and its shelter
-def pasture_v(seed=146, name='pasture', W=6.0, D=4.6, gate=0.9):
+def pasture_v(seed=146, name='pasture', W=6.0, D=4.6, gate=0.9, open_=100):
     """The pasture's fence: split rails between weathered posts with rounded tops (the posts each a little different), and
     a five-bar farm gate with its diagonal brace in the front (where the old one's opening was), its latch post."""
     random.seed(seed); objs = []
@@ -2198,7 +2198,7 @@ def pasture_v(seed=146, name='pasture', W=6.0, D=4.6, gate=0.9):
     run(-w, -d, w, -d, skip=(gx0, gx1)); run(-w, d, w, d); run(-w, -d, -w, d); run(w, -d, w, d)
     for gx in (gx0, gx1):                               # the gate posts, taller
         objs.append(box('vpagatepost', (0.085, 0.085, 0.48), (gx, -d, 0.24), m=woods[1], bevel=0.012, segs=1))
-    gw = gx1 - gx0 - 0.1; g0 = gx0 + 0.05
+    gw = gx1 - gx0 - 0.1; g0 = gx0 + 0.05; i0 = len(objs)
     for k in range(5):                                  # the five bars, the brace, the uprights
         z = 0.08 + k * 0.07
         objs.append(box('vpagate', (gw, 0.03, 0.035), (g0 + gw / 2, -d, z), m=woods[2], bevel=0.004, segs=1))
@@ -2206,6 +2206,10 @@ def pasture_v(seed=146, name='pasture', W=6.0, D=4.6, gate=0.9):
         objs.append(box('vpagateup', (0.04, 0.032, 0.32), (x, -d, 0.22), m=woods[2], bevel=0.004, segs=1))
     objs.append(plank('vpabrace', (g0 + 0.03, -d - 0.02, 0.08), (g0 + gw - 0.03, -d - 0.02, 0.36), 0.04, 0.025, (0, -1, 0), woods[2], jitter=0.0))
     objs.append(box('vpalatch', (0.06, 0.02, 0.02), (gx1 - 0.02, -d - 0.03, 0.3), m=C('vpairon', '#3a3a38', rough=0.5), bevel=0.0))
+    if open_:                                           # (swung in on its hinge, against the fence: 18 Dec 2026, the Show barn's visitors come in through it)
+        bpy.context.view_layer.update(); H = Vector((g0, -d, 0))
+        M = Matrix.Translation(H) @ Matrix.Rotation(math.radians(open_), 4, 'Z') @ Matrix.Translation(-H)
+        for q in objs[i0:]: q.matrix_world = M @ q.matrix_world
     return finish(objs, name)
 
 
@@ -2824,7 +2828,7 @@ def field_wild_v(name='field_wild', seed=177):
 
 
 # ------------------------------------------------------------------ the Show barn (17 Dec 2026: a mock to show Audrey first)
-def show_barn_v(seed=171, name='pasture_shelter', pens=3):
+def show_barn_v(seed=171, name='pasture_shelter', pens=3, only=None):
     """The pasture's Show barn (17 Dec 2026, Audrey: "Show barn"; "For the day", "Every day, more at weekends", "Level 8, 2,500
     coins"), in the field shelter's place (its origin; the pasture's frame: +y to the back, the gate to the front): a little
     white-boarded barn with sage corners and trim, its gable to the front, a warm red shingle roof, wide open doors (sage, white
@@ -2858,6 +2862,10 @@ def show_barn_v(seed=171, name='pasture_shelter', pens=3):
         objs.append(cyl('sbros', r * 0.62, 0.02, tuple(c + Vector((0, face * 0.012, 0))), (math.pi / 2, 0, 0), m=gold, verts=16))
         if tails:
             for t in (-1, 1): objs.append(box('sbtail', (r * 0.55, 0.008, r * 2.6), tuple(c + Vector((t * r * 0.5, face * 0.002, -r * 2.0))), (0, t * 0.2, 0), m=m1, bevel=0.003, segs=1))
+    TURN = Matrix.Rotation(-math.pi / 2, 4, 'Z')          # (each part built facing -y, then turned to face -x: towards the view)
+    def place(i0, at):
+        bpy.context.view_layer.update()
+        for q in objs[i0:]: q.matrix_world = Matrix.Translation(Vector(at)) @ TURN @ q.matrix_world
     # the barn's walls: upright white boards; the front with its wide doorway
     door = 1.0
     for sx in (-1, 1):
@@ -2919,12 +2927,11 @@ def show_barn_v(seed=171, name='pasture_shelter', pens=3):
         objs.append(plank('sbstrand', (x, y, 0.05), (x + random.uniform(-0.08, 0.08), y + random.uniform(-0.08, 0.08), 0.05), 0.01, 0.003, (0, 0, 1), random.choice(ms[1:]), jitter=0.0, bevel=0.0))
     objs.append(sphere('sbhay', 0.2, (0.35, D / 2 - 0.14, 0.55), (2.0, 0.6, 0.6), m=ms[0], ico=1, disp=0.3, seed=9))
     objs.append(box('sbrack', (0.8, 0.03, 0.03), (0.35, D / 2 - 0.26, 0.42), m=wood, bevel=0.004, segs=1))
-    TURN = Matrix.Rotation(-math.pi / 2, 4, 'Z')          # (each part built facing -y, then turned to face -x: towards the view)
-    def place(i0, at):
-        bpy.context.view_layer.update()
-        for q in objs[i0:]: q.matrix_world = Matrix.Translation(Vector(at)) @ TURN @ q.matrix_world
     place(0, (1.4, -1.4, 0))                                 # (the pasture's (2.0, 0.2): its back to the far fence, doors to the view)
     # the show pens, in a row in front: white pickets, straw, a baize-topped stand, a rosette on a post, a blank name card
+    if only == 'pen':                                    # (one pen alone, at its middle, turned: the 4th to 6th, bought)
+        for o in objs: bpy.data.objects.remove(o, do_unlink=True)
+        objs.clear(); pens = 1
     for i in range(pens):
         i0 = len(objs); cx, cy, pw, pd = 0.0, 0.0, 0.78, 0.62
         objs.append(box('sbpstraw', (pw - 0.04, pd - 0.04, 0.025), (cx, cy, 0.0125), m=ms[2], bevel=0.008, segs=1))
@@ -2940,7 +2947,10 @@ def show_barn_v(seed=171, name='pasture_shelter', pens=3):
         objs.append(box('sbrpost', (0.03, 0.03, 0.42), (cx + pw / 2 - 0.06, cy + pd / 2 - 0.04, 0.21), m=sage2, bevel=0.004, segs=1))
         rosette((cx + pw / 2 - 0.06, cy + pd / 2 - 0.07, 0.38), 0.045, [blue, C('sbred', '#c8463e', rough=0.5), C('sbyel', '#e9c54a', rough=0.5)][i % 3], white[2])
         objs.append(box('sbcard', (0.16, 0.01, 0.07), (cx, cy - pd / 2 - 0.012, 0.13), m=card, bevel=0.002, segs=1))
-        place(i0, (-0.15 - 1.1 * (i // 3), -2.35 + 0.95 * (i % 3), 0))      # (in a row before the barn; 4-6: a second row)
+        place(i0, (0, 0, 0) if only == 'pen' else (-0.15 - 1.1 * (i // 3), -2.35 + 0.95 * (i % 3), 0))      # (in a row before the barn; 4-6: a second row, main.js BARN_PENS)
+    if only == 'pen':
+        for o in objs: o.name = 'sbp_' + o.name
+        return finish(objs, name)
     # the coin box by the gate: a green box on a post, a little roof, a gold slot and a coin on its front
     i0 = len(objs); bx, by = 0.0, 0.0
     objs.append(box('sbcpost', (0.06, 0.06, 0.5), (bx, by, 0.25), m=wood, bevel=0.006, segs=1))

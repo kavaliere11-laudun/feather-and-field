@@ -3,7 +3,7 @@
 // in the 2D game's look. Every text goes through game.t() (English and French); names are set as text, never as HTML.
 import { BAG_ART } from './bagart.js';
 import { READY, LANG_NAME } from './lang.js';
-import { BED_CROPS, SUNFIELD, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADVENT, XMAS, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
+import { BED_CROPS, SUNFIELD, GREENHOUSE, FETE, FORM, SUNDAY, TRICK_IDS, EGG_LOOK, EGG_IDS, RARE_IDS, BASKET, ADVENT, XMAS, ADS, BAGS, TRIO_LINES, SHELF, PERS_INFO, MAX_STARS, STAR_EGG, TRUST_AT, xpFor, TOP_LEVEL, cleanName, SHOWS, SHOW_TIERS, DECOR, decorXp, ANIMALS, animalXp, OUTFITS, outfitXp, WHEAT, HONEY, rarePrice, RARE, FOX, UPGRADES, DRESSES, dressXp, inSeason, THEMES, themeInSeason, BREED_LEVEL, FISHING, FISH_IDS, FISH_RULES, fishPrice, ORDERS, ORDER_ITEMS, HUNT, GARDEN, BARN as SHOWBARN, CROPS, CROP_IDS, MILES, MILE_IDS, JOBS_BONUS, PANTRY } from './game.js';
 
 // the welcome picture (main.js ?poster, posterpic.mjs): its size, and the part of it that must always show, as fractions
 // of it (left, top, right, bottom): from the farmer to the Legbar, from the Silkie on his hat to the hens' feet. It's wide
@@ -262,7 +262,7 @@ export class GameUI {
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
     this.sheet.classList.toggle('gwt', kind === 'wthanks');
     this.sheet.classList.toggle('gtres', kind === 'trainres');      // (a run's result, sideways: wider and from the top, all of it in sight, no scrolling: 9 Dec 2026, Audrey's screenshot on her Mac)      // (the whole winter collection bought: wide, every coop's tile in view)
-    this.sheet.classList.toggle('gtgp', kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gtgp', kind === 'barn' || kind === 'barnpick' || kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -476,6 +476,7 @@ export class GameUI {
       if (g.treatToday(coop)) pill('gfound gtreatgot', '🍓 ✓', this.t('treat_had'));
       else if (state !== 'night') { tb = el('button', 'gbtn gsmallbtn galt gtreat', '🍓 ' + this.t('treat_s')); tb.type = 'button'; tb.dataset.treat = 'open'; tb.setAttribute('aria-label', this.t('treat_btn')); tb.addEventListener('click', () => { if (this.o.treat) this.o.treat(coop.id); }); acts.append(tb); }
     }
+    if (g.barnIn(b.id)) { acts.replaceChildren(); pill('gfound gbarnaway', this.t('barn_at')); cb = wb = tb = null; }      // (at the Show barn today: her cuddle and worms when she's home: 18 Dec 2026)
     // (no busy note here since 10 Nov 2026: a cuddle or worms asked while he works are simply done at once)
     const TK = g.tricksOf(b), lv = g.trustLevel(b), trainOn = f && !g.kindOf(b.breed) && g.feteOpen();
     const tabs = el('div', 'gbooktabs gbird-tabs'), panes = el('div', 'gbird-panes'), P = {};
@@ -549,6 +550,13 @@ export class GameUI {
     }
     // shows: her rosettes (by show and place), a champion, the show she's entered in
     if (b.crowns && P.shows) P.shows.append(el('p', 'gtext gfd-sash', this.t('sg_crowns', { n: b.crowns })));      // (her champion's sash from the Sunday games: 30 Nov 2026)
+    if (g.barnBuilt() && !duck && P.shows) {      // (the Show barn: 18 Dec 2026)
+      const sc = P.shows, why = g.barnCan(b.id), row = el('div', 'gtrick gbarn-row'), tt = el('div', 'gtrick-t');
+      if (why === 'in') { tt.append(el('p', 'gtrick-n', this.t('barn_at'))); row.append(tt); const bk = el('button', 'gbtn gsmallbtn galt', this.t('barn_back', { name: b.name })); bk.type = 'button'; bk.dataset.barn = 'home'; bk.addEventListener('click', () => { if (this.o.barnHome) this.o.barnHome(b.id); }); row.append(bk); }
+      else { tt.append(el('p', 'gtrick-n', '🎀 ' + this.t('barn_name')), el('p', 'gnote', why === 'shut' ? this.t(new Date().getHours() >= SHOWBARN.close ? 'barn_shut_eve' : 'barn_why_shut') : why === 'full' ? this.t('barn_why_full') : why ? this.t('barn_why_busy', { name: b.name }) : this.t('barn_hours'))); row.append(tt);
+        if (!why) { const go = el('button', 'gbtn gsmallbtn', this.t('barn_go')); go.type = 'button'; go.dataset.barn = 'go'; go.setAttribute('aria-label', this.t('barn_go_l', { name: b.name })); go.addEventListener('click', () => { if (this.o.barnGo) this.o.barnGo(b.id); }); row.append(go); } }
+      sc.append(row);
+    }
     { const sc = P.shows, ros = g.rosettesOf(b), ent = g.showOf(b.id);
       if (ros.some(n => n > 0)) {
         SHOW_TIERS.forEach((tier, ti) => {
@@ -627,7 +635,7 @@ export class GameUI {
   // find rare fish bla bla, this is the gold egg, hidden randomly", her "First-time tip cards"): a picture beside two or three
   // lines, and Got it; each shown once (game.js tips). id: rarefish, goldegg, tricks, apple, honey, jobs, mile; v: the names
   tipCard(id, v = {}, then = null) {
-    const PIC = { rarefish: 'fish/big_bertha.webp', tricks: 'tips/tricks.webp', honey: 'decor/beehives.webp', jobs: 'jobs/cuddle.webp' }, EGG = { goldegg: 'gold', apple: 'apple' }, EMO = { mile: '🏅' };
+    const PIC = { barnnew: 'tips/barn.webp', barn: 'tips/barn.webp', rarefish: 'fish/big_bertha.webp', tricks: 'tips/tricks.webp', honey: 'decor/beehives.webp', jobs: 'jobs/cuddle.webp' }, EGG = { goldegg: 'gold', apple: 'apple' }, EMO = { mile: '🏅' };
     const b = this.open('tip', this.t('tip_' + id + '_t', v), true); this.bird = null; this.sheet.classList.add('gtip');
     const row = el('div', 'gtip-row'), pic = el('div', 'gtip-pic gtip-' + id);
     if (PIC[id]) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.src = PIC[id] + (this.o.bust || ''); pic.append(im); }
@@ -636,6 +644,7 @@ export class GameUI {
     row.append(pic, el('p', 'gtext gtip-t', this.t('tip_' + id + '_b', v)));
     const st = el('div', 'gstick'), ok = el('button', 'gbtn', this.t('tip_ok')); ok.type = 'button'; ok.dataset.tip = id;
     ok.addEventListener('click', () => { this.close(); if (then) then(); }); st.append(ok);
+    if (id === 'barnnew' && this.o.showBarn) { const go = el('button', 'gbtn galt', this.t('barn_see')); go.type = 'button'; go.dataset.barn = 'see'; go.addEventListener('click', () => { this.close(); this.o.showBarn(); }); st.append(go); }      // (the Show barn's news: a look at it)
     b.append(row, st);
   }
   rareCard(e) {
@@ -806,6 +815,11 @@ export class GameUI {
     }
     if (since(HUNT.level)) { const c = el('div', 'gcard gordnew'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '🥚'), el('span', 'gcard-t', this.t('hunt_lv_t'))); c.append(hd, el('p', 'gnote', this.t('hunt_lv_b'))); body.append(c); }      // (the daily golden egg starts)
     if (since(ORDERS.level)) { const c = el('div', 'gcard gordnew'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '🧺'), el('span', 'gcard-t', this.t('ord_lv_t'))); c.append(hd, el('p', 'gnote', this.t('ord_lv_b'))); body.append(c); }      // (village orders start)
+    if (since(SHOWBARN.level) && !this.g.barnBuilt()) {      // (the Show barn: 18 Dec 2026)
+      const c = el('div', 'gcard gordnew gbarnnew'), hd = el('div', 'gcard-h'), ic = el('img', 'gdec-i'); ic.alt = ''; ic.src = 'tips/barn.webp' + (this.o.bust || ''); hd.append(ic, el('span', 'gcard-t', this.t('barn_lv_t'))); c.append(hd, el('p', 'gnote', this.t('barn_lv_b', { c: SHOWBARN.price.toLocaleString(this.g.locale()) })));
+      if (this.o.showBarn) { const go = el('button', 'gbtn galt gsmallbtn', this.t('barn_see')); go.type = 'button'; go.dataset.barn = 'see'; go.addEventListener('click', () => { this.close(); this.o.showBarn(); }); c.append(go); }
+      body.append(c); this.g.tipMark('barnnew');
+    }
     if (since(GARDEN.level)) { const c = el('div', 'gcard gordnew ggardennew'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '🥕'), el('span', 'gcard-t', this.t('garden_lv_t'))); c.append(hd, el('p', 'gnote', this.t('garden_lv_b'))); body.append(c); }      // (the vegetable garden opens)
     if (since(FOX.level)) { const c = el('div', 'gcard gfoxnew'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '🦊'), el('span', 'gcard-t', this.t('fox_new'))); c.append(hd); body.append(c); }      // (Rusty's visits start)
     for (const w of ['pond', 'river']) if (since(FISHING[w])) {              // (fishing opens: the pond at 2, the river at 8; a look at it)
@@ -1655,6 +1669,59 @@ export class GameUI {
     }
     b.append(tiles);
     if (h.move) { const mv = el('button', 'gbtn galt gsmallbtn gtg-move', this.t('dec_move')); mv.type = 'button'; mv.dataset.tgmove = '1'; mv.addEventListener('click', () => h.move()); top.append(mv); }
+  }
+  // ---- the Show barn (18 Dec 2026, Audrey's "Show barn", her yes to its picture; game.js BARN), tapped: not built yet, what
+  // it is and Build it (or the coins it needs); built, today's pens as tiles (a bird shown: her picture and name, a tap: her
+  // card; a free pen: a tap, who goes in; another pen to buy), today's visitors, and the box (Take them).
+  // h: { buy(), pick(i), bird(id), addPen(), take() }
+  barnSheet(h = {}) {
+    const g = this.g, now = Date.now();
+    if (!g.barnBuilt()) {
+      const b = this.open('barn', this.t('barn_buy_t')); this.bird = null;
+      const row = el('div', 'gtip-row'), pic = el('div', 'gtip-pic gtip-barn'), im = el('img'); im.alt = ''; im.decoding = 'async'; im.src = 'tips/barn.webp' + (this.o.bust || ''); pic.append(im);
+      row.append(pic, el('p', 'gtext gtip-t', this.t('barn_buy_b'))); b.append(row);
+      const c = SHOWBARN.price.toLocaleString(g.locale()), st = el('div', 'gstick');
+      if (g.data.coins >= SHOWBARN.price) { const go = el('button', 'gbtn', this.t('barn_buy_go', { c })); go.type = 'button'; go.dataset.barn = 'buy'; go.addEventListener('click', () => h.buy && h.buy()); st.append(go); }
+      else st.append(el('p', 'gnote gcenter gbarn-broke', this.t('barn_broke', { c })));
+      b.append(st); return;
+    }
+    const b = this.open('barn', this.t('barn_title')); this.bird = null;
+    const B = g.data.barn, open = g.barnHours(now), P = g.barnPens(now), d = new Date(now), we = d.getDay() === 0 || d.getDay() === 6;
+    const top = el('div', 'gbarn-top'), n = g.barnVisitsToday(now).length;
+    top.append(el('p', 'gnote', (open ? this.t(we ? 'barn_visits_we' : 'barn_visits', { n }) + ' · ' + this.t('barn_hours') : d.getHours() >= SHOWBARN.close ? this.t('barn_shut_eve') : this.t('barn_why_shut'))));
+    const box = el('div', 'gbarn-box');
+    if (B.box > 0) { box.append(el('span', 'gbarn-coins', this.t('barn_box', { c: B.box.toLocaleString(g.locale()) }))); const t = el('button', 'gbtn gsmallbtn', this.t('barn_take')); t.type = 'button'; t.dataset.barn = 'take'; t.addEventListener('click', () => h.take && h.take()); box.append(t); }
+    else box.append(el('span', 'gnote', this.t('barn_box_none')));
+    top.append(box); b.append(top);
+    const tiles = el('div', 'gtg-hens gbarn-pens');
+    P.forEach((x, i) => {
+      const bd = x && g.bird(x.b);
+      if (bd) { const t = el('button', 'gtg-hen gbarn-pen'); t.type = 'button'; t.dataset.pen = i; t.dataset.shown = bd.id; const info = el('span', 'gtg-i'), st = el('span', 'gstars gsmall'); for (let k = 0; k < MAX_STARS; k++) st.append(el('span', k < g.stars(bd) ? 'on' : '', k < g.stars(bd) ? '★' : '☆')); info.append(el('span', 'gtg-n', bd.name), st); t.append(this.henPic(bd.breed), info); t.setAttribute('aria-label', bd.name); t.addEventListener('click', () => h.bird && h.bird(bd.id)); tiles.append(t); return; }
+      const free = el(open ? 'button' : 'div', 'gtg-hen gbarn-pen gbarn-free' + (open ? '' : ' gtg-off')); free.dataset.pen = i;
+      free.append(el('span', 'gbarn-plus', open ? '+' : '🌙'), el('span', 'gtg-i gtg-n', this.t('barn_empty')));
+      if (open) { free.type = 'button'; free.setAttribute('aria-label', this.t('barn_empty_l')); free.addEventListener('click', () => h.pick && h.pick(i)); }
+      tiles.append(free);
+    });
+    const nx = g.barnPenNext();
+    if (nx) { const c = nx.price.toLocaleString(g.locale()), can = g.data.coins >= nx.price, t = el(can ? 'button' : 'div', 'gtg-hen gbarn-pen gbarn-add' + (can ? '' : ' gtg-off')); t.dataset.barn = 'addpen'; t.append(el('span', 'gbarn-plus', '🎀'), el('span', 'gtg-i gtg-n', can ? this.t('barn_add', { c }) : this.t('barn_add_broke', { c }))); if (can) { t.type = 'button'; t.setAttribute('aria-label', this.t('barn_add_l', { c })); t.addEventListener('click', () => h.addPen && h.addPen()); } tiles.append(t); }
+    b.append(tiles);
+  }
+  // who goes into pen i today: the farm's chickens as tiles, those who can go first (the most stars first); one who can't: why
+  // (h: { show(id, pen), back() })
+  barnPickSheet(pen, h = {}) {
+    const g = this.g, b = this.open('barnpick', '🎀 ' + this.t('barn_pick_t')); this.bird = null; this.backTo(h.back);
+    const list = g.data.birds.filter(x => !g.kindOf(x.breed) && !g.barnIn(x.id)).map(x => ({ x, why: g.barnCan(x.id) })).sort((u, v) => (!u.why - !v.why) * -1 || g.stars(v.x) - g.stars(u.x));
+    if (!list.some(o => !o.why)) b.append(el('p', 'gnote', this.t('barn_pick_none')));
+    const tiles = el('div', 'gtg-hens');
+    for (const { x, why } of list) {
+      const t = el(why ? 'div' : 'button', 'gtg-hen' + (why ? ' gtg-off' : '')), info = el('span', 'gtg-i'), st = el('span', 'gstars gsmall'); t.dataset.pick = x.id;
+      for (let k = 0; k < MAX_STARS; k++) st.append(el('span', k < g.stars(x) ? 'on' : '', k < g.stars(x) ? '★' : '☆'));
+      info.append(el('span', 'gtg-n', x.name), why ? el('span', 'gtg-why', this.t('barn_why_busy', { name: x.name })) : st);
+      t.append(this.henPic(x.breed), info);
+      if (!why) { t.type = 'button'; t.setAttribute('aria-label', this.t('barn_go_l', { name: x.name })); t.addEventListener('click', () => h.show && h.show(x.id, pen)); }
+      tiles.append(t);
+    }
+    b.append(tiles);
   }
   // which run (30 Nov 2026, Audrey's new runs, "Opened by her ⚡, pay more"): the four as picture tiles, how hard and how long; one
   // her fitness doesn't open yet: the ⚡ it needs; her best medal on each (h: { go(kind) })

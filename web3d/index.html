@@ -589,6 +589,12 @@
   .gsk-next { font-size: 12px; color: #6b6656; white-space: nowrap; } .gsk-love { font-size: 12px; font-weight: 700; color: #c2456b; white-space: nowrap; } .gsk-chip:not(.gsk-en) { flex-wrap: wrap; row-gap: 3px; justify-content: center; }
   .gsk-out { margin: 8px auto 0; max-width: 34em; text-align: center; color: #8a3b1e; } .grun-low .grun-m { color: #b4541d; font-weight: 700; } .grun-warn { margin: 8px 4px 0; color: #8a3b1e; text-align: center; } .gah-worn { margin-left: 4px; font-size: 1.1em; }
   .gsk-chip.gsk-en.low { background: #ffd9d2; } .gsk-chip.gsk-en.low .gsk-bar i { background: #d2453a; } .gsk-tired { font-weight: 700; color: #a3271b; font-size: 13px; } .gtrain-med { margin: 0 0 6px; }
+  /* the Show barn's card (18 Dec 2026): today's visitors and the box on top, then the pens as tiles (a free one: a big +) */
+  .gbarn-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .gbarn-top > .gnote { flex: 1 1 220px; min-width: 0; margin: 0; }
+  .gbarn-box { display: flex; align-items: center; gap: 8px; flex: none; } .gbarn-coins { font: 700 15px/1.2 var(--display, Fredoka), sans-serif; color: #7a5a12; } .gbarn-box .gbtn { margin: 0; padding: 6px 16px; }
+  .gbarn-pens { margin-top: 8px; } .gbarn-free, .gbarn-add { border-style: dashed; } .gbarn-plus { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font: 700 24px/1 var(--display, Fredoka), sans-serif; color: #2f7d4f; }
+  .gbarn-add .gtg-n { white-space: normal; font-size: 13px; } .gbarn-broke { margin: 0 auto; }
+  .gbarnnew .gdec-i { width: 64px; height: 48px; object-fit: cover; border-radius: 10px; }
   .gtg-off { cursor: default; background: #f6f2e8; border-color: transparent; } .gtg-off .ghen-i, .gtg-off .gbreed-i { opacity: 0.55; }
   .garr-top { display: flex; align-items: center; gap: 14px; }
   .garr-top .garr-pic { width: 110px; height: 110px; flex: none; object-fit: contain; }
@@ -1074,6 +1080,7 @@
   .gtip-pic svg { width: 62%; height: 62%; } .gtip-emo { font-size: 54px; line-height: 1; }
   .gtip-goldegg, .gtip-apple { background: radial-gradient(circle at 50% 60%, #fff6cf 0, #f3e3a6 100%); }
   .gtip-t { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .gtip-pic.gtip-barnnew, .gtip-pic.gtip-barn { width: min(156px, 30vw); aspect-ratio: 4 / 3; }      /* (the Show barn: 18 Dec 2026) */
   .gtip-pic.gtip-rarefish { width: min(156px, 30vw); aspect-ratio: 3 / 2; } .gtip-rarefish img { object-fit: contain; padding: 6px 4px; box-sizing: border-box; }      /* (the whole fish, head to tail: 14 Dec 2026, Audrey: "the fish picture is cut") */
   .gsheet.gintro { max-height: 92%; }
   .gintro-pic { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 70%, #f6f1dc 0, #dbe7c6 100%); touch-action: pan-y; }

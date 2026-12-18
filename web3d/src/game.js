@@ -263,6 +263,19 @@ export const TEXT = {
     fill_grain: 'Fill it with your grain (free)', fill_grain_c: 'Fill it · {c} coins + your grain', feed_grain: 'Your grain from the wheat field: {n} (used first).',
     filled_grain: 'Feeder filled with your own grain', farmer_grain: '{farmer} is on the way with your grain',
     // the first-time tips (14 Dec 2026, Audrey: "When you start the game, are all the features guided?", her "First-time tip cards"): each once
+    // the Show barn (18 Dec 2026)
+    barn_name: 'Show barn', barn_wild: 'Show barn · from level {n}', barn_buy_t: '🎀 A Show barn in the paddock', barn_buy_b: 'Show your birds off to the village, one in each pen for the day. Visitors come every day (more at weekends) and leave coins in the box by the gate.',
+    barn_buy_go: 'Build it · {c} coins', barn_broke: 'Not enough coins yet: it’s {c}', barn_built: '🎀 Your Show barn is built! · +{x} XP',
+    barn_title: '🎀 Your Show barn', barn_pens: 'Today’s show pens', barn_empty: 'Free', barn_empty_l: 'A free pen: choose who goes in', barn_add: '+ A pen · {c}', barn_add_l: 'Another show pen for {c} coins', barn_added: '🎀 A new show pen! · −{c} coins', barn_add_broke: 'Another pen: {c} coins',
+    barn_box: '🪙 {c} in the box', barn_box_none: 'The box is empty for now', barn_take: 'Take them', barn_took: '🪙 +{c} coins from the Show barn · +{x} XP',
+    barn_visits: 'Visitors today: {n} · more at weekends', barn_visits_we: 'Visitors today: {n} · it’s the weekend!', barn_hours: 'Open from 8 am to 6 pm', barn_shut_eve: 'Closed for the night: back tomorrow at 8',
+    barn_pick_t: 'Who goes to the Show barn today?', barn_pick_none: 'None of your chickens can go just now.', barn_go: '🎀 To the Show barn', barn_go_l: 'Show {name} off at the Show barn today, home at 6 pm',
+    barn_shown: '🎀 {name} is at the Show barn for the day', barn_at: '🎀 At the Show barn today', barn_back: 'Bring {name} home', barn_backed: '{name} is home again',
+    barn_why_shut: 'The Show barn opens at 8 am', barn_why_full: 'All the show pens are taken today', barn_why_busy: '{name} can’t go today', barn_home_all: '🌙 Your show birds are home for the night',
+    barn_see: 'See it', barn_lv_t: 'New: the Show barn', barn_lv_b: 'In the paddock: show your birds off to the village for the day. Visitors leave coins in the box. {c} coins to build.',
+    barn_say_1: 'What a beauty!', barn_say_2: 'Lovely feathers!', barn_say_3: 'Isn’t that grand!', barn_say_box: 'For the birds!',
+    tip_barnnew_t: 'New: the Show barn', tip_barnnew_b: 'In the paddock: show your birds off to the village for the day. Visitors leave coins in the box. {c} coins to build.',
+    tip_barn_t: 'Your Show barn', tip_barn_b: 'Tap the barn, then a free pen, to show a chicken off for the day (or from her card: 🏆 Shows). Villagers come every day, more at weekends, and leave coins in the box by the gate: tap it.',
     tip_ok: 'Got it', tip_rarefish_t: 'Rare fish and legends', tip_rarefish_b: 'Some fish bite only at certain hours: your Book shows when. At weekends the rare ones bite at any hour. Legends like Big Bertha are rarer still: keep casting!',
     tip_goldegg_t: 'A golden egg to find', tip_goldegg_b: 'Every day one of your hens hides a golden egg somewhere on the farm: by a coop, in the grass, under a bush. Find it for coins, and more for each day in a row.',
     tip_tricks_t: '{name} trusts you completely', tip_tricks_b: 'Teach her tricks: open her card, then Tricks. Follow me, Up you come, Come here: lesson by lesson, she learns.',
@@ -685,6 +698,19 @@ export const TEXT = {
     feed_how: 'Vos poules pondent tant qu’elle contient du grain. Pleine, elle nourrit votre trio pendant trois jours.', feed_how_duck: 'Vos canes pondent tant qu’elle contient du grain. Pleine, elle nourrit votre trio pendant trois jours.', feed_how_pea: 'Vos paonnes pondent tant qu’elle contient du grain. Pleine, elle nourrit votre trio pendant trois jours.',
     fill_grain: 'La remplir avec votre grain (gratuit)', fill_grain_c: 'La remplir · {c} pièces + votre grain', feed_grain: 'Votre grain du champ de blé : {n} (utilisé d’abord).',
     filled_grain: 'Mangeoire remplie avec votre propre grain', farmer_grain: '{farmer} arrive avec votre grain',
+    // la grange d’exposition (18 déc. 2026)
+    barn_name: 'Grange d’exposition', barn_wild: 'Grange d’exposition · à partir du niveau {n}', barn_buy_t: '🎀 Une grange d’exposition dans l’enclos', barn_buy_b: 'Montrez vos oiseaux au village, un dans chaque box pour la journée. Des visiteurs viennent chaque jour (plus le week-end) et laissent des pièces dans la boîte près de la barrière.',
+    barn_buy_go: 'La construire · {c} pièces', barn_broke: 'Pas encore assez de pièces : il en faut {c}', barn_built: '🎀 Votre grange d’exposition est construite ! · +{x} XP',
+    barn_title: '🎀 Votre grange d’exposition', barn_pens: 'Les box du jour', barn_empty: 'Libre', barn_empty_l: 'Un box libre : choisissez qui y va', barn_add: '+ Un box · {c}', barn_add_l: 'Un autre box pour {c} pièces', barn_added: '🎀 Un nouveau box ! · −{c} pièces', barn_add_broke: 'Un autre box : {c} pièces',
+    barn_box: '🪙 {c} dans la boîte', barn_box_none: 'La boîte est vide pour l’instant', barn_take: 'Les prendre', barn_took: '🪙 +{c} pièces de la grange d’exposition · +{x} XP',
+    barn_visits: 'Visiteurs aujourd’hui : {n} · plus le week-end', barn_visits_we: 'Visiteurs aujourd’hui : {n} · c’est le week-end !', barn_hours: 'Ouverte de 8 h à 18 h', barn_shut_eve: 'Fermée pour la nuit : réouverture demain à 8 h',
+    barn_pick_t: 'Qui va à la grange d’exposition aujourd’hui ?', barn_pick_none: 'Aucune de vos poules ne peut y aller pour l’instant.', barn_go: '🎀 À la grange d’exposition', barn_go_l: 'Montrer {name} à la grange d’exposition aujourd’hui, retour à 18 h',
+    barn_shown: '🎀 {name} passe la journée à la grange d’exposition', barn_at: '🎀 À la grange d’exposition aujourd’hui', barn_back: 'Ramener {name} au poulailler', barn_backed: '{name} est de retour au poulailler',
+    barn_why_shut: 'La grange d’exposition ouvre à 8 h', barn_why_full: 'Tous les box sont pris aujourd’hui', barn_why_busy: '{name} ne peut pas y aller aujourd’hui', barn_home_all: '🌙 Vos oiseaux exposés sont rentrés pour la nuit',
+    barn_see: 'La voir', barn_lv_t: 'Nouveau : la grange d’exposition', barn_lv_b: 'Dans l’enclos : montrez vos oiseaux au village pour la journée. Les visiteurs laissent des pièces dans la boîte. {c} pièces pour la construire.',
+    barn_say_1: 'Quelle beauté !', barn_say_2: 'Quel plumage !', barn_say_3: 'Magnifique !', barn_say_box: 'Pour les oiseaux !',
+    tip_barnnew_t: 'Nouveau : la grange d’exposition', tip_barnnew_b: 'Dans l’enclos : montrez vos oiseaux au village pour la journée. Les visiteurs laissent des pièces dans la boîte. {c} pièces pour la construire.',
+    tip_barn_t: 'Votre grange d’exposition', tip_barn_b: 'Touchez la grange, puis un box libre, pour montrer une poule pour la journée (ou depuis sa fiche : 🏆 Concours). Des villageois viennent chaque jour, plus le week-end, et laissent des pièces dans la boîte près de la barrière : touchez-la.',
     tip_ok: 'Compris', tip_rarefish_t: 'Poissons rares et légendes', tip_rarefish_b: 'Certains poissons ne mordent qu’à certaines heures : votre Livre dit lesquelles. Le week-end, les rares mordent à toute heure. Les légendes comme Grosse Berthe sont plus rares encore : continuez à lancer !',
     tip_goldegg_t: 'Un œuf d’or à trouver', tip_goldegg_b: 'Chaque jour, une de vos poules cache un œuf d’or quelque part sur la ferme : près d’un poulailler, dans l’herbe, sous un buisson. Trouvez-le pour des pièces, et plus encore chaque jour de suite.',
     tip_tricks_t: '{name} a toute confiance en vous', tip_tricks_b: 'Apprenez-lui des tours : ouvrez sa fiche, puis Tours. Suis-moi, Hop dans mes bras, Viens ici : leçon après leçon, elle apprend.',
@@ -1354,6 +1380,19 @@ export const decorXp = id => Math.round(DECOR[id].price / 50);
 export const FARM_JOBS = { coops: 3 };      // (from 3 coops since 13 Dec 2026: the test players, Claire with 4 coops tapping 10 to 12 cuddles one by one each visit; Audrey's "Shortcuts from 3 coops")      // (2 Dec 2026: the farmer's card's Cuddle everyone and Fill every feeder, from five coops: her "from 5 coops")
 export const ANIMALS = { geese: { level: 5, price: 1200 }, dog: { level: 10, price: 2500, kennel: true } };      // (2,500 since 13 Dec 2026: nobody saved 4,000 for him in the test players' two weeks; her "Dog: clearer, 2,500 coins")      // (the road of 50 levels: 4 and 9 before)
 export const DOG_NAME = 'Biscuit', KENNEL_DEG = -20;
+// ---- the Show barn (17-18 Dec 2026, Audrey of the empty paddock, "We need to do something with this": her "Show barn", "For
+// the day", "Every day, more at weekends", "Level 8, 2,500 coins"; the picture: "Yes, build it"): in the pasture, in the old
+// field shelter's place, from level 8 for 2,500 coins; three show pens, three more to buy (up to six). From 8 in the morning
+// a chicken of yours can be shown off in each for the day (from her card, or the barn's); home at 6. Villagers come to see
+// them: 4 visits a day, 7 at weekends, between 9 and half past 5; each visit leaves coins in the box by the gate for each
+// bird shown then (4, and 1 more for each of her stars) and an XP; a tap on the box: they're yours
+export const BARN = { level: 8, price: 2500, pens: 3, max: 6, more: [600, 900, 1200], open: 8, close: 18, from: 9, to: 17.5, visits: [4, 7], coins: 4, star: 1, xp: 1, built: 50 };
+const barnDay = k => new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8)).getTime();      // (a day's key: its local midnight)
+// the visits of a day (its key): their times (ms), spread through the day, a little different each day
+export function barnVisits(k) {
+  const t0 = barnDay(k), we = [0, 6].includes(new Date(t0).getDay()), n = BARN.visits[we ? 1 : 0], slot = (BARN.to - BARN.from) / n;
+  return Array.from({ length: n }, (_, i) => { const h = BARN.from + slot * (i + 0.15 + 0.7 * hash01('barn|' + k + '|' + i)); return new Date(t0).setHours(Math.floor(h), Math.floor((h % 1) * 60), 0, 0); });
+}
 // ---- Rusty's night visits (release 3; Audrey: "He takes the nest's eggs", "About twice a week"): from level 4, on about two
 // nights in seven (the night's own luck, the same on every phone), between 11 pm and 2:30 am, Rusty slips out of his den
 // to a coop: one whose pop door was left open if there is one, else a shut one (he scratches at it and goes home). At an
@@ -1580,7 +1619,7 @@ export const treatEggAt = (t, henId, k) => Math.round(t + (GARDEN.eggAt[k] + GAR
 export const REVIEW = { days: 3, gap: 120 * 86400e3 };
 // the first-time tips (14 Dec 2026, Audrey: "When you start the game, are all the features guided?", her "First-time tip
 // cards", "Yes, put them in"): each shown once, at most one a visit (main.js), in this order of need; the ones shown kept
-export const TIP_IDS = ['goldegg', 'rarefish', 'tricks', 'apple', 'honey', 'jobs', 'mile'];
+export const TIP_IDS = ['barnnew', 'barn', 'goldegg', 'rarefish', 'tricks', 'apple', 'honey', 'jobs', 'mile'];      // (barnnew, barn: the Show barn's news for a farm past its level, and how it works once built: 18 Dec 2026)
 export const huntPay = streak => { const k = Math.min(HUNT.week, Math.max(1, streak)); return { coins: HUNT.coins + HUNT.coinsDay * k, xp: HUNT.xp + HUNT.xpDay * k }; };          // (the tin's worms, the sack's grain, half again in coins)
 // ---- the peacock's feathers (Audrey, 1 Nov: "His dropped feathers (Recommended)"): now and then (one every 12 hours) he
 // drops a feather from his train in his yard, three lying there at most; a tap on one: picked up and sold, a fine one
@@ -2168,6 +2207,20 @@ export function checkFarm(d, now = Date.now()) {
     const hn = d.honey && typeof d.honey === 'object' ? d.honey : {};
     out.honey = { n: int(hn.n, 0, HONEY.max, 0), at: Number.isFinite(hn.at) ? Math.min(hn.at, now) : now };
   }
+  // the Show barn (18 Dec 2026): only from its level; when it was built (never ahead of now), its pens (3 to 6), the day its
+  // birds are for (never ahead of today) and in each pen the bird there (one of the farm's own chickens, each in one pen at
+  // most) and since when (never ahead of now); the box: coins and XP from the visits, at most the most a day could bring
+  // for each day since it was built; the last visit counted (never ahead of now)
+  { const bn = d.barn && typeof d.barn === 'object' ? d.barn : null;
+    if (bn && levelOf(out.xp) >= BARN.level) {
+      const t = Number.isFinite(bn.t) ? Math.min(bn.t, now) : now, pens = int(bn.pens, BARN.pens, BARN.max, BARN.pens), days = Math.floor((now - t) / DAY_MS) + 1;
+      const day = typeof bn.day === 'string' && /^\d{8}$/.test(bn.day) && bn.day <= dayKey(now + TZ_SLACK) ? bn.day : dayKey(now);
+      const ok = new Set(out.birds.filter(b => !kindOf(b.breed)).map(b => b.id)), used = new Set(), inn = [];
+      for (let i = 0; i < pens; i++) { const x = Array.isArray(bn.in) ? bn.in[i] : null; if (x && typeof x === 'object' && typeof x.b === 'string' && ok.has(x.b) && !used.has(x.b) && Number.isFinite(x.t) && x.t <= now) { used.add(x.b); inn.push({ b: x.b, t: x.t }); } else inn.push(null); }
+      const most = days * BARN.visits[1] * BARN.max * (BARN.coins + BARN.star * MAX_STARS);
+      out.barn = { t, pens, day, in: inn, box: int(bn.box, 0, Math.min(most, 1e6), 0), bx: int(bn.bx, 0, days * BARN.visits[1] * BARN.xp, 0), seen: Number.isFinite(bn.seen) ? Math.max(t, Math.min(bn.seen, now)) : now };
+    }
+  }
   // the greenhouse's tomatoes (only with the greenhouse), as the honey: those ripe, and when the last one came (never ahead of now)
   if (out.decor.some(o => o.id === 'greenhouse')) {
     const tn = d.tomato && typeof d.tomato === 'object' ? d.tomato : {};
@@ -2652,6 +2705,57 @@ export class Game {
     return { price: A.price, xp };
   }
   animalName(id) { return this.t('ani_' + id, { name: this.dogName() }); }
+  // ---- the Show barn (BARN): open from its level, built, its next pen and its price, building it, a pen bought
+  barnOpen() { return !!this.data && this.level >= BARN.level; }
+  barnBuilt() { return !!(this.data && this.data.barn); }
+  barnPenNext() { const B = this.data && this.data.barn; return B && B.pens < BARN.max ? { n: B.pens + 1, price: BARN.more[B.pens - BARN.pens] } : null; }
+  buyBarn(now = Date.now()) {
+    if (!this.barnOpen() || this.barnBuilt() || this.data.coins < BARN.price) return null;
+    this.data.coins -= BARN.price; this.data.xp += BARN.built;
+    this.data.barn = { t: now, pens: BARN.pens, day: dayKey(now), in: [null, null, null], box: 0, bx: 0, seen: now }; this.save();
+    return { price: BARN.price, xp: BARN.built };
+  }
+  buyPen() { const n = this.barnPenNext(); if (!n || this.data.coins < n.price) return null; this.data.coins -= n.price; const B = this.data.barn; B.pens = n.n; while (B.in.length < B.pens) B.in.push(null); this.save(); return n; }
+  // open now (8 to 6); its birds now (a pen each: { b, t } or null), today's and only while it's open
+  barnHours(now = Date.now()) { const d = new Date(now), h = d.getHours() + d.getMinutes() / 60; return h >= BARN.open && h < BARN.close; }
+  barnPens(now = Date.now()) { const B = this.data && this.data.barn; if (!B) return []; const on = B.day === dayKey(now) && this.barnHours(now); return Array.from({ length: B.pens }, (_, i) => on && B.in[i] ? B.in[i] : null); }
+  barnIn(id, now = Date.now()) { return this.barnPens(now).some(x => x && x.b === id); }
+  barnShown(now = Date.now()) { return this.barnPens(now).filter(Boolean).map(x => this.bird(x.b)).filter(Boolean); }
+  // whether a bird can go to the barn now, or why not ('barn', 'shut', 'kind', 'in', 'full', 'busy'); in the first free pen
+  barnCan(id, now = Date.now()) {
+    const b = this.bird(id); if (!this.barnBuilt()) return 'barn'; if (!b || kindOf(b.breed)) return 'kind';
+    if (!this.barnHours(now)) return 'shut'; if (this.barnIn(id, now)) return 'in';
+    const m = this.moment(); if (m && m.b === id) return 'busy';      // (out on the farm just now: a farm moment)
+    const c = this.coop(b.coop); if (c && c.brood && c.brood.hen === id) return 'busy';      // (sitting on her eggs, or her chicks with her)
+    return this.barnPens(now).indexOf(null) < 0 ? 'full' : null;
+  }
+  barnShow(id, now = Date.now(), pen = -1) {
+    if (this.barnCan(id, now)) return null;
+    this.barnTick(now); const B = this.data.barn, P = this.barnPens(now); if (B.day !== dayKey(now)) { B.day = dayKey(now); B.in = B.in.map(() => null); }
+    const i = pen >= 0 && pen < B.pens && !P[pen] ? pen : P.indexOf(null); if (i < 0) return null;
+    B.in[i] = { b: id, t: now }; this.save(); return { pen: i };
+  }
+  barnHome(id, now = Date.now()) { const B = this.data && this.data.barn; if (!B) return false; const i = B.in.findIndex(x => x && x.b === id); if (i < 0) return false; B.in[i] = null; this.save(); return true; }
+  // what a visit at t leaves in the box: for each bird shown then (since before t), 4 coins and 1 more for each of her stars
+  barnPay(t) { const B = this.data.barn; if (!B || B.day !== dayKey(t)) return null; const bs = B.in.filter(x => x && x.t <= t).map(x => this.bird(x.b)).filter(Boolean); return bs.length ? { coins: bs.reduce((a, b) => a + BARN.coins + BARN.star * this.stars(b, t), 0), xp: BARN.xp, n: bs.length } : null; }
+  // time on: the visits since the last counted (into the box, for the birds there then); then, a new day or past 6, its
+  // birds home. Returns { visits: [{ t, coins, xp, n }], home: [ids] }
+  barnTick(now = Date.now()) {
+    const B = this.data && this.data.barn, out = { visits: [], home: [] }; if (!B) return out;
+    if (now > B.seen) {
+      let k = dayKey(Math.max(B.seen, now - 3 * DAY_MS));
+      for (let g = 0; g < 5 && k <= dayKey(now); g++) {
+        for (const t of barnVisits(k)) if (t > B.seen && t <= now) { const P = this.barnPay(t); if (P) { B.box += P.coins; B.bx += P.xp; out.visits.push({ t, ...P }); } }
+        k = dayKey(barnDay(k) + 36 * 3600e3);
+      }
+      B.seen = now;
+    }
+    if (B.in.some(Boolean) && (B.day !== dayKey(now) || !this.barnHours(now))) { out.home = B.in.filter(Boolean).map(x => x.b); B.in = B.in.map(() => null); }
+    if (out.visits.length || out.home.length) this.save();
+    return out;
+  }
+  barnVisitsToday(now = Date.now()) { const k = dayKey(now); return barnVisits(k); }
+  barnCollect() { const B = this.data && this.data.barn; if (!B || !B.box) return null; const r = { coins: B.box, xp: B.bx }; this.data.coins += B.box; this.data.xp += B.bx; B.box = 0; B.bx = 0; this.save(); return r; }
   // the geese's trust: visits counted (one a day), the level (0 cross .. 3 friends), whether today's has counted, visits to
   // the next level, how long they're happy after a cuddle (friends)
   // Their love fading (8 Dec 2026): `lost`, hearts gone since he last came; `fadeIn`, days till the next goes if he doesn't
@@ -4143,6 +4247,8 @@ export class Game {
     const d = this.data; if (!d) return null;
     for (const id of TIP_IDS) {
       if (this.tipSeen(id)) continue;
+      if (id === 'barnnew' && this.barnOpen() && !this.barnBuilt()) return { id, v: { c: BARN.price.toLocaleString(this.locale()) } };
+      if (id === 'barn' && this.barnBuilt()) return { id };
       if (id === 'goldegg' && this.level >= HUNT.level) return { id };
       if (id === 'rarefish' && d.fish && d.fish.got && Object.keys(d.fish.got).length) return { id };
       if (id === 'tricks') { const b = (d.birds || []).find(x => x.sex === 'h' && x.trust >= TRUST_AT[3]); if (b) return { id, v: { name: b.name } }; }
