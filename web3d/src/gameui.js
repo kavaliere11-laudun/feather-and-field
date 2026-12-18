@@ -186,7 +186,8 @@ export class GameUI {
     this.bk = el('button', 'gicon gx gbackbtn'); this.bk.type = 'button'; this.bk.hidden = true;      // (back to the card before: 30 Nov 2026, Audrey: "We need a return button here")
     this.bk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
     this.bk.addEventListener('click', () => { const f = this.bkFn; if (f) f(); });
-    head.append(this.bk, this.title, this.x);
+    this.pill = el('span', 'ghead-pill'); this.pill.hidden = true;      // (beside the title: a card's own little gauge, e.g. her energy left on the run picker: 18 Dec 2026)
+    head.append(this.bk, this.title, this.pill, this.x);
     this.body = el('div', 'gsheet-body');
     this.sheet.append(head, this.body);
     // (more below to scroll to: a soft fade over the last words, gone once at the bottom)
@@ -254,7 +255,7 @@ export class GameUI {
   open(kind, title, modal = false) {
     this.dropPreview();
     if (this.twoResolve && kind !== 'twofarms') { const r = this.twoResolve; this.twoResolve = null; r(null); }      // (the two farms' choice not made: asked again later)
-    this.kind = kind; this.title.textContent = title; this.body.replaceChildren(); this.openedAt = performance.now(); this.bk.hidden = true; this.bkFn = null;      // (a click begun before this card was drawn isn't for it)
+    this.kind = kind; this.title.textContent = title; this.body.replaceChildren(); this.pill.hidden = true; this.pill.replaceChildren(); this.openedAt = performance.now(); this.bk.hidden = true; this.bkFn = null;      // (a click begun before this card was drawn isn't for it)
     this.x.hidden = modal; this.dim.hidden = !modal; this.sheet.hidden = false; document.body.classList.add('gopen');
     this.sheet.classList.toggle('gbird', kind === 'bird'); document.body.classList.toggle('gbirdopen', kind === 'bird');      // (a bird's card: beside her, not over her: index.html, 13 Nov 2026)
     this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
@@ -1742,7 +1743,12 @@ export class GameUI {
     };
     // (3 Dec 2026, "Yes, as drawn": the Dash and the Obstacle course, each her level in it and whether today's first run is done)
     // (7 Dec 2026: each its energy a run; not enough left for a whole one: said, she'd run out on the way; none left: resting till tomorrow)
-    const e = g.energy(bd), tiles = el('div', 'grun-tiles grun-two'), meta = k => e <= 0 ? this.t('rn_worn_s') : e < g.runCost(bd, k) ? this.t('rn_low') : this.t('rn_cost', { c: g.runCost(bd, k) });
+    // (18 Dec 2026, Audrey: "I need to know the % left for the chicken"): her energy left beside the title, as on a run's result
+    const e = g.energy(bd);
+    { const c = el('span', 'gsk-chip gsk-en ' + (e >= 50 ? 'ok' : e >= 25 ? 'mid' : 'low')), bar = el('span', 'gsk-bar'), i = el('i'); i.style.setProperty('--w', Math.max(3, e) + '%'); bar.append(i);
+      c.append(el('span', 'gsk-l', '🔋 ' + this.t('rn_left', { e })), bar); if (e < FETE.skill.tired) { const z = el('span', 'gsk-tired', '😴'); z.title = this.t('en_low'); c.append(z); }
+      c.setAttribute('aria-label', this.t('rn_left_l', { name: bd.name, e })); c.setAttribute('role', 'img'); this.pill.append(c); this.pill.hidden = false; }
+    const tiles = el('div', 'grun-tiles grun-two'), meta = k => e <= 0 ? this.t('rn_worn_s') : e < g.runCost(bd, k) ? this.t('rn_low') : this.t('rn_cost', { c: g.runCost(bd, k) });
     tiles.append(tile('arcade', 'arcade', this.t('rn_arcade'), 'easy', '🏃 ' + this.t('ar_lv', { n: g.skillLv(bd, 'd') }), this.t('ar_lvs', { n: g.skillLv(bd, 'd') }), meta('d'), e > 0, () => h.go && h.go('arcade')));
     tiles.append(tile('course', 'hurdles', this.t('sg_course'), 'easy', '🚧 ' + this.t('ar_lv', { n: g.skillLv(bd, 'c') }), this.t('ar_lvs', { n: g.skillLv(bd, 'c') }), meta('c'), e > 0, () => h.go && h.go('course')));
     tiles.querySelectorAll('.grun').forEach((t, i) => { const k = i ? 'c' : 'd'; if (e > 0 && e < g.runCost(bd, k)) t.classList.add('grun-low'); });
