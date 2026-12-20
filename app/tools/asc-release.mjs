@@ -1,11 +1,11 @@
 // Version 1.1 released to players (15 Dec 2026, 08:25, Audrey, after Apple's approval at 03:21: "Yes, you release it now
 // (Recommended)"). Run in the workflow's asc-release job (a push whose message has [asc-release]) with the key from the
 // repository's secrets; prints only states, never the key. Checks first and stops, releasing nothing, unless the version
-// (VERSION, "1.1") is approved and waiting for its release.
+// (VERSION, "1.2") is approved and waiting for its release.
 import crypto from 'node:crypto';
 const { ASC_KEY_ID: kid, ASC_ISSUER_ID: iss, ASC_KEY_P8: p8 } = process.env;
 if (!kid || !iss || !p8) { console.log('no key in this run'); process.exit(1); }
-const VERSION = process.env.VERSION || '1.1';
+const VERSION = process.env.VERSION || '1.2';
 const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 const now = Math.floor(Date.now() / 1000);
 const head = b64({ alg: 'ES256', kid, typ: 'JWT' }) + '.' + b64({ iss, iat: now, exp: now + 1100, aud: 'appstoreconnect-v1' });
