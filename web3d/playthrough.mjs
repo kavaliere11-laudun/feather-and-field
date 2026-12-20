@@ -69,7 +69,7 @@ if (STORE) await ctx.addInitScript(() => {
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
 const log = [], seen = new Set(); let pic = 0, lastHint = '';
-const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp&clock`;      // (clock: the farm's hour from its clock, as on a phone: the sky, the night, which fish bite; 13 Dec 2026, before it was always 12:30 under the script)      // (nbsp: French spaces as players see them, 28 Nov 2026)
+const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp&clock${process.env.FIRSTDAY === '0' ? '' : '&firstday'}`;      // (firstday: the first-day pictures and the guide, as a new player has them; 20 Dec 2026, the QA of the journey: since the guide came in, the play-throughs had them off, as the tests do (main.js GUIDE_OFF))      // (clock: the farm's hour from its clock, as on a phone: the sky, the night, which fish bite; 13 Dec 2026, before it was always 12:30 under the script)      // (nbsp: French spaces as players see them, 28 Nov 2026)
 let qaSeen = 0, qaAll = [], qaBusy = false;
 const qaPoll = async () => {
   if (!QA) return;
@@ -90,7 +90,8 @@ const note = async (kind, text) => { const s = await state(); const line = `d${s
 const shoot0 = async name => { await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* (an endless one) */ } }); window.__farm.draw(); }).catch(() => {}); await p.waitForTimeout(250); const n = String(++pic).padStart(3, '0'); await p.screenshot({ path: `${OUT}/${n}_${name}.png`, timeout: 120000 }).catch(e => console.log('(picture skipped: ' + e.message.split('\n')[0] + ')')); };
 const shoot = async name => { await shoot0(name); await qaPoll(); };
 const once = async (key, name) => { if (seen.has(key)) return; seen.add(key); await shoot(name); };
-const hintNow = async () => { const h = await p.evaluate(() => { const e = document.getElementById('hint'); return e && e.classList.contains('on') ? e.textContent : ''; }); if (h && h !== lastHint) { lastHint = h; await note('word', h); } return h; };
+const hintNow = async () => { const h = await p.evaluate(() => { const e = document.getElementById('hint'); return e && e.classList.contains('on') ? e.textContent : ''; }); if (h && h !== lastHint) { lastHint = h; await note('word', h); } const gd = await p.evaluate(() => { const e = document.querySelector('.gguide:not([hidden])'); return e ? e.innerText.replace(/\s*\n\s*/g, ' | ') : ''; }); if (gd !== lastGuide) { lastGuide = gd; if (gd) await note('guide', gd); } return h; };      // (the first day's guide, each of its steps as it shows: 20 Dec 2026)
+let lastGuide = '';
 const cardNow = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s ? { kind: window.__farm.gameUI().kind, text: s.innerText } : null; });
 const click = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e || e.disabled) return false; e.click(); return true; }, sel);
 const NEWS = /^(levelup|congrats|showres|showday|rare|fox|away|chick|notesask|acctask|basket)$/;
