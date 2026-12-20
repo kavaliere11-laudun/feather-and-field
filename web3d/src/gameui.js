@@ -1580,9 +1580,9 @@ export class GameUI {
     };
     for (const bd of hens) {
       const inIt = g.sunEntered(bd.id, game), t = el(inIt ? 'div' : 'button', 'gsg-hen' + (inIt ? ' off' : '')); t.dataset.sghen = bd.id;
-      const lvT = game === 'race' ? '🏃 ' + g.skillLv(bd, 'd') + ' 🚧 ' + g.skillLv(bd, 'c') : game === 'dash' ? '🏃 ' + g.skillLv(bd, 'd') : '🚧 ' + g.skillLv(bd, 'c'), fm = this.formEl(bd), fn = fm.querySelector('.gform-n'); if (fn) fn.append(' · 🔋 ' + g.energy(bd) + '%');      // (her level in this game, her love; her energy by her form: 3 Dec 2026)
-      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', lvT + ' · ' + this.t('trust_lv' + g.trustLevel(bd))), fm);      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
-      t.append(this.henPic(bd.breed), info);
+      const lvT = game === 'race' ? '🏃 ' + g.skillLv(bd, 'd') + ' 🚧 ' + g.skillLv(bd, 'c') : game === 'dash' ? '🏃 ' + g.skillLv(bd, 'd') : '🚧 ' + g.skillLv(bd, 'c'), fm = this.formEl(bd), fn = fm.querySelector('.gform-n'), en = g.energy(bd); if (fn) fn.after(el('span', 'gsg-en' + (en < FETE.skill.tired ? ' low' : ''), '🔋 ' + en + '%'));      // (her level in this game, her love; her energy by her form: 3 Dec 2026)
+      const info = el('div', 'gsg-hi'); info.append(el('div', 'gsg-hn', bd.name + (inIt ? ' ✓' : '')), el('div', 'gsg-lv', lvT + ' · ' + this.t('trust_lv' + g.trustLevel(bd))));      // (23:37, Audrey: "doesn't give me the level of my chicken": her ⚡ and her love, what the classes ask)
+      t.append(this.henPic(bd.breed), info, fm);      // (20 Dec 2026, Audrey, "Broken screen": her form, her energy and the five bars spilt out of a narrow tile; now under her picture and name, the tile's whole width, wrapping)
       if (!inIt) { t.type = 'button'; t.addEventListener('click', () => { pick = bd; cls = 'v'; draw(); }); }
       left.append(t);
     }
