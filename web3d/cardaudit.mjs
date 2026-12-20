@@ -107,6 +107,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     if (!/gwelcome/.test(a.kind) && !/\bgbird\b/.test(a.kind) && !a.centred) issues.push(['not in the middle']);      // (a bird's card beside her since 13 Nov 2026)      // (every card in the middle since 7 Nov 2026: "Make these centred on the screen")
     // (its bottom corners round, as drawn: nothing cream painted out into them, 7 Nov, Audrey: "Still cut")
     if (a.rad >= 12) for (const [cx, cy] of [[a.R[0] + 1, a.R[3] - 2], [a.R[2] - 3, a.R[3] - 2]]) {
+      if (cx < 0 || cy < 0 || cx + 2 > W || cy + 1 > H) continue;      // (a card past the screen's edge: said already, as off the screen; 20 Dec 2026)
       const px = await p.screenshot({ clip: { x: Math.max(0, cx), y: Math.max(0, cy), width: 2, height: 1 } });
       const png = await p.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); return [...x.getImageData(0, 0, 1, 1).data]; }, px.toString('base64'));
       if (png[0] > 248 && png[1] > 246 && png[2] > 238) { issues.push(['a square corner at the bottom', png.slice(0, 3)]); break; }

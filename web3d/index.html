@@ -1420,6 +1420,12 @@
        to what's in it, in the middle of the height, instead of a tall card with its button far below) */
     body.game .groom-card, body.game .groom-top, body.game .groom-tip, body.game .fishrow { zoom: 1.3; }
   }
+  /* (20 Dec 2026, the QA of the journey: on a tablet sideways, a message said beside the first day's guide ran off the right of
+     the screen: its place beside the guide is worked out from the screen's width, and then made a third bigger with it. Here the
+     width is taken as the zoomed message sees it) */
+  @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) and (min-aspect-ratio: 5/4) {
+    body.game:has(.gguide:not([hidden])) #hint { left: calc((100vw / 1.3 + min(42vw / 1.3, 340px) + 112px) / 2); max-width: calc(100vw / 1.3 - min(42vw / 1.3, 340px) - 136px); }
+  }
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { body.game .groom-card { align-self: center; } body.game .groom-card .gbtn { margin-top: 14px; } body.game .groom-pic { max-width: min(100%, 600px); max-height: 600px; margin-block: auto; } }      /* (the bird no bigger than reads well: 28 Nov 2026, "the quality of the chicken is low" on her iPad) */
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { body.game .gprev { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }      /* (a thing's 3D view in the shop: bigger on a tablet, where the card is tall) */
   @media (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 5/4) { body.game .gsheet { width: min(540px, 100%); margin-inline: auto; } }
