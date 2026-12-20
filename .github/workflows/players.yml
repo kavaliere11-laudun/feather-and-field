@@ -9,7 +9,7 @@
 #   - every card the game has, opened on six phones and four tablets, in each of the six languages (web3d/cardaudit.mjs)
 # Started by a change to this file pushed with [players] in its message (a run by hand needs the file on the default branch,
 # which is the published site). What they wrote and the pictures of what they found go on the branch qa-results, where Claude reads
-# them. No secrets here.
+# them (qa-results-N, N the run's number). No secrets here.
 name: Test players
 on:
   push:
@@ -25,7 +25,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[players]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[players')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -73,7 +73,10 @@ jobs:
         id: ask
         env:
           ONLY: ${{ inputs.only }}
+          MSG: ${{ github.event.head_commit.message }}
         run: |
+          # (from a push: [players: claire,audit-fr] in its message for only those; [players] for all)
+          if [ -z "$ONLY" ]; then ONLY=$(printf '%s' "$MSG" | sed -n 's/.*\[players: *\([a-z0-9,-]*\)\].*/\1/p' | head -n 1); fi
           if [ -z "$ONLY" ] || echo ",$ONLY," | grep -q ",${{ matrix.name }},"; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.ask.outputs.go == '1'
@@ -132,7 +135,7 @@ jobs:
           pattern: out-*
           path: keep
           merge-multiple: true
-      - name: Kept on the branch qa-results
+      - name: Kept on a branch of its own, qa-results-(this run's number)
         working-directory: keep
         env:
           TOKEN: ${{ github.token }}
@@ -141,4 +144,4 @@ jobs:
           git init -q && git checkout -q -b qa-results
           git -c user.name="test players" -c user.email="actions@github.com" add -A
           git -c user.name="test players" -c user.email="actions@github.com" commit -qm "Test players for ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" qa-results
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "qa-results:qa-results-${GITHUB_RUN_NUMBER}"

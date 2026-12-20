@@ -418,7 +418,7 @@
   .gsg-ct { font: 600 14px var(--display, Fredoka), sans-serif; white-space: nowrap; } .gsg-cp { font: 600 13px var(--display, Fredoka), sans-serif; text-align: right; white-space: nowrap; } .gsg-cd { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.25; color: #5d6b5f; }      /* (20 Dec 2026, the QA of the journey: "needs 🏃 Level 7, Best frie…" had been cut short; now it goes on to a second line) */
   .gsg-go { margin-top: 2px; width: 100%; padding: 9px 12px; font-size: 15px; }
   .gsg-rtop { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; } .gsg-rmid { flex: 1; min-width: 0; } .gsg-rmed { text-align: center; } .gsg-rmed .gnote { margin: 0; }
-  .gsg-big { font: 600 40px/1 var(--display, Fredoka), sans-serif; color: #2f7d4f; } .gsg-big small { font-size: 17px; color: #8a9a8c; } .gsg-mix { margin: 2px 0 0; } .gsg-medal { font-size: 38px; line-height: 1.05; }
+  .gsg-big { font: 600 40px/1.15 var(--display, Fredoka), sans-serif; color: #2f7d4f; } .gsg-big small { font-size: 17px; color: #8a9a8c; } .gsg-mix { margin: 2px 0 0; } .gsg-medal { font-size: 38px; line-height: 1.05; }
   .gsg-table { display: flex; flex-direction: column; } .gsg-tr { display: flex; gap: 10px; padding: 3px 8px; border-bottom: 1px solid #efe8d6; font-size: 14px; font-weight: 700; } .gsg-tr.me { background: #eef7ee; border-radius: 8px; }
   .gsg-tp { width: 14px; } .gsg-tn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gsg-ts { font: 600 15px var(--display, Fredoka), sans-serif; }
   .gsg-won { font-weight: 700; margin: 6px 0 0; }
@@ -1425,6 +1425,7 @@
      width is taken as the zoomed message sees it) */
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) and (min-aspect-ratio: 5/4) {
     body.game:has(.gguide:not([hidden])) #hint { left: calc((100vw / 1.3 + min(42vw / 1.3, 340px) + 112px) / 2); max-width: calc(100vw / 1.3 - min(42vw / 1.3, 340px) - 136px); }
+    .gsheet.gwt, .gsheet.gcenter.gwt:not(.gintro) { width: min(880px, calc(100vw / 1.3 - 24px)); }      /* (the winter building's thank-you, as wide as the screen less its edges: it ran past it on an iPad mini) */
   }
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { body.game .groom-card { align-self: center; } body.game .groom-card .gbtn { margin-top: 14px; } body.game .groom-pic { max-width: min(100%, 600px); max-height: 600px; margin-block: auto; } }      /* (the bird no bigger than reads well: 28 Nov 2026, "the quality of the chicken is low" on her iPad) */
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { body.game .gprev { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }      /* (a thing's 3D view in the shop: bigger on a tablet, where the card is tall) */
