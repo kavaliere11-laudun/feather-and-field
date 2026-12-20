@@ -1798,9 +1798,11 @@ function buildProps() {
   // buildings, the pasture, fields, decorations, bridges and the dock: grouped by model, each group in one batch
   const byModel = {};
   for (const p of V.props) if (!p.own) (byModel[p.model] = byModel[p.model] || []).push(place(p.pos[0], 0, p.pos[2], p.deg, p.s || 1));      // (not the game's decorations: their own copies)
+  // (20 Dec 2026, Audrey, "Weird blue mark in the path": a lamp post's thin pole left hardly a line of shadow and its lantern a
+  // blob of its own, a blue mark on the winter snow away from the post; the lamp posts cast none now)
   for (const name in byModel) {
     if (!parts[name]) { console.warn('no model for', name); continue; }
-    batch(name, byModel[name], { cast: true, ...(CONTACT.includes(name) && name !== 'farmhouse' ? { foot: [0.16, 0.4] } : {}), ...(STORY_LOOK && (name === 'hay_stack' || name === 'round_bale') ? { straw: name } : {}) });      // (the ones standing on the ground: a touch darker where they meet it; the story look: straw on the hay)
+    batch(name, byModel[name], { cast: name !== 'lamp_post', ...(CONTACT.includes(name) && name !== 'farmhouse' ? { foot: [0.16, 0.4] } : {}), ...(STORY_LOOK && (name === 'hay_stack' || name === 'round_bale') ? { straw: name } : {}) });      // (the ones standing on the ground: a touch darker where they meet it; the story look: straw on the hay)
   if (STORY_LOOK) looseStraw();
   }
   for (const mx of byModel.wheat_field || []) wheat(mx, 4.4, 2.4);
@@ -10222,6 +10224,7 @@ function tgLamps(g) {
   const { at } = track(FARM_TRAIN), K = 0.72, out = [];
   for (const [u, off] of [[0, 0.7], [0.25, 0.55], [0.5, 0.7], [0.75, 0.47]]) {
     const p = at(u), x = p.x + p.n[0] * off, z = p.z + p.n[1] * off, L = markerOf('lamp_post');
+    L.traverse(o => { o.castShadow = false; });      // (as the farm's lamp posts: no stray shadow of the lantern)
     L.position.set(x, 0, z); L.rotation.y = Math.atan2(p.n[1], -p.n[0]); L.scale.setScalar(K); g.add(L);
     out.push([p.x + p.n[0] * 0.18, p.z + p.n[1] * 0.18]);      // (its pool over the lane beside it, the post's foot at its edge)
   }
