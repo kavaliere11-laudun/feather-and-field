@@ -61,7 +61,7 @@ export class FeteRace {
     const W = R.lane * 4, X0 = R.x0, X1 = R.x1, Z0 = R.z0;
     for (let i = 0; i <= 4; i++) add(new THREE.BoxGeometry(X1 - X0, 0.012, 0.035), '#f6f3ea', (X0 + X1) / 2, 0.01, Z0 + i * R.lane, 0, 0, 0, false);
     for (const x of [X0, X1]) add(new THREE.BoxGeometry(0.05, 0.012, W), '#f6f3ea', x, 0.01, Z0 + W / 2, 0, 0, 0, false);
-    for (let i = 0; i < 3; i++) { box(0.3, 0.26, 0.56, '#d8b55f', X0 - 0.28, 0.13, Z0 + 0.33 + i * 0.6); for (const dz of [-0.14, 0.14]) box(0.31, 0.27, 0.015, '#b0843e', X0 - 0.28, 0.13, Z0 + 0.33 + i * 0.6 + dz); }
+    for (let i = 0; i < 4; i++) { const z = Z0 + R.lane * (i + 0.5); box(0.3, 0.26, 0.56, '#d8b55f', X0 - 0.28, 0.13, z); for (const dz of [-0.14, 0.14]) box(0.31, 0.27, 0.015, '#b0843e', X0 - 0.28, 0.13, z + dz); }      // (a bale behind each of the four lanes: 20 Dec 2026, Audrey, "4 lanes but only 3 with a starting point")
     const PH = 1.5, ZA = Z0 - 0.3;
     const post = (x, z) => {
       add(new THREE.CylinderGeometry(0.035, 0.035, PH, 12), '#f4f0e6', x, PH / 2, z);
