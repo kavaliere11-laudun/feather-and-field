@@ -386,6 +386,37 @@ async function trainingGround() {
   c = await cardNow(); if (c) { await note('card ' + c.kind, c.text); await once('card:trainres', 'card_trainres'); }
   tally('training'); await closeCard(); await act(1);
 }
+// the Show barn (20 Dec 2026, for the QA of the journey: built 18 Dec): built from its own card once its level is reached and
+// there are coins to spare (BARNBUY=0: never); then at each visit in its hours, the visitors' coins taken from its box and a
+// bird put in each free pen from the barn's card, as a player does it (a tap on the barn, then on a free pen)
+const BARNBUY = process.env.BARNBUY !== '0';
+const tapBarn = async (x, y, h) => { const at = await p.evaluate(([x, y, h]) => window.__farm.barn.at(x, y, h), [x, y, h]); await look(at[0], at[2], 2.4); await run(0.8); const tp = await p.evaluate(a => window.__farm.toScreen(a[0], a[1], a[2]), at); await p.touchscreen.tap(tp[0], tp[1]); await act(0.5); };
+async function showBarn() {
+  const B = await p.evaluate(() => { const g = window.__farm.game(), d = new Date(Date.now()); return { open: g.barnOpen(), built: g.barnBuilt(), coins: g.data.coins, hr: d.getHours() + d.getMinutes() / 60 }; });
+  if (!B.open) return;
+  if (!B.built) {
+    if (!BARNBUY || B.coins < 2500 + KEEP + 400) return;
+    await waitFarmer(20); await closeCard(); await tapBarn(0.0, 0.0, 0.4);
+    const c = await cardNow(); if (!c || c.kind !== 'barn') { await note('show barn', 'tapped the barn: no card (' + (c ? c.kind : 'none') + ')'); await closeCard(); return; }
+    await once('card:barnbuy', 'card_barn_buy'); await note('card barn', c.text);
+    if (!(await click('.gsheet [data-barn="buy"]'))) { await closeCard(); return; }
+    tally('barn built'); await act(3); await cards('barn built'); await once('barnbuilt', 'barn_built'); return;
+  }
+  if (B.hr < 8.5 || B.hr > 17.5) return;
+  await waitFarmer(20); await closeCard(); await tapBarn(1.4, -1.4, 0.6);
+  let c = await cardNow(); if (!c || c.kind !== 'barn') { await note('show barn', 'tapped the barn: no card (' + (c ? c.kind : 'none') + ')'); await closeCard(); return; }
+  await once('card:barn', 'card_barn'); if (!seen.has('barntext')) { seen.add('barntext'); await note('card barn', c.text); }
+  if (await click('.gsheet [data-barn="take"]')) { tally('barn coins'); await act(0.8); }
+  for (let k = 0; k < 6; k++) {
+    if (!(await cardNow())) { await tapBarn(1.4, -1.4, 0.6); }
+    if (!(await click('.gsheet button.gbarn-free'))) break;
+    await act(0.4); await once('card:barnpick', 'card_barn_pick');
+    const id = await p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden]) button[data-pick]:not(:disabled)'); return e ? e.dataset.pick : null; });
+    if (!id || !(await click(`.gsheet button[data-pick="${id}"]`))) break;
+    tally('barn show'); await act(1.2);
+  }
+  await closeCard();
+}
 async function feteDay() {
   const st = await p.evaluate(() => { const G = window.__farm.game(); if (!G.feteDayOn()) return null; const F = G.fd(); return { raced: !!F.race, entered: !!F.bis, bis: G.bisOpen(), runners: G.raceRunners().length }; });
   if (!st || (st.raced && (st.entered || !st.bis))) return;
@@ -560,6 +591,7 @@ async function visit(first = false) {
   if (SHOP) await spend();
   // the shows: the best bird in each show with a fair chance (the village show anyway: it's cheap)
   if (SHOP) await safe('shows', enterShows);
+  if (SHOP) await safe('show barn', showBarn);
   // the honey
   if (SHOP && await p.evaluate(() => { const h = window.__farm.deco.honey.state(); return !!h.bub; })) await safe('honey', async () => { await waitFarmer(25); const at = await p.evaluate(() => { const it = window.__farm.deco.items().find(x => x.id === 'beehives'); return it && it.at; }); if (at) { await look(at[0], at[1], 2.6); await once('honeypot', 'honey_pot'); } await p.evaluate(() => { const b = document.querySelector('.gbub.ghoney'); if (b) b.click(); else window.__farm.deco.honey.tap(); }); await act(1); for (let i = 0; i < 20 && await p.evaluate(() => !!window.__farm.deco.honey.state().work); i++) await act(1); });
   // the latest (29 Nov 2026)

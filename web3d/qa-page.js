@@ -56,6 +56,27 @@
         // (words not ready)
         if (/(^|\s)[a-z]{2,}(_[a-z0-9]+)+($|\s|[.:!?])/.test(t) || /\{[a-z_]+\}/.test(t) || /\bundefined\b|\bNaN\b|\[object /.test(t)) add('words not ready', t, t);
       }
+      // ---- (20 Dec 2026, Audrey, "Broken screen" and "the image not cut": in a card, anything drawn past the edge of the tile,
+      // chip or button it sits in, and a picture cut by a box that hides what's outside it (not the card's own scrolling))
+      if (R.classList.contains('gsheet')) {
+        const body = R.querySelector('.gsheet-body'), sbr = body ? body.getBoundingClientRect() : rr;
+        const boxOf = q => { for (let a = q.parentElement; a && a !== R; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowY)) return null; const bw = parseFloat(c.borderLeftWidth) || 0; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || (bw > 0.5 && !/rgba\(0, 0, 0, 0\)/.test(c.borderLeftColor))) return a; } return null; };
+        for (const e of R.querySelectorAll('*')) {
+          if (!vis(e) || (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') || (e.children.length && e.tagName !== 'IMG' && ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue;
+          const cs = getComputedStyle(e); if (cs.position === 'absolute' || cs.position === 'fixed' || e.classList.contains('gcoin-t')) continue;
+          const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < sbr.top || r.top > sbr.bottom) continue;
+          const bx = boxOf(e); if (!bx) continue; const q = bx.getBoundingClientRect(), cq = getComputedStyle(bx);
+          if (r.left < q.left - 2 || r.right > q.right + 2 || (r.bottom > q.bottom + 2 && cq.overflowY === 'visible') || r.top < q.top - 2) add('spills out of its box', (words(e) || e.tagName.toLowerCase() + '.' + String(e.className || '').split(' ')[0]) + ' (out of ' + String(bx.className).split(' ')[0] + ')', here + String(bx.className).split(' ')[0] + words(e));
+        }
+        for (const im of R.querySelectorAll('img')) {
+          if (!vis(im)) continue; const r = im.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom < sbr.top || r.top > sbr.bottom) continue;
+          let L = r.left, T = r.top, R2 = r.right, B = r.bottom;
+          for (let a = im.parentElement; a && a !== R; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowY) || /auto|scroll/.test(c.overflowX) || c.overflow === 'visible' || (body && a.contains(body))) continue; const q = a.getBoundingClientRect(); L = Math.max(L, q.left); T = Math.max(T, q.top); R2 = Math.min(R2, q.right); B = Math.min(B, q.bottom); }
+          const seen = Math.max(0, R2 - L) * Math.max(0, B - T) / (r.width * r.height), src = (im.getAttribute('src') || '').split('?')[0];
+          if (seen < 0.9) add('picture cut by its box', src + ' ' + Math.round(seen * 100) + '% seen', here + src);
+          if (getComputedStyle(im).objectFit === 'cover' && im.naturalWidth) { const k = (r.width / r.height) / (im.naturalWidth / im.naturalHeight), crop = 1 - Math.min(k, 1 / k); if (crop > 0.3) add('picture cropped a lot (to look at)', src + ' ' + Math.round(crop * 100) + '% cut off', here + src); }
+        }
+      }
       // ---- pictures: drawn bigger than they have pixels for
       for (const im of [...R.querySelectorAll('img'), ...(R.tagName === 'IMG' ? [R] : [])]) {
         if (!vis(im) || !im.naturalWidth) continue;

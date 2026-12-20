@@ -54,6 +54,25 @@ const AUDIT = () => {
         }
       }
     }
+    // (20 Dec 2026, Audrey, "Broken screen": a hen's form and bars spilt out of her tile; the card's own edges weren't crossed, so
+    // nothing said. Now: anything drawn past the edge of the tile, chip or button it sits in (its nearest box with a colour or
+    // a border), and a picture cut by a box that hides what's outside it)
+    const boxOf = q => { for (let a = q.parentElement; a && a !== s; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowY)) return null; const bw = parseFloat(c.borderLeftWidth) || 0; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || (bw > 0.5 && !/rgba\(0, 0, 0, 0\)/.test(c.borderLeftColor))) return a; } return null; };
+    for (const e of s.querySelectorAll('*')) {
+      if (!vis(e) || e.closest('svg') && e.tagName.toLowerCase() !== 'svg' || (e.children.length && e.tagName !== 'IMG' && ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue;
+      const cs = getComputedStyle(e); if (cs.position === 'absolute' || cs.position === 'fixed' || e.classList.contains('gcoin-t')) continue;
+      const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+      const bx = boxOf(e); if (!bx) continue; const q = bx.getBoundingClientRect(), cq = getComputedStyle(bx);
+      if (r.left < q.left - 2 || r.right > q.right + 2 || (r.bottom > q.bottom + 2 && cq.overflowY === 'visible') || r.top < q.top - 2) out.push(['spills out of its box', words(e) || e.tagName.toLowerCase() + '.' + String(e.className || '').split(' ')[0], String(bx.className).split(' ')[0], Math.round(Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom, q.top - r.top)), where]);
+    }
+    for (const im of s.querySelectorAll('img')) {
+      if (!vis(im)) continue; const r = im.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+      let L = r.left, T = r.top, R2 = r.right, B = r.bottom;
+      for (let a = im.parentElement; a && a !== s; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowY) || /auto|scroll/.test(c.overflowX) || c.overflow === 'visible' || a.contains(body)) continue;      /* (not the card's own scrolling: further down is simply further down) */ const q = a.getBoundingClientRect(); L = Math.max(L, q.left); T = Math.max(T, q.top); R2 = Math.min(R2, q.right); B = Math.min(B, q.bottom); }
+      const seen = Math.max(0, R2 - L) * Math.max(0, B - T) / (r.width * r.height);
+      if (seen < 0.9) out.push(['picture cut by its box', (im.getAttribute('src') || '').split('?')[0], Math.round(seen * 100) + '% seen', where]);
+      if (getComputedStyle(im).objectFit === 'cover' && im.naturalWidth) { const k = (r.width / r.height) / (im.naturalWidth / im.naturalHeight), crop = 1 - Math.min(k, 1 / k); if (crop > 0.3) out.push(['picture cropped a lot (to look at)', (im.getAttribute('src') || '').split('?')[0], Math.round(crop * 100) + '% cut off', where]); }
+    }
     for (const btn of s.querySelectorAll('button')) { if (!vis(btn)) continue; const bd = btn.querySelector('.gbed-have'); if (bd) bd.style.display = 'none'; const cut = btn.scrollWidth > btn.clientWidth + 2; if (bd) bd.style.display = ''; if (cut) out.push(['button words cut', words(btn), where]); }      // (a bed's seed button: its "🧺 n" sits over its corner on purpose, 18 Nov 2026)
   };
   scrolling = body.scrollHeight > body.clientHeight + 2;
@@ -160,6 +179,37 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     ['paydemo', `${U}.payDemo({ what: 'Four Silkie colours', price: 19.99 })`],
     ['thanksdemo', `${U}.thanksDemo('Four Silkie colours are yours')`],
     ['settings', `${U}.settings()`],
+    // ---- (20 Dec 2026, Audrey: "QA of the journey, all the popup": every card the game has had since the audit was made, 31 of them;
+    // the Sunday games and the barn with six hens, long names among them, as a farm has them by then)
+    ['pantry', `window.__farm.pantrySheet()`],
+    ['farmer', `window.__farm.farmerCard()`],
+    ['fetecard', `${U}.feteCard({})`],
+    ['trainpick', `window.__farm.trainPick()`],
+    ['sixhens', `(() => { const g = ${G}; if (!g.data.birds.some(x => x.id === 'qa0')) { const h0 = g.data.birds.find(x => x.sex === 'h'); [['Clementine', 'orp'], ['Marguerite', 'sil'], ['Wilhelmina', 'bra'], ['Bartholomina', 'rir']].forEach(([n, br], i) => g.data.birds.push({ ...h0, id: 'qa' + i, name: n, breed: br, trust: 40 })); } ${U}.coopsSheet({}); })()`],
+    ['sun_dash', `${U}.sunEnterSheet('dash', {})`],
+    ['sun_race', `${U}.sunEnterSheet('race', {})`],
+    ['sun_course', `${U}.sunEnterSheet('course', {})`],
+    ['sunres', `(() => { const g = ${G}, now = window.__T, rv = g.sunRivals('dash', 'v', now); ${U}.sunResult({ game: 'dash', cls: 'v', play: 92, form: 84, score: 89, place: 1, rivals: rv, ...g.sunPay('v', 1), crown: { b: g.data.birds[0].id, coins: 1440 }, sweep: false }, 'Bartholomina'); })()`],
+    ['sunres3', `(() => { const g = ${G}, now = window.__T, rv = g.sunRivals('course', 'c', now); ${U}.sunResult({ game: 'course', cls: 'c', play: 51, form: 62, score: 55, place: 3, rivals: rv, ...g.sunPay('c', 3) }, 'Wilhelmina'); })()`],
+    ['runpick', `${U}.runPickSheet(${G}.data.birds.find(x => x.id === 'qa3') || ${G}.data.birds[0], { go() {}, back() {} })`],
+    ['crslv', `${U}.courseLevelSheet(${G}.data.birds.find(x => x.id === 'qa3') || ${G}.data.birds[0], { go() {} })`],
+    ['arclv', `${U}.arcLevelSheet(${G}.data.birds.find(x => x.id === 'qa3') || ${G}.data.birds[0], { go() {} })`],
+    ['barnbuy', `${U}.barnSheet({ buy() {} })`],
+    ['barn', `(() => { const g = ${G}, now = window.__T; if (!g.barnBuilt()) g.buyBarn(now); for (let k = 0; k < 3; k++) g.buyPen(); g.data.coins = 12345; g.data.birds.filter(x => x.sex === 'h').slice(0, 4).forEach((b, i) => g.barnShow(b.id, now, i)); g.data.barn.box = 12345; ${U}.barnSheet({}); })()`],
+    ['barnpick', `${U}.barnPickSheet(5, {})`],
+    ['advent', `${U}.adventCard({ take() {} })`],
+    ['xmas', `${U}.xmasCard({ open() {} })`],
+    ['visit', `${U}.visitCard({ k: 'visit', who: 'amara', item: 'lettuce', n: 6 }, {})`],
+    ['upgraded', `${U}.upgradedCard(${G}.data.coops[0], ['swing', 'dust'], () => {})`],
+    ['toy', `${U}.toyCard({ k: 'xylo', name: ${G}.t('toy_xylo'), line: ${G}.t('toyl_xylo'), need: 6, night: false, birds: [] }, {})`],
+    ['wthanks', `(() => { const g = ${G}, c = g.data.coops[0]; ${U}.themeThanks('winter', [{ id: c.id, key: 'winter_rir', name: g.themeName('winter', 'rir'), breed: g.breedName(c.breed) }], {}); })()`],
+    ['wheat2', `${U}.wheat2Sheet({ buy() {} })`],
+    ['sunf', `${U}.sunfSheet({ sow() {}, cut() {} })`],
+    ['fishhelp', `${U}.fishHelp(true)`],
+    ['outfittip', `${U}.outfitTipCard()`],
+    ['shows0', `${U}.showsSheet0({})`],
+    ['addemo', `${U}.adDemo()`],
+    ...['barnnew', 'barn', 'goldegg', 'rarefish', 'tricks', 'apple', 'honey', 'jobs', 'mile'].map(id => ['tip_' + id, `${U}.tipCard('${id}', { c: '2,500', n: 3, name: 'Marguerite', farmer: 'Rosie' })`]),
   ];
   for (const [name, js] of cards) {
     await p.evaluate(() => { const u = window.__farm.gameUI(); if (u.isOpen || u.kind) u.close(); });

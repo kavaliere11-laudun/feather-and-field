@@ -1,0 +1,138 @@
+# The test players and the card audit (20 Dec 2026, Audrey: "Can you run the persona for a QA of the journey, all the popup,
+# make sure they are not broken, no clipping, the image not cut, the onboarding of the different functionalities of the game is
+# clear and coherent for each persona in all screens"): on GitHub's own computers (free for a public repository), each player
+# on a computer of their own, at once.
+#   - the seven test players (web3d/playthrough.mjs with QA=1: web3d/qa-page.js looks at everything in sight after every step):
+#     four on phones (Claire in French, Maya after school, Sophie a small spender, Tom who wants everything), three on tablets
+#     (Léa in French on an iPad 11", Ben on an iPad Pro 13", Greta in German on an Android tablet), from Monday 21 Dec 2026
+#   - every card the game has, opened on six phones and four tablets, in each of the six languages (web3d/cardaudit.mjs)
+# Started by hand only. What they wrote and the pictures of what they found go on the branch qa-results, where Claude reads
+# them. No secrets here.
+name: Test players
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only these (e.g. claire,audit-fr); empty for all'
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The game's packages
+        working-directory: web3d
+        run: |
+          npm ci --no-audit --no-fund
+          [ -f node_modules/three/package.json ] || npm i --no-save --no-audit --no-fund three@0.170.0
+      - name: The game, built
+        working-directory: web3d
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: web3d/dist
+          retention-days: 2
+  play:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - { name: claire, kind: player, vars: "LANG=fr W=874 H=402 VISITS=19 CASTS=0 DAYS=14 PLAY=0.7 SEED=21" }
+          - { name: maya, kind: player, vars: "LANG=en W=667 H=375 VISITS=16,17,18 EASY=1 CASTS=6 ANYHOUR=1 TIN=1 HIT=0.6 RAINTAP=0.6 PLAY=0.55 DAYS=14 SEED=11" }
+          - { name: sophie, kind: player, vars: "LANG=en W=844 H=390 VISITS=8,19 MONEY=bag:purse@1,trio:lavender@2,shelves@3 DAYS=14 SEED=5" }
+          - { name: tom, kind: player, vars: "LANG=en W=956 H=440 VISITS=8,13,19,22 MONEY=bag:basket@2,w@3 SHELF=1 SUNPLAY=3 CASTS=3 PLAY=0.9 DAYS=12 SEED=3" }
+          - { name: lea, kind: player, vars: "LANG=fr W=1180 H=820 VISITS=8,19 DAYS=8 SEED=8" }
+          - { name: ben, kind: player, vars: "LANG=en W=1376 H=1032 VISITS=9,20 MONEY=bag:basket@1,trio:cuckoo@2,w@3,shelves@4 DAYS=8 SEED=9" }
+          - { name: greta, kind: player, vars: "LANG=de W=1280 H=800 VISITS=8,19 DAYS=8 SEED=13" }
+          - { name: audit-en, kind: audit, vars: "LANGS=en" }
+          - { name: audit-fr, kind: audit, vars: "LANGS=fr" }
+          - { name: audit-de, kind: audit, vars: "LANGS=de" }
+          - { name: audit-es, kind: audit, vars: "LANGS=es" }
+          - { name: audit-it, kind: audit, vars: "LANGS=it" }
+          - { name: audit-pt, kind: audit, vars: "LANGS=pt" }
+    steps:
+      - name: Is this one asked for?
+        id: ask
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -z "$ONLY" ] || echo ",$ONLY," | grep -q ",${{ matrix.name }},"; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.ask.outputs.go == '1'
+      - uses: actions/setup-node@v4
+        if: steps.ask.outputs.go == '1'
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: steps.ask.outputs.go == '1'
+        with:
+          name: dist
+          path: web3d/dist
+      - name: The test browser, where the tests look for it
+        if: steps.ask.outputs.go == '1'
+        run: |
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          npm i --prefix /opt/npm-tools --no-audit --no-fund playwright@1.63.0
+          sudo /opt/npm-tools/node_modules/.bin/playwright install-deps chromium
+          /opt/npm-tools/node_modules/.bin/playwright install chromium
+          command -v mogrify || sudo apt-get install -y -qq imagemagick
+      - name: ${{ matrix.name }}
+        if: steps.ask.outputs.go == '1'
+        working-directory: web3d
+        run: |
+          chmod +x withserver.sh
+          mkdir -p out/${{ matrix.name }}
+          if [ "${{ matrix.kind }}" = player ]; then
+            env QA=1 START=2026-12-21 UNTIL=40 ${{ matrix.vars }} timeout 335m ./withserver.sh node playthrough.mjs out/${{ matrix.name }} > out/${{ matrix.name }}/run.log 2>&1 || echo "ended: $?" >> out/${{ matrix.name }}/run.log
+          else
+            env ${{ matrix.vars }} SIZES=667x375,844x390,874x402,932x430,956x440,667x320,1133x744,1180x820,1280x800,1376x1032 timeout 300m ./withserver.sh node cardaudit.mjs out/${{ matrix.name }} > out/${{ matrix.name }}/run.log 2>&1 || echo "ended: $?" >> out/${{ matrix.name }}/run.log
+          fi
+          tail -n 5 out/${{ matrix.name }}/run.log
+      - name: The pictures, smaller
+        if: always() && steps.ask.outputs.go == '1'
+        working-directory: web3d/out
+        run: |
+          find . -name '*.png' -print0 | xargs -0 -r -n 40 mogrify -resize 50% -quality 80 -format jpg || true
+          find . -name '*.png' -delete
+          du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.ask.outputs.go == '1'
+        with:
+          name: out-${{ matrix.name }}
+          path: web3d/out
+          retention-days: 7
+  report:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write      # (only to put what they found on the branch qa-results)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: keep
+          merge-multiple: true
+      - name: Kept on the branch qa-results
+        working-directory: keep
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          du -sh .
+          git init -q && git checkout -q -b qa-results
+          git -c user.name="test players" -c user.email="actions@github.com" add -A
+          git -c user.name="test players" -c user.email="actions@github.com" commit -qm "Test players for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" qa-results
