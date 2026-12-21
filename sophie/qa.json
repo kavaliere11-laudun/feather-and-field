@@ -1,0 +1,44 @@
+[
+ {
+  "at": 1798012840095,
+  "kind": "squashed",
+  "where": "card farmer",
+  "what": "🌱 Garden first (gfj-s gfj-l)",
+  "how": "timer"
+ },
+ {
+  "at": 1798012840095,
+  "kind": "squashed",
+  "where": "card farmer",
+  "what": "🔒 Comes at level 10 (gfj-s gfj-l glock-lv)",
+  "how": "timer"
+ },
+ {
+  "at": 1798012977408,
+  "kind": "picture cropped a lot (to look at)",
+  "where": "card coop",
+  "what": "themes/winter_sil.webp 33% cut off",
+  "how": "timer"
+ },
+ {
+  "at": 1798012982556,
+  "kind": "squashed",
+  "where": "card farmer",
+  "what": "✓ All done today (gfj-s gfj-l)",
+  "how": "timer"
+ },
+ {
+  "at": 1798012982556,
+  "kind": "squashed",
+  "where": "card farmer",
+  "what": "✓ All collected today (gfj-s gfj-l)",
+  "how": "timer"
+ },
+ {
+  "at": 1798012982952,
+  "kind": "picture cropped a lot (to look at)",
+  "where": "card coop",
+  "what": "themes/winter_rir.webp 33% cut off",
+  "how": "timer"
+ }
+]
