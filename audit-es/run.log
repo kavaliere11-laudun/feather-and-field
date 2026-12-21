@@ -1,0 +1,86 @@
+FAIL es 667x375 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["words cut in their box","🚧 Recorrido de obstáculos","top"],["picture cropped a lot (to look at)","runs/race.webp","49% cut off","top"],["words cut in their box","🚧 Recorrido de obstáculos","bottom"],["picture cropped a lot (to look at)","runs/race.webp","49% cut off","bottom"]]}
+FAIL es 667x375 pantry · {"title":"🧺 Tu despensa","issues":[["spills out of its box","Vender 12 · +36 monedas","gcatch-r",15,"top"],["spills out of its box","Vender 4 · +16 monedas","gcatch-r",5,"top"],["spills out of its box","Vender 2 · +36 monedas","gcatch-r",9,"top"],["spills out of its box","Vender 12 · +36 monedas","gcatch-r",15,"bottom"],["spills out of its box","Vender 4 · +16 monedas","gcatch-r",5,"bottom"],["spills out of its box","Vender 2 · +36 monedas","gcatch-r",9,"bottom"]]}
+FAIL es 667x375 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"]]}
+FAIL es 667x375 sun_dash · {"title":"🕹️ Sprint del camino · ¿quién participa?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL es 667x375 sun_race · {"title":"🏃 Carrera de gallinas · ¿quién participa?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL es 667x375 sun_course · {"title":"🚧 Recorrido de obstáculos · ¿quién participa?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL es 667x375 barn · {"title":"🎀 Tu granero de exhibición","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"]]}
+FAIL es 667x375 barnpick · {"title":"🎀 ¿Quién va hoy al granero de exhibición?","issues":[["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"]]}
+FAIL es 667x375 shows0 · {"title":"Concursos?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"]]}
+FAIL es 667x375 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 667x375 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 667x375: done (11 problems so far)
+FAIL es 844x390 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/agility.webp","41% cut off","top"],["picture cropped a lot (to look at)","runs/arcade.webp","41% cut off","top"]]}
+FAIL es 844x390 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"]]}
+FAIL es 844x390 barn · {"title":"🎀 Tu granero de exhibición","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"]]}
+FAIL es 844x390 barnpick · {"title":"🎀 ¿Quién va hoy al granero de exhibición?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL es 844x390 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 844x390 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 844x390: done (17 problems so far)
+FAIL es 874x402 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/race.webp","36% cut off","top"]]}
+FAIL es 874x402 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL es 874x402 barnpick · {"title":"🎀 ¿Quién va hoy al granero de exhibición?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL es 874x402 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 874x402 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 874x402: done (22 problems so far)
+FAIL es 932x430 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL es 932x430 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL es 932x430 barnpick · {"title":"🎀 ¿Quién va hoy al granero de exhibición?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL es 932x430 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 932x430 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 932x430: done (27 problems so far)
+FAIL es 956x440 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL es 956x440 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL es 956x440 barnpick · {"title":"🎀 ¿Quién va hoy al granero de exhibición?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL es 956x440 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 956x440 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 956x440: done (32 problems so far)
+FAIL es 667x320 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["words cut in their box","🚧 Recorrido de obstáculos","top"],["picture cropped a lot (to look at)","runs/race.webp","49% cut off","top"],["words cut in their box","🚧 Recorrido de obstáculos","bottom"],["picture cropped a lot (to look at)","runs/race.webp","49% cut off","bottom"]]}
+FAIL es 667x320 pantry · {"title":"🧺 Tu despensa","issues":[["spills out of its box","Vender 12 · +36 monedas","gcatch-r",15,"top"],["spills out of its box","Vender 4 · +16 monedas","gcatch-r",5,"top"],["spills out of its box","Vender 2 · +36 monedas","gcatch-r",9,"top"],["spills out of its box","Vender 12 · +36 monedas","gcatch-r",15,"bottom"],["spills out of its box","Vender 4 · +16 monedas","gcatch-r",5,"bottom"],["spills out of its box","Vender 2 · +36 monedas","gcatch-r",9,"bottom"]]}
+FAIL es 667x320 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","56% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","56% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","56% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","56% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","56% cut off","top"]]}
+FAIL es 667x320 sun_dash · {"title":"🕹️ Sprint del camino · ¿quién participa?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL es 667x320 sun_race · {"title":"🏃 Carrera de gallinas · ¿quién participa?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL es 667x320 sun_course · {"title":"🚧 Recorrido de obstáculos · ¿quién participa?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL es 667x320 barn · {"title":"🎀 Tu granero de exhibición","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"]]}
+FAIL es 667x320 barnpick · {"title":"🎀 ¿Quién va hoy al granero de exhibición?","issues":[["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"]]}
+FAIL es 667x320 shows0 · {"title":"Concursos?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Clementine","bottom"],["words cut in their box","Clementine","bottom"]]}
+FAIL es 667x320 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"],["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","bottom"]]}
+FAIL es 667x320 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","bottom"]]}
+es 667x320: done (43 problems so far)
+FAIL es 1133x744 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL es 1133x744 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL es 1133x744 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 1133x744 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 1133x744: done (47 problems so far)
+FAIL es 1180x820 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL es 1180x820 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL es 1180x820 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 1180x820 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 1180x820: done (51 problems so far)
+FAIL es 1280x800 feteday · {"title":"🎪 ¡Hay fiesta!","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL es 1280x800 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL es 1280x800 tip_honey · {"title":"Miel de tus abejas","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL es 1280x800 tip_jobs · {"title":"Rosie puede hacer la ronda","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+es 1280x800: done (55 problems so far)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at report (/home/runner/work/feather-and-field/feather-and-field/web3d/cardaudit.mjs:111:26)
+    at /home/runner/work/feather-and-field/feather-and-field/web3d/cardaudit.mjs:124:11 {
+  log: [
+    '  - taking page screenshot',
+    '  - waiting for fonts to load...',
+    '  - fonts loaded'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+ended: 1
