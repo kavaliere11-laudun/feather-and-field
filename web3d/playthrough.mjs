@@ -69,7 +69,7 @@ if (STORE) await ctx.addInitScript(() => {
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' / ')));
 const log = [], seen = new Set(); let pic = 0, lastHint = '';
-const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp&clock${process.env.FIRSTDAY === '0' ? '' : '&firstday'}`;      // (firstday: the first-day pictures and the guide, as a new player has them; 20 Dec 2026, the QA of the journey: since the guide came in, the play-throughs had them off, as the tests do (main.js GUIDE_OFF))      // (clock: the farm's hour from its clock, as on a phone: the sky, the night, which fish bite; 13 Dec 2026, before it was always 12:30 under the script)      // (nbsp: French spaces as players see them, 28 Nov 2026)
+const URL = `http://localhost:${process.env.PORT || 8770}/play.html?q=0&lang=${LANG}&story&moments&basket&nbsp&clock${process.env.FIRSTDAY === '0' ? '' : '&firstday'}${process.env.TIPS === '0' ? '' : '&tips'}`;      // (firstday: the first-day pictures and the guide, as a new player has them; 20 Dec 2026, the QA of the journey: since the guide came in, the play-throughs had them off, as the tests do (main.js GUIDE_OFF))      // (clock: the farm's hour from its clock, as on a phone: the sky, the night, which fish bite; 13 Dec 2026, before it was always 12:30 under the script)      // (nbsp: French spaces as players see them, 28 Nov 2026)
 let qaSeen = 0, qaAll = [], qaBusy = false;
 const qaPoll = async () => {
   if (!QA) return;
@@ -94,7 +94,7 @@ const hintNow = async () => { const h = await p.evaluate(() => { const e = docum
 let lastGuide = '';
 const cardNow = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'); return s ? { kind: window.__farm.gameUI().kind, text: s.innerText } : null; });
 const click = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e || e.disabled) return false; e.click(); return true; }, sel);
-const NEWS = /^(levelup|congrats|showres|showday|rare|fox|away|chick|notesask|acctask|basket)$/;
+const NEWS = /^(levelup|congrats|showres|showday|rare|fox|away|chick|notesask|acctask|basket|tip|advent|xmas)$/;      // (tip, advent, xmas: the first-time tips and Christmas' cards, 20 Dec 2026)
 let inCards = false;
 const act = async (secs = 1.5) => { await run(secs); await hintNow(); if (!inCards) { const c = await cardNow(); if (c && NEWS.test(c.kind)) await cards('popped up'); } };      // (a card that opens by itself mid-visit, a new level's: noted and dealt with, not closed unseen)
 const safe = async (what, f) => {
@@ -122,7 +122,9 @@ const cards1 = async (where) => {
       const placed = await placeCoop(); if (placed) continue;
     }
     if (/^(congrats|news|showres|rare|grown)$/.test(c.kind) && await click('.gsheet .gbtn:not(.galt)')) { await act(1); continue; }
-    if (c.kind === 'basket' && await click('.gsheet [data-basket=take]')) { await act(1); continue; }      // (Mrs Potts' basket: taken)
+    if (c.kind === 'basket' && await click('.gsheet [data-basket=take]')) { await act(1); continue; }
+    if (c.kind === 'tip' && await click('.gsheet [data-tip]')) { tally('tip'); await act(0.6); continue; }      // (a first-time tip: Got it)
+    if (c.kind === 'advent' && await click('.gsheet [data-advent=take]')) { tally('stocking'); await act(1); continue; }      // (Mrs Potts' basket: taken)
     if (c.kind === 'showday' && await click('.gsheet .gbtn.galt')) { await act(1); continue; }      // ("Just the results")
     if (/^gintro|^intro|welcome|story/.test(c.kind)) { await click('.gsheet .gbtn:not(.galt)'); await act(0.4); continue; }
     await p.evaluate(() => window.__farm.gameUI().close()); await act(0.5);
@@ -495,6 +497,18 @@ async function sundayGames() {
 async function visit(first = false) {
   const s = await state(); await note('VISIT', `day ${s.day} ${s.hm}`); taps = {}; tabsSeen = false; const t0 = await p.evaluate(() => window.__T);
   await cards('opening');
+  // (20 Dec 2026, the QA of the journey: the first day's guide followed as a new player does, its step done as it asks: the
+  // clipboard for Today's jobs, the coins for the shop; the other steps come in the visit's own round)
+  await safe('guide', async () => {
+    const k = await p.evaluate(() => window.__farm.game().guideStep()); if (!k) return;
+    if (k === 'jobs') { await p.evaluate(() => window.__farm.jobsSheet()); tally('guide'); await act(0.6); await closeCard(); await act(0.4); }
+    else if (k === 'shop') { await p.evaluate(() => window.__farm.shopSheet()); tally('guide'); await act(0.6); await closeCard(); await act(0.4); }
+  });
+  // (20 Dec 2026: Christmas: the stocking on the porch, 1 to 24 December, and the present after: tapped from its tag by the coins)
+  await safe('christmas', async () => {
+    if (!(await p.evaluate(() => { const e = document.querySelector('.gmom'); return !!e && !e.hidden && /🧦|🎁/.test(e.textContent); }))) return;
+    await click('.gmom'); tally('christmas'); await act(0.8); await cards('christmas');
+  });
   await safe('moments', moments);
   const g = () => p.evaluate(() => { const f = window.__farm, G = f.game(); return { level: G.level, coins: G.data.coins, coops: G.data.coops.map(c => ({ id: c.id, eggs: c.eggs, feed: G.feedLeft(c) })), birds: G.data.birds.map(b => b.id), fish: G.fishOpen('pond'), worms: G.worms(), hunt: f.hunt.at(), ordersReady: G.ordersReady(), garden: G.data.garden ? [0, 1, 2].map(i => G.bedStage(i)) : null, veg: G.data.garden ? { ...G.data.garden.veg } : null, wheat: G.wheatStage(), sale: G.landForSale(), jobs: G.jobsReady() }; });
   let S = await g();
@@ -589,10 +603,10 @@ async function visit(first = false) {
   // spending, as a keen player would (SHOP=0: not): the coops' next looks first, then the geese (once the fox has called),
   // the decorations, the farmer's outfits, the dog; always keeping some coins back for feed and seed
   if (STORE) { await safe('peek', peek); await safe('money', money); }
+  if (SHOP) await safe('show barn', showBarn);      // (before the rest of the spending: the new building a player goes for at level 8)
   if (SHOP) await spend();
   // the shows: the best bird in each show with a fair chance (the village show anyway: it's cheap)
   if (SHOP) await safe('shows', enterShows);
-  if (SHOP) await safe('show barn', showBarn);
   // the honey
   if (SHOP && await p.evaluate(() => { const h = window.__farm.deco.honey.state(); return !!h.bub; })) await safe('honey', async () => { await waitFarmer(25); const at = await p.evaluate(() => { const it = window.__farm.deco.items().find(x => x.id === 'beehives'); return it && it.at; }); if (at) { await look(at[0], at[1], 2.6); await once('honeypot', 'honey_pot'); } await p.evaluate(() => { const b = document.querySelector('.gbub.ghoney'); if (b) b.click(); else window.__farm.deco.honey.tap(); }); await act(1); for (let i = 0; i < 20 && await p.evaluate(() => !!window.__farm.deco.honey.state().work); i++) await act(1); });
   // the latest (29 Nov 2026)

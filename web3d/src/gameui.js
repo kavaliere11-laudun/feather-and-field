@@ -2399,7 +2399,7 @@ export class GameUI {
       t.append(pic, el('p', 'gbk-tn', g.outfitName(id)));
       if (on) t.append(el('p', 'gnote gfound', '✓ ' + this.t('out_wearing')));
       else if (own) { const w = el('button', 'gbtn gsmallbtn', this.t('out_wear')); w.type = 'button'; w.dataset.wear = id; w.addEventListener('click', () => h.wear && h.wear(id)); t.append(w); }
-      else if (lock) t.append(el('p', 'gnote', '🔒 ' + this.t('dec_level', { n: O.level })));
+      else if (lock) t.append(el('p', 'gnote', '🔒\u00a0' + this.t('dec_level', { n: O.level })));
       else { const go = this.coinFill(el('button', 'gbtn gsmallbtn' + (broke ? ' galt' : '')), O.price); go.type = 'button'; go.disabled = broke; go.dataset.buyout = id; go.setAttribute('aria-label', this.t('out_buy', { c: fmt(O.price) })); go.addEventListener('click', () => { if (!go.disabled && h.buyOutfit) h.buyOutfit(id); }); t.append(go); }
       tiles.append(t);
     }
@@ -2421,7 +2421,7 @@ export class GameUI {
       wrap.append(t); return t;
     };
     const go = (label, f) => { const x = el('button', 'gbtn gsmallbtn', label); x.type = 'button'; x.addEventListener('click', () => { if (!x.disabled) f(); }); return x; };
-    const lock = '🔒 ' + this.t('fj_lock_s', { n: J.need }), night = '💤 ' + this.t('fj_night');
+    const lock = '🔒\u00a0' + this.t('fj_lock_s', { n: J.need }), night = '💤 ' + this.t('fj_night');
     // cuddle everyone
     if (!J.open) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, lock, true);
     else if (J.night) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, night);
@@ -2450,7 +2450,7 @@ export class GameUI {
     const WQ = J.worms;
     if (WQ) {
       if (!J.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, lock, true);
-      else if (!WQ.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '🔒 ' + this.t('fj_worms_lock'), true);
+      else if (!WQ.open) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '🔒\u00a0' + this.t('fj_worms_lock'), true);
       else if (J.night) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, night);
       else if (!WQ.n) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '✓ ' + this.t('fj_worms_none'));
       else if (!WQ.room) tile('worms', 'jobs/worms.webp', this.t('fj_worms'), null, '🪱 ' + this.t('fj_s_full'));
@@ -2459,12 +2459,12 @@ export class GameUI {
     // a game of fetch with Biscuit; not yet his: from his level, where to find him (13 Dec 2026: "Comes at level 10" was still
     // said at level 16; her "Dog: clearer")
     if (!J.dog && J.dogShop && g.level >= J.dogLv) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🪙 ' + fmt(J.dogPrice), go('🐾 ' + this.t('fj_dog_see'), J.dogShop));      // (his price on his picture; the button to the shop)
-    else if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), null, '🔒 ' + this.t('dec_level', { n: J.dogLv }), true);
+    else if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), null, '🔒\u00a0' + this.t('dec_level', { n: J.dogLv }), true);
     else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), null, '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
     else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '🎾 ' + this.t('fj_dog_l'), go('🎾 ' + this.t('fj_play'), J.dogPlay));
     // the geese: a visit (as their own card's), a cuddle once they're friends
     const G = J.geese;
-    if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), null, '🔒 ' + this.t('dec_level', { n: J.geeseLv }), true);
+    if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), null, '🔒\u00a0' + this.t('dec_level', { n: J.geeseLv }), true);
     else {
       const hearts = '♥'.repeat(G.level) + '♡'.repeat(3 - G.level), name = this.t('fj_geese0');
       // (their love fading, 8 Dec 2026: hearts gone while he was away, or today the last day before one goes: 💔 and a word)

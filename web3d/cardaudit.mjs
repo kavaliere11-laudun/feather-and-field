@@ -87,6 +87,7 @@ const AUDIT = () => {
 for (const L of LANGS) for (const [W, H] of SIZES) {
   const tag = `${L} ${W}x${H}`;
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, locale: LOC[L], deviceScaleFactor: 1 });
+  ctx.setDefaultTimeout(150000);      // (GitHub's computers are slower: a screenshot on the biggest tablet took more than 30 s, 20 Dec 2026)
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('ff3d.age')) localStorage.setItem('ff3d.age', '{"b":"adult","by":"asked"}'); } catch (e) { /* */ } });      // (an adult's age group already given: agetest.mjs tests the question)
   if (process.env.QA === '1') await ctx.addInitScript({ path: process.cwd() + '/qa-page.js' });      // (28 Nov 2026, the tablet QA: blurry pictures and words not ready too, written at the end)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -186,12 +187,12 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
     ['farmer', `window.__farm.farmerCard()`],
     ['fetecard', `${U}.feteCard({})`],
     ['trainpick', `window.__farm.trainPick()`],
-    ['sixhens', `(() => { const g = ${G}; if (!g.data.birds.some(x => x.id === 'qa0')) { const h0 = g.data.birds.find(x => x.sex === 'h'); [['Clementine', 'orp'], ['Marguerite', 'sil'], ['Wilhelmina', 'bra'], ['Bartholomina', 'rir']].forEach(([n, br], i) => g.data.birds.push({ ...h0, id: 'qa' + i, name: n, breed: br, trust: 40 })); } ${U}.coopsSheet({}); })()`],
+    ['sixhens', `(() => { const g = ${G}; if (!g.data.birds.some(x => x.id === 'qa0')) { const h0 = g.data.birds.find(x => x.sex === 'h'); [['Henrietta', 'orp'], ['Marigold', 'sil'], ['Dumpling', 'bra'], ['Reginald', 'rir']].forEach(([n, br], i) => g.data.birds.push({ ...h0, id: 'qa' + i, name: n, breed: br, trust: 40 })); } ${U}.coopsSheet({}); })()`],
     ['sun_dash', `${U}.sunEnterSheet('dash', {})`],
     ['sun_race', `${U}.sunEnterSheet('race', {})`],
     ['sun_course', `${U}.sunEnterSheet('course', {})`],
-    ['sunres', `(() => { const g = ${G}, now = window.__T, rv = g.sunRivals('dash', 'v', now); ${U}.sunResult({ game: 'dash', cls: 'v', play: 92, form: 84, score: 89, place: 1, rivals: rv, ...g.sunPay('v', 1), crown: { b: g.data.birds[0].id, coins: 1440 }, sweep: false }, 'Bartholomina'); })()`],
-    ['sunres3', `(() => { const g = ${G}, now = window.__T, rv = g.sunRivals('course', 'c', now); ${U}.sunResult({ game: 'course', cls: 'c', play: 51, form: 62, score: 55, place: 3, rivals: rv, ...g.sunPay('c', 3) }, 'Wilhelmina'); })()`],
+    ['sunres', `(() => { const g = ${G}, now = window.__T, rv = g.sunRivals('dash', 'v', now); ${U}.sunResult({ game: 'dash', cls: 'v', play: 92, form: 84, score: 89, place: 1, rivals: rv, ...g.sunPay('v', 1), crown: { b: g.data.birds[0].id, coins: 1440 }, sweep: false }, 'Henrietta'); })()`],
+    ['sunres3', `(() => { const g = ${G}, now = window.__T, rv = g.sunRivals('course', 'c', now); ${U}.sunResult({ game: 'course', cls: 'c', play: 51, form: 62, score: 55, place: 3, rivals: rv, ...g.sunPay('c', 3) }, 'Marigold'); })()`],
     ['runpick', `${U}.runPickSheet(${G}.data.birds.find(x => x.id === 'qa3') || ${G}.data.birds[0], { go() {}, back() {} })`],
     ['crslv', `${U}.courseLevelSheet(${G}.data.birds.find(x => x.id === 'qa3') || ${G}.data.birds[0], { go() {} })`],
     ['arclv', `${U}.arcLevelSheet(${G}.data.birds.find(x => x.id === 'qa3') || ${G}.data.birds[0], { go() {} })`],

@@ -5,7 +5,8 @@
 #   - the seven test players (web3d/playthrough.mjs with QA=1: web3d/qa-page.js looks at everything in sight after every step):
 #     four on phones (Claire in French, Maya after school, Sophie a small spender, Tom who wants everything), three on tablets
 #     (Léa in French on an iPad 11", Ben on an iPad Pro 13", Greta in German on an Android tablet), from Monday 21 Dec 2026,
-#     each from grandma's story, the first-day pictures and the first day's guide
+#     each from grandma's story, the first-day pictures and the first day's guide (followed), with the first-time tips and
+#     Christmas' stocking
 #   - every card the game has, opened on six phones and four tablets, in each of the six languages (web3d/cardaudit.mjs)
 # Started by a change to this file pushed with [players] in its message (a run by hand needs the file on the default branch,
 # which is the published site). What they wrote and the pictures of what they found go on the branch qa-results, where Claude reads
