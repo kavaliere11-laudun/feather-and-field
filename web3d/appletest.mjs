@@ -35,11 +35,11 @@ const T = {
   line0: fr ? /Elle rêve d’un pommier juste à côté de son poulailler/ : /She’d love an apple tree just outside her coop/,
   line: fr ? /elle s’échappe par-dessus la clôture jusqu’à son pommier/ : /she slips out over the fence to her apple tree/,
   planted: fr ? /Un pommier pour \S+ la Gourmande, juste à côté de son poulailler/ : /An apple tree for \S+ the Glutton, just outside her coop/,
-  laid: fr ? /Deux pommes, et \S+ a pondu un œuf doré/ : /Two apples, and \S+ laid an apple egg/,
-  sold: fr ? /Un œuf doré vendu · \+18 pièces · \+3 XP/ : /An apple egg sold · \+18 coins · \+3 XP/,
+  laid: fr ? /Deux pommes, et \S+ a pondu un œuf du pommier/ : /Two apples, and \S+ laid an apple egg/,
+  sold: fr ? /Un œuf du pommier vendu · \+18 pièces · \+3 XP/ : /An apple egg sold · \+18 coins · \+3 XP/,
   none: fr ? /Pas encore de pomme sur l’arbre (de |d’)\S+ : la prochaine dans (3 h|2 h 5\d min)/ : /No apples on \S+’s tree yet: the next one in (3 h|2 h 5\d min)/,
   two: fr ? /2 pommes sur l’arbre (de |d’)/ : /2 apples on \S+’s tree/,      // (d’Ivy: her name chosen at random)
-  away: fr ? /Un œuf doré sous le pommier/ : /An apple egg under the apple tree/,
+  away: fr ? /Un œuf du pommier sous l’arbre/ : /An apple egg under the apple tree/,
 };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 });
@@ -139,14 +139,14 @@ const oAt = await p.evaluate(() => { const f = window.__farm, A = f.gamePlots()[
 const s1 = await st();
 await p.touchscreen.tap(oAt.at.x, oAt.at.y); await run(1.2);
 const so = await p.evaluate(() => { const g = window.__farm.game(), o = g.data.orders.list[0]; return { got: o && o.got.apple, ready: o && g.orderReady(o), egg: g.data.coops[0].ap.egg, coins: g.data.coins, hint: document.getElementById('hint').textContent }; });
-ok('an apple egg tapped while Mrs Potts waits for one: set aside for her, not sold (no coins yet), said so; her order ready', oAt.shown && so.got === 1 && so.ready && so.egg === false && so.coins === s1.coins && (fr ? /Un œuf doré mis de côté pour/ : /An apple egg set aside for/).test(so.hint), { so, s1: s1.coins });
+ok('an apple egg tapped while Mrs Potts waits for one: set aside for her, not sold (no coins yet), said so; her order ready', oAt.shown && so.got === 1 && so.ready && so.egg === false && so.coins === s1.coins && (fr ? /Un œuf du pommier mis de côté pour/ : /An apple egg set aside for/).test(so.hint), { so, s1: s1.coins });
 await p.evaluate(() => window.__farm.gameUI().close());
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
 const sr = await p.evaluate(() => { const g = window.__farm.game(), o = g.data.orders.list[0]; return { got: o && o.got.apple, edited: !!g.edited }; });
 ok('a reload: the apple egg still set aside for her, not flagged', sr.got === 1 && !sr.edited, sr);
 const rows = await p.evaluate(() => { window.__farm.orders.sheet(); const c = document.querySelector('.gsheet:not([hidden]) [data-order="o90"]'); return c ? c.textContent : null; });
 await shot('3_order');
-ok('the orders card: her apple egg, 1 / 1, and Deliver', !!rows && (fr ? /Œufs dorés 1 \/ 1/ : /Apple eggs 1 \/ 1/).test(rows) && (fr ? /Livrer/ : /Deliver/).test(rows), rows);
+ok('the orders card: her apple egg, 1 / 1, and Deliver', !!rows && (fr ? /Œufs du pommier 1 \/ 1/ : /Apple eggs 1 \/ 1/).test(rows) && (fr ? /Livrer/ : /Deliver/).test(rows), rows);
 await p.evaluate(() => window.__farm.gameUI().close());
 const dl = await p.evaluate(() => { const g = window.__farm.game(), c0 = g.data.coins, r = g.deliverOrder('o90'); return { r, gain: g.data.coins - c0, pay: r && r.coins }; });
 ok('her order taken: paid (more than selling the egg: 18)', dl.r && dl.gain >= 18 + 5 && dl.gain === dl.pay, { dl, rows });
