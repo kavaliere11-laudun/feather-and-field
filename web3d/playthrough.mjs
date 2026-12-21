@@ -124,7 +124,8 @@ const cards1 = async (where) => {
     if (/^(congrats|news|showres|rare|grown)$/.test(c.kind) && await click('.gsheet .gbtn:not(.galt)')) { await act(1); continue; }
     if (c.kind === 'basket' && await click('.gsheet [data-basket=take]')) { await act(1); continue; }
     if (c.kind === 'tip' && await click('.gsheet [data-tip]')) { tally('tip'); await act(0.6); continue; }      // (a first-time tip: Got it)
-    if (c.kind === 'advent' && await click('.gsheet [data-advent=take]')) { tally('stocking'); await act(1); continue; }      // (Mrs Potts' basket: taken)
+    if (c.kind === 'advent' && await click('.gsheet [data-advent=take]')) { tally('stocking'); await act(1); continue; }
+    if (c.kind === 'xmas' && (await click('.gsheet [data-xmas=open]') || await click('.gsheet [data-xmas=put]') || await click('.gsheet [data-xmas=ok]'))) { tally('present'); await act(1.5); if (await cardNow() && (await cardNow()).kind === 'xmas') continue; continue; }      // (the present: opened; the snowman put down if offered)      // (Mrs Potts' basket: taken)
     if (c.kind === 'showday' && await click('.gsheet .gbtn.galt')) { await act(1); continue; }      // ("Just the results")
     if (/^gintro|^intro|welcome|story/.test(c.kind)) { await click('.gsheet .gbtn:not(.galt)'); await act(0.4); continue; }
     await p.evaluate(() => window.__farm.gameUI().close()); await act(0.5);

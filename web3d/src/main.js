@@ -5687,7 +5687,7 @@ function gameTrick(id, trick) {
   const lesson = T.learned ? 0 : T.lesson;      // (the lesson she's having: 1 to 3; 0 once learned: 11 Dec 2026)
   const go = () => {      // (17 Dec 2026: see visitLater)
     const b = birdOf(id);
-    if (!b || farmerAsleep() || b.nightNow(0.3)) return 'drop';
+    if (!b || farmerAsleep() || (b.nightNow && b.nightNow(0.3))) return 'drop';      // (a call duck has no nightNow: her own night is in duckVisitOk; 21 Dec 2026, the suite: a duck's cuddle had stopped with an error since 17 Dec)
     if (!farmLife || farmLife.home || farmLife.running || b.busy()) return 'wait';
     if (trickTask(b, trick, lesson)) { wake(1500); return 'go'; }      // (out on the farm, 28 Nov 2026; else in her yard, as before)
     const P = penSpec(b.plot);
@@ -5715,7 +5715,7 @@ function gameWorms(id) {
 function penVisit(id, kind, n) {
   return () => {
     const b = birdOf(id);
-    if (!b || farmerAsleep() || b.nightNow(0.3)) return 'drop';
+    if (!b || farmerAsleep() || (b.nightNow && b.nightNow(0.3))) return 'drop';      // (a call duck has no nightNow: her own night is in duckVisitOk; 21 Dec 2026, the suite: a duck's cuddle had stopped with an error since 17 Dec)
     if (b.isGoose ? !duckVisitOk(b) : (!farmLife || farmLife.home || farmLife.running || b.busy())) return 'wait';
     const P = penSpec(b.plot);
     if (P && farmLife.visitPen(P, kind, b, n)) { wake(1500); return 'go'; }
@@ -5888,6 +5888,7 @@ let MILES_NOTED = -1, WAIT_NOTED = 0, gameTickAt = 0, fullNoted = 0, jobsDay = '
 const gamePlots = () => plots.filter(p => p.gc && !p.draft);          // (not a new coop still being placed)
 function syncNest(plot) { const c = plot.gc && game.coop(plot.gc.id); if (!c) return; plot.gc = c; if (plot.nest.count !== c.eggs) { plot.nest.count = c.eggs; plot.nest.pop = 1; showEggs(plot); } }
 function canLayNow(b) {
+  if (!b.plot || !b.plot.nest || b.shown) return false;      // (21 Dec 2026, the QA of the journey: a hen at the Show barn has no nest there; her egg was asked for there, and the farm's tick stopped short for her two and a half minutes: her egg comes in her coop's nest as when she's away)
   return b.root.visible && !b.laying && !b.roost && !b.asleep && !b.cuddle && !b.called && !b.held && !b.plot.farmer && !b.plot.fw && !b.plot.nest.by && !b.nightNow(0.25) && !(inside.open && inside.plot === b.plot);
 }
 // ---- Rusty's visits in the game (release 3; game.js foxTonight, foxTick): tonight's played on the farm when it's open at

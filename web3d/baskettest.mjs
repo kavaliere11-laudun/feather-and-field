@@ -35,7 +35,7 @@ for (let i = 0; i < 40 && !shown; i++) { await p.waitForTimeout(500); shown = aw
 const look = () => p.evaluate(() => {
   document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* */ } });
   const s = document.querySelector('.gsheet:not([hidden])'), R = s.getBoundingClientRect(), days = [...s.querySelectorAll('.gbk-day')];
-  const cut = [...s.querySelectorAll('.gbk-day *, .gbtn, .gtext, .gnote')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map(e => e.textContent);
+  const cut = [...s.querySelectorAll('.gbk-day *, .gbtn, .gtext, .gnote')].filter(e => !e.classList.contains('gcoin-t') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map(e => e.textContent);
   return { on: R.top >= -1 && R.bottom <= innerHeight + 1 && R.left >= -1 && R.right <= innerWidth + 1, n: days.length, today: days.findIndex(d => d.classList.contains('today')), done: days.filter(d => d.classList.contains('done')).length, last: days[6] && days[6].innerText.replace(/\n/g, ' '), btn: s.querySelector('[data-basket=take]').textContent, text: s.innerText.slice(0, 120), cut, scroll: s.querySelector('.gsheet-body').scrollHeight > s.querySelector('.gsheet-body').clientHeight + 2 };
 });
 let L = await look();

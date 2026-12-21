@@ -4266,7 +4266,7 @@ export class Game {
       if (this.tipSeen(id)) continue;
       if (id === 'barnnew' && this.barnOpen() && !this.barnBuilt()) return { id, v: { c: BARN.price.toLocaleString(this.locale()) } };
       if (id === 'barn' && this.barnBuilt()) return { id };
-      if (id === 'goldegg' && this.level >= HUNT.level) return { id };
+      if (id === 'goldegg' && this.level >= HUNT.level && !((d.hunt && d.hunt.n) > 0)) return { id };      // (21 Dec 2026, the QA of the journey: not for a farm that finds them already: its level card said so first)
       if (id === 'rarefish' && d.fish && d.fish.got && Object.keys(d.fish.got).length) return { id };
       if (id === 'tricks') { const b = (d.birds || []).find(x => x.sex === 'h' && x.trust >= TRUST_AT[3]); if (b) return { id, v: { name: b.name } }; }
       if (id === 'apple') { const c = (d.coops || []).find(x => x.ap && x.ap.side), h = c && this.gluttons(c)[0]; if (h) return { id, v: { name: h.name } }; }

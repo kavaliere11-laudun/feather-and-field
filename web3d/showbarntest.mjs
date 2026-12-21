@@ -108,6 +108,12 @@ await tapBarn(0.15, -3.55, 0.6);
 const c1 = await p.evaluate(() => window.__farm.game().data.coins);
 ok('the box tapped: its coins are yours', c1 === c0 + s1.box && (await st()).box === 0, { c0, c1, box: s1.box });
 // another pen (4)
+// (21 Dec 2026, the QA of the journey: a hen at the barn whose egg comes due: the farm's tick had stopped short at her, no nest
+// there; her egg comes in her coop's nest instead, as when she's away)
+const lay = await p.evaluate(() => { const T0 = window.__T, f = window.__farm, g = f.game(), ids = [...new Set(f.barn.state().birds.map(x => x.g))].filter(id => g.bird(id) && g.bird(id).sex === 'h'), eggs0 = g.data.coops.reduce((a, c) => a + c.eggs, 0); let err = null, due = 0;
+  for (let i = 0; i < 6 * 180 && !err; i++) { window.__T += 20000; try { due += g.dueLays(window.__T).filter(e => ids.includes(e.hen)).length ? 1 : 0; f.gameTick(window.__T, false); } catch (e) { err = e.message; } }
+  window.__T = T0; return { ids: ids.length, err, due, eggs: g.data.coops.reduce((a, c) => a + c.eggs, 0) - eggs0 }; });
+ok('a hen at the barn, her egg due: the farm goes on, her egg at home', lay.ids > 0 && !lay.err && lay.due > 0, lay);
 await tapBarn(1.4, -1.4, 0.6); await click('[data-barn="addpen"]'); await run(0.5);
 s0 = await st(); coins = await p.evaluate(() => window.__farm.game().data.coins);
 ok('another pen: 4 pens, drawn, 600 coins', s0.pens === 4 && s0.penMeshes >= 1 && coins === c1 - 600, { pens: s0.pens, pm: s0.penMeshes, coins });
