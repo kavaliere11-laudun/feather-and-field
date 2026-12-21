@@ -76,8 +76,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1797803125") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1797803125") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1797840368") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1797840368") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -128,7 +128,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1797803125") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1797840368") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -401,7 +401,8 @@
   .gsg-tile { position: relative; } .gsg-tight .gsg-pic { height: 30px !important; } .gsg-tight .gsg-bistile .gfd-e { height: 30px; line-height: 30px; font-size: 19px; } .gsheet .gsg-tight .gsg-ent { margin: 1px 6px; padding: 2px 7px; }
   .gsg-empty .gsg-pw { flex: 1 1 auto; min-height: 84px; } .gsg-empty .gsg-pw .gsg-pic { position: absolute; inset: 0; height: 100% !important; }      /* (no hen in it yet: the picture fills the tile, 13 Dec 2026) */
   .gsg-tight .gsg-empty .gsg-pw { min-height: 48px; } .gsg-tighter .gsg-empty .gsg-pw { min-height: 30px; }
-  .gsg-empty .gsg-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gsg-empty .gsg-l { min-height: 2.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }      /* (the text under them always one line and two: so their pictures are all one size, 13 Dec 2026, Audrey: "Before any race all the image should be the same size in the boxes") */
+  .gsg-empty .gsg-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 720px) { .gsg-empty .gsg-n { white-space: normal; min-height: 2.3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip; } }      /* (20 Dec 2026, the QA of the journey, on a 667-point phone: "Parcours d’obstac…" cut; "12 verkaufen · +36 Münzen" past its row) */ .gsg-empty .gsg-l { min-height: 2.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }      /* (the text under them always one line and two: so their pictures are all one size, 13 Dec 2026, Audrey: "Before any race all the image should be the same size in the boxes") */
   .gsheet .gsg-tighter .gsg-tile .gsg-add { position: absolute; top: 3px; right: 5px; margin: 0; padding: 4px 9px; font-size: 12px; }      /* (the last step: the button on the picture, as before 13 Dec 2026) */
   .gsg-sub { margin: 0 0 4px; }
   .gsg-bonus { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
@@ -414,13 +415,13 @@
   .gsg-hen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 7px; align-items: center; background: #fffaf0; border: 2px solid #efe4c8; border-radius: 14px; padding: 5px 7px; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
   .gsg-hen.on { border-color: #3f8f4e; box-shadow: 0 0 0 2px rgba(63, 143, 78, 0.25); } .gsg-hen.off { opacity: 0.55; cursor: default; }
   .gsg-hen .gbreed-i, .gsg-hen > img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; background: #e9e4d4; }
-  .gsg-hi { min-width: 0; } .gsg-hn { font: 600 14px/1.1 var(--display, Fredoka), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gsg-hen > .gform { grid-column: 1 / -1; margin: 0; min-width: 0; } .gsg-hen .gform-row { gap: 2px 8px; } .gsg-hen .gform-n { font-size: 12.5px; } .gsg-en { font: 600 12.5px/1.2 var(--display, Fredoka), sans-serif; color: #2f7d4f; white-space: nowrap; } .gsg-en.low { color: #c46a1c; } .gsg-hen .gform-bars { gap: 4px; } .gsg-hen .gform-b i { width: 15px; }
+  .gsg-hi { min-width: 0; } .gsg-hn { font: 600 14px/1.1 var(--display, Fredoka), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gsg-hen > .gform { grid-column: 1 / -1; margin: 0; min-width: 0; } .gsg-hen .gform-row { gap: 2px 8px; } .gsg-hen .gform-n { font-size: 12.5px; } .gsg-enr { font: 600 12.5px/1.2 var(--display, Fredoka), sans-serif; color: #2f7d4f; white-space: nowrap; } .gsg-enr.low { color: #c46a1c; }      /* (its own name: gsg-en is the fête tile's entry line, 21 Dec 2026) */ .gsg-hen .gform-bars { gap: 4px; } .gsg-hen .gform-b i { width: 15px; }
   .gsg-c { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; align-items: center; border: 2px solid #efe4c8; border-radius: 13px; padding: 3px 9px 4px; background: #fffaf0; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .gsg-c.on { border-color: #3f7fc4; background: #f2f7fd; } .gsg-c.off { opacity: 0.55; cursor: default; }
-  .gsg-ct { font: 600 14px var(--display, Fredoka), sans-serif; white-space: nowrap; } .gsg-cp { font: 600 13px var(--display, Fredoka), sans-serif; text-align: right; white-space: nowrap; } .gsg-cd { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.25; color: #5d6b5f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsg-ct { font: 600 14px/1.15 var(--display, Fredoka), sans-serif; min-width: 0; }      /* (20 Dec 2026: on a small phone in German its prize was pushed out of the tile) */ .gsg-cp { font: 600 13px var(--display, Fredoka), sans-serif; text-align: right; white-space: nowrap; } .gsg-cd { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.25; color: #5d6b5f; }      /* (20 Dec 2026, the QA of the journey: "needs 🏃 Level 7, Best frie…" had been cut short; now it goes on to a second line) */
   .gsg-go { margin-top: 2px; width: 100%; padding: 9px 12px; font-size: 15px; }
   .gsg-rtop { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; } .gsg-rmid { flex: 1; min-width: 0; } .gsg-rmed { text-align: center; } .gsg-rmed .gnote { margin: 0; }
-  .gsg-big { font: 600 40px/1 var(--display, Fredoka), sans-serif; color: #2f7d4f; } .gsg-big small { font-size: 17px; color: #8a9a8c; } .gsg-mix { margin: 2px 0 0; } .gsg-medal { font-size: 38px; line-height: 1.05; }
+  .gsg-big { font: 600 40px/1.15 var(--display, Fredoka), sans-serif; color: #2f7d4f; } .gsg-big small { font-size: 17px; color: #8a9a8c; } .gsg-mix { margin: 2px 0 0; } .gsg-medal { font-size: 38px; line-height: 1.05; }
   .gsg-table { display: flex; flex-direction: column; } .gsg-tr { display: flex; gap: 10px; padding: 3px 8px; border-bottom: 1px solid #efe8d6; font-size: 14px; font-weight: 700; } .gsg-tr.me { background: #eef7ee; border-radius: 8px; }
   .gsg-tp { width: 14px; } .gsg-tn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gsg-ts { font: 600 15px var(--display, Fredoka), sans-serif; }
   .gsg-won { font-weight: 700; margin: 6px 0 0; }
@@ -444,6 +445,7 @@
   .gah-m { min-width: 0; line-height: 1.2; } .gah-sc { font-size: 22px; } .gah-m small { font-size: 13px; opacity: 0.7; }
   .grace-tip.cue .gah-m { font-size: 18px; }
   body.showday .gmom { display: none; }
+  body.fishing .gmom, body.gmoving .gguide { display: none; }      /* (20 Dec 2026, the QA of the journey: "🧦 Your stocking is full!" under the fishing worms on a small phone; the first day's guide under the bar for placing a coop) */
   .gward { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .gward-i { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 4px; border-radius: 14px; }
   .gward-t.on { box-shadow: inset 0 0 0 2px #7cbf6b; }
   /* the farmer's jobs (2 Dec 2026): four tiles in a row sideways, two upright; a picture each, its name, how things stand, one button */
@@ -457,12 +459,12 @@
   .gfjobs { --fja: 0.9; } .gfj-pw { position: relative; margin-bottom: 4px; }
   .gfj-i { width: 100%; aspect-ratio: var(--fja); object-fit: cover; display: block; border-radius: 12px; background: #e9f2df; }
   .gfj-t.glock .gfj-i { filter: saturate(0.85); opacity: 0.9; }
-  .gfj-b { position: absolute; left: 5px; right: 5px; bottom: 5px; width: fit-content; max-width: calc(100% - 10px); margin: 0 auto; box-sizing: border-box; padding: 3px 7px; border-radius: 9px; background: rgba(255,253,246,0.95); color: #24331f; font: 800 11.5px/1.2 Nunito, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,0.18); text-wrap: balance; pointer-events: none; }
-  .gfj-t .gbk-tn { margin: 2px 0 6px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+  .gfj-b { position: absolute; left: 5px; right: 5px; bottom: 5px; width: fit-content; max-width: calc(100% - 10px); margin: 0 auto; box-sizing: border-box; padding: 3px 7px; border-radius: 9px; background: rgba(255,253,246,0.95); color: #24331f; font: 800 11.5px/1.2 Nunito, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,0.18); text-wrap: balance; pointer-events: none; } .gfj-b { white-space: nowrap; }      /* (the price on one line: on a 667-point phone the coin went above it and the chip hid the dog's picture, 20 Dec 2026) */
+  .gfj-t .gbk-tn { margin: 2px 0 6px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; min-width: 0; }
   .gfj-t .gbtn, .gfj-s { margin: auto 0 0; width: 100%; height: 36px; box-sizing: border-box; border-radius: 14px; }
   .gfj-t .gbtn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; padding: 0 6px; }
   .gsheet .gfj-t .gbtn { font-size: 14px; padding-top: 0; padding-bottom: 0; border-radius: 14px; }
-  .gfj-s { display: flex; align-items: center; justify-content: center; padding: 0 6px; background: #e7efdc; color: #3d5a2e; font: 800 12px/1.15 Nunito, system-ui, sans-serif; text-wrap: balance; overflow: hidden; }
+  .gfj-s { display: flex; align-items: center; justify-content: center; padding: 0 6px; background: #e7efdc; color: #3d5a2e; font: 800 12px/1.15 Nunito, system-ui, sans-serif; text-wrap: balance; overflow: hidden; } .gfj-s { height: auto; min-height: 36px; padding-block: 3px; } @media (max-width: 900px) { .gfj-s { font-size: 11px; padding-inline: 3px; overflow-wrap: break-word; } }      /* ("🔒 A partir de 3 galinheiros" on three lines: the chip grows with them, 20 Dec 2026) */
   @media (max-height: 390px) { .gfjobs { --fja: 1.3; } .gfj-t .gbk-tn { font-size: 13px; margin-bottom: 4px; } .gfj-t .gbtn, .gfj-s { height: 32px; } .gfj-s { font-size: 11px; } .gsheet .gfj-t .gbtn { font-size: 13px; } }
   .gfar-tabs { margin-bottom: 8px; }
   .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
@@ -529,7 +531,7 @@
   .gtg-hen .ghen-i, .gtg-hen .gbreed-i { width: 40px; height: 40px; object-fit: contain; }
   .gtg-i { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .gtg-n { font: 700 14px/1.2 var(--display, Fredoka), sans-serif; color: #2f3b25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .gtg-fit { white-space: nowrap; } .gtg-fit .gbolt { font-size: 10.5px; } .gtg-why { font-size: 12.5px; color: #7a7466; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gtg-fit { white-space: nowrap; } .gtg-fit .gbolt { font-size: 10.5px; } .gtg-why { font-size: 12.5px; line-height: 1.15; color: #7a7466; }      /* (20 Dec 2026, the QA of the journey: "🔒 Freundl…" in German, "🔒 Socievo…" in Italian: what she needs, on a second line now, never cut) */
   /* which run (30 Nov 2026): four picture tiles, how hard on the picture, her medal or the ⚡ it needs */
   .grun-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 118px), 1fr)); gap: 7px; margin-top: 4px; }      /* (five in a row sideways: 30 Nov 2026, the arcade run) */
   .grun { display: flex; flex-direction: column; padding: 0; border-radius: 14px; overflow: hidden; background: #fffaf0; border: 2px solid #efe4c8; text-align: left; font: inherit; color: inherit; cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -720,7 +722,7 @@
   .gcoop-steps { display: flex; gap: 5px; align-items: center; margin-top: 4px; } .gcoop-steps i { width: 22px; height: 7px; border-radius: 4px; background: var(--line); } .gcoop-steps i.on { background: var(--yolk); }
   .gcoop-steps span { font: 600 12.5px var(--display); color: var(--yolk-deep); margin-left: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
   .gcoop-birds { display: flex; flex-wrap: wrap; gap: 6px; } .gcoop-bird { flex: 1 1 30%; min-width: 0; background: var(--sage); border-radius: 14px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; font: 600 15px var(--display); }
-  .gcoop-bn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gcoop-bh { margin-left: auto; flex: none; font: 800 12.5px Nunito, sans-serif; color: #d9537a; white-space: nowrap; } .gcoop-bh.wait { color: var(--ink-2); }
+  .gcoop-bn { flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gcoop-bird { flex-wrap: wrap; row-gap: 0; }      /* (20 Dec 2026, the QA of the journey: on a 667-point phone the names were cut to "Al…", "Br…" beside "♥ 6 hours"; the name whole now, the hours under it when there isn't room) */ .gcoop-bh { margin-left: auto; flex: none; font: 800 12.5px Nunito, sans-serif; color: #d9537a; white-space: nowrap; } .gcoop-bh.wait { color: var(--ink-2); }
   .gcshelf { flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; padding: 8px 8px 10px; border-radius: 12px; background: linear-gradient(#f3e3c4, #e9d3a8); border-bottom: 5px solid #b98a52; } .gcshelf .gcoop-tile.gcard { flex: 1 1 calc(50% - 4px); } .gcshelf .gtheme-n { overflow-wrap: normal; min-width: 0; max-width: 100%; text-align: center; } .gcshelf .gcoop-tile.gcard { flex-direction: column; align-items: center; gap: 6px; } .gcshelf .gcoop-ts { align-items: center; text-align: center; width: 100%; } .gcshelf .gtheme-b { justify-content: center; }      /* (23 Nov 2026: the picture above, the name below on the tile's whole width: no name cut in the middle of a word) */ .gshelf-h { margin: 2px 0 0; } .gshelf-l { margin: -2px 0 6px; } .gshelf-lv { margin: 0; font-weight: 800; color: var(--ink-2); } .gshelf-lv { color: var(--ink); }      /* (23 Nov 2026: a breed to come in colour, with its level: not greyed) */ .gshelf-more { margin-top: 6px; }      /* (the collector's shelf, 21 Nov 2026: two tiles a row) */
   .gcoop-tiles { display: flex; gap: 8px; } .gcoop-tile.gcard { flex: 1 1 0; min-width: 0; flex-direction: row; align-items: center; gap: 10px; padding: 8px; margin: 0; }
   .gcoop-tile .gtheme-pic { flex: none; width: 96px; height: 96px; } .gcoop-tile .gtheme-pic img { width: 96px; height: 96px; object-fit: cover; }
@@ -866,6 +868,7 @@
   .ghist-b { display: inline-block; margin-top: 4px; } .ghist { margin: 4px 0 0; } .ghist[hidden] { display: none; }
   .gshop-l { display: none; }      /* (the icon alone: Audrey 10 Nov 2026 22:11, "No need to write boutique just the icon would do") */
   .gpanbtn { position: relative; } .gbar > .gpanbtn svg { width: 23px; height: 23px; } .gshop-i { display: inline-flex; } .gshop-i svg { width: 21px; height: 21px; display: block; } .gpan-r { padding: 8px 8px 8px 10px; } .gpan-e { font-size: 24px; flex: none; } .gpan-r .gbtn { min-width: 0; white-space: nowrap; font-size: 15px; padding: 10px 13px; } .gpan-0 { margin: 0 8px 0 0; } .gpan-r { flex-wrap: wrap; } .gpan-r .gcatch-n { flex: 1 1 190px; } .gpan-r .gbtn, .gpan-r .gpan-0 { margin-left: auto; }      /* (15 Nov 2026, the test players sideways in French: a long "Vendre quand même" squeezed the shelf's words into a narrow column: the button goes to a line of its own when there isn't room) */
+  .gpan-act { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; } .gpan-act .gbtn { min-width: 0; white-space: normal; line-height: 1.15; }      /* (20 Dec 2026, the QA of the journey: on a 667-point phone in German, "12 verkaufen · +36 Münzen" ran past the row and the card; it goes under the − and + now when there isn't room) */
   .gpan-full { box-shadow: inset 0 0 0 2px rgba(226, 65, 47, 0.4); } .gpan-g { color: var(--ink-2); font-weight: 600; } .gpan-note { background: #fdf0d2; border-radius: 12px; padding: 8px 10px; margin: 0 0 6px; }
   .gfishrow .gfishsil { width: 46px; height: 30px; flex: none; background: rgba(30, 52, 38, 0.24); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
   .gsound-diag { font-size: 11px; opacity: 0.6; margin: 2px 0 0; word-break: break-word; } .gsound-diag:empty { display: none; }
@@ -1073,7 +1076,7 @@
   .gaway-r + .gaway-r { border-top: 1px solid rgba(30, 52, 38, 0.08); }
   .gaway-r.gwarn { color: #8a2d1d; }
   .gaway-i { width: 26px; flex: none; text-align: center; font-size: 19px; }
-  .gstick-wrap .gbtn { white-space: normal; line-height: 1.15; }
+  .gstick-wrap .gbtn { white-space: normal; line-height: 1.15; min-width: 0; }
   /* the pictures before the first day, and the first day's guide (release 1 step 10) */
   /* a first-time tip (14 Dec 2026): its picture beside its words, then Got it */
   .gsheet.gtip { width: min(560px, calc(100vw - 2 * max(16px, env(safe-area-inset-left), env(safe-area-inset-right)))); }
@@ -1422,6 +1425,13 @@
        to what's in it, in the middle of the height, instead of a tall card with its button far below) */
     body.game .groom-card, body.game .groom-top, body.game .groom-tip, body.game .fishrow { zoom: 1.3; }
   }
+  /* (20 Dec 2026, the QA of the journey: on a tablet sideways, a message said beside the first day's guide ran off the right of
+     the screen: its place beside the guide is worked out from the screen's width, and then made a third bigger with it. Here the
+     width is taken as the zoomed message sees it) */
+  @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) and (min-aspect-ratio: 5/4) {
+    body.game:has(.gguide:not([hidden])) #hint { left: calc((100vw / 1.3 + min(42vw / 1.3, 340px) + 112px) / 2); max-width: calc(100vw / 1.3 - min(42vw / 1.3, 340px) - 136px); }
+    .gsheet.gwt, .gsheet.gcenter.gwt:not(.gintro) { width: min(880px, calc(100vw / 1.3 - 24px)); }      /* (the winter building's thank-you, as wide as the screen less its edges: it ran past it on an iPad mini) */
+  }
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { body.game .groom-card { align-self: center; } body.game .groom-card .gbtn { margin-top: 14px; } body.game .groom-pic { max-width: min(100%, 600px); max-height: 600px; margin-block: auto; } }      /* (the bird no bigger than reads well: 28 Nov 2026, "the quality of the chicken is low" on her iPad) */
   @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { body.game .gprev { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }      /* (a thing's 3D view in the shop: bigger on a tablet, where the card is tall) */
   @media (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 5/4) { body.game .gsheet { width: min(540px, 100%); margin-inline: auto; } }
@@ -1487,6 +1497,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1797803125"></script>
+<script src="app.js?v=1797840368"></script>
 </body>
 </html>
