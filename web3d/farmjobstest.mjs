@@ -60,7 +60,7 @@ ok('every tile ends in a button or a label of the very same size, all on one lin
 ok('the pictures no smaller than before: at least a third as tall as wide (14 Dec 2026: "the images are too small now")', c.tiles.every(t => t.pic && t.pic[1] >= t.pic[0] / 2.2), c.tiles.map(t => [t.k, t.pic]));
 ok('two coops: Cuddle everyone, Fill every feeder and Worms from everyone locked, "from 3 coops", no button', ['cuddle', 'feed', 'worms'].every(k => tile(c, k).lock && !tile(c, k).btn && (fr ? /Dès 3 poulaillers/ : /From 3 coops/).test(tile(c, k).line)), [tile(c, 'cuddle').line, tile(c, 'feed').line, tile(c, 'worms').line]);
 await p.screenshot({ path: '/tmp/claude-0/farmjobs_locked' + (fr ? '_fr' : '') + '.png' });
-ok('the dog and the geese not on the farm yet: locked, with the level each comes at', tile(c, 'dog').lock && !tile(c, 'dog').btn && /10/.test(tile(c, 'dog').line) && tile(c, 'geese').lock && /5/.test(tile(c, 'geese').line), [tile(c, 'dog').line, tile(c, 'geese').line]);
+ok('the dog and the geese not on the farm yet: the dog locked with his level; the geese (their level reached) with their price and the shop, not "Comes at level 5" (21 Dec 2026)', tile(c, 'dog').lock && !tile(c, 'dog').btn && /10/.test(tile(c, 'dog').line) && !tile(c, 'geese').lock && /1\D?200/.test(tile(c, 'geese').line) && !!tile(c, 'geese').btn, [tile(c, 'dog').line, tile(c, 'geese').line]);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) .gfar-tabs [data-tab="wear"]').click()); await run(0.2);
 c = await card();
 ok('Outfits: his outfits there as before', c.wardShown && c.ward >= 5, { n: c.ward });

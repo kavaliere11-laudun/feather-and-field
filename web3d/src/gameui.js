@@ -2108,7 +2108,8 @@ export class GameUI {
     const g = this.g, out = [];
     for (const t of Object.keys(THEMES)) {
       const TH = THEMES[t], season = themeInSeason(t), coops = id => g.data.coops.filter(c => g.baseOf(c.breed) === id);
-      const list = TH.breeds.map(b => ({ t, b, key: t + '_' + b, price: TH.price, season, owned: g.themeOwned(t, b), coops: coops(b), level: BREED_LEVEL[b] || 1 }));
+      const shelfLv = b => { const L = Object.keys(SHELF).filter(k => k === b || (k.startsWith(b + '_'))).map(k => SHELF[k].level); return L.length ? Math.min(...L) : 0; };      // (a breed from the collector's shelf: its level there, 21 Dec 2026)
+      const list = TH.breeds.map(b => ({ t, b, key: t + '_' + b, price: TH.price, season, owned: g.themeOwned(t, b), coops: coops(b), level: BREED_LEVEL[b] || shelfLv(b) || 1, shelf: !BREED_LEVEL[b] && shelfLv(b) > 0 }));
       list.sort((x, y) => (y.coops.length > 0) - (x.coops.length > 0) || x.level - y.level);      // (her own breeds' first, then the rest as they come)
       out.push(...list);
     }
@@ -2150,7 +2151,7 @@ export class GameUI {
       if (target && !S.coops.some(c => c.theme === S.t)) { const go = el('button', 'gbtn galt gsmallbtn', this.t('theme_in')); go.type = 'button'; go.dataset.themego = 'on'; go.addEventListener('click', () => h.theme(target.id, S.t, false)); box.append(go); }
       return;
     }
-    if (!S.coops.length) { box.append(el('p', 'gpage-s glock-lv', '🔒 ' + (g.level < S.level ? this.t('dec_level', { n: S.level }) : this.t('coops_place')))); return; }
+    if (!S.coops.length) { box.append(el('p', 'gpage-s glock-lv', '🔒 ' + (g.level < S.level ? this.t('dec_level', { n: S.level }) : this.t(S.shelf ? 'coops_shelf' : 'coops_place')))); return; }      // (21 Dec 2026, the read of every card: a shelf breed not yours said "Place its coop first")
     if (!S.season) { box.append(el('p', 'gpage-s glock-lv', '⏳ ' + this.t('coops_back', { d: this.seasonDay(THEMES[S.t].from) }))); return; }
     const row = el('div', 'gtheme-b gbuy-row'), broke = g.data.coins < S.price, go = this.coinFill(el('button', 'gbtn gsmallbtn' + (broke ? ' galt' : '')), S.price);
     go.type = 'button'; go.disabled = broke; go.dataset.themego = 'buy'; go.setAttribute('aria-label', this.t(broke ? 'theme_broke' : 'theme_buy', { name, c: this.coinLabel(S.price) }));
@@ -2464,7 +2465,8 @@ export class GameUI {
     else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '🎾 ' + this.t('fj_dog_l'), go('🎾 ' + this.t('fj_play'), J.dogPlay));
     // the geese: a visit (as their own card's), a cuddle once they're friends
     const G = J.geese;
-    if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), null, '🔒\u00a0' + this.t('dec_level', { n: J.geeseLv }), true);
+    if (!G && J.geeseShop && g.level >= J.geeseLv && !g.animalOwned('geese')) tile('geese', 'jobs/geese.webp', this.t('fj_geese_get'), '🪙 ' + fmt(J.geesePrice), go('🐾 ' + this.t('fj_dog_see'), J.geeseShop));      // (21 Dec 2026, the read of every card: "🔒 Comes at level 5" was still said at level 10; their price and the shop, as the dog's)
+    else if (!G) tile('geese', 'jobs/geese.webp', this.t('fj_geese0'), null, '🔒\u00a0' + this.t('dec_level', { n: J.geeseLv }), true);
     else {
       const hearts = '♥'.repeat(G.level) + '♡'.repeat(3 - G.level), name = this.t('fj_geese0');
       // (their love fading, 8 Dec 2026: hearts gone while he was away, or today the last day before one goes: 💔 and a word)
