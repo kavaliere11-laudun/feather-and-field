@@ -1,0 +1,37 @@
+[
+ {
+  "at": 1797926573745,
+  "kind": "picture cropped a lot (to look at)",
+  "where": "card coop",
+  "what": "themes/winter_rir.webp 33% cut off",
+  "how": "timer"
+ },
+ {
+  "at": 1797926577804,
+  "kind": "picture cropped a lot (to look at)",
+  "where": "card coop",
+  "what": "themes/winter_orp.webp 33% cut off",
+  "how": "timer"
+ },
+ {
+  "at": 1797926587605,
+  "kind": "covered",
+  "where": "farm",
+  "what": "FIRST DAY · 4 OF 5 under gmove",
+  "how": "timer"
+ },
+ {
+  "at": 1797926587605,
+  "kind": "covered",
+  "where": "farm",
+  "what": "Today’s jobs: tap the clipboard on the right. under gmove",
+  "how": "timer"
+ },
+ {
+  "at": 1797926587605,
+  "kind": "covered",
+  "where": "farm",
+  "what": "Skip under gbtn gmove-b gmove-go",
+  "how": "timer"
+ }
+]

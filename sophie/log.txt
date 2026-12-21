@@ -1,0 +1,1451 @@
+d0 --:-- L0 0c 0xp · story: Grandma has left you her farm, with a letter: “Look after my hens. The rest will come, one step at a time.”
+d0 --:-- L0 0c 0xp · story: Feather & Field is yours now. Her three Rhode Island Reds are waiting at the gate.
+d0 --:-- L0 0c 0xp · story: Every field is yours, but the weeds have taken them back. Each one needs work, and coins, to bring it back to life.
+d0 --:-- L0 0c 0xp · story: Collect the eggs, care for your hens, and bring the farm back to life, field by field.
+d0 --:-- L0 0c 0xp · start welcome: Welcome to your farm | Three Rhode Island Reds are waiting for you: a rooster and two hens. They’re yours for good, so get to know them! | LANGUAGE | English | Français | Deutsch | Español | Português | Italiano | YOUR FARMER | 👨‍🌾 | Him | 👩‍🌾 | Her | NAME | Start my farm | Have a farm saved online? Sign in
+d0 10:00 L1 100c 0xp · intro intro: Your forever flock | Your three Rhode Island Reds are yours for good, and each has a personality of its own: a Diva, a Rebel, a Glutton… Cuddle them: they trust you more, earn stars and lay better eggs. | Next | Skip
+d0 10:00 L1 100c 0xp · intro intro: Eggs and chicks | Each hen lays about two eggs a day: collect them to sell. Now and then a hen raises chicks; grown up, they leave for a new farm and you earn coins. | Next | Skip
+d0 10:00 L1 100c 0xp · intro intro: Land and new breeds | Each level, another field of the farm can be restored, and new breeds arrive as trios with their own coop. Put everything where you like. | Next | Skip
+d0 10:00 L1 100c 0xp · intro intro: Rusty the fox | From level 5, Rusty may come by at night for the eggs; he never harms a bird. Shut the coops’ doors at dusk, or let a Brave hen, the geese or your dog chase him off. | Next | Skip
+d0 10:00 L1 100c 0xp · intro intro: Shows, honey and more | Win rosettes at shows, go fishing in the pond and the river, grow wheat for the feeders, decorate your farm and sell honey. At your own pace: a little each day. | Let’s go!
+d0 10:00 L1 100c 0xp · guide: 
+d0 10:00 L1 100c 0xp · VISIT: day 0 10:00
+d0 10:00 L1 100c 0xp · guide: FIRST DAY · 1 OF 5 | Your first egg is on its way: a hen will go in to lay in a moment. | Skip
+d0 10:00 L1 100c 0xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | 🔒 From 3 coops | Fill every feeder | 🔒 From 3 coops | Worms from everyone | 🔒 From 3 coops | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d0 10:00 L1 100c 1xp · word: Arthur gives Chester a cuddle ♥ +1 XP
+d0 10:00 L1 100c 1xp · word: Job done: Give a cuddle! Collect your reward in Today’s jobs.
+d0 10:00 L1 100c 2xp · word: Arthur gives Dumpling a cuddle ♥ +1 XP
+d0 10:00 L1 100c 3xp · word: Arthur gives Nutmeg a cuddle ♥ +1 XP
+d0 10:01 L1 100c 3xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 0 of 120 | Sow · 20 coins
+d0 10:01 L1 80c 3xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d0 10:01 L1 80c 3xp · card jobs: Today’s jobs | 🥚 | Collect 6 eggs | 0 / 6 · +36 coins · +4 XP | ♥ | Give a cuddle | 1 / 1 · +36 coins · +4 XP | Collect | 🌾 | Fill a feeder | 0 / 1 · +36 coins · +4 XP | New jobs every day at midnight.
+d0 10:01 L1 116c 7xp · word: +36 coins · +4 XP
+d0 10:01 L1 116c 7xp · QA picture cropped a lot (to look at): [card coop] themes/winter_rir.webp 33% cut off (seen in passing)
+d0 10:01 L1 116c 7xp · card shows: Shows? | Village | Marlow Down | ⏰ 21 hours | 🥇 40 | 🥈 20 | 🥉 10 | Chester | 🎀 10% | ⇄ | Enter · | 10 | County | Weald | 🔒 From level 5 | National | 🔒 From level 11
+d0 10:01 L1 106c 7xp · word: Chester is entered in the Marlow Down Village Show!
+d0 10:01 L1 106c 7xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | 🔒 From 3 coops | Fill every feeder | 🔒 From 3 coops | Worms from everyone | 🔒 From 3 coops | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d0 10:01 L1 106c 7xp · card coop: Red Barn | Rhode Island Red | RUSTIC | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Mended | 🥚 More eggs | 300 | ❄️ WINTER | Snow Chalet | 15,000 | ♥ in 6 hours | ✥ Move
+d0 10:01 L1 106c 7xp · END: level 1, 106 coins, 7 XP · 5 taps in 1 min on the farm's clock · taps {"cuddle":3,"wheat":1,"jobs":1}
+d0 10:01 L1 106c 7xp · guide after the first visit: First day · 1 of 5Your first egg is on its way: a hen will go in to lay in a moment.Show meSkip
+d0 19:00 L1 106c 7xp · VISIT: day 0 19:00
+d0 19:00 L1 106c 7xp · card away: While you were away | You were away 8 h 59 min. | 🥚 | 4 eggs are waiting in your nests | 🌾 | Your wheat is ripe: tap the field to harvest it | Collect all eggs (4) | Off to the farm
+d0 19:00 L2 116c 18xp · word: 🥚 4 eggs to your pantry · +6 XP
+d0 19:00 L2 116c 18xp · card levelup: 🎉 Level 2! | Your farm is growing. | 2 | 🎁 A gift for your new level: +200 coins | 🥚 | New: a golden egg to find every day | Each day one of your hens hides a golden egg somewhere on your farm. Find it for coins and XP, more for each day in a row. | 🎣 | Fishing at the pond: tap its dock | A tin of 10 worms to start with 🪱 | Your chickens who love Arthur find worms every day: tap one and ask. | Show me the pond | 🌱 | New at this level | A field is ready to restore: 100 coins | See the field
+d0 19:00 L2 316c 18xp · word: Well done! +10 coins, +5 XP
+d0 19:00 L2 346c 22xp · word: ✨ You found Nutmeg’s golden egg! +30 coins, +4 XP · golden eggs found: 1
+d0 19:00 L2 346c 22xp · guide: FIRST DAY · 2 OF 5 | Give a hen a cuddle: tap a hen, then ♥ Cuddle. | Show me | Skip
+d0 19:00 L2 370c 22xp · word: Sold: 4 · +24 coins
+d0 19:00 L2 380c 28xp · word: Arthur gives Chester a cuddle ♥ +1 XP
+d0 19:00 L2 380c 28xp · word: 🥚 New in your egg collection: Rhode Island Red · Brown eggs
+d0 19:00 L2 380c 28xp · word: 🏅 Rare finds: milestone reached! +50 coins are waiting in your Book.
+d0 19:00 L2 380c 28xp · word: Well done! +10 coins, +5 XP
+d0 19:00 L2 380c 29xp · word: Arthur gives Dumpling a cuddle ♥ +1 XP
+d0 19:00 L2 380c 30xp · word: Arthur gives Nutmeg a cuddle ♥ +1 XP
+d0 19:01 L2 380c 42xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d0 19:01 L2 380c 42xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 20 of 120 | Sow · 20 coins
+d0 19:01 L3 370c 47xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d0 19:01 L3 370c 47xp · card levelup: 🎉 Level 3! | Your farm is growing. | 3 | 🎁 A gift for your new level: +300 coins | New breed: Buff Orpington! | A rooster and two hens, yours for good, with their own coop. Put it anywhere on your land. | New to buy: Cottage flower bed | In the shop: tap your coins at the top. | 🧺 | New: village orders | Villagers ask for baskets of eggs, fish, honey or grain, and pay well: tap the stall by the farmhouse. | 🌱 | A field is ready to restore: 100 coins | It waits for you in your Book, for whenever you like. | Place their coop now | Later
+d0 19:01 L3 670c 47xp · word: Welcome, Percy, Truffle and Ginger!
+d0 19:01 L3 670c 47xp · placed a coop: ["rir","orp"]
+d0 19:01 L3 670c 47xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 65 | Day 2 | 🧺 | Day 3 | 🧺 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 65 coins | One basket each day you play. Missed a day? The next one waits for you.
+d0 19:01 L3 735c 47xp · word: 🧺 From Mrs Potts: 65 coins
+d0 19:01 L3 735c 47xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 100 coins
+d0 19:01 L3 635c 47xp · word: The field is restored!
+d0 19:01 L3 635c 47xp · card coop: Red Barn | Rhode Island Red | RUSTIC | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Mended | 🥚 More eggs | 300 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | All 13 · £9.99 | ♥ in 6 hours | ✥ Move
+d0 19:01 L3 335c 55xp · word: Red Barn is now Mended! +8 XP
+d0 19:01 L3 335c 55xp · guide: FIRST DAY · 4 OF 5 | Today’s jobs: tap the clipboard on the right. | Skip
+d0 19:01 L3 335c 55xp · word: 🎪 Training ground: up on your farm!
+d0 19:01 L3 335c 55xp · training ground: put down
+d0 19:01 L3 335c 55xp · card upgraded: Red Barn | ✨ Mended | 🥚 More eggs
+d0 19:01 L3 335c 55xp · END: level 3, 335 coins, 55 XP · 10 taps in 2 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"cuddle":3,"wheat":2,"land":1,"coop look":1,"training ground":1}
+d1 08:00 L3 335c 57xp · VISIT: day 1 08:00
+d1 08:00 L3 335c 57xp · card away: While you were away | You were away 12 h 59 min. | 🌾 | Your wheat is ripe: tap the field to harvest it | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Off to the farm
+d1 08:00 L3 335c 57xp · word: 🏅 2 milestones reached! Their rewards are waiting in your Book.
+d1 08:00 L3 335c 57xp · card showday: 🎀 Show day! | The results of the Marlow Down Village Show are in: the judge is looking at the birds. | Watch the judging | Just the results
+d1 08:00 L3 335c 57xp · card showres: 🏆 Show results | Chester didn’t place in the Marlow Down Village Show this time (4th of 6). Time on the farm and cuddles will help. | +0 coins · +2 XP | Lovely!
+d1 08:00 L3 335c 57xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 65 | Day 2 | 🪱 | 5 | Day 3 | 🧺 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪱 Take 5 worms | One basket each day you play. Missed a day? The next one waits for you.
+d1 08:00 L3 335c 57xp · word: 🧺 From Mrs Potts: 5 worms
+d1 08:00 L3 375c 62xp · word: ✨ You found Truffle’s golden egg! +40 coins, +5 XP · 2 days in a row · golden eggs found: 2
+d1 08:00 L3 375c 63xp · word: Chester is getting friendly with Arthur.
+d1 08:00 L3 375c 64xp · word: Dumpling is getting friendly with Arthur.
+d1 08:00 L3 375c 65xp · word: Nutmeg is getting friendly with Arthur.
+d1 08:01 L3 375c 66xp · word: Arthur gives Percy a cuddle ♥ +1 XP · Arthur will be there as soon as possible
+d1 08:01 L3 375c 67xp · word: Arthur gives Truffle a cuddle ♥ +1 XP · Arthur will be there as soon as possible
+d1 08:02 L3 375c 68xp · word: Arthur gives Ginger a cuddle ♥ +1 XP
+d1 08:02 L3 375c 68xp · word: 🎪 Cuddle every bird once: done! 1 of 5
+d1 08:02 L4 375c 80xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d1 08:02 L4 375c 80xp · card levelup: 🎉 Level 4! | Your farm is growing. | 4 | 🎁 A gift for your new level: +400 coins | 🥕 | New: your vegetable garden | By the farmhouse: grow carrots, strawberries and pumpkins. Treats your birds love, and the villagers will ask for them. | 🌱 | New at this level | A field is ready to restore: 120 coins | See the field
+d1 08:02 L4 775c 80xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 40 of 120 | Sow · 20 coins
+d1 08:02 L4 755c 80xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d1 08:02 L4 755c 80xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 120 coins
+d1 08:02 L4 635c 80xp · word: The field is restored!
+d1 08:02 L4 635c 80xp · money button first seen: bag:purse: "£0.99" on day 1, level 4
+d1 08:02 L4 635c 80xp · money button first seen: trios: "Adopt all four · £19.99" on day 1, level 4
+d1 08:02 L4 635c 80xp · money button first seen: shelves: "£1.99" on day 1, level 4
+d1 08:02 L4 635c 80xp · money button first seen: w: "£1.99" on day 1, level 4
+d1 08:02 L4 635c 80xp · money card (bag:purse): The farm shop | 635 | Coins | 🐔 Chickens | ❄️ Seasonal coops | 🌷 Decorations | 🐾 Animals | 👒 Outfits | Coins help you along. Everything in the game can also be earned by playing. | A purse of coins | 3,000 coins | £0.99 | A basket of coins | 10,000 coins | £2.99 | A sack of coins | 20,000 coins | £4.99 | A cart of coins | 50,000 coins | £9.99
+d1 08:02 L4 3635c 80xp · money bought (bag:purse): button "£0.99" · said "One moment…" · card after: thanksdemo "🎉 Thank you! | 3,000 coins are in your purse. | OK" · before {"coins":635,"level":4,"paid":[],"trios":[],"gift":[],"shelves":false,"birds":6,"coops":["rir:1","orp:0"],"basket":0,"edited":false} · after {"coins":3635,"level":4,"paid":[],"trios":[],"gift":[],"shelves":false,"birds":6,"coops":["rir:1","orp:0"],"basket":0,"edited":false}
+d1 08:02 L4 3635c 80xp · QA picture cropped a lot (to look at): [card coop] themes/winter_orp.webp 33% cut off (seen in passing)
+d1 08:03 L4 3335c 88xp · word: Thatched Cottage is now Mended! +8 XP
+d1 08:03 L4 3335c 88xp · card coop: Red Barn | Rhode Island Red | MENDED | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Snug | 🥚 Eggs every day | 1,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | All 13 · £9.99 | ♥ in 6 hours | ✥ Move
+d1 08:03 L5 2335c 108xp · card levelup: 🎉 Level 5! | Your farm is growing. | 5 | 🎁 A gift for your new level: +500 coins | New to buy: Bird bath | New to buy: Gertrude and Hector, the geese | In the shop: tap your coins at the top. | 🦊 | From now on Rusty the fox may come at night for the eggs: shut the coops’ doors, or get the geese. | The County show: entry 30, 1st prize 120 coins | 🌱 | New at this level | A field is ready to restore: 140 coins | See the field
+d1 08:03 L5 2835c 108xp · word: Red Barn is now Snug! +20 XP
+d1 08:03 L5 2835c 108xp · card upgraded: Red Barn | ✨ Snug | 🥚 Eggs every day
+d1 08:03 L5 2835c 108xp · guide: FIRST DAY · 4 OF 5 | Today’s jobs: tap the clipboard on the right. | Skip
+d1 08:03 L5 2835c 108xp · QA covered: [farm] FIRST DAY · 4 OF 5 under gmove (seen in passing)
+d1 08:03 L5 2835c 108xp · QA covered: [farm] Today’s jobs: tap the clipboard on the right. under gmove (seen in passing)
+d1 08:03 L5 2835c 108xp · QA covered: [farm] Skip under gbtn gmove-b gmove-go (seen in passing)
+d1 08:03 L5 2435c 116xp · word: New on the farm: Cottage flower bed! +8 XP
+d1 08:03 L5 1635c 132xp · word: New on the farm: Bird bath! +16 XP
+d1 08:03 L5 1625c 132xp · word: Ginger is entered in the Ashwell Village Show!
+d1 08:03 L5 1595c 132xp · word: Chester is entered in the Downland County Show!
+d1 08:03 L5 1595c 132xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 🥚 Evening eggs · 🐣 better chicks | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | All 13 · £9.99 | ♥ in 6 hours | ✥ Move
+d1 08:03 L5 1595c 132xp · word: Arthur is off to the dock
+d1 08:03 L5 1595c 132xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d1 08:03 L5 1595c 132xp · word: 🎪 Groom a bird for a show: done! 2 of 5
+d1 08:03 L5 1595c 132xp · card fishhelp: 🎣 How to fish | 👆 | 1. Cast Tap the water. | ❗ | 2. Wait for a bite Watch the float until it dives. | 🎯 | 3. Tap in the green Tap when the marker is in the green. You get 3 tries. | ✨ Your first catch will be an easy one. | Got it!
+d1 08:03 L5 1595c 132xp · fishing: on the dock ready after 16 s
+d1 08:03 L5 1595c 132xp · guide: FIRST DAY · 4 OF 5 | Today’s jobs: tap the clipboard on the right. | Skip
+d1 08:03 L5 1595c 143xp · card fish: Roach | 14 cm | ✨ New fish for your book! | Into the keep net 🧺 · worth 7 coins | +11 XP · Caught once | 🎣 Keep fishing · 🪱 17 | Stop
+d1 08:03 L5 1595c 144xp · card fish: Roach | 15 cm | 🏆 Your biggest yet! | Into the keep net 🧺 · worth 7 coins | +1 XP · Caught 2 times | 🎣 Keep fishing · 🪱 16 | Stop
+d1 08:04 L5 1595c 144xp · word: 🐟 2 fish to your pantry
+d1 08:04 L5 1595c 144xp · fishing done: 2 caught, 0 got away; species so far 1 of 20; worms left 16
+d1 08:04 L5 1595c 144xp · END: level 5, 1595 coins, 144 XP · 12 taps in 4 min on the farm's clock · taps {"golden egg":1,"cuddle":6,"wheat":2,"land":1,"coop look":2}
+d1 19:00 L5 1595c 144xp · VISIT: day 1 19:00
+d1 19:00 L5 1595c 144xp · card away: While you were away | You were away 10 h 56 min. | 🥚 | 8 eggs are waiting in your nests | 🍎 | An apple egg under the apple tree | 🌾 | Your wheat is ripe: tap the field to harvest it | 📋 | A job reward to collect | Collect all eggs (8) | Off to the farm
+d1 19:00 L6 1595c 158xp · word: 🥚 8 eggs to your pantry · +14 XP
+d1 19:00 L6 1595c 158xp · card levelup: 🎉 Level 6! | Your farm is growing. | 6 | 🎁 A gift for your new level: +600 coins | New breed: White Silkie! | A rooster and two hens, yours for good, with their own coop. Put it anywhere on your land. | New outfit for Arthur: Market day | In the shop: tap your coins at the top. | 🌱 | A field is ready to restore: 140 coins | It waits for you in your Book, for whenever you like. | Place their coop now | Later
+d1 19:00 L6 2195c 158xp · word: No room on your land for another coop yet: restore the next field.
+d1 19:00 L6 2195c 158xp · placed a coop: ["rir","orp"]
+d1 19:00 L6 2195c 158xp · word: 🏅 2 milestones reached! Their rewards are waiting in your Book.
+d1 19:00 L6 2221c 158xp · word: Sold: 4 · +26 coins
+d1 19:00 L6 2242c 161xp · word: An apple egg sold · +21 coins · +3 XP
+d1 19:00 L6 2242c 161xp · guide: FIRST DAY · 4 OF 5 | Today’s jobs: tap the clipboard on the right. | Skip
+d1 19:00 L6 2242c 161xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | ☕ | Marco · the café | “My breakfasts are famous thanks to you.” | 🥚 Eggs 4 (in your pantry: 4) | 🐟 Fish 1 / 1 | 🪙 | 74 coins · 6 XP | 🧺 Deliver the basket | Not this one | 🐠 | Mr Finch · the aquarium shop | “Something for the big tank in my window.” | 🐟 Fish 2 / 2 | 🪙 | 72 coins · 6 XP | 🧺 Deliver the basket | Not this one | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 2 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | 🧺 Deliver the basket | Not this one
+d1 19:00 L6 2316c 167xp · word: Delivered to Marco: +74 coins, +6 XP
+d1 19:00 L6 2316c 167xp · word: 🥚 New in your egg collection: Buff Orpington · Light brown eggs
+d1 19:00 L6 2316c 167xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🐠 | Mr Finch · the aquarium shop | “Something for the big tank in my window.” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP | Not this one | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | Not this one | The next one comes in 30 min.
+d1 19:00 L6 2316c 167xp · word: 🏠 A new coop is waiting in your Book: place it whenever you like.
+d1 19:00 L6 2316c 167xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | 🔒 From 3 coops | Fill every feeder | 🔒 From 3 coops | Treat everyone | 🔒 From 3 coops | Worms from everyone | 🔒 From 3 coops | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d1 19:00 L6 2316c 168xp · word: Arthur gives Chester a cuddle ♥ +1 XP
+d1 19:00 L6 2316c 169xp · word: Arthur gives Dumpling a cuddle ♥ +1 XP
+d1 19:01 L6 2316c 170xp · word: Arthur gives Nutmeg a cuddle ♥ +1 XP
+d1 19:01 L6 2316c 171xp · word: Arthur gives Percy a cuddle ♥ +1 XP
+d1 19:01 L6 2316c 172xp · word: Arthur gives Truffle a cuddle ♥ +1 XP
+d1 19:02 L6 2316c 173xp · word: Arthur gives Ginger a cuddle ♥ +1 XP
+d1 19:02 L6 2316c 185xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d1 19:02 L6 2316c 185xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 60 of 120 | Sow · 20 coins
+d1 19:02 L6 2296c 185xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d1 19:02 L6 2296c 185xp · guide: FIRST DAY · 4 OF 5 | Today’s jobs: tap the clipboard on the right. | Skip
+d1 19:02 L6 2276c 185xp · sowed: pump
+d1 19:02 L6 2276c 185xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d1 19:02 L6 2246c 190xp · card jobs: Today’s jobs | 🥚 | Collect 10 eggs | 8 / 10 · +48 coins · +4 XP | 🎀 | Enter a bird in a show | 1 / 1 · +48 coins · +4 XP | Collect | 🌾 | Fill a feeder | 0 / 1 · +48 coins · +4 XP | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d1 19:02 L6 2294c 194xp · word: +48 coins · +4 XP
+d1 19:02 L6 2294c 194xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 140 coins
+d1 19:02 L6 2154c 194xp · word: The field is restored!
+d1 19:02 L6 1154c 214xp · word: Thatched Cottage is now Snug! +20 XP
+d1 19:02 L6 1154c 214xp · word: Welcome, Monty, Maple and Margot!
+d1 19:02 L6 1154c 214xp · placed a coop: sil
+d1 19:02 L6 1154c 214xp · card upgraded: Thatched Cottage | ✨ Snug | 🥚 Eggs every day
+d1 19:02 L6 1154c 214xp · END: level 6, 1154 coins, 214 XP · 17 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":1,"orders":1,"cuddle":6,"wheat":2,"garden sow":3,"jobs":1,"land":1,"coop look":1}
+d2 08:00 L6 1154c 218xp · VISIT: day 2 08:00
+d2 08:00 L6 1154c 218xp · card away: While you were away | You were away 12 h 58 min. | 🥚 | An egg is waiting in a nest | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (1) | Off to the farm
+d2 08:00 L6 1154c 221xp · word: 🥚 1 egg to your pantry · +3 XP
+d2 08:00 L6 1154c 221xp · card showday: 🎀 Show day! | The results of the Downland County Show are in: the judge is looking at the birds. | Watch the judging | Just the results
+d2 08:00 L6 1154c 221xp · card showres: 🏆 Show results | Ginger didn’t place in the Ashwell Village Show this time (5th of 6). Time on the farm and cuddles will help. | Chester didn’t place in the Downland County Show this time (8th of 8). Time on the farm and cuddles will help. | +0 coins · +4 XP | Lovely!
+d2 08:00 L6 1154c 221xp · word: 🏅 2 milestones reached! Their rewards are waiting in your Book.
+d2 08:00 L6 1154c 221xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 80 | Day 2 | 🪱 | 5 | Day 3 | 🥕 | 6 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🥕 Take 6 carrots | One basket each day you play. Missed a day? The next one waits for you.
+d2 08:00 L6 1154c 221xp · word: 🧺 From Mrs Potts: 6 carrots
+d2 08:00 L6 1204c 227xp · word: ✨ You found Maple’s golden egg! +50 coins, +6 XP · 3 days in a row · golden eggs found: 3
+d2 08:00 L6 1222c 227xp · word: Sold: 6 · +18 coins
+d2 08:00 L6 1222c 227xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | ♥ 9 waiting | Cuddle everyone | ♥ Cuddle | 🌾 3 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | 🪱 3 worms | Worms from everyone | 🪱 Collect | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d2 08:00 L6 1222c 236xp · word: Arthur is off to cuddle everyone ♥ 9 birds · +9 XP · Percy is getting friendly with Arthur.
+d2 08:00 L6 1222c 236xp · word: Job done: Give 2 cuddles! Collect your reward in Today’s jobs.
+d2 08:00 L6 1222c 236xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | 🌾 3 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | 🪱 6 worms | Worms from everyone | 🪱 Collect | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d2 08:00 L6 1222c 238xp · word: Arthur filled 3 feeders with grain from the wheat field
+d2 08:00 L6 1222c 238xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d2 08:01 L6 1222c 238xp · word: Chester is finding a worm for Arthur 🪱
+d2 08:01 L6 1222c 238xp · word: Dumpling is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d2 08:02 L6 1222c 238xp · word: Nutmeg is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d2 08:02 L6 1222c 238xp · word: Percy is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d2 08:02 L6 1222c 238xp · word: Truffle is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d2 08:02 L6 1222c 238xp · word: Ginger is finding a worm for Arthur 🪱
+d2 08:02 L7 1222c 250xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d2 08:02 L7 1222c 250xp · card levelup: 🎉 Level 7! | Your farm is growing. | 7 | 🎁 A gift for your new level: +700 coins | New to buy: Beehives | In the shop: tap your coins at the top. | 🌱 | New at this level | A field is ready to restore: 160 coins | See the field
+d2 08:02 L7 1922c 250xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 68 of 126 | Sow · 20 coins
+d2 08:02 L7 1902c 250xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d2 08:02 L7 1902c 254xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d2 08:02 L7 1899c 254xp · sowed: lettuce
+d2 08:02 L7 1899c 254xp · word: 🥬 Lettuces sown · −3 coins. Ripe in 30 min.
+d2 08:02 L7 1899c 258xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d2 08:02 L7 1896c 258xp · word: 🥬 Lettuces sown · −3 coins. Ripe in 30 min.
+d2 08:02 L7 1896c 262xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d2 08:02 L7 1893c 262xp · word: 🥬 Lettuces sown · −3 coins. Ripe in 30 min.
+d2 08:02 L7 1893c 262xp · card treat: 🍓 A treat for Red Barn | Something from the garden! One treat a day for each coop. | 🥕 | Carrots | An extra egg from each hen, soon after. | It takes 3 · in your basket: 0 | Give it | 🍓 | Strawberries | An extra egg from each hen, and a little experience for every bird. | It takes 3 · in your basket: 0 | Give it | 🎃 | Pumpkins | Two extra eggs from each hen, and a little experience for every bird. | It takes 2 · in your basket: 6 | Give it | 🥬 | Lettuces | An extra egg from each hen, soon after. | It takes 3 · in your basket: 0 | Give it
+d2 08:02 L7 1893c 262xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d2 08:02 L7 1893c 262xp · guide: FIRST DAY · 5 OF 5 | Tap your coins: the shop for decorations, animals and outfits. | Skip
+d2 08:02 L7 1893c 262xp · card jobs: Today’s jobs | ♥ | Give 2 cuddles | 2 / 2 · +60 coins · +5 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +60 coins · +5 XP | 🥚 | Collect 14 eggs | 1 / 14 · +60 coins · +5 XP | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d2 08:02 L7 1953c 267xp · word: +60 coins · +5 XP
+d2 08:02 L7 1953c 267xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 160 coins
+d2 08:02 L7 1793c 267xp · word: The field is restored!
+d2 08:02 L7 1793c 267xp · money card (trio:lavender): Breed Book | 🐔 Breeds | 🥚 Eggs | ✨ Shelf | 🐟 Fish | 🏅 Milestones | 3 of 16 breeds found | Rhode Island Red | On your farm: Chester, Dumpling and Nutmeg | Brown eggs · 6 coins an egg, plus a coin for each star of the hen | Red Barn, rustic to start | Learn more ▾ | Buff Orpington | On your farm: Percy, Truffle and Ginger | Light brown eggs · 7 coins an egg, plus a coin for each star of the hen | Thatched Cottage, rustic to start | Learn more ▾ | White Silkie | On your farm: Monty, Maple and Margot | Cream-tinted eggs · 8 coins an egg, plus a coin for each star of the hen | Pagoda Coop, rustic to start | Learn more ▾ | Ayam Cemani | Comes at level 8 | Cream eggs · 8 coins an egg, plus a coin for each star of the hen | Javanese House, rustic to start | Learn more ▾ | Call duck | Comes at level 12 | Pale green duck eggs · 10 coins an egg, plus a coin for each star of the duck | Floating 
+d2 08:02 L7 1793c 267xp · money bought (trio:lavender): button "Adopt this trio · £6.99" · said "One moment…" · card after: arrived "✨ New on your farm: Lavender Silkie | Thank you! Fergus, Peggy and Ivy are waiting in the basket by the fire. Put down their Pagoda and they move straight in. | Put down their Pagoda | Later" · before {"coins":1793,"level":7,"paid":[],"trios":[],"gift":[],"shelves":false,"birds":9,"coops":["rir:2","orp:2","sil:0"],"basket":0,"edited":false} · after {"coins":1793,"level":7,"paid":[],"trios":["sil_lavender"],"gift":["sil_lavender"],"shelves":false,"birds":9,"coops":["rir:2","orp:2","sil:0"],"basket":3,"edited":false}
+d2 08:02 L7 1793c 267xp · card coops (a trio waiting): Your coops | 🧺 | The basket by the fire | Lavender Silkie | Fergus, Peggy and Ivy | Place it | Red Barn | Rhode Island Red · Snug | Move | Thatched Cottage | Buff Orpington · Snug | Move | Pagoda Coop | White Silkie · Rustic | Move | At level 8: Ayam Cemani | 📖 Breed Book
+d2 08:03 L7 1793c 267xp · word: No room on your land for another coop yet: restore the next field.
+d2 08:03 L7 1793c 267xp · money: no room for the Pagoda: sil_lavender (the trio stays in the basket by the fire)
+d2 08:03 L7 1493c 275xp · word: Pagoda Coop is now Mended! +8 XP
+d2 08:03 L7 333c 314xp · word: Arthur tries on the Market day outfit! +24 XP
+d2 08:03 L7 323c 314xp · word: Ginger is entered in the Kettlewick Village Show!
+d2 08:03 L7 293c 314xp · word: Chester is entered in the Wessex County Show!
+d2 08:03 L7 293c 314xp · card trainpick: 🏁 Who’s training? | Tap a hen to train her. Every run counts; every run uses energy. | Move | All | 🔋 Rested | Dumpling | 🏃 1 🚧 1 | 🔋 | Nutmeg | 🏃 1 🚧 1 | 🔋 | Truffle | 🏃 1 🚧 1 | 🔋 | Ginger | 🏃 1 🚧 1 | 🔋 | Maple | 🔒 Friendly | Margot | 🔒 Friendly
+d2 08:03 L7 293c 314xp · card runpick: 🏁 Which run for Dumpling? | 🔋 100% left | 🏃 Level 1 | Farm track dash | 10 levels · 1 open | 🔋 40% a run | 🚧 Level 1 | Obstacle course | 10 levels · 1 open | 🔋 40% a run
+d2 08:03 L7 293c 314xp · card trainhelp: 🏁 Farm track dash | 🏃 | 30 to 60 seconds along the farm track, faster and faster. | 👆 | Tap: hop over logs, bales and puddles. Hold: a big jump over buckets and stacked bales. Swipe down (finger kept down: she stays low): duck under branches and the washing line. | 🥇 | 10 levels, each scored out of 100, opened by her Dash level. Every run raises it (more on a higher level, more if she loves you) and uses energy. Bumps never hurt her. | Let’s train!
+d2 08:03 L7 293c 314xp · card arclv: 🕹️ Which level for Dumpling? | 🏃 Level 1 · 35 to level 2 Her own scores, out of 100. 🏆 the farm’s best. | 1 | — | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d2 08:03 L7 293c 320xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +10 | 25 to level 2 | 🔋 60% | Back to the farm | ↻ Level 1
+d2 08:03 L7 293c 320xp · word: What a jumper!
+d2 08:03 L7 293c 320xp · word: Your first day is done! +40 coins, +15 XP
+d2 08:03 L7 293c 320xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 🥚 Evening eggs · 🐣 better chicks | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | All 13 · £9.99 | ♥ in 6 hours | ✥ Move
+d2 08:03 L7 293c 320xp · word: Arthur’s list is full: 3 jobs waiting.
+d2 08:03 L7 293c 320xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d2 08:05 L7 293c 320xp · fishing: on the dock ready after 90 s
+d2 08:07 L7 293c 320xp · fishing done: 0 caught, 0 got away; species so far 1 of 20; worms left 25
+d2 08:07 L7 293c 320xp · END: level 7, 293 coins, 320 XP · 25 taps in 7 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"job cuddle":1,"job feed":1,"worms":6,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"land":1,"coop look":1,"training":1}
+d2 19:00 L7 293c 320xp · VISIT: day 2 19:00
+d2 19:00 L7 293c 320xp · word: Drag to look around, pinch to zoom, tap a bird.
+d2 19:00 L7 293c 324xp · word: 🥚 4 eggs to your pantry · +4 XP
+d2 19:00 L7 293c 324xp · card away: While you were away | You were away 10 h 54 min. | 🥚 | 12 eggs are waiting in your nests | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (12) | Off to the farm
+d2 19:00 L7 300c 345xp · word: 🥚 12 eggs to your pantry · +21 XP
+d2 19:00 L7 300c 345xp · card arrived: ✨ New on your farm: Lavender Silkie | Fergus, Peggy and Ivy are waiting in the basket by the fire. Put down their Pagoda and they move straight in. | Put down their Pagoda | Later
+d2 19:00 L7 300c 345xp · word: 🏅 2 milestones reached! Their rewards are waiting in your Book.
+d2 19:00 L7 385c 345xp · word: Sold: 12 · +85 coins
+d2 19:00 L7 406c 348xp · word: An apple egg sold · +21 coins · +3 XP
+d2 19:00 L7 430c 351xp · word: An apple egg sold · +24 coins · +3 XP
+d2 19:00 L7 430c 351xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🐠 | Mr Finch · the aquarium shop | “Something for the big tank in my window.” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP | Not this one | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | Not this one | 🌾 | Old Tom · the miller | “My mill’s been quiet all week.” | 🥚 Eggs 5 (in your pantry: 5) | 🌾 Grain 20 (in your pantry: 68) | 🪙 | 94 coins · 7 XP | 🧺 Deliver the basket | Not this one
+d2 19:00 L7 524c 358xp · word: Delivered to Old Tom: +94 coins, +7 XP
+d2 19:00 L7 524c 358xp · word: 🎪 Collect 10 eggs: done! 4 of 5
+d2 19:00 L7 524c 358xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🐠 | Mr Finch · the aquarium shop | “Something for the big tank in my window.” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP | Not this one | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | Not this one | The next one comes in 30 min.
+d2 19:00 L7 524c 358xp · word: 🎪 Four goals done! Fête bunting: yours to keep.
+d2 19:00 L7 524c 367xp · word: Arthur is off to cuddle everyone ♥ 9 birds · +9 XP
+d2 19:00 L7 524c 367xp · word: ✨ Truffle laid a tiny fairy egg, one of her very first! +7 coins · new in your egg collection
+d2 19:00 L7 524c 367xp · word: 🥚 New in your egg collection: Silkie · Cream-tinted eggs
+d2 19:00 L7 524c 367xp · word: Job done: Collect 14 eggs! Collect your reward in Today’s jobs.
+d2 19:00 L7 524c 367xp · word: 🏅 3 milestones reached! Their rewards are waiting in your Book.
+d2 19:00 L7 524c 367xp · word: Dumpling has slipped out of her pen. Find her on the farm and tap her!
+d2 19:00 L7 524c 367xp · word: 🎪 Deliver 2 village orders: done! 5 of 5
+d2 19:00 L7 524c 367xp · word: Arthur filled 3 feeders with grain from the wheat field
+d2 19:01 L7 524c 379xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d2 19:01 L7 524c 379xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 63 of 126 | Sow · 20 coins
+d2 19:01 L7 504c 379xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d2 19:01 L7 504c 380xp · word: 🥬 +6 lettuces in your basket · +1 XP
+d2 19:01 L7 484c 380xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d2 19:01 L7 484c 381xp · word: 🥬 +6 lettuces in your basket · +1 XP
+d2 19:01 L7 464c 381xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d2 19:01 L7 464c 382xp · word: 🥬 +6 lettuces in your basket · +1 XP
+d2 19:01 L7 444c 382xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d2 19:01 L7 444c 382xp · card jobs: Today’s jobs | ♥ | Give 2 cuddles | 2 / 2 · +60 coins · +5 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +60 coins · +5 XP | Collect | 🥚 | Collect 14 eggs | 14 / 14 · +60 coins · +5 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d2 19:01 L7 504c 387xp · word: +60 coins · +5 XP
+d2 19:01 L7 564c 392xp · word: +60 coins · +5 XP · All three jobs done: +5 worms 🪱
+d2 19:01 L7 564c 392xp · word: 🎪 Fête bunting: up on your farm!
+d2 19:01 L7 564c 392xp · keepsake put down: fete_bunting
+d2 19:01 L7 564c 392xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 190 coins
+d2 19:01 L7 374c 392xp · word: The field is restored!
+d2 19:01 L7 374c 392xp · word: Welcome home, Fergus, Peggy and Ivy!
+d2 19:01 L7 374c 392xp · money: Pagoda put down: sil_lavender · {"coins":374,"level":7,"paid":[],"trios":["sil_lavender"],"gift":[],"shelves":false,"birds":12,"coops":["rir:2","orp:2","sil:1","sil_lavender:0"],"basket":0,"edited":false}
+d2 19:01 L7 374c 392xp · word: 🏅 4 milestones reached! Their rewards are waiting in your Book.
+d2 19:02 L7 374c 398xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +10 | 25 to level 2 | 🔋 60% | Back to the farm | ↻ Level 1
+d2 19:02 L7 374c 398xp · word: What a jumper!
+d2 19:02 L7 374c 398xp · word: 🏅 5 milestones reached! Their rewards are waiting in your Book.
+d2 19:02 L7 374c 398xp · moment hen: 🐔 A hen is out!
+d2 19:02 L7 401c 401xp · word: ✨ You found Dumpling! Arthur carries her home. +27 coins, +3 XP
+d2 19:02 L7 401c 401xp · word: 🍎 No apple tree here: a coop gets one only when a Glutton hen lives in it
+d2 19:02 L7 401c 401xp · END: level 7, 401 coins, 401 XP · 23 taps in 3 min on the farm's clock · taps {"eggs":3,"pantry sell":1,"apple egg":2,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"jobs":2,"keepsake":1,"land":1,"training":1,"hen out":1}
+d3 08:00 L7 401c 407xp · VISIT: day 3 08:00
+d3 08:00 L7 401c 407xp · word: 3 chicks have hatched! Nutmeg is a mum.
+d3 08:00 L8 461c 414xp · word: ✨ You found Margot’s golden egg! +60 coins, +7 XP · 4 days in a row · golden eggs found: 4
+d3 08:00 L8 461c 414xp · card away: While you were away | You were away 12 h 59 min. | 🐣 | Nutmeg hatched 3 chicks | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Off to the farm
+d3 08:00 L8 461c 414xp · card showday: 🎀 Show day! | The results of the Wessex County Show are in: the judge is looking at the birds. | Watch the judging | Just the results
+d3 08:00 L8 461c 414xp · word: 🏅 5 milestones reached! Their rewards are waiting in your Book.
+d3 08:00 L8 461c 414xp · card showres: 🏆 Show results | Ginger didn’t place in the Kettlewick Village Show this time (6th of 6). Time on the farm and cuddles will help. | Chester didn’t place in the Wessex County Show this time (8th of 8). Time on the farm and cuddles will help. | +0 coins · +4 XP | Lovely!
+d3 08:00 L8 461c 414xp · card levelup: 🎉 Level 8! | Your farm is growing. | 8 | 🎁 A gift for your new level: +800 coins | New breed: Ayam Cemani! | A rooster and two hens, yours for good, with their own coop. Put it anywhere on your land. | New: the Show barn | In the paddock: show your birds off to the village for the day. Visitors leave coins in the box. 2,500 coins to build. | See it | 🌱 | A field is ready to restore: 230 coins | It waits for you in your Book, for whenever you like. | Place their coop now | Later
+d3 08:00 L8 1261c 414xp · word: No room on your land for another coop yet: restore the next field.
+d3 08:00 L8 1261c 414xp · placed a coop: ["rir","orp","sil","sil_lavender"]
+d3 08:00 L8 1261c 414xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 90 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🌾 | 30 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🌾 Take a sack of grain (+30) | One basket each day you play. Missed a day? The next one waits for you.
+d3 08:00 L8 1261c 414xp · word: 🧺 From Mrs Potts: a sack of grain (+30)
+d3 08:00 L8 1297c 414xp · word: Sold: 18 · +36 coins
+d3 08:00 L8 1318c 417xp · word: An apple egg sold · +21 coins · +3 XP
+d3 08:00 L8 1342c 420xp · word: An apple egg sold · +24 coins · +3 XP
+d3 08:00 L8 1342c 420xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | ♥ 12 waiting | Cuddle everyone | ♥ Cuddle | 🌾 4 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d3 08:00 L8 1342c 432xp · word: Arthur is off to cuddle everyone ♥ 12 birds · +12 XP · Monty is getting friendly with Arthur.
+d3 08:00 L8 1342c 432xp · word: 🏠 A new coop is waiting in your Book: place it whenever you like.
+d3 08:00 L8 1342c 432xp · word: Job done: Give 3 cuddles! Collect your reward in Today’s jobs.
+d3 08:00 L8 1342c 432xp · word: Arthur filled 4 feeders with grain from the wheat field
+d3 08:01 L8 1342c 432xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d3 08:01 L8 1342c 432xp · word: Chester is finding a worm for Arthur 🪱
+d3 08:01 L8 1342c 432xp · word: Dumpling is finding a worm for Arthur 🪱
+d3 08:01 L8 1342c 432xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d3 08:02 L8 1342c 432xp · word: Nutmeg is finding a worm for Arthur 🪱
+d3 08:02 L8 1342c 432xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d3 08:02 L8 1342c 432xp · word: Percy is finding a worm for Arthur 🪱
+d3 08:02 L8 1342c 432xp · word: Truffle is finding a worm for Arthur 🪱
+d3 08:03 L8 1342c 432xp · word: Ginger is finding a worm for Arthur 🪱
+d3 08:03 L8 1342c 432xp · word: Monty is finding a worm for Arthur 🪱
+d3 08:03 L8 1342c 432xp · word: Maple is finding a worm for Arthur 🪱
+d3 08:04 L8 1342c 432xp · word: Margot is finding a worm for Arthur 🪱
+d3 08:04 L8 1342c 444xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d3 08:04 L8 1342c 444xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 107 of 132 | Sow · 20 coins
+d3 08:04 L8 1322c 444xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d3 08:04 L8 1322c 448xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d3 08:04 L8 1319c 448xp · word: 🥬 Lettuces sown · −3 coins. Ripe in 30 min.
+d3 08:04 L8 1319c 452xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d3 08:04 L8 1316c 452xp · word: 🥬 Lettuces sown · −3 coins. Ripe in 30 min.
+d3 08:04 L8 1316c 456xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d3 08:04 L8 1313c 456xp · word: 🥬 Lettuces sown · −3 coins. Ripe in 30 min.
+d3 08:04 L8 1313c 456xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d3 08:05 L8 1313c 456xp · card jobs: Today’s jobs | ♥ | Give 3 cuddles | 3 / 3 · +66 coins · +5 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +66 coins · +5 XP | 🌾 | Fill a feeder | 1 / 1 · +66 coins · +5 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d3 08:05 L8 1379c 461xp · word: +66 coins · +5 XP
+d3 08:05 L8 1445c 466xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 230 coins
+d3 08:05 L8 1215c 466xp · word: The field is restored!
+d3 08:05 L8 1215c 466xp · money card (shelves): 🧺 Your pantry | Everything you collect is kept here. Sell it when you like, or keep it for the villagers’ orders. | 🥚 | Eggs 0 / 26 | Empty | 🌾 | Grain 107 / 132 | Your feeders use this grain first. | − | 107 | + | Sell 107 · +107 coins | 🥕 | Carrots 0 / 33 | Empty | 🍓 | Strawberries 0 / 33 | Empty | 🎃 | Pumpkins 0 / 11 | Empty | 🥬 | Lettuces 0 / 33 | Empty | 🐟 | Fish 1 / 13 | 🧺 1 kept for orders | Roach | Sell anyway · +7 coins | ✨ Bigger shelves | Half as much room again on every shelf, for good. | 5,000 | £1.99 | Your shelves get bigger as your farm levels up.
+d3 08:05 L8 1215c 466xp · money bought (shelves): button "£1.99" · said "One moment…" · card after: thanksdemo "🎉 Thank you! | Bigger shelves: yours ✓ | OK" · before {"coins":1215,"level":8,"paid":[],"trios":["sil_lavender"],"gift":[],"shelves":false,"birds":12,"coops":["rir:2","orp:2","sil:1","sil_lavender:0"],"basket":0,"edited":false} · after {"coins":1215,"level":8,"paid":[],"trios":["sil_lavender"],"gift":[],"shelves":true,"birds":12,"coops":["rir:2","orp:2","sil:1","sil_lavender:0"],"basket":0,"edited":false}
+d3 08:05 L8 915c 474xp · word: Pagoda Coop is now Mended! +8 XP
+d3 08:05 L8 905c 474xp · word: Ginger is entered in the Bramley Cross Village Show!
+d3 08:05 L8 875c 474xp · word: Margot is entered in the Mercia County Show!
+d3 08:06 L8 875c 474xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d3 08:06 L8 875c 474xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 🥚 Evening eggs · 🐣 better chicks | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | All 13 · £9.99 | ♥ in 6 hours | ✥ Move
+d3 08:06 L8 875c 474xp · word: Welcome, Hamish, Willow and Fern!
+d3 08:06 L8 875c 474xp · placed a coop: aya
+d3 08:06 L8 875c 474xp · word: Arthur is off to the dock
+d3 08:06 L8 875c 474xp · word: 🍎 An apple tree for Willow the Glutton, just outside her coop: watch her slip out for its apples
+d3 08:06 L8 875c 474xp · fishing: on the dock ready after 16 s
+d3 08:06 L8 875c 486xp · card fish: Bream | 33 cm | ✨ New fish for your book! | Into the keep net 🧺 · worth 12 coins | +12 XP · Caught once | 🎣 Keep fishing · 🪱 29 | Stop
+d3 08:07 L8 875c 497xp · card fish: Rudd | 23 cm | ✨ New fish for your book! | Into the keep net 🧺 · worth 9 coins | +11 XP · Caught once | 🎣 Keep fishing · 🪱 28 | Stop
+d3 08:07 L8 875c 497xp · word: 🐟 2 fish to your pantry
+d3 08:07 L8 875c 497xp · fishing done: 2 caught, 0 got away; species so far 3 of 20; worms left 28
+d3 08:07 L8 875c 497xp · moment visit: 🧁 Mrs Potts is here!
+d3 08:07 L8 875c 497xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥚 Eggs × 3 · you have 0 | 🪙 | +70 coins (double!) · +4 XP | ⏱ She can wait 3 min more | 3 more 🥚 needed: collect them while she waits. | Not today
+d3 08:07 L8 875c 497xp · Mrs Potts: not today
+d3 08:07 L8 875c 497xp · word: Mrs Potts will come again another day.
+d3 08:07 L8 875c 497xp · END: level 8, 875 coins, 497 XP · 32 taps in 8 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"worms":9,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"land":1,"coop look":1,"training":1,"Mrs Potts (not today)":1}
+d3 19:00 L8 875c 497xp · VISIT: day 3 19:00
+d3 19:00 L8 875c 497xp · word: Drag to look around, pinch to zoom, tap a bird.
+d3 19:00 L8 875c 497xp · card away: While you were away | You were away 10 h 54 min. | 🥚 | 20 eggs are waiting in your nests | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (20) | Off to the farm
+d3 19:00 L8 875c 523xp · word: 🥚 20 eggs to your pantry · +26 XP
+d3 19:00 L8 875c 523xp · card acctask: ☁️ Keep your farm safe | Sign in with Google and your farm is saved online too. You won’t lose it if you change phones, and you can play it on another phone. | What year were you born? | Year | 2026 | 2025 | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 | 2017 | 2016 | 2015 | 2014 | 2013 | 2012 | 2011 | 2010 | 2009 | 2008 | 2007 | 2006 | 2005 | 2004 | 2003 | 2002 | 2001 | 2000 | 1999 | 1998 | 1997 | 1996 | 1995 | 1994 | 1993 | 1992 | 1991 | 1990 | 1989 | 1988 | 1987 | 1986 | 1985 | 1984 | 1983 | 1982 | 1981 | 1980 | 1979 | 1978 | 1977 | 1976 | 1975 | 1974 | 1973 | 1972 | 1971 | 1970 | 1969 | 1968 | 1967 | 1966 | 1965 | 1964 | 1963 | 1962 | 1961 | 1960 | 1959 | 1958 | 1957 | 1956 | 1955 | 1954 | 1953 | 1952 | 1951 | 1950 | 1949 | 1948 | 1947 | 1946 | 1945 | 1944 | 1943 | 1942 | 1941 | 1940 | 1939 | 1938 | 1937 | 1936 | 1935 | 1934 | 1933 | 1932 | 1931 | 1930 | 1929 | 1928 | 1927 | 1926 |
+d3 19:00 L8 875c 523xp · moment snow: ❄️ It’s snowing!
+d3 19:00 L8 875c 523xp · word: 🥚 New in your egg collection: Ayam Cemani · Cream eggs
+d3 19:00 L8 875c 523xp · word: Snow is falling on the farm: the hens leave their footprints in it.
+d3 19:00 L8 875c 523xp · moment snow: ❄️ It’s snowing!
+d3 19:00 L8 875c 523xp · moment snow: ❄️ It’s snowing!
+d3 19:00 L8 875c 523xp · moment snow: ❄️ It’s snowing!
+d3 19:00 L8 875c 523xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d3 19:00 L8 1019c 523xp · word: Sold: 20 · +144 coins
+d3 19:00 L8 1040c 526xp · word: An apple egg sold · +21 coins · +3 XP
+d3 19:00 L8 1064c 529xp · word: An apple egg sold · +24 coins · +3 XP
+d3 19:00 L8 1088c 532xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🐠 | Mr Finch · the aquarium shop | “Something for the big tank in my window.” | 🐟 Fish 2 / 2 | 🪙 | 72 coins · 6 XP | 🧺 Deliver the basket | Not this one | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 2 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | 🧺 Deliver the basket | Not this one | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one
+d3 19:00 L8 1160c 538xp · word: Delivered to Mr Finch: +72 coins, +6 XP
+d3 19:00 L8 1160c 538xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 1 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | Not this one | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | The next one comes in 30 min.
+d3 19:00 L8 1160c 538xp · word: 🏅 6 milestones reached! Their rewards are waiting in your Book.
+d3 19:00 L8 1160c 553xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +15 XP · Chester trusts Arthur now, and comes to the fence to say hello.
+d3 19:01 L8 1160c 553xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d3 19:01 L8 1160c 553xp · word: Arthur filled 5 feeders with grain from the wheat field
+d3 19:01 L8 1160c 553xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d3 19:01 L8 1160c 565xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d3 19:01 L8 1160c 565xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 120 of 198 | Sow · 20 coins
+d3 19:01 L8 1140c 565xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d3 19:01 L8 1140c 566xp · word: 🥬 +6 lettuces in your basket · +1 XP
+d3 19:01 L8 1120c 566xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d3 19:01 L8 1120c 567xp · word: 🥬 +6 lettuces in your basket · +1 XP
+d3 19:01 L8 1100c 567xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d3 19:01 L8 1100c 568xp · word: 🥬 +6 lettuces in your basket · +1 XP
+d3 19:01 L8 1080c 568xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d3 19:02 L8 1080c 568xp · word: Arthur brings them a treat · extra eggs coming soon
+d3 19:02 L8 1080c 568xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d3 19:02 L8 1080c 568xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d3 19:02 L8 1080c 568xp · word: Arthur brings them a treat · extra eggs coming soon
+d3 19:02 L8 1080c 568xp · card jobs: Today’s jobs | ♥ | Give 3 cuddles | 3 / 3 · +66 coins · +5 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +66 coins · +5 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +66 coins · +5 XP | Done ✓ | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d3 19:02 L8 1146c 573xp · word: +66 coins · +5 XP · All three jobs done: +2 worms 🪱
+d3 19:02 L8 1146c 573xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 270 coins
+d3 19:02 L8 876c 573xp · word: The field is restored!
+d3 19:02 L8 576c 581xp · word: Javanese House is now Mended! +8 XP
+d3 19:02 L8 576c 581xp · training ground: a tap opened: upgraded
+d3 19:02 L8 576c 581xp · moment snow: ❄️ It’s snowing!
+d3 19:02 L8 576c 581xp · moment snow: ❄️ It’s snowing!
+d3 19:02 L8 576c 581xp · moment snow: ❄️ It’s snowing!
+d3 19:02 L8 576c 581xp · moment snow: ❄️ It’s snowing!
+d3 19:03 L8 576c 581xp · END: level 8, 576 coins, 581 XP · 20 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"land":1,"coop look":1}
+d4 08:00 L8 586c 586xp · VISIT: day 4 08:00
+d4 08:00 L8 586c 586xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 3 eggs are waiting in your nests | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (3) | Off to the farm
+d4 08:00 L8 586c 591xp · word: 🥚 3 eggs to your pantry · +5 XP
+d4 08:00 L8 586c 591xp · card fox: 🦊 Last night on the farm | Rusty the fox found the door of Fern’s coop open and took 3 eggs from the nest. The hens are fine, just a little ruffled. | To keep the eggs safe, shut the coops’ doors at night (tap the moon over each door), or get the geese (the shop, Animals). | 🎞 Watch it | OK
+d4 08:00 L8 586c 591xp · card showday: 🎀 Show day! | The results of the Mercia County Show are in: the judge is looking at the birds. | Watch the judging | Just the results
+d4 08:00 L8 586c 591xp · word: 🏅 9 milestones reached! Their rewards are waiting in your Book.
+d4 08:00 L8 586c 591xp · card showres: 🏆 Show results | Ginger came 3rd in the Bramley Cross Village Show! | Margot didn’t place in the Mercia County Show this time (7th of 8). Time on the farm and cuddles will help. | +10 coins · +5 XP | Lovely!
+d4 08:00 L8 586c 591xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 90 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🌾 | 30 | Day 5 | 🪙 | 144 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 144 coins | One basket each day you play. Missed a day? The next one waits for you.
+d4 08:00 L8 730c 591xp · word: 🧺 From Mrs Potts: 144 coins
+d4 08:00 L8 800c 599xp · word: ✨ You found Truffle’s golden egg! +70 coins, +8 XP · 5 days in a row · golden eggs found: 5
+d4 08:00 L8 816c 599xp · word: Sold: 8 · +16 coins
+d4 08:00 L8 837c 602xp · word: An apple egg sold · +21 coins · +3 XP
+d4 08:00 L8 861c 605xp · word: An apple egg sold · +24 coins · +3 XP
+d4 08:00 L8 861c 620xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +15 XP · Fergus is getting friendly with Arthur.
+d4 08:00 L8 861c 620xp · word: 🏅 10 milestones reached! Their rewards are waiting in your Book.
+d4 08:00 L8 861c 620xp · word: 🏅 11 milestones reached! Their rewards are waiting in your Book.
+d4 08:00 L8 861c 620xp · word: Job done: Give 3 cuddles! Collect your reward in Today’s jobs.
+d4 08:00 L8 861c 620xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d4 08:00 L8 861c 620xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | 🌾 5 to fill | Fill every feeder | 🌾 Fill | 🥕 1 coop | Treat everyone | 🥕 Treat | Worms from everyone | 🪱 Tin full | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d4 08:00 L8 861c 620xp · word: Arthur filled 5 feeders with grain from the wheat field
+d4 08:01 L8 861c 620xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | 🥕 1 coop | Treat everyone | 🥕 Treat | Worms from everyone | 🪱 Tin full | Play with the dog | 🔒 Comes at level 10 | The geese | 🔒 Comes at level 5
+d4 08:01 L8 861c 620xp · word: A treat for 1 coop: more eggs to come!
+d4 08:01 L8 861c 620xp · word: Chester is finding 2 worms for Arthur 🪱
+d4 08:02 L8 861c 620xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d4 08:02 L8 861c 620xp · word: Dumpling is finding 2 worms for Arthur 🪱
+d4 08:02 L8 861c 620xp · word: Nutmeg is finding 2 worms for Arthur 🪱
+d4 08:02 L8 861c 620xp · word: Percy is finding a worm for Arthur 🪱
+d4 08:03 L8 861c 620xp · word: Truffle is finding a worm for Arthur 🪱
+d4 08:03 L8 861c 620xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d4 08:03 L8 861c 620xp · word: Monty is finding a worm for Arthur 🪱
+d4 08:04 L8 861c 620xp · word: Maple is finding a worm for Arthur 🪱
+d4 08:04 L8 861c 620xp · word: Margot is finding a worm for Arthur 🪱
+d4 08:04 L8 861c 620xp · word: Fergus is finding a worm for Arthur 🪱
+d4 08:05 L8 861c 620xp · word: Peggy is finding a worm for Arthur 🪱
+d4 08:05 L8 861c 620xp · word: Ivy is finding a worm for Arthur 🪱
+d4 08:05 L9 861c 632xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d4 08:06 L9 861c 632xp · card levelup: 🎉 Level 9! | Your farm is growing. | 9 | 🎁 A gift for your new level: +900 coins | On the collector’s shelf: Buff Silkie | See the shelf | New to buy: Duck house | In the shop: tap your coins at the top. | 🎣 | Fishing in the river: tap its jetty (the big blue fish) | Show me the river | 🌱 | New at this level | A field is ready to restore: 320 coins | See the field
+d4 08:06 L9 1761c 632xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 132 of 207 | Sow · 20 coins
+d4 08:06 L9 1741c 632xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d4 08:06 L9 1741c 636xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d4 08:06 L9 1736c 636xp · sowed: carrot
+d4 08:06 L9 1736c 636xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d4 08:06 L9 1736c 640xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d4 08:06 L9 1731c 640xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d4 08:06 L9 1731c 644xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d4 08:06 L9 1726c 644xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d4 08:06 L9 1726c 644xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d4 08:06 L9 1726c 644xp · card jobs: Today’s jobs | ♥ | Give 3 cuddles | 3 / 3 · +72 coins · +6 XP | Collect | 🥚 | Collect 18 eggs | 3 / 18 · +72 coins · +6 XP | 🌾 | Fill a feeder | 1 / 1 · +72 coins · +6 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d4 08:06 L9 1798c 650xp · word: +72 coins · +6 XP
+d4 08:06 L9 1870c 656xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 320 coins
+d4 08:06 L9 1550c 656xp · word: The field is restored!
+d4 08:07 L9 550c 676xp · word: Training ground: hopped aside to make room
+d4 08:07 L9 550c 676xp · word: Pagoda Coop is now Snug! +20 XP
+d4 08:07 L9 540c 676xp · word: Ginger is entered in the Ashwell Village Show!
+d4 08:07 L9 510c 676xp · word: Margot is entered in the Weald County Show!
+d4 08:07 L9 510c 676xp · training ground: a tap opened: upgraded
+d4 08:07 L9 510c 676xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 🥚 Evening eggs · 🐣 better chicks | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | All 13 · £9.99 | ♥ in 6 hours | ✥ Move
+d4 08:07 L9 510c 676xp · word: Arthur is off to the dock
+d4 08:07 L9 510c 676xp · fishing: on the dock ready after 16 s
+d4 08:07 L9 510c 687xp · card fish: Crucian carp | 16 cm | ✨ New fish for your book! | Into the keep net 🧺 · worth 11 coins | +11 XP · Caught once | 🎣 Keep fishing · 🪱 29 | Stop
+d4 08:08 L9 510c 689xp · card fish: Bream | 33 cm | Into the keep net 🧺 · worth 12 coins | +2 XP · Caught 2 times | 🎣 Keep fishing · 🪱 28 | Stop
+d4 08:08 L9 510c 689xp · word: 🐟 2 fish to your pantry
+d4 08:08 L9 510c 689xp · fishing done: 2 caught, 0 got away; species so far 4 of 20; worms left 28
+d4 08:08 L9 510c 689xp · END: level 9, 510 coins, 689 XP · 34 taps in 8 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"job treat":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"land":1,"coop look":1}
+d4 19:00 L9 510c 689xp · VISIT: day 4 19:00
+d4 19:00 L9 510c 689xp · card away: While you were away | You were away 10 h 52 min. | 🥚 | 26 eggs are waiting in your nests | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | Collect all eggs (26) | Off to the farm
+d4 19:00 L9 510c 721xp · word: 🥚 26 eggs to your pantry · +32 XP
+d4 19:00 L9 682c 721xp · word: Sold: 22 · +172 coins
+d4 19:00 L9 694c 721xp · word: Sold: 1 · +12 coins
+d4 19:00 L9 715c 724xp · word: An apple egg sold · +21 coins · +3 XP
+d4 19:00 L9 739c 727xp · word: An apple egg sold · +24 coins · +3 XP
+d4 19:00 L9 763c 730xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🎪 | The fête · the village committee | “Prizes for the tombola, please!” | 🐟 Fish 2 / 2 | 🪙 | 72 coins · 6 XP · 🎁 A surprise inside! | 🧺 Deliver the basket | Not this one | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | 🩺 | Dr Amara · the vet | “A treat for me, and one for my cat Pudding.” | 🥚 Eggs 7 (in your pantry: 7) | 🥬 Lettuces 4 (in your pantry: 1) | 🪙 | 80 coins · 6 XP | Not this one
+d4 19:00 L9 835c 736xp · word: Delivered to the fête: +72 coins, +6 XP · 🎁 Surprise: a tin of 2 worms!
+d4 19:00 L9 835c 736xp · word: 🏅 11 milestones reached! Their rewards are waiting in your Book.
+d4 19:00 L9 835c 736xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | 🩺 | Dr Amara · the vet | “A treat for me, and one for my cat Pudding.” | 🥚 Eggs 7 (in your pantry: 7) | 🥬 Lettuces 4 (in your pantry: 1) | 🪙 | 80 coins · 6 XP | Not this one | The next one comes in 30 min.
+d4 19:00 L9 835c 736xp · word: Job done: Collect 18 eggs! Collect your reward in Today’s jobs.
+d4 19:00 L9 835c 751xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +15 XP · Percy trusts Arthur now, and comes to the fence to say hello.
+d4 19:00 L9 835c 751xp · word: Arthur filled 5 feeders with grain from the wheat field
+d4 19:01 L9 835c 751xp · word: Hamish is finding a worm for Arthur 🪱
+d4 19:01 L9 835c 751xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d4 19:01 L9 835c 751xp · word: Willow is finding a worm for Arthur 🪱
+d4 19:01 L9 835c 751xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d4 19:02 L9 835c 751xp · word: Fern is finding a worm for Arthur 🪱
+d4 19:02 L9 835c 763xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d4 19:02 L9 835c 763xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 145 of 207 | Sow · 20 coins
+d4 19:02 L9 815c 763xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d4 19:02 L9 815c 764xp · word: 🥕 +6 carrots in your basket · +1 XP
+d4 19:02 L9 795c 764xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d4 19:02 L9 795c 765xp · word: 🥕 +6 carrots in your basket · +1 XP
+d4 19:02 L9 775c 765xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d4 19:02 L9 775c 766xp · word: 🥕 +6 carrots in your basket · +1 XP
+d4 19:02 L9 755c 766xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d4 19:02 L9 755c 766xp · word: Arthur brings them a treat · extra eggs coming soon
+d4 19:02 L9 755c 766xp · card jobs: Today’s jobs | ♥ | Give 3 cuddles | 3 / 3 · +72 coins · +6 XP | Done ✓ | 🥚 | Collect 18 eggs | 18 / 18 · +72 coins · +6 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +72 coins · +6 XP | Done ✓ | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d4 19:02 L9 827c 772xp · word: +72 coins · +6 XP
+d4 19:03 L9 827c 778xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | 13 to level 2 | ♥ +2 for her love | 🔋 60% | Back to the farm | ↻ Level 1
+d4 19:03 L9 827c 778xp · word: What a jumper!
+d4 19:03 L9 827c 778xp · door: 🌙 The door will shut by itself tonight, once everyone’s in
+d4 19:03 L9 827c 778xp · END: level 9, 827 coins, 778 XP · 22 taps in 4 min on the farm's clock · taps {"pantry sell":2,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":3,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"training":1}
+d5 08:00 L9 867c 787xp · VISIT: day 5 08:00
+d5 08:00 L9 867c 787xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 3 eggs are waiting in your nests | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (3) | Off to the farm
+d5 08:00 L9 867c 794xp · word: 🥚 3 eggs to your pantry · +7 XP
+d5 08:00 L9 867c 794xp · card showday: 🎀 Show day! | The results of the Weald County Show are in: the judge is looking at the birds. | Watch the judging | Just the results
+d5 08:00 L9 867c 794xp · card showres: 🏆 Show results | Ginger came 1st in the Ashwell Village Show! | Margot didn’t place in the Weald County Show this time (8th of 8). Time on the farm and cuddles will help. | +40 coins · +9 XP | Lovely!
+d5 08:00 L9 867c 794xp · word: 🏅 11 milestones reached! Their rewards are waiting in your Book.
+d5 08:00 L9 867c 794xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 95 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🌾 | 30 | Day 5 | 🪙 | 152 | Day 6 | 🍓 | 4 | Day 7 | 🥚 | Golden egg | 🍓 Take 4 strawberries | One basket each day you play. Missed a day? The next one waits for you.
+d5 08:00 L9 867c 794xp · word: 🧺 From Mrs Potts: 4 strawberries
+d5 08:00 L9 867c 794xp · moment hen: 🐔 A hen is out!
+d5 08:00 L9 898c 798xp · word: ✨ You found Nutmeg! Arthur carries her home. +31 coins, +4 XP
+d5 08:00 L9 898c 798xp · word: Nutmeg has slipped out of her pen. Find her on the farm and tap her!
+d5 08:00 L9 898c 798xp · word: 🥚✨ Nutmeg has hidden today’s golden egg somewhere on your farm. Can you find it?
+d5 08:00 L9 978c 807xp · word: ✨ You found Nutmeg’s golden egg! +80 coins, +9 XP · 6 days in a row · golden eggs found: 6
+d5 08:00 L9 1023c 807xp · word: Sold: 15 · +45 coins
+d5 08:00 L9 1044c 810xp · word: An apple egg sold · +21 coins · +3 XP
+d5 08:00 L9 1068c 813xp · word: An apple egg sold · +24 coins · +3 XP
+d5 08:00 L9 1068c 813xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | 🩺 | Dr Amara · the vet | “A treat for me, and one for my cat Pudding.” | 🥚 Eggs 7 (in your pantry: 10) | 🥬 Lettuces 4 (in your pantry: 1) | 🪙 | 80 coins · 6 XP | Not this one | 🏫 | Miss Clara · the village school | “It’s cooking class on Friday!” | 🥚 Eggs 8 (in your pantry: 10) | 🍓 Strawberries 4 (in your pantry: 4) | 🪙 | 100 coins · 7 XP | 🧺 Deliver the basket | Not this one
+d5 08:01 L9 1168c 820xp · word: Delivered to Miss Clara: +100 coins, +7 XP
+d5 08:01 L9 1168c 820xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | 🩺 | Dr Amara · the vet | “A treat for me, and one for my cat Pudding.” | 🥚 Eggs 7 (in your pantry: 2) | 🥬 Lettuces 4 (in your pantry: 1) | 🪙 | 80 coins · 6 XP | Not this one | The next one comes in 30 min.
+d5 08:01 L9 1168c 834xp · word: Arthur is off to cuddle everyone ♥ 14 birds · +14 XP
+d5 08:01 L9 1168c 834xp · word: Job done: Give 3 cuddles! Collect your reward in Today’s jobs.
+d5 08:01 L9 1168c 834xp · word: Arthur filled 5 feeders with grain from the wheat field
+d5 08:02 L9 1168c 834xp · word: Chester is finding 2 worms for Arthur 🪱
+d5 08:02 L9 1168c 834xp · word: Dumpling is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:02 L9 1168c 834xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d5 08:02 L9 1168c 834xp · word: Nutmeg is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:03 L9 1168c 834xp · word: Percy is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:03 L9 1168c 834xp · word: Truffle is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:03 L9 1168c 834xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d5 08:04 L9 1168c 834xp · word: Ginger is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:04 L9 1168c 834xp · word: Monty is finding a worm for Arthur 🪱
+d5 08:05 L9 1168c 834xp · word: Maple is finding a worm for Arthur 🪱
+d5 08:05 L9 1168c 834xp · word: Margot is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:05 L9 1168c 834xp · word: Fergus is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:05 L9 1168c 834xp · word: Peggy is finding a worm for Arthur 🪱 · Arthur will be there as soon as possible
+d5 08:05 L9 1168c 834xp · word: Ivy is finding a worm for Arthur 🪱
+d5 08:05 L9 1168c 834xp · word: Hamish is finding a worm for Arthur 🪱
+d5 08:05 L9 1168c 834xp · word: Willow is finding a worm for Arthur 🪱
+d5 08:05 L9 1168c 834xp · word: Fern is finding a worm for Arthur 🪱
+d5 08:05 L9 1168c 846xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d5 08:05 L9 1168c 846xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 157 of 207 | Sow · 20 coins
+d5 08:05 L9 1148c 846xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d5 08:05 L9 1148c 850xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d5 08:05 L9 1143c 850xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d5 08:05 L9 1143c 854xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d5 08:05 L9 1138c 854xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d5 08:05 L9 1138c 858xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d5 08:05 L9 1133c 858xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d5 08:05 L9 1133c 858xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d5 08:05 L9 1133c 858xp · card jobs: Today’s jobs | ♥ | Give 3 cuddles | 3 / 3 · +78 coins · +6 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +78 coins · +6 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +78 coins · +6 XP | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d5 08:05 L9 1211c 864xp · word: +78 coins · +6 XP
+d5 08:05 L9 289c 890xp · word: Pagoda Coop is now Snug! +20 XP
+d5 08:05 L9 279c 890xp · word: Ginger is entered in the Thornbury Green Village Show!
+d5 08:05 L9 249c 890xp · word: Margot is entered in the Downland County Show!
+d5 08:06 L9 249c 890xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d5 08:06 L9 249c 890xp · word: Arthur’s list is full: 3 jobs waiting.
+d5 08:06 L9 249c 890xp · word: 💞 You saw them! A secret milestone: +500 coins and a keepsake are waiting in your Book.
+d5 08:08 L9 249c 890xp · fishing: on the dock ready after 90 s
+d5 08:09 L9 249c 890xp · fishing done: 0 caught, 0 got away; species so far 4 of 20; worms left 30
+d5 08:09 L9 249c 890xp · END: level 9, 249 coins, 890 XP · 38 taps in 10 min on the farm's clock · taps {"hen out":1,"golden egg":1,"pantry sell":1,"apple egg":2,"orders":1,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"coop look":1,"training":1}
+d5 19:00 L9 312c 901xp · VISIT: day 5 19:00
+d5 19:00 L9 312c 901xp · card away: While you were away | You were away 10 h 51 min. | 🥚 | 18 eggs are waiting in your nests | 🎉 | Nutmeg’s chicks have grown up: their card is next | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (18) | Off to the farm
+d5 19:00 L10 312c 929xp · word: 🥚 18 eggs to your pantry · +28 XP
+d5 19:00 L10 312c 929xp · card congrats: 🎉 Congratulations! | While you were away, Nutmeg’s babies grew up | Young hen | ★☆☆☆☆ | +18 | Young hen | ★★☆☆☆ | +27 | Young hen | ★☆☆☆☆ | +18 | +63 coins · +11 XP | Nutmeg and Chester gain experience: their next chicks will be even better. | Lovely!
+d5 19:00 L10 312c 929xp · card levelup: 🎉 Level 10! | Your farm is growing. | 10 | 🎁 A gift for your new level: +1,000 coins | New to buy: Biscuit, the farm dog | In the shop: tap your coins at the top. | 🌱 | New at this level | A field is ready to restore: 370 coins | See the field
+d5 19:00 L10 1312c 929xp · word: 🏅 12 milestones reached! Their rewards are waiting in your Book.
+d5 19:00 L10 1434c 929xp · word: Sold: 13 · +122 coins
+d5 19:00 L10 1455c 932xp · word: An apple egg sold · +21 coins · +3 XP
+d5 19:00 L10 1479c 935xp · word: An apple egg sold · +24 coins · +3 XP
+d5 19:00 L10 1479c 935xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | ♥ 15 waiting | Cuddle everyone | ♥ Cuddle | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | 🪙 | 2,500 | Play with the dog | 🐾 Shop | The geese | 🔒 Comes at level 5
+d5 19:00 L10 1479c 950xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +15 XP · Monty trusts Arthur now, and comes to the fence to say hello.
+d5 19:00 L10 1479c 950xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | 🪙 | 2,500 | Play with the dog | 🐾 Shop | The geese | 🔒 Comes at level 5
+d5 19:00 L10 1479c 950xp · word: Arthur filled 5 feeders with grain from the wheat field
+d5 19:01 L10 1479c 950xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | 🪙 | 2,500 | Play with the dog | 🐾 Shop | The geese | 🔒 Comes at level 5
+d5 19:01 L10 1479c 962xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d5 19:01 L10 1479c 962xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 170 of 208 | Sow · 20 coins
+d5 19:01 L10 1459c 962xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d5 19:01 L10 1459c 963xp · word: 🥕 +6 carrots in your basket · +1 XP
+d5 19:01 L10 1439c 963xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d5 19:01 L10 1439c 964xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d5 19:01 L10 1419c 964xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d5 19:01 L10 1419c 965xp · word: 🥕 +6 carrots in your basket · +1 XP
+d5 19:01 L10 1399c 965xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d5 19:01 L10 1399c 965xp · word: Arthur brings them a treat · extra eggs coming soon
+d5 19:01 L10 1399c 965xp · card jobs: Today’s jobs | ♥ | Give 3 cuddles | 3 / 3 · +78 coins · +6 XP | Done ✓ | 🌾 | Fill a feeder | 1 / 1 · +78 coins · +6 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +78 coins · +6 XP | Collect | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d5 19:01 L10 1477c 971xp · word: +78 coins · +6 XP
+d5 19:01 L10 1477c 971xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 370 coins
+d5 19:01 L10 1107c 971xp · word: The field is restored!
+d5 19:02 L10 1107c 971xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d5 19:03 L10 1107c 971xp · END: level 10, 1107 coins, 971 XP · 18 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"land":1,"training":1}
+d6 08:00 L10 1267c 999xp · VISIT: day 6 08:00
+d6 08:00 L10 1267c 999xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 4 eggs are waiting in your nests | 🐣 | Margot hatched 3 chicks | 🐣 | Willow hatched 2 chicks | 🍎 | An apple egg under the apple tree | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (4) | Off to the farm
+d6 08:00 L10 1267c 1005xp · word: 🥚 4 eggs to your pantry · +6 XP
+d6 08:00 L10 1267c 1005xp · card showday: 🎀 Show day! | The results of the Downland County Show are in: the judge is looking at the birds. | Watch the judging | Just the results
+d6 08:00 L10 1267c 1005xp · card showres: 🏆 Show results | Ginger came 1st in the Thornbury Green Village Show! | Margot came 1st in the Downland County Show! | 🏆 Margot is a champion now! | 🎄 And a prize on top: the Christmas dress! | +160 coins · +24 XP | Lovely!
+d6 08:00 L10 1267c 1005xp · word: 🏅 12 milestones reached! Their rewards are waiting in your Book.
+d6 08:00 L10 1267c 1005xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 100 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🌾 | 30 | Day 5 | 🪙 | 160 | Day 6 | 🍓 | 4 | Day 7 | 🥚 | Golden egg | 🥚 Take a golden egg (+200 coins) | One basket each day you play. Missed a day? The next one waits for you.
+d6 08:00 L10 1467c 1025xp · word: 🧺 From Mrs Potts: a golden egg (+200 coins)
+d6 08:00 L10 1467c 1025xp · moment chick: 🐣 A chick is lost!
+d6 08:00 L10 1493c 1029xp · word: ✨ You found the chick! Arthur takes it back to Margot. +26 coins, +4 XP
+d6 08:00 L10 1493c 1029xp · word: One of Margot’s chicks has wandered off. Follow the peeps and tap it!
+d6 08:00 L10 1493c 1029xp · word: 🥚✨ Fern has hidden today’s golden egg somewhere on your farm. Can you find it?
+d6 08:00 L10 1583c 1039xp · word: ✨ You found Fern’s golden egg! +90 coins, +10 XP · 7 days in a row · golden eggs found: 7
+d6 08:00 L10 1618c 1039xp · word: Sold: 4 · +35 coins
+d6 08:00 L10 1642c 1039xp · word: Sold: 8 · +24 coins
+d6 08:00 L10 1663c 1042xp · word: An apple egg sold · +21 coins · +3 XP
+d6 08:00 L10 1663c 1042xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | 🩺 | Dr Amara · the vet | “A treat for me, and one for my cat Pudding.” | 🥚 Eggs 7 (in your pantry: 7) | 🥬 Lettuces 4 (in your pantry: 1) | 🪙 | 80 coins · 6 XP | Not this one | 🏫 | Miss Clara · the village school | “It’s cooking class on Friday!” | 🥕 Carrots 4 (in your pantry: 4) | 🪙 | 27 coins · 3 XP | 🧺 Deliver the basket | Not this one
+d6 08:00 L10 1690c 1045xp · word: Delivered to Miss Clara: +27 coins, +3 XP
+d6 08:00 L10 1690c 1045xp · card orders: Village orders | Villagers ask for a basket. Fill it and deliver it for coins. Everything comes from your pantry. | 🧁 | Mrs Potts · the baker | “For my sponge cakes, if you please!” | 🎃 Pumpkins 1 (in your pantry: 0) | 🪙 | 35 coins · 4 XP · 🎁 A surprise inside! | Not this one | 🩺 | Dr Amara · the vet | “A treat for me, and one for my cat Pudding.” | 🥚 Eggs 7 (in your pantry: 7) | 🥬 Lettuces 4 (in your pantry: 1) | 🪙 | 80 coins · 6 XP | Not this one | The next one comes in 30 min.
+d6 08:00 L10 1690c 1045xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | ♥ 14 waiting | Cuddle everyone | ♥ Cuddle | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | 🪙 | 2,500 | Play with the dog | 🐾 Shop | The geese | 🔒 Comes at level 5
+d6 08:00 L10 1690c 1059xp · word: Arthur is off to cuddle everyone ♥ 14 birds · +14 XP
+d6 08:00 L10 1690c 1059xp · word: Job done: Give 3 cuddles! Collect your reward in Today’s jobs.
+d6 08:01 L10 1690c 1059xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | 🪙 | 2,500 | Play with the dog | 🐾 Shop | The geese | 🔒 Comes at level 5
+d6 08:01 L10 1690c 1059xp · word: Arthur filled 5 feeders with grain from the wheat field
+d6 08:01 L10 1690c 1059xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d6 08:01 L10 1690c 1059xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | 🪙 | 2,500 | Play with the dog | 🐾 Shop | The geese | 🔒 Comes at level 5
+d6 08:01 L10 1690c 1059xp · word: Chester is finding 2 worms for Arthur 🪱
+d6 08:01 L10 1690c 1059xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d6 08:02 L10 1690c 1059xp · word: Dumpling is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d6 08:02 L10 1690c 1059xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d6 08:02 L10 1690c 1059xp · word: Nutmeg is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d6 08:03 L10 1690c 1059xp · word: Percy is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d6 08:03 L10 1690c 1059xp · word: Truffle is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d6 08:03 L10 1690c 1059xp · word: Ginger is finding 2 worms for Arthur 🪱
+d6 08:04 L10 1690c 1059xp · word: Monty is finding 2 worms for Arthur 🪱
+d6 08:04 L10 1690c 1059xp · word: Maple is finding 2 worms for Arthur 🪱
+d6 08:05 L10 1690c 1059xp · word: Margot is finding 2 worms for Arthur 🪱
+d6 08:05 L10 1690c 1059xp · word: Fergus is finding a worm for Arthur 🪱
+d6 08:05 L10 1690c 1059xp · word: Peggy is finding a worm for Arthur 🪱
+d6 08:06 L10 1690c 1059xp · word: Ivy is finding a worm for Arthur 🪱
+d6 08:06 L10 1690c 1059xp · word: Hamish is finding a worm for Arthur 🪱
+d6 08:06 L10 1690c 1059xp · word: Willow is finding a worm for Arthur 🪱
+d6 08:07 L10 1690c 1059xp · word: Fern is finding a worm for Arthur 🪱
+d6 08:07 L10 1690c 1071xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d6 08:07 L10 1690c 1071xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 182 of 208 | Sow · 20 coins
+d6 08:07 L10 1670c 1071xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d6 08:07 L10 1670c 1075xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d6 08:07 L10 1665c 1075xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d6 08:07 L10 1665c 1079xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d6 08:07 L10 1660c 1079xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d6 08:07 L10 1660c 1083xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d6 08:07 L10 1655c 1083xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d6 08:07 L10 1655c 1083xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d6 08:08 L10 1655c 1083xp · card jobs: Today’s jobs | 🥚 | Collect 20 eggs | 4 / 20 · +78 coins · +6 XP | 🌾 | Fill a feeder | 1 / 1 · +78 coins · +6 XP | Collect | ♥ | Give 3 cuddles | 3 / 3 · +78 coins · +6 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d6 08:08 L10 1733c 1089xp · word: +78 coins · +6 XP
+d6 08:08 L10 811c 1115xp · word: Javanese House is now Snug! +20 XP
+d6 08:08 L10 801c 1115xp · word: Nutmeg is entered in the Bramley Cross Village Show!
+d6 08:08 L10 771c 1115xp · word: Ginger is entered in the Downland County Show!
+d6 08:08 L10 771c 1115xp · card feteday: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | Tap to cheer her on! | + Enter a hen | 🚧 Obstacle course | Jumps, tunnels and more | + Enter a hen | 🕹️ Track dash | Hop and duck along the track | + Enter a hen | 🏆 | Best in show | Judged at 7 pm | Enter Nutmeg | 🏆 | Triple crown · one hen wins all three: prizes ×3 and her champion's sash | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d6 08:08 L10 771c 1115xp · word: 🏆 Nutmeg is entered for Best in show: judged at 7 pm
+d6 08:08 L10 951c 1145xp · sunday race: Dumpling in v: play 80, form 56, score 70, place 1, +180 coins (fee 0), +30 XP
+d6 08:08 L10 1131c 1175xp · sunday course: Dumpling in v: play 63, form 56, score 60, place 1, +180 coins (fee 0), +30 XP
+d6 08:08 L10 1221c 1190xp · sunday dash: Dumpling in v: play 75, form 56, score 67, place 2, +90 coins (fee 0), +15 XP
+d6 08:08 L10 1221c 1190xp · card feteday after: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | 🥇 Dumpling | 70/100 | 1st in Village | ✓ Next: County · needs 🏃🚧 Level 3, Trusting | 🚧 Obstacle course | 🥇 Dumpling | 60/100 | 1st in Village | ✓ Next: County · needs 🚧 Level 3, Trusting | 🕹️ Track dash | 🥈 Dumpling | 67/100 | 2nd in Village | ✓ Next: County · needs 🏃 Level 3, Trusting | 🏆 | Best in show | Nutmeg is entered · judged at 7 pm | 🏆 | Triple crown · one hen wins all three: prizes ×3 and her champion's sash | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d6 08:09 L10 1221c 1196xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | 13 to level 2 | ♥ +2 for her love | 🔋 60% | Back to the farm | ↻ Level 1
+d6 08:09 L10 1221c 1196xp · word: What a jumper!
+d6 08:09 L10 1221c 1196xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | 🎄 CHRISTMAS | Christmas dress | Put it on | ♥ in 6 hours | ✥ Move
+d6 08:09 L10 1221c 1196xp · word: Arthur is off to the dock
+d6 08:09 L10 1221c 1196xp · fishing: on the dock ready after 16 s
+d6 08:10 L10 1221c 1198xp · card fish: Bream | 25 cm | Into the keep net 🧺 · worth 10 coins | +2 XP · Caught 3 times | 🎣 Keep fishing · 🪱 29 | Stop
+d6 08:10 L10 1221c 1209xp · word: 🏅 13 milestones reached! Their rewards are waiting in your Book.
+d6 08:10 L10 1221c 1209xp · card fish: Perch | 25 cm | ✨ New fish for your book! | Into the keep net 🧺 · worth 11 coins | +11 XP · Caught once | 🎣 Keep fishing · 🪱 28 | Stop
+d6 08:10 L10 1221c 1209xp · word: 🐟 2 fish to your pantry
+d6 08:10 L10 1221c 1209xp · fishing done: 2 caught, 0 got away; species so far 5 of 20; worms left 28
+d6 08:10 L10 1221c 1209xp · END: level 10, 1221 coins, 1209 XP · 109 taps in 11 min on the farm's clock · taps {"lost chick":1,"golden egg":1,"pantry sell":2,"apple egg":1,"orders":1,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"coop look":1,"best in show":1,"sunday enter":3,"sunday pick":3,"sunday play":64,"training":1}
+d6 19:00 L10 1451c 1249xp · VISIT: day 6 19:00
+d6 19:00 L10 1451c 1249xp · card away: While you were away | You were away 10 h 50 min. | 🥚 | 22 eggs are waiting in your nests | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | Collect all eggs (22) | Off to the farm
+d6 19:00 L11 1451c 1281xp · word: 🥚 22 eggs to your pantry · +32 XP
+d6 19:00 L11 1451c 1281xp · card showday: 🏆 Best in show! | It’s 7 o’clock at the fête: the judge is choosing Best in show. | Watch the judging | Just the results
+d6 19:00 L11 1451c 1281xp · card bisres: 🏆 Best in show | 🏆 | Nutmeg is Best in show! | 🎗️ A Best in show sash for Nutmeg’s card | +230 coins · +40 XP | Back to the farm
+d6 19:00 L11 1451c 1281xp · word: 🏅 13 milestones reached! Their rewards are waiting in your Book.
+d6 19:00 L11 1451c 1281xp · card levelup: 🎉 Level 11! | Your farm is growing. | 11 | 🎁 A gift for your new level: +1,100 coins | On the collector’s shelf: Lavender Araucana | See the shelf | New outfit for Arthur: Garden party | In the shop: tap your coins at the top. | The National Championship: entry 100, 1st prize 300 coins | 🌱 | New at this level | A field is ready to restore: 440 coins | See the field
+d6 19:00 L11 2551c 1281xp · moment snow: ❄️ It’s snowing!
+d6 19:00 L11 2551c 1281xp · word: Job done: Collect 20 eggs! Collect your reward in Today’s jobs.
+d6 19:00 L11 2551c 1281xp · moment snow: ❄️ It’s snowing!
+d6 19:00 L11 2551c 1281xp · moment snow: ❄️ It’s snowing!
+d6 19:00 L11 2551c 1281xp · moment snow: ❄️ It’s snowing!
+d6 19:00 L11 2717c 1281xp · word: Sold: 17 · +166 coins
+d6 19:00 L11 2738c 1281xp · word: Sold: 2 · +21 coins
+d6 19:00 L11 2738c 1284xp · word: 🍎 An apple egg set aside for Lily · +3 XP
+d6 19:00 L11 2762c 1287xp · word: An apple egg sold · +24 coins · +3 XP
+d6 19:00 L11 2786c 1305xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +15 XP · Fergus trusts Arthur now, and comes to the fence to say hello.
+d6 19:01 L11 2786c 1305xp · word: Arthur filled 5 feeders with grain from the wheat field
+d6 19:01 L11 2786c 1317xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d6 19:01 L11 2786c 1317xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 195 of 216 | Sow · 20 coins
+d6 19:01 L11 2766c 1317xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d6 19:01 L11 2766c 1317xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d6 19:01 L11 2766c 1318xp · word: 🥕 +6 carrots in your basket · +1 XP
+d6 19:01 L11 2746c 1318xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d6 19:01 L11 2746c 1319xp · word: 🥕 +6 carrots in your basket · +1 XP
+d6 19:01 L11 2726c 1319xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d6 19:01 L11 2726c 1320xp · word: 🥕 +6 carrots in your basket · +1 XP
+d6 19:01 L11 2706c 1320xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d6 19:01 L11 2706c 1320xp · word: Arthur brings them a treat · extra eggs coming soon
+d6 19:01 L11 2706c 1320xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d6 19:02 L11 2706c 1320xp · word: Arthur brings them a treat · extra eggs coming soon
+d6 19:02 L11 2706c 1320xp · card jobs: Today’s jobs | 🥚 | Collect 20 eggs | 20 / 20 · +78 coins · +6 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +78 coins · +6 XP | Done ✓ | ♥ | Give 3 cuddles | 3 / 3 · +78 coins · +6 XP | Done ✓ | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 5 of 5 goals | See the goals
+d6 19:02 L11 2784c 1326xp · word: +78 coins · +6 XP · All three jobs done: +2 worms 🪱
+d6 19:02 L11 2784c 1326xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 440 coins
+d6 19:02 L11 2344c 1326xp · word: The field is restored!
+d6 19:02 L11 1144c 1350xp · word: Gertrude and Hector have come to live by the pond! +24 XP
+d6 19:02 L11 1044c 1350xp · word: Margot is entered in the National Poultry Championship!
+d6 19:02 L11 1044c 1350xp · word: Tap a goose to say hello.
+d6 19:02 L11 1044c 1350xp · card feteday: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | 🥇 Dumpling | 70/100 | 1st in Village | ✓ Next: County · needs 🏃🚧 Level 3, Trusting | 🚧 Obstacle course | 🥇 Dumpling | 60/100 | 1st in Village | ✓ Next: County · needs 🚧 Level 3, Trusting | 🕹️ Track dash | 🥈 Dumpling | 67/100 | 2nd in Village | ✓ Next: County · needs 🏃 Level 3, Trusting | 🏆 | Best in show | Nutmeg is Best in show! | 🏆 | Triple crown · one hen wins all three: prizes ×3 and her champion's sash | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d6 19:02 L11 1044c 1350xp · sunday race: no Enter a hen: 🏃 Hen race 🥇 Dumpling 70/100 1st in Village ✓ Next: County · needs 🏃🚧 Level 3, Trusting
+d6 19:02 L11 1044c 1350xp · sunday course: no Enter a hen: 🚧 Obstacle course 🥇 Dumpling 60/100 1st in Village ✓ Next: County · needs 🚧 Level 3, Trusting
+d6 19:02 L11 1044c 1350xp · sunday dash: no Enter a hen: 🕹️ Track dash 🥈 Dumpling 67/100 2nd in Village ✓ Next: County · needs 🏃 Level 3, Trusting
+d6 19:02 L11 1044c 1350xp · card feteday after: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | 🥇 Dumpling | 70/100 | 1st in Village | ✓ Next: County · needs 🏃🚧 Level 3, Trusting | 🚧 Obstacle course | 🥇 Dumpling | 60/100 | 1st in Village | ✓ Next: County · needs 🚧 Level 3, Trusting | 🕹️ Track dash | 🥈 Dumpling | 67/100 | 2nd in Village | ✓ Next: County · needs 🏃 Level 3, Trusting | 🏆 | Best in show | Nutmeg is Best in show! | 🏆 | Triple crown · one hen wins all three: prizes ×3 and her champion's sash | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d6 19:03 L11 1044c 1356xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | 23 to level 2 | ♥ +2 for her love | 🔋 60% | Back to the farm | ↻ Level 1
+d6 19:03 L11 1044c 1356xp · word: What a jumper!
+d6 19:03 L11 1044c 1356xp · END: level 11, 1044 coins, 1356 XP · 20 taps in 4 min on the farm's clock · taps {"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"land":1,"training":1}
+d7 08:00 L11 1084c 1367xp · VISIT: day 7 08:00
+d7 08:00 L11 1084c 1367xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 3 eggs are waiting in your nests | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (3) | Off to the farm
+d7 08:00 L11 1084c 1370xp · word: 🥚 3 eggs to your pantry · +3 XP
+d7 08:00 L11 1084c 1370xp · card fox: 🦊 Last night on the farm | Rusty the fox came for the eggs, but the doors were shut. He went home empty-handed. | 🎞 Watch it | OK
+d7 08:00 L11 1084c 1370xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d7 08:00 L11 1084c 1370xp · word: 🏅 14 milestones reached! Their rewards are waiting in your Book.
+d7 08:00 L11 1084c 1370xp · card showres: 🏆 Show results | Nutmeg came 1st in the Bramley Cross Village Show! | Ginger didn’t place in the Downland County Show this time (4th of 8). Time on the farm and cuddles will help. | Margot didn’t place in the National Poultry Championship this time (10th of 10). Time on the farm and cuddles will help. | +40 coins · +11 XP | Lovely!
+d7 08:00 L11 1084c 1370xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 105 | Day 2 | 🧺 | Day 3 | 🧺 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 105 coins | One basket each day you play. Missed a day? The next one waits for you.
+d7 08:00 L11 1189c 1370xp · word: 🧺 From Mrs Potts: 105 coins
+d7 08:00 L11 1189c 1370xp · moment visit: 🧁 Mrs Potts is here!
+d7 08:00 L11 1189c 1370xp · word: 🥚✨ Willow has hidden today’s golden egg somewhere on your farm. Can you find it?
+d7 08:00 L11 1189c 1370xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥚 Eggs × 4 · you have 15 | 🪙 | +88 coins (double!) · +4 XP | ⏱ She can wait 10 min more | 🧺 Give her 4 🥚 | Not today
+d7 08:00 L11 1277c 1374xp · Mrs Potts: given
+d7 08:00 L11 1277c 1374xp · word: 🧁 Mrs Potts paid you double! +88 coins, +4 XP
+d7 08:00 L11 1367c 1384xp · word: ✨ You found Willow’s golden egg! +90 coins, +10 XP · 8 days in a row · golden eggs found: 8
+d7 08:00 L11 1403c 1384xp · word: Sold: 12 · +36 coins
+d7 08:00 L11 1424c 1387xp · word: An apple egg sold · +21 coins · +3 XP
+d7 08:00 L11 1448c 1390xp · word: An apple egg sold · +24 coins · +3 XP
+d7 08:00 L11 1472c 1393xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | ♥ 15 waiting | Cuddle everyone | ♥ Cuddle | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | 🪙 | 2,500 | Play with the dog | 🐾 Shop | ♡♡♡ Cross | The geese | 👋 Visit
+d7 08:00 L11 1472c 1468xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +75 XP · Chester and Arthur are best friends! +21 XP
+d7 08:00 L11 1472c 1468xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d7 08:00 L11 1472c 1468xp · word: 🎪 Cuddle every bird once: done! 1 of 5
+d7 08:00 L11 1472c 1468xp · word: 🏅 15 milestones reached! Their rewards are waiting in your Book.
+d7 08:01 L11 1472c 1468xp · word: Arthur filled 5 feeders with grain from the wheat field
+d7 08:01 L11 1472c 1468xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | Treat everyone | 🌱 Garden first | Worms from everyone | 🪱 Tin full | 🪙 | 2,500 | Play with the dog | 🐾 Shop | ♡♡♡ Cross | The geese | 👋 Visit
+d7 08:01 L11 1472c 1468xp · word: Chester is finding 3 worms for Arthur 🪱
+d7 08:01 L11 1472c 1468xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d7 08:02 L11 1472c 1468xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d7 08:02 L11 1472c 1468xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d7 08:02 L11 1472c 1468xp · word: Percy is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d7 08:02 L11 1472c 1468xp · word: Truffle is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Ginger is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Monty is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Maple is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Margot is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Fergus is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Peggy is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Ivy is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Hamish is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Willow is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1468xp · word: Fern is finding 2 worms for Arthur 🪱
+d7 08:02 L11 1472c 1480xp · word: Wheat harvested: +20 grain for the feeders · +12 XP
+d7 08:02 L11 1472c 1480xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 207 of 216 | Sow · 20 coins
+d7 08:02 L11 1452c 1480xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d7 08:02 L11 1452c 1484xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d7 08:02 L11 1447c 1484xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d7 08:02 L11 1447c 1488xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d7 08:02 L11 1442c 1488xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d7 08:02 L11 1442c 1492xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d7 08:02 L11 1437c 1492xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d7 08:02 L11 1437c 1492xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d7 08:02 L11 1437c 1492xp · card jobs: Today’s jobs | ♥ | Give 4 cuddles | 4 / 4 · +84 coins · +6 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +84 coins · +6 XP | 🌾 | Fill a feeder | 1 / 1 · +84 coins · +6 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 1 of 5 goals | See the goals
+d7 08:02 L11 1521c 1498xp · word: +84 coins · +6 XP
+d7 08:02 L11 1595c 1504xp · word: Nutmeg is entered in the Marlow Down Village Show!
+d7 08:02 L11 1565c 1504xp · word: Ginger is entered in the Mercia County Show!
+d7 08:02 L11 1465c 1504xp · word: Chester is entered in the National Poultry Championship!
+d7 08:03 L11 1465c 1504xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d7 08:03 L11 1465c 1504xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | 🎄 CHRISTMAS | Christmas dress | Put it on | ♥ in 6 hours | ✥ Move
+d7 08:03 L11 1465c 1504xp · word: Arthur’s list is full: 3 jobs waiting.
+d7 08:03 L11 1465c 1504xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d7 08:05 L11 1465c 1504xp · fishing: on the dock ready after 90 s
+d7 08:06 L11 1465c 1504xp · fishing done: 0 caught, 0 got away; species so far 5 of 20; worms left 30
+d7 08:06 L11 1465c 1504xp · END: level 11, 1465 coins, 1504 XP · 37 taps in 7 min on the farm's clock · taps {"Mrs Potts":1,"golden egg":1,"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d7 19:00 L11 1465c 1504xp · VISIT: day 7 19:00
+d7 19:00 L11 1465c 1504xp · card away: While you were away | You were away 10 h 54 min. | 🥚 | 14 eggs are waiting in your nests | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (14) | Off to the farm
+d7 19:00 L11 1465c 1524xp · word: 🥚 14 eggs to your pantry · +20 XP
+d7 19:00 L11 1596c 1524xp · word: Sold: 13 · +131 coins
+d7 19:00 L11 1617c 1527xp · word: An apple egg sold · +21 coins · +3 XP
+d7 19:00 L11 1641c 1530xp · word: An apple egg sold · +24 coins · +3 XP
+d7 19:00 L11 1641c 1530xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | ♥ 15 waiting | Cuddle everyone | ♥ Cuddle | 🌾 5 to fill | Fill every feeder | 🌾 Fill | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | 🪙 | 2,500 | Play with the dog | 🐾 Shop | ♡♡♡ Cross | The geese | 👋 Visit
+d7 19:00 L11 1641c 1545xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +15 XP
+d7 19:00 L11 1641c 1545xp · word: 🏅 15 milestones reached! Their rewards are waiting in your Book.
+d7 19:00 L11 1641c 1545xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d7 19:00 L11 1641c 1545xp · word: Arthur filled 5 feeders with grain from the wheat field
+d7 19:01 L11 1641c 1545xp · card farmer: 🧑‍🌾 Arthur | ✅ Jobs | 👒 Outfits | 📍 Find Arthur | Cuddle everyone | ✓ All cuddled | Fill every feeder | ✓ All full | Treat everyone | 🌱 Garden first | Worms from everyone | ✓ All collected today | 🪙 | 2,500 | Play with the dog | 🐾 Shop | ♡♡♡ Cross | The geese | 👋 Visit
+d7 19:01 L11 1641c 1557xp · word: Wheat harvested: +15 grain for the feeders · +12 XP
+d7 19:01 L11 1641c 1557xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 216 of 216 | Sow · 20 coins
+d7 19:01 L11 1621c 1557xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d7 19:01 L11 1621c 1558xp · word: 🥕 +6 carrots in your basket · +1 XP
+d7 19:01 L11 1601c 1558xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d7 19:01 L11 1601c 1559xp · word: 🥕 +6 carrots in your basket · +1 XP
+d7 19:01 L11 1581c 1559xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d7 19:01 L11 1581c 1560xp · word: 🥕 +6 carrots in your basket · +1 XP
+d7 19:01 L11 1561c 1560xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d7 19:01 L11 1561c 1560xp · word: Arthur brings them a treat · extra eggs coming soon
+d7 19:01 L11 1561c 1560xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d7 19:01 L11 1561c 1560xp · word: Arthur brings them a treat · extra eggs coming soon
+d7 19:01 L11 1561c 1560xp · card jobs: Today’s jobs | ♥ | Give 4 cuddles | 4 / 4 · +84 coins · +6 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +84 coins · +6 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +84 coins · +6 XP | Done ✓ | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 2 of 5 goals | See the goals
+d7 19:01 L11 1645c 1566xp · word: +84 coins · +6 XP
+d7 19:02 L11 1645c 1566xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d7 19:03 L11 1645c 1566xp · moment visit: 🧁 Mrs Potts is here!
+d7 19:03 L11 1645c 1566xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥚 Eggs × 4 · you have 12 | 🪙 | +88 coins (double!) · +4 XP | ⏱ She can wait 7 min more | 🧺 Give her 4 🥚 | Not today
+d7 19:03 L11 1733c 1570xp · Mrs Potts: given
+d7 19:03 L11 1733c 1570xp · word: 🧁 Mrs Potts paid you double! +88 coins, +4 XP
+d7 19:03 L11 1733c 1570xp · END: level 11, 1733 coins, 1570 XP · 18 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"training":1,"Mrs Potts":1}
+d8 08:00 L11 1753c 1585xp · VISIT: day 8 08:00
+d8 08:00 L11 1753c 1585xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 3 eggs are waiting in your nests | 🐣 | Dumpling hatched 4 chicks | 🐣 | Ginger hatched 3 chicks | 🐣 | Peggy hatched 2 chicks | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (3) | Off to the farm
+d8 08:00 L11 1753c 1590xp · word: 🥚 3 eggs to your pantry · +5 XP
+d8 08:00 L11 1753c 1590xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d8 08:00 L11 1753c 1590xp · card showres: 🏆 Show results | Nutmeg came 2nd in the Marlow Down Village Show! | Ginger didn’t place in the Mercia County Show this time (8th of 8). Time on the farm and cuddles will help. | Chester didn’t place in the National Poultry Championship this time (10th of 10). Time on the farm and cuddles will help. | +20 coins · +9 XP | Lovely!
+d8 08:00 L11 1753c 1590xp · word: 🏅 15 milestones reached! Their rewards are waiting in your Book.
+d8 08:00 L11 1753c 1590xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 105 | Day 2 | 🪙 | 40 | Day 3 | 🧺 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 40 coins | One basket each day you play. Missed a day? The next one waits for you.
+d8 08:00 L11 1793c 1590xp · word: 🧺 From Mrs Potts: 40 coins
+d8 08:00 L11 1793c 1590xp · moment visit: 🧁 Mrs Potts is here!
+d8 08:00 L11 1793c 1590xp · word: 🥚✨ Fern has hidden today’s golden egg somewhere on your farm. Can you find it?
+d8 08:00 L11 1793c 1590xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥕 Carrots × 3 · you have 12 | 🪙 | +46 coins (double!) · +3 XP | ⏱ She can wait 10 min more | 🧺 Give her 3 🥕 | Not today
+d8 08:00 L11 1839c 1593xp · Mrs Potts: given
+d8 08:00 L11 1839c 1593xp · word: 🧁 Mrs Potts paid you double! +46 coins, +3 XP
+d8 08:00 L11 1929c 1603xp · word: ✨ You found Fern’s golden egg! +90 coins, +10 XP · 9 days in a row · golden eggs found: 9
+d8 08:00 L11 1956c 1603xp · word: Sold: 9 · +27 coins
+d8 08:00 L11 1977c 1606xp · word: An apple egg sold · +21 coins · +3 XP
+d8 08:00 L11 2001c 1609xp · word: An apple egg sold · +24 coins · +3 XP
+d8 08:00 L12 2001c 1684xp · word: Arthur is off to cuddle everyone ♥ 15 birds · +75 XP · Percy and Arthur are best friends! +21 XP
+d8 08:00 L12 2001c 1684xp · card levelup: 🎉 Level 12! | Your farm is growing. | 12 | 🎁 A gift for your new level: +1,200 coins | New breed: Call duck! | A drake and two ducks, yours for good, with their own house on a pond. Put it anywhere on your land. | New to buy: Greenhouse | In the shop: tap your coins at the top. | 🌱 | A field is ready to restore: 520 coins | It waits for you in your Book, for whenever you like. | Place their coop now | Later
+d8 08:00 L12 3201c 1684xp · word: Welcome, Waddles, Button and Dimple!
+d8 08:00 L12 3201c 1684xp · placed a coop: ["rir","orp","sil","sil_lavender","aya","call"]
+d8 08:00 L12 3201c 1684xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d8 08:01 L12 3201c 1684xp · word: Arthur filled 5 feeders with grain from the wheat field
+d8 08:01 L12 3201c 1684xp · word: Chester is finding 3 worms for Arthur 🪱
+d8 08:01 L12 3201c 1684xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d8 08:02 L12 3201c 1684xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d8 08:02 L12 3201c 1684xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d8 08:02 L12 3201c 1684xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d8 08:03 L12 3201c 1684xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d8 08:03 L12 3201c 1684xp · word: Truffle is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d8 08:03 L12 3201c 1684xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d8 08:03 L12 3201c 1684xp · word: Ginger is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d8 08:04 L12 3201c 1684xp · word: Monty is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d8 08:04 L12 3201c 1684xp · word: Maple is finding 2 worms for Arthur 🪱
+d8 08:05 L12 3201c 1684xp · word: Margot is finding 2 worms for Arthur 🪱
+d8 08:05 L12 3201c 1684xp · word: Fergus is finding 2 worms for Arthur 🪱
+d8 08:05 L12 3201c 1684xp · word: Peggy is finding 2 worms for Arthur 🪱
+d8 08:06 L12 3201c 1684xp · word: Ivy is finding 2 worms for Arthur 🪱
+d8 08:06 L12 3201c 1684xp · word: Hamish is finding 2 worms for Arthur 🪱
+d8 08:07 L12 3201c 1684xp · word: Willow is finding 2 worms for Arthur 🪱
+d8 08:07 L12 3201c 1684xp · word: Fern is finding 2 worms for Arthur 🪱
+d8 08:07 L12 3201c 1696xp · word: Wheat harvested: +17 grain for the feeders · +12 XP
+d8 08:07 L12 3201c 1696xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 225 of 225 | Sow · 20 coins
+d8 08:07 L12 3181c 1696xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d8 08:07 L12 3181c 1700xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d8 08:07 L12 3176c 1700xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d8 08:07 L12 3176c 1704xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d8 08:07 L12 3171c 1704xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d8 08:07 L12 3171c 1708xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d8 08:08 L12 3166c 1708xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d8 08:08 L12 3166c 1708xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d8 08:08 L12 3166c 1708xp · card jobs: Today’s jobs | 🥚 | Collect 22 eggs | 3 / 22 · +84 coins · +6 XP | 🎀 | Enter a bird in a show | 0 / 1 · +84 coins · +6 XP | ♥ | Give 4 cuddles | 4 / 4 · +84 coins · +6 XP | Collect | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 2 of 5 goals | See the goals
+d8 08:08 L12 3250c 1714xp · word: +84 coins · +6 XP
+d8 08:08 L12 3250c 1714xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 520 coins
+d8 08:08 L12 2730c 1714xp · word: The field is restored!
+d8 08:09 L12 2430c 1722xp · word: Floating House is now Mended! +8 XP
+d8 08:09 L12 630c 1758xp · word: New on the farm: Beehives! +36 XP
+d8 08:09 L12 620c 1758xp · word: Ginger is entered in the Kettlewick Village Show!
+d8 08:09 L12 590c 1758xp · word: Nutmeg is entered in the Weald County Show!
+d8 08:09 L12 490c 1758xp · word: Chester is entered in the National Poultry Championship!
+d8 08:09 L12 490c 1764xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 → 2! | +13 | 40 to level 3 | ♥ +3 for her love | 🔋 60% | Back to the farm | ▶ Level 2
+d8 08:09 L12 490c 1764xp · word: What a jumper!
+d8 08:09 L12 490c 1764xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d8 08:09 L12 490c 1764xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | 🎄 CHRISTMAS | Christmas dress | Put it on | ♥ in 6 hours | ✥ Move
+d8 08:09 L12 490c 1764xp · word: Arthur is off to the dock
+d8 08:10 L12 490c 1764xp · fishing: on the dock ready after 14 s
+d8 08:10 L12 490c 1765xp · card fish: Crucian carp | 28 cm | 🏆 Your biggest yet! | Into the keep net 🧺 · worth 14 coins | +1 XP · Caught 2 times | 🎣 Keep fishing · 🪱 29 | Stop
+d8 08:10 L12 490c 1766xp · card fish: Rudd | 16 cm | Into the keep net 🧺 · worth 7 coins | +1 XP · Caught 2 times | 🎣 Keep fishing · 🪱 28 | Stop
+d8 08:10 L12 490c 1766xp · word: 🐟 2 fish to your pantry
+d8 08:10 L12 490c 1766xp · fishing done: 2 caught, 0 got away; species so far 5 of 20; worms left 28
+d8 08:10 L12 490c 1766xp · END: level 12, 490 coins, 1766 XP · 37 taps in 11 min on the farm's clock · taps {"Mrs Potts":1,"golden egg":1,"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"land":1,"coop look":1,"training":1}
+d8 19:00 L12 670c 1787xp · VISIT: day 8 19:00
+d8 19:00 L12 670c 1787xp · card away: While you were away | You were away 10 h 50 min. | 🥚 | 19 eggs are waiting in your nests | 🎉 | Margot’s chicks have grown up: their card is next | 🎉 | Willow’s chicks have grown up: their card is next | 🍯 | A jar of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (19) | Off to the farm
+d8 19:00 L12 670c 1812xp · word: 🥚 19 eggs to your pantry · +25 XP
+d8 19:00 L12 670c 1812xp · card congrats: 🎉 Congratulations! | While you were away, Margot’s babies grew up | Young rooster | ★★★☆☆ | +50 | Young rooster | ★★☆☆☆ | +37 | Young rooster | ★★☆☆☆ | +37 | +124 coins · +13 XP | Margot and Monty gain experience: their next chicks will be even better. | Lovely!
+d8 19:00 L12 670c 1812xp · card congrats: 🎉 Congratulations! | While you were away, Willow’s babies grew up | Young hen | ★★☆☆☆ | +34 | Young rooster | ★☆☆☆☆ | +22 | +56 coins · +8 XP | Willow and Hamish gain experience: their next chicks will be even better. | Lovely!
+d8 19:00 L12 670c 1812xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d8 19:00 L12 866c 1812xp · word: Sold: 18 · +196 coins
+d8 19:00 L12 887c 1812xp · word: Sold: 2 · +21 coins
+d8 19:00 L12 908c 1815xp · word: An apple egg sold · +21 coins · +3 XP
+d8 19:00 L12 932c 1818xp · word: An apple egg sold · +24 coins · +3 XP
+d8 19:00 L12 956c 1839xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d8 19:00 L12 956c 1839xp · word: 🥚 New in your egg collection: Call duck · Pale green duck eggs
+d8 19:00 L12 956c 1839xp · word: Job done: Collect 22 eggs! Collect your reward in Today’s jobs.
+d8 19:00 L12 956c 1839xp · word: 🎪 Collect 35 eggs: done! 3 of 5
+d8 19:00 L12 956c 1839xp · word: Arthur filled 6 feeders with grain from the wheat field
+d8 19:01 L12 956c 1851xp · word: Wheat harvested: +8 grain for the feeders · +12 XP
+d8 19:01 L12 956c 1851xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 225 of 225 | Sow · 20 coins
+d8 19:01 L12 936c 1851xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d8 19:01 L12 936c 1852xp · word: 🥕 +6 carrots in your basket · +1 XP
+d8 19:01 L12 916c 1852xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d8 19:01 L12 916c 1853xp · word: 🥕 +6 carrots in your basket · +1 XP
+d8 19:01 L12 896c 1853xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d8 19:01 L12 896c 1854xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d8 19:01 L12 876c 1854xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d8 19:01 L12 876c 1854xp · word: Arthur brings them a treat · extra eggs coming soon
+d8 19:01 L12 876c 1854xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d8 19:01 L12 876c 1854xp · word: Arthur brings them a treat · extra eggs coming soon
+d8 19:02 L12 876c 1854xp · card jobs: Today’s jobs | 🥚 | Collect 22 eggs | 22 / 22 · +84 coins · +6 XP | Collect | 🎀 | Enter a bird in a show | 1 / 1 · +84 coins · +6 XP | Collect | ♥ | Give 4 cuddles | 4 / 4 · +84 coins · +6 XP | Done ✓ | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d8 19:02 L12 960c 1860xp · word: +84 coins · +6 XP
+d8 19:02 L12 1044c 1866xp · word: +84 coins · +6 XP · All three jobs done: +2 worms 🪱
+d8 19:03 L12 1044c 1872xp · card trainres: 🏁 Farm track dash · Level 1 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 11 | 🌽 Corn 25 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 1 → 2! | +13 | 40 to level 3 | ♥ +3 for her love | 🔋 60% | Back to the farm | ▶ Level 2
+d8 19:03 L12 1044c 1872xp · word: What a jumper!
+d8 19:03 L12 1044c 1872xp · END: level 12, 1044 coins, 1872 XP · 21 taps in 3 min on the farm's clock · taps {"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d9 08:00 L12 1144c 1891xp · VISIT: day 9 08:00
+d9 08:00 L12 1144c 1891xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 6 eggs are waiting in your nests | 🍯 | 2 jars of honey in the hives | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (6) | Off to the farm
+d9 08:00 L12 1144c 1899xp · word: 🥚 6 eggs to your pantry · +8 XP
+d9 08:00 L12 1144c 1899xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d9 08:00 L12 1144c 1899xp · card showres: 🏆 Show results | Ginger came 1st in the Kettlewick Village Show! | Nutmeg came 2nd in the Weald County Show! | Chester didn’t place in the National Poultry Championship this time (10th of 10). Time on the farm and cuddles will help. | +100 coins · +19 XP | Lovely!
+d9 08:00 L12 1144c 1899xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d9 08:00 L12 1144c 1899xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 110 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🥕 Take 6 carrots | One basket each day you play. Missed a day? The next one waits for you.
+d9 08:00 L12 1144c 1899xp · word: 🧺 From Mrs Potts: 6 carrots
+d9 08:00 L12 1144c 1899xp · moment hen: 🐔 A hen is out!
+d9 08:00 L12 1179c 1903xp · word: ✨ You found Peggy! Arthur carries her home. +35 coins, +4 XP
+d9 08:00 L12 1179c 1903xp · word: Peggy has slipped out of her pen. Find her on the farm and tap her!
+d9 08:00 L12 1179c 1903xp · word: 🥚✨ Maple has hidden today’s golden egg somewhere on your farm. Can you find it?
+d9 08:00 L12 1269c 1913xp · word: ✨ You found Maple’s golden egg! +90 coins, +10 XP · 10 days in a row · golden eggs found: 10
+d9 08:00 L12 1334c 1913xp · word: Sold: 6 · +65 coins
+d9 08:00 L12 1379c 1913xp · word: Sold: 15 · +45 coins
+d9 08:00 L12 1403c 1916xp · word: An apple egg sold · +24 coins · +3 XP
+d9 08:00 L12 1427c 1996xp · word: Arthur is off to cuddle everyone ♥ 17 birds · +77 XP · Monty and Arthur are best friends! +21 XP
+d9 08:00 L12 1427c 1996xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d9 08:01 L12 1427c 1996xp · word: Arthur filled 6 feeders with grain from the wheat field
+d9 08:01 L12 1427c 1996xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d9 08:01 L12 1427c 1996xp · word: Chester is finding 3 worms for Arthur 🪱
+d9 08:01 L12 1427c 1996xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d9 08:02 L12 1427c 1996xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:02 L12 1427c 1996xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:03 L12 1427c 1996xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:03 L12 1427c 1996xp · word: Truffle is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:03 L12 1427c 1996xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d9 08:03 L12 1427c 1996xp · word: Ginger is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:04 L12 1427c 1996xp · word: Monty is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:04 L12 1427c 1996xp · word: Maple is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:05 L12 1427c 1996xp · word: Margot is finding 3 worms for Arthur 🪱
+d9 08:05 L12 1427c 1996xp · word: Fergus is finding 2 worms for Arthur 🪱
+d9 08:06 L12 1427c 1996xp · word: Peggy is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d9 08:06 L12 1427c 1996xp · word: Ivy is finding 2 worms for Arthur 🪱
+d9 08:06 L12 1427c 1996xp · word: Hamish is finding 2 worms for Arthur 🪱
+d9 08:07 L12 1427c 1996xp · word: Willow is finding 2 worms for Arthur 🪱
+d9 08:07 L12 1427c 1996xp · word: Fern is finding 2 worms for Arthur 🪱
+d9 08:07 L12 1427c 2008xp · word: Wheat harvested: +10 grain for the feeders · +12 XP
+d9 08:08 L12 1427c 2008xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 225 of 225 | Sow · 20 coins
+d9 08:08 L12 1407c 2008xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d9 08:08 L12 1407c 2012xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d9 08:08 L12 1402c 2012xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d9 08:08 L12 1402c 2016xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d9 08:08 L12 1397c 2016xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d9 08:08 L12 1397c 2020xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d9 08:08 L12 1392c 2020xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d9 08:08 L12 1392c 2020xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d9 08:08 L12 1392c 2020xp · card jobs: Today’s jobs | 🥚 | Collect 24 eggs | 6 / 24 · +90 coins · +7 XP | ♥ | Give 4 cuddles | 4 / 4 · +90 coins · +7 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +90 coins · +7 XP | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d9 08:08 L12 1482c 2027xp · word: +90 coins · +7 XP
+d9 08:09 L12 482c 2047xp · word: Floating House is now Snug! +20 XP
+d9 08:09 L12 472c 2047xp · word: Margot is entered in the Fenwick Village Show!
+d9 08:09 L12 442c 2047xp · word: Ginger is entered in the Downland County Show!
+d9 08:09 L12 342c 2047xp · word: Nutmeg is entered in the National Poultry Championship!
+d9 08:09 L12 342c 2047xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d9 08:09 L12 342c 2047xp · word: Arthur is off to the dock
+d9 08:10 L12 342c 2047xp · fishing: on the dock ready after 18 s
+d9 08:10 L12 342c 2048xp · card fish: Crucian carp | 12 cm | Into the keep net 🧺 · worth 10 coins | +1 XP · Caught 3 times | 🎣 Keep fishing · 🪱 29 | Stop
+d9 08:10 L12 342c 2060xp · card fish: Tench | 39 cm | ✨ New fish for your book! | Into the keep net 🧺 · worth 15 coins | +12 XP · Caught once | 🎣 Keep fishing · 🪱 28 | Stop
+d9 08:10 L12 342c 2060xp · word: 🐟 2 fish to your pantry
+d9 08:10 L12 342c 2060xp · fishing done: 2 caught, 0 got away; species so far 6 of 20; worms left 28
+d9 08:10 L12 342c 2060xp · END: level 12, 342 coins, 2060 XP · 37 taps in 11 min on the farm's clock · taps {"hen out":1,"golden egg":1,"pantry sell":2,"apple egg":2,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"coop look":1,"training":1}
+d9 19:00 L12 342c 2060xp · VISIT: day 9 19:00
+d9 19:00 L12 342c 2060xp · card away: While you were away | You were away 10 h 50 min. | 🥚 | 22 eggs are waiting in your nests | 🍯 | 4 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (22) | Off to the farm
+d9 19:00 L12 366c 2099xp · word: 🥚 22 eggs to your pantry · +39 XP
+d9 19:00 L12 366c 2099xp · moment hen: 🐔 A hen is out!
+d9 19:00 L12 401c 2103xp · word: ✨ You found Ginger! Arthur carries her home. +35 coins, +4 XP
+d9 19:00 L12 401c 2103xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d9 19:00 L12 401c 2103xp · word: ✨ Nutmeg laid a heart egg after her cuddle! +24 coins · new in your egg collection
+d9 19:00 L12 401c 2103xp · word: Job done: Collect 24 eggs! Collect your reward in Today’s jobs.
+d9 19:00 L12 401c 2103xp · word: Ginger has slipped out of her pen. Find her on the farm and tap her!
+d9 19:00 L12 659c 2103xp · word: Sold: 22 · +258 coins
+d9 19:00 L12 684c 2103xp · word: Sold: 2 · +25 coins
+d9 19:00 L12 705c 2106xp · word: An apple egg sold · +21 coins · +3 XP
+d9 19:00 L12 729c 2109xp · word: An apple egg sold · +24 coins · +3 XP
+d9 19:00 L12 753c 2129xp · word: Arthur is off to cuddle everyone ♥ 17 birds · +17 XP · Waddles is getting friendly with Arthur.
+d9 19:01 L12 753c 2129xp · word: Arthur filled 6 feeders with grain from the wheat field
+d9 19:01 L12 753c 2141xp · word: Wheat harvested: +8 grain for the feeders · +12 XP
+d9 19:01 L12 753c 2141xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 225 of 225 | Sow · 20 coins
+d9 19:01 L12 733c 2141xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d9 19:01 L12 733c 2142xp · word: 🥕 +6 carrots in your basket · +1 XP
+d9 19:01 L12 713c 2142xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d9 19:01 L12 713c 2143xp · word: 🥕 +6 carrots in your basket · +1 XP
+d9 19:01 L12 693c 2143xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d9 19:01 L12 693c 2144xp · word: 🥕 +6 carrots in your basket · +1 XP
+d9 19:01 L12 673c 2144xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d9 19:01 L12 673c 2144xp · word: Arthur brings them a treat · extra eggs coming soon
+d9 19:02 L12 673c 2144xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d9 19:02 L12 673c 2144xp · word: Arthur brings them a treat · extra eggs coming soon
+d9 19:02 L12 673c 2144xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d9 19:02 L12 673c 2144xp · word: Arthur brings them a treat · extra eggs coming soon
+d9 19:02 L12 673c 2144xp · card jobs: Today’s jobs | 🥚 | Collect 24 eggs | 24 / 24 · +90 coins · +7 XP | Collect | ♥ | Give 4 cuddles | 4 / 4 · +90 coins · +7 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +90 coins · +7 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d9 19:02 L12 763c 2151xp · word: +90 coins · +7 XP
+d9 19:02 L12 853c 2158xp · word: +90 coins · +7 XP · All three jobs done: +2 worms 🪱
+d9 19:03 L12 853c 2158xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d9 19:03 L12 853c 2158xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d9 19:03 L12 853c 2158xp · END: level 12, 853 coins, 2158 XP · 22 taps in 4 min on the farm's clock · taps {"hen out":1,"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d10 08:00 L12 953c 2177xp · VISIT: day 10 08:00
+d10 08:00 L12 953c 2177xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 4 eggs are waiting in your nests | 🍯 | 5 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (4) | Off to the farm
+d10 08:00 L12 953c 2181xp · word: 🥚 4 eggs to your pantry · +4 XP
+d10 08:00 L12 953c 2181xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d10 08:00 L12 953c 2181xp · card showres: 🏆 Show results | Margot came 1st in the Fenwick Village Show! | Ginger came 2nd in the Downland County Show! | Nutmeg didn’t place in the National Poultry Championship this time (10th of 10). Time on the farm and cuddles will help. | +100 coins · +19 XP | Lovely!
+d10 08:00 L12 953c 2181xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d10 08:00 L12 953c 2181xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 110 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🪙 | 40 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 40 coins | One basket each day you play. Missed a day? The next one waits for you.
+d10 08:00 L12 993c 2181xp · word: 🧺 From Mrs Potts: 40 coins
+d10 08:00 L12 1083c 2191xp · word: ✨ You found Ginger’s golden egg! +90 coins, +10 XP · 11 days in a row · golden eggs found: 11
+d10 08:00 L12 1129c 2191xp · word: Sold: 4 · +46 coins
+d10 08:00 L12 1156c 2191xp · word: Sold: 9 · +27 coins
+d10 08:00 L12 1177c 2194xp · word: An apple egg sold · +21 coins · +3 XP
+d10 08:00 L12 1201c 2197xp · word: An apple egg sold · +24 coins · +3 XP
+d10 08:00 L13 1225c 2278xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +78 XP · Fergus and Arthur are best friends! +21 XP
+d10 08:00 L13 1225c 2278xp · card levelup: 🎉 Level 13! | Your farm is growing. | 13 | 🎁 A gift for your new level: +1,300 coins | 🌱 | New at this level | A field is ready to restore: 610 coins | See the field
+d10 08:00 L13 2525c 2278xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d10 08:00 L13 2525c 2278xp · word: Arthur filled 6 feeders with grain from the wheat field
+d10 08:01 L13 2525c 2278xp · word: Chester is finding 3 worms for Arthur 🪱
+d10 08:01 L13 2525c 2278xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d10 08:01 L13 2525c 2278xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:01 L13 2525c 2278xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d10 08:02 L13 2525c 2278xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:02 L13 2525c 2278xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:02 L13 2525c 2278xp · word: Truffle is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:03 L13 2525c 2278xp · word: Ginger is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:03 L13 2525c 2278xp · word: Monty is finding 3 worms for Arthur 🪱
+d10 08:04 L13 2525c 2278xp · word: Maple is finding 3 worms for Arthur 🪱
+d10 08:04 L13 2525c 2278xp · word: Margot is finding 3 worms for Arthur 🪱
+d10 08:05 L13 2525c 2278xp · word: Fergus is finding 3 worms for Arthur 🪱
+d10 08:05 L13 2525c 2278xp · word: Peggy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:05 L13 2525c 2278xp · word: Ivy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:06 L13 2525c 2278xp · word: Hamish is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:06 L13 2525c 2278xp · word: Willow is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:06 L13 2525c 2278xp · word: Fern is finding 2 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d10 08:06 L13 2525c 2290xp · word: Wheat harvested: +19 grain for the feeders · +12 XP
+d10 08:06 L13 2525c 2290xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 234 of 234 | Sow · 20 coins
+d10 08:06 L13 2505c 2290xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d10 08:06 L13 2505c 2294xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d10 08:06 L13 2500c 2294xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d10 08:06 L13 2500c 2298xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d10 08:06 L13 2495c 2298xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d10 08:06 L13 2495c 2302xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d10 08:06 L13 2490c 2302xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d10 08:06 L13 2490c 2302xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird · Arthur will be there as soon as possible
+d10 08:07 L13 2490c 2302xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d10 08:07 L13 2490c 2302xp · card jobs: Today’s jobs | 🥚 | Collect 24 eggs | 4 / 24 · +90 coins · +7 XP | ♥ | Give 4 cuddles | 4 / 4 · +90 coins · +7 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +90 coins · +7 XP | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d10 08:07 L13 2580c 2309xp · word: +90 coins · +7 XP
+d10 08:07 L13 2580c 2309xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 610 coins
+d10 08:07 L13 1970c 2309xp · word: The field is restored!
+d10 08:07 L13 1960c 2309xp · word: Margot is entered in the Saxby Vale Village Show!
+d10 08:07 L13 1930c 2309xp · word: Ginger is entered in the Fenshire County Show!
+d10 08:07 L13 1830c 2309xp · word: Nutmeg is entered in the National Poultry Championship!
+d10 08:07 L13 1830c 2315xp · card trainres: 🏁 Farm track dash · Level 2 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 15 | 🌽 Corn 40 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 2 | +16 | 24 to level 3 | ♥ +4 for her love | 🔋 63% | Back to the farm | ↻ Level 2
+d10 08:07 L13 1830c 2315xp · word: What a jumper!
+d10 08:08 L13 1830c 2315xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d10 08:08 L13 1830c 2315xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | 🎄 CHRISTMAS | Christmas dress | Put it on | ♥ in 6 hours | ✥ Move
+d10 08:08 L13 1830c 2315xp · word: Arthur’s list is full: 3 jobs waiting.
+d10 08:09 L13 1830c 2315xp · fishing: on the dock ready after 90 s
+d10 08:11 L13 1830c 2315xp · fishing done: 0 caught, 0 got away; species so far 6 of 20; worms left 30
+d10 08:11 L13 1830c 2315xp · END: level 13, 1830 coins, 2315 XP · 37 taps in 11 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"land":1,"training":1}
+d10 19:00 L13 2481c 2354xp · VISIT: day 10 19:00
+d10 19:00 L13 2481c 2354xp · card away: While you were away | You were away 10 h 49 min. | 🥚 | 24 eggs are waiting in your nests | 🎉 | Dumpling’s chicks have grown up: their card is next | 🎉 | Ginger’s chicks have grown up: their card is next | 🎉 | Peggy’s chicks have grown up: their card is next | 🍯 | 6 jars of honey in the hives | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (24) | Off to the farm
+d10 19:00 L13 2481c 2390xp · word: 🥚 24 eggs to your pantry · +36 XP
+d10 19:00 L13 2481c 2390xp · card congrats: 🎉 Congratulations! | While you were away, Dumpling’s babies grew up | Young hen | ★★★☆☆ | +36 | Young hen | ★★★☆☆ | +36 | Young hen | ★★★☆☆ | +36 | Young rooster | ★★★☆☆ | +36 | +144 coins · +18 XP | Dumpling and Chester gain experience: their next chicks will be even better. | Lovely!
+d10 19:00 L13 2481c 2390xp · card congrats: 🎉 Congratulations! | While you were away, Ginger’s babies grew up | Young rooster | ★★☆☆☆ | +32 | Young hen | ★★☆☆☆ | +32 | Young rooster | ★★★☆☆ | +43 | +107 coins · +13 XP | Ginger and Percy gain experience: their next chicks will be even better. | Lovely!
+d10 19:00 L13 2481c 2390xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d10 19:00 L13 2481c 2390xp · card congrats: 🎉 Congratulations! | While you were away, Peggy’s babies grew up | ✨ Lavender Silkie | ★★☆☆☆ | +200 | Your Lavender Silkie trio is complete: this one is sold for you | ✨ Lavender Silkie | ★★☆☆☆ | +200 | Your Lavender Silkie trio is complete: this one is sold for you | +400 coins · +8 XP | Peggy and Fergus gain experience: their next chicks will be even better. | Lovely!
+d10 19:00 L13 2481c 2390xp · moment visit: 🧁 Mrs Potts is here!
+d10 19:00 L13 2481c 2390xp · word: Job done: Collect 24 eggs! Collect your reward in Today’s jobs.
+d10 19:00 L13 2481c 2390xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥚 Eggs × 5 · you have 36 | 🪙 | +104 coins (double!) · +5 XP | ⏱ She can wait 10 min more | 🧺 Give her 5 🥚 | Not today
+d10 19:00 L13 2585c 2395xp · Mrs Potts: given
+d10 19:00 L13 2585c 2395xp · word: 🧁 Mrs Potts paid you double! +104 coins, +5 XP
+d10 19:00 L13 2813c 2395xp · word: Sold: 19 · +228 coins
+d10 19:00 L13 2834c 2398xp · word: An apple egg sold · +21 coins · +3 XP
+d10 19:00 L13 2858c 2401xp · word: An apple egg sold · +24 coins · +3 XP
+d10 19:00 L13 2858c 2479xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +78 XP · Hamish and Arthur are best friends! +21 XP
+d10 19:01 L13 2858c 2479xp · word: Arthur filled 6 feeders with grain from the wheat field
+d10 19:01 L13 2858c 2491xp · word: Wheat harvested: +8 grain for the feeders · +12 XP
+d10 19:01 L13 2858c 2491xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 234 of 234 | Sow · 20 coins
+d10 19:01 L13 2838c 2491xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d10 19:01 L13 2838c 2492xp · word: 🥕 +6 carrots in your basket · +1 XP
+d10 19:01 L13 2818c 2492xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d10 19:01 L13 2818c 2493xp · word: 🥕 +6 carrots in your basket · +1 XP
+d10 19:01 L13 2798c 2493xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d10 19:01 L13 2798c 2494xp · word: 🥕 +6 carrots in your basket · +1 XP
+d10 19:01 L13 2778c 2494xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d10 19:01 L13 2778c 2494xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d10 19:02 L13 2778c 2494xp · word: Arthur brings them a treat · extra eggs coming soon
+d10 19:02 L13 2778c 2494xp · card jobs: Today’s jobs | 🥚 | Collect 24 eggs | 24 / 24 · +90 coins · +7 XP | Collect | ♥ | Give 4 cuddles | 4 / 4 · +90 coins · +7 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +90 coins · +7 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d10 19:02 L13 2868c 2501xp · word: +90 coins · +7 XP
+d10 19:03 L13 2958c 2514xp · card trainres: 🏁 Farm track dash · Level 2 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 15 | 🌽 Corn 40 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 2 | +16 | 24 to level 3 | ♥ +4 for her love | 🔋 63% | Back to the farm | ↻ Level 2
+d10 19:03 L13 2958c 2514xp · word: What a jumper!
+d10 19:03 L13 2958c 2514xp · END: level 13, 2958 coins, 2514 XP · 20 taps in 4 min on the farm's clock · taps {"Mrs Potts":1,"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d11 08:00 L13 3118c 2542xp · VISIT: day 11 08:00
+d11 08:00 L13 3118c 2542xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 6 eggs are waiting in your nests | 🐣 | Willow hatched 2 chicks | 🍯 | 6 jars of honey in the hives | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (6) | Off to the farm
+d11 08:00 L13 3118c 2550xp · word: 🥚 6 eggs to your pantry · +8 XP
+d11 08:00 L13 3118c 2550xp · card fox: 🦊 Last night on the farm | Rusty the fox came for the eggs, but the doors were shut. He went home empty-handed. | 🎞 Watch it | OK
+d11 08:00 L13 3118c 2550xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d11 08:00 L13 3118c 2550xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d11 08:00 L13 3118c 2550xp · card showres: 🏆 Show results | Margot came 1st in the Saxby Vale Village Show! | Ginger came 1st in the Fenshire County Show! | 🏆 Ginger is a champion now! | Nutmeg didn’t place in the National Poultry Championship this time (8th of 10). Time on the farm and cuddles will help. | +160 coins · +26 XP | Lovely!
+d11 08:00 L13 3118c 2550xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 115 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🪙 | 40 | Day 5 | 🪙 | 184 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 184 coins | One basket each day you play. Missed a day? The next one waits for you.
+d11 08:00 L13 3302c 2550xp · word: 🧺 From Mrs Potts: 184 coins
+d11 08:00 L13 3302c 2550xp · moment chick: 🐣 A chick is lost!
+d11 08:00 L13 3334c 2554xp · word: ✨ You found the chick! Arthur takes it back to Willow. +32 coins, +4 XP
+d11 08:00 L13 3334c 2554xp · word: One of Willow’s chicks has wandered off. Follow the peeps and tap it!
+d11 08:00 L13 3334c 2554xp · word: 🥚✨ Nutmeg has hidden today’s golden egg somewhere on your farm. Can you find it?
+d11 08:00 L13 3424c 2564xp · word: ✨ You found Nutmeg’s golden egg! +90 coins, +10 XP · 12 days in a row · golden eggs found: 12
+d11 08:00 L13 3494c 2564xp · word: Sold: 6 · +70 coins
+d11 08:01 L13 3521c 2564xp · word: Sold: 9 · +27 coins
+d11 08:01 L13 3542c 2567xp · word: An apple egg sold · +21 coins · +3 XP
+d11 08:01 L13 3566c 2570xp · word: An apple egg sold · +24 coins · +3 XP
+d11 08:01 L13 3566c 2587xp · word: Arthur is off to cuddle everyone ♥ 17 birds · +17 XP
+d11 08:01 L13 3566c 2587xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d11 08:01 L13 3566c 2587xp · word: Arthur filled 6 feeders with grain from the wheat field
+d11 08:01 L13 3566c 2587xp · word: Chester is finding 3 worms for Arthur 🪱
+d11 08:02 L13 3566c 2587xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:02 L13 3566c 2587xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d11 08:02 L13 3566c 2587xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:03 L13 3566c 2587xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d11 08:03 L13 3566c 2587xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:03 L13 3566c 2587xp · word: Truffle is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:03 L13 3566c 2587xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d11 08:04 L13 3566c 2587xp · word: Ginger is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:04 L13 3566c 2587xp · word: Monty is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:04 L13 3566c 2587xp · word: Maple is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:05 L13 3566c 2587xp · word: Margot is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:05 L13 3566c 2587xp · word: Fergus is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:06 L13 3566c 2587xp · word: Peggy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:06 L13 3566c 2587xp · word: Ivy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:07 L13 3566c 2587xp · word: Hamish is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:07 L13 3566c 2587xp · word: Willow is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:07 L13 3566c 2587xp · word: Fern is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d11 08:08 L13 3566c 2599xp · word: Wheat harvested: +10 grain for the feeders · +12 XP
+d11 08:08 L13 3566c 2599xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 234 of 234 | Sow · 20 coins
+d11 08:08 L13 3546c 2599xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d11 08:08 L13 3546c 2603xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d11 08:08 L13 3541c 2603xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d11 08:08 L13 3541c 2607xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d11 08:08 L13 3536c 2607xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d11 08:08 L13 3536c 2611xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d11 08:08 L13 3531c 2611xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d11 08:08 L13 3531c 2611xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d11 08:09 L13 3531c 2611xp · card jobs: Today’s jobs | ♥ | Give 4 cuddles | 4 / 4 · +96 coins · +7 XP | Collect | 🥚 | Collect 26 eggs | 6 / 26 · +96 coins · +7 XP | 🎀 | Enter a bird in a show | 0 / 1 · +96 coins · +7 XP | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 3 of 5 goals | See the goals
+d11 08:09 L13 3627c 2618xp · word: +96 coins · +7 XP
+d11 08:09 L13 3627c 2618xp · card coop: Red Barn | Rhode Island Red | SNUG | 🐓 | Chester | ♥ 6 hours | 🐔 | Dumpling | ♥ 6 hours | 🐔 | Nutmeg | ♥ 6 hours | NEXT LOOK | Cosy | 3,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | 🎄 CHRISTMAS | Christmas dress | Put it on | ♥ in 6 hours | ✥ Move
+d11 08:09 L13 627c 2663xp · word: Cottage flower bed: hopped aside to make room
+d11 08:09 L13 627c 2663xp · word: Red Barn is now Cosy! +45 XP
+d11 08:09 L13 617c 2663xp · word: Ginger is entered in the Little Hollowby Village Show!
+d11 08:09 L13 587c 2663xp · word: Margot is entered in the Mercia County Show!
+d11 08:09 L13 487c 2663xp · word: Chester is entered in the National Poultry Championship!
+d11 08:10 L13 487c 2663xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d11 08:10 L13 487c 2663xp · word: Arthur is off to the dock
+d11 08:10 L13 487c 2663xp · fishing: on the dock ready after 14 s
+d11 08:11 L13 1177c 2665xp · word: 🎪 Catch 5 fish: done! 4 of 5
+d11 08:11 L13 1177c 2665xp · card fish: Bream | 39 cm | 🏆 Your biggest yet! | Into the keep net 🧺 · worth 13 coins | +2 XP · Caught 4 times | 🎣 Keep fishing · 🪱 29 | Stop
+d11 08:11 L13 1177c 2665xp · word: 🎪 Four goals done: +690 coins!
+d11 08:11 L13 1177c 2666xp · card fish: Roach | 17 cm | 🏆 Your biggest yet! | Into the keep net 🧺 · worth 8 coins | +1 XP · Caught 3 times | 🎣 Keep fishing · 🪱 28 | Stop
+d11 08:11 L13 1177c 2666xp · word: 🐟 2 fish to your pantry
+d11 08:11 L13 1177c 2666xp · fishing done: 2 caught, 0 got away; species so far 6 of 20; worms left 28
+d11 08:11 L13 1177c 2666xp · END: level 13, 1177 coins, 2666 XP · 37 taps in 12 min on the farm's clock · taps {"lost chick":1,"golden egg":1,"pantry sell":2,"apple egg":2,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"coop look":1,"training":1}
+d11 19:00 L13 1177c 2666xp · VISIT: day 11 19:00
+d11 19:00 L13 1177c 2666xp · card away: While you were away | You were away 10 h 49 min. | 🥚 | 29 eggs are waiting in your nests | 🍯 | 6 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (29) | Off to the farm
+d11 19:00 L13 1177c 2709xp · word: 🥚 29 eggs to your pantry · +43 XP
+d11 19:00 L13 1563c 2709xp · word: Sold: 29 · +386 coins
+d11 19:00 L13 1584c 2709xp · word: Sold: 2 · +21 coins
+d11 19:00 L13 1605c 2712xp · word: An apple egg sold · +21 coins · +3 XP
+d11 19:00 L13 1629c 2715xp · word: An apple egg sold · +24 coins · +3 XP
+d11 19:00 L13 1653c 2736xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d11 19:00 L13 1653c 2736xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d11 19:00 L13 1653c 2736xp · word: Job done: Collect 26 eggs! Collect your reward in Today’s jobs.
+d11 19:00 L13 1653c 2736xp · word: Arthur filled 6 feeders with grain from the wheat field
+d11 19:01 L13 1653c 2748xp · word: Wheat harvested: +8 grain for the feeders · +12 XP
+d11 19:01 L13 1653c 2748xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d11 19:01 L13 1653c 2748xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 234 of 234 | Sow · 20 coins
+d11 19:01 L13 1633c 2748xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d11 19:01 L13 1633c 2749xp · word: 🥕 +6 carrots in your basket · +1 XP
+d11 19:01 L13 1613c 2749xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d11 19:01 L13 1613c 2750xp · word: 🥕 +6 carrots in your basket · +1 XP
+d11 19:01 L13 1593c 2750xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d11 19:01 L13 1593c 2751xp · word: 🥕 +6 carrots in your basket · +1 XP
+d11 19:01 L13 1573c 2751xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d11 19:01 L13 1573c 2751xp · word: Arthur brings them a treat · extra eggs coming soon
+d11 19:02 L13 1573c 2751xp · card jobs: Today’s jobs | ♥ | Give 4 cuddles | 4 / 4 · +96 coins · +7 XP | Done ✓ | 🥚 | Collect 26 eggs | 26 / 26 · +96 coins · +7 XP | Collect | 🎀 | Enter a bird in a show | 1 / 1 · +96 coins · +7 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 4 of 5 goals | See the goals
+d11 19:02 L13 1669c 2758xp · word: +96 coins · +7 XP
+d11 19:02 L13 1765c 2765xp · word: +96 coins · +7 XP · All three jobs done: +2 worms 🪱
+d11 19:03 L13 1765c 2765xp · card crslv: 🚧 Which level for Dumpling? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d11 19:03 L13 1765c 2765xp · door: Not everyone’s in yet: Chester, Dumpling and 1 more are still out
+d11 19:03 L13 1765c 2765xp · moment visit: 🧁 Mrs Potts is here!
+d11 19:03 L13 1765c 2765xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥚 Eggs × 5 · you have 12 | 🪙 | +104 coins (double!) · +5 XP | ⏱ She can wait 7 min more | 🧺 Give her 5 🥚 | Not today
+d11 19:03 L13 1869c 2770xp · Mrs Potts: given
+d11 19:03 L13 1869c 2770xp · word: 🧁 Mrs Potts paid you double! +104 coins, +5 XP
+d11 19:03 L13 1869c 2770xp · END: level 13, 1869 coins, 2770 XP · 22 taps in 3 min on the farm's clock · taps {"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1,"Mrs Potts":1}
+d12 08:00 L13 1939c 2785xp · VISIT: day 12 08:00
+d12 08:00 L13 1939c 2785xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 5 eggs are waiting in your nests | 🍯 | 6 jars of honey in the hives | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (5) | Off to the farm
+d12 08:00 L13 1939c 2790xp · word: 🥚 5 eggs to your pantry · +5 XP
+d12 08:00 L13 1939c 2790xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d12 08:00 L13 1939c 2790xp · card showres: 🏆 Show results | Ginger came 1st in the Little Hollowby Village Show! | Margot came 3rd in the Mercia County Show! | Chester didn’t place in the National Poultry Championship this time (7th of 10). Time on the farm and cuddles will help. | +70 coins · +15 XP | Lovely!
+d12 08:00 L13 1939c 2790xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d12 08:00 L13 1939c 2790xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 115 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🪙 | 40 | Day 5 | 🪙 | 184 | Day 6 | 🍓 | 4 | Day 7 | 🥚 | Golden egg | 🍓 Take 4 strawberries | One basket each day you play. Missed a day? The next one waits for you.
+d12 08:00 L13 1939c 2790xp · word: 🧺 From Mrs Potts: 4 strawberries
+d12 08:00 L13 2029c 2800xp · word: ✨ You found Dumpling’s golden egg! +90 coins, +10 XP · 13 days in a row · golden eggs found: 13
+d12 08:00 L13 2056c 2800xp · word: Sold: 9 · +27 coins
+d12 08:00 L13 2072c 2800xp · word: Sold: 4 · +16 coins
+d12 08:00 L13 2093c 2803xp · word: An apple egg sold · +21 coins · +3 XP
+d12 08:00 L13 2117c 2806xp · word: An apple egg sold · +24 coins · +3 XP
+d12 08:00 L13 2117c 2824xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP · Waddles trusts Arthur now, and comes to the fence to say hello.
+d12 08:00 L13 2117c 2824xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d12 08:00 L13 2117c 2824xp · word: Arthur filled 6 feeders with grain from the wheat field
+d12 08:01 L13 2117c 2824xp · word: Chester is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d12 08:01 L13 2117c 2824xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d12 08:01 L13 2117c 2824xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d12 08:01 L13 2117c 2824xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d12 08:01 L13 2117c 2824xp · word: Truffle is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Ginger is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d12 08:01 L13 2117c 2824xp · word: Maple is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Margot is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Fergus is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Peggy is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Ivy is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Hamish is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Willow is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2824xp · word: Fern is finding 3 worms for Arthur 🪱
+d12 08:01 L13 2117c 2836xp · word: Wheat harvested: +10 grain for the feeders · +12 XP
+d12 08:01 L13 2117c 2836xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 234 of 234 | Sow · 20 coins
+d12 08:01 L13 2097c 2836xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d12 08:02 L13 2097c 2840xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d12 08:02 L13 2092c 2840xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d12 08:02 L13 2092c 2844xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d12 08:02 L13 2087c 2844xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d12 08:02 L13 2087c 2848xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d12 08:02 L13 2082c 2848xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d12 08:02 L13 2082c 2848xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d12 08:02 L13 2082c 2848xp · card jobs: Today’s jobs | ♥ | Give 4 cuddles | 4 / 4 · +96 coins · +7 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +96 coins · +7 XP | 🌾 | Fill a feeder | 1 / 1 · +96 coins · +7 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 4 of 5 goals | See the goals
+d12 08:02 L13 2178c 2855xp · word: +96 coins · +7 XP
+d12 08:02 L13 2264c 2862xp · word: Ginger is entered in the Kettlewick Village Show!
+d12 08:02 L13 2234c 2862xp · word: Margot is entered in the Fenshire County Show!
+d12 08:02 L13 2134c 2862xp · word: Chester is entered in the National Poultry Championship!
+d12 08:03 L13 2134c 2868xp · card trainres: 🏁 Farm track dash · Level 2 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 15 | 🌽 Corn 40 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 2 | +16 | 8 to level 3 | ♥ +4 for her love | 🔋 63% | Back to the farm | ↻ Level 2
+d12 08:03 L13 2134c 2868xp · word: What a jumper!
+d12 08:03 L13 2134c 2868xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d12 08:03 L13 2134c 2868xp · word: Arthur’s list is full: 3 jobs waiting.
+d12 08:03 L13 2134c 2868xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d12 08:04 L13 2134c 2868xp · fishing: on the dock ready after 90 s
+d12 08:06 L13 2134c 2868xp · fishing done: 0 caught, 0 got away; species so far 6 of 20; worms left 30
+d12 08:06 L13 2134c 2868xp · END: level 13, 2134 coins, 2868 XP · 36 taps in 6 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":2,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d12 19:00 L13 2134c 2868xp · VISIT: day 12 19:00
+d12 19:00 L13 2134c 2868xp · word: Drag to look around, pinch to zoom, tap a bird.
+d12 19:00 L13 2134c 2868xp · card away: While you were away | You were away 10 h 55 min. | 🥚 | 26 eggs are waiting in your nests | 🍯 | 6 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (26) | Off to the farm
+d12 19:00 L14 2134c 2900xp · word: 🥚 26 eggs to your pantry · +32 XP
+d12 19:00 L14 2134c 2900xp · card levelup: 🎉 Level 14! | Your farm is growing. | 14 | 🎁 A gift for your new level: +1,400 coins | On the collector’s shelf: Partridge Silkie | See the shelf | 🌱 | New at this level | A field is ready to restore: 720 coins | See the field
+d12 19:00 L14 3880c 2900xp · word: Sold: 26 · +346 coins
+d12 19:00 L14 3901c 2903xp · word: An apple egg sold · +21 coins · +3 XP
+d12 19:00 L14 3925c 2906xp · word: An apple egg sold · +24 coins · +3 XP
+d12 19:00 L14 3949c 2927xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d12 19:00 L14 3949c 2927xp · word: Arthur filled 6 feeders with grain from the wheat field
+d12 19:01 L14 3949c 2939xp · word: Wheat harvested: +9 grain for the feeders · +12 XP
+d12 19:01 L14 3949c 2939xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 235 of 235 | Sow · 20 coins
+d12 19:01 L14 3929c 2939xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d12 19:01 L14 3929c 2940xp · word: 🥕 +6 carrots in your basket · +1 XP
+d12 19:01 L14 3909c 2940xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d12 19:01 L14 3909c 2941xp · word: 🥕 +6 carrots in your basket · +1 XP
+d12 19:01 L14 3889c 2941xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d12 19:01 L14 3889c 2942xp · word: 🥕 +6 carrots in your basket · +1 XP
+d12 19:01 L14 3869c 2942xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d12 19:01 L14 3869c 2942xp · word: Arthur brings them a treat · extra eggs coming soon
+d12 19:01 L14 3869c 2942xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d12 19:02 L14 3869c 2942xp · word: Arthur brings them a treat · extra eggs coming soon
+d12 19:02 L14 3869c 2942xp · card jobs: Today’s jobs | ♥ | Give 4 cuddles | 4 / 4 · +96 coins · +7 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +96 coins · +7 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +96 coins · +7 XP | Done ✓ | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 4 of 5 goals | See the goals
+d12 19:02 L14 3965c 2949xp · word: +96 coins · +7 XP
+d12 19:02 L14 3965c 2949xp · card land: An overgrown field | This field is part of your farm, but it has gone wild: brambles, nettles and old odds and ends. Restore it and it’s ready for your coops, for good. | Restore for 720 coins
+d12 19:02 L14 3245c 2949xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d12 19:02 L14 3245c 2949xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d12 19:02 L14 245c 2994xp · word: Thatched Cottage is now Cosy! +45 XP
+d12 19:03 L14 245c 3000xp · card trainres: 🏁 Farm track dash · Level 2 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 15 | 🌽 Corn 40 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 2 | +16 | 8 to level 3 | ♥ +4 for her love | 🔋 63% | Back to the farm | ↻ Level 2
+d12 19:03 L14 245c 3000xp · word: What a jumper!
+d12 19:03 L14 245c 3000xp · door: Not everyone’s in yet: Chester and Nutmeg are still out
+d12 19:03 L14 245c 3000xp · door: Not everyone’s in yet: Percy, Truffle and 1 more are still out
+d12 19:03 L14 245c 3000xp · END: level 14, 245 coins, 3000 XP · 21 taps in 4 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"land":1,"coop look":1,"training":1}
+d13 08:00 L14 405c 3028xp · VISIT: day 13 08:00
+d13 08:00 L14 405c 3028xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 6 eggs are waiting in your nests | 🐣 | Dumpling hatched 4 chicks | 🍯 | 6 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (6) | Off to the farm
+d13 08:00 L14 405c 3034xp · word: 🥚 6 eggs to your pantry · +6 XP
+d13 08:00 L14 405c 3034xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d13 08:00 L14 405c 3034xp · card showres: 🏆 Show results | Ginger came 1st in the Kettlewick Village Show! | Margot came 1st in the Fenshire County Show! | Chester didn’t place in the National Poultry Championship this time (10th of 10). Time on the farm and cuddles will help. | +160 coins · +26 XP | Lovely!
+d13 08:00 L14 405c 3034xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d13 08:00 L14 405c 3034xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 120 | Day 2 | 🪙 | 40 | Day 3 | 🥕 | 6 | Day 4 | 🪙 | 40 | Day 5 | 🪙 | 192 | Day 6 | 🍓 | 4 | Day 7 | 🥚 | Golden egg | 🥚 Take a golden egg (+240 coins) | One basket each day you play. Missed a day? The next one waits for you.
+d13 08:00 L14 645c 3054xp · word: 🧺 From Mrs Potts: a golden egg (+240 coins)
+d13 08:00 L14 735c 3064xp · word: ✨ You found Peggy’s golden egg! +90 coins, +10 XP · 14 days in a row · golden eggs found: 14
+d13 08:00 L14 813c 3064xp · word: Sold: 6 · +78 coins
+d13 08:00 L14 840c 3064xp · word: Sold: 9 · +27 coins
+d13 08:00 L14 861c 3067xp · word: An apple egg sold · +21 coins · +3 XP
+d13 08:00 L14 885c 3070xp · word: An apple egg sold · +24 coins · +3 XP
+d13 08:00 L14 909c 3091xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d13 08:00 L14 909c 3091xp · word: Arthur filled 6 feeders with grain from the wheat field
+d13 08:01 L14 909c 3091xp · word: Chester is finding 3 worms for Arthur 🪱
+d13 08:01 L14 909c 3091xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d13 08:01 L14 909c 3091xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:01 L14 909c 3091xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d13 08:02 L14 909c 3091xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:02 L14 909c 3091xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:03 L14 909c 3091xp · word: Truffle is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:03 L14 909c 3091xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d13 08:03 L14 909c 3091xp · word: Ginger is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:03 L14 909c 3091xp · word: Monty is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:04 L14 909c 3091xp · word: Maple is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:04 L14 909c 3091xp · word: Margot is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:05 L14 909c 3091xp · word: Fergus is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:05 L14 909c 3091xp · word: Peggy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:06 L14 909c 3091xp · word: Ivy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:06 L14 909c 3091xp · word: Hamish is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:06 L14 909c 3091xp · word: Willow is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d13 08:06 L14 909c 3091xp · word: Fern is finding 3 worms for Arthur 🪱
+d13 08:06 L14 909c 3103xp · word: Wheat harvested: +10 grain for the feeders · +12 XP
+d13 08:06 L14 909c 3103xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 235 of 235 | Sow · 20 coins
+d13 08:06 L14 889c 3103xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d13 08:06 L14 889c 3107xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d13 08:06 L14 884c 3107xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d13 08:06 L14 884c 3111xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d13 08:06 L14 879c 3111xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d13 08:06 L14 879c 3115xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d13 08:06 L14 874c 3115xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d13 08:06 L14 874c 3115xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d13 08:06 L14 874c 3115xp · card jobs: Today’s jobs | 🥚 | Collect 26 eggs | 6 / 26 · +97 coins · +7 XP | 🎀 | Enter a bird in a show | 0 / 1 · +97 coins · +7 XP | 🌾 | Fill a feeder | 1 / 1 · +97 coins · +7 XP | Collect | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 4 of 5 goals | See the goals
+d13 08:06 L14 971c 3122xp · word: +97 coins · +7 XP
+d13 08:06 L14 961c 3122xp · word: Ginger is entered in the Ashwell Village Show!
+d13 08:06 L14 931c 3122xp · word: Margot is entered in the Fenshire County Show!
+d13 08:06 L14 831c 3122xp · word: Chester is entered in the National Poultry Championship!
+d13 08:06 L14 831c 3122xp · card feteday: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | Tap to cheer her on! | + Enter a hen | 🚧 Obstacle course | Jumps, tunnels and more | + Enter a hen | 🕹️ Track dash | Hop and duck along the track | + Enter a hen | 🏆 | Best in show | Judged at 7 pm | Enter Ginger | 🏆 | Triple crown · one hen wins all three: prizes ×3 and her champion's sash | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d13 08:06 L14 831c 3122xp · word: 🏆 Ginger is entered for Best in show: judged at 7 pm
+d13 08:06 L14 1061c 3152xp · sunday race: Dumpling in v: play 77, form 73, score 75, place 1, +230 coins (fee 0), +30 XP
+d13 08:06 L14 1291c 3182xp · sunday course: Dumpling in v: play 75, form 73, score 74, place 1, +230 coins (fee 0), +30 XP
+d13 08:06 L14 2901c 3212xp · sunday dash: Dumpling in v: play 85, form 73, score 80, place 1, +230 coins (fee -1380), +30 XP, TRIPLE CROWN +1380
+d13 08:06 L14 2901c 3212xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d13 08:06 L14 2901c 3212xp · card feteday after: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | 🥇 Dumpling | 75/100 | 1st in Village | ✓ Next: County · needs 🏃🚧 Level 3, Trusting | 🚧 Obstacle course | 🥇 Dumpling | 74/100 | 1st in Village | ✓ Next: County · needs 🚧 Level 3, Trusting | 🕹️ Track dash | 🥇 Dumpling | 80/100 | 1st in Village | ✓ Next: County · needs 🏃 Level 3, Trusting | 🏆 | Best in show | Ginger is entered · judged at 7 pm | 🏆 | Triple crown · won today! | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d13 08:07 L14 2901c 3212xp · card crslv: 🚧 Which level for Nutmeg? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d13 08:07 L14 2901c 3212xp · card coop: Red Barn | Rhode Island Red | COSY | 🐓 | Chester | ♥ 5 hours | 🐔 | Dumpling | ♥ 5 hours | 🐔 | Nutmeg | ♥ 5 hours | NEXT LOOK | Deluxe | 8,000 | ❄️ WINTER | Snow Chalet | 15,000 | £1.99 | 🎄 CHRISTMAS | Christmas dress | Put it on | ♥ in 5 hours | ✥ Move
+d13 08:07 L14 2901c 3212xp · word: Arthur’s list is full: 3 jobs waiting.
+d13 08:09 L14 2901c 3212xp · fishing: on the dock ready after 90 s
+d13 08:10 L14 2901c 3212xp · fishing done: 0 caught, 0 got away; species so far 6 of 20; worms left 30
+d13 08:10 L14 2901c 3212xp · END: level 14, 2901 coins, 3212 XP · 107 taps in 11 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"best in show":1,"sunday enter":3,"sunday pick":3,"sunday play":64,"training":1}
+d13 19:00 L14 3271c 3261xp · VISIT: day 13 19:00
+d13 19:00 L14 3271c 3261xp · card away: While you were away | You were away 10 h 50 min. | 🥚 | 26 eggs are waiting in your nests | 🎉 | Willow’s chicks have grown up: their card is next | 🍯 | 6 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (26) | Off to the farm
+d13 19:00 L14 3271c 3299xp · word: 🥚 26 eggs to your pantry · +38 XP
+d13 19:00 L14 3271c 3299xp · card congrats: 🎉 Congratulations! | While you were away, Willow’s babies grew up | Young hen | ★★★☆☆ | +46 | Young rooster | ★★☆☆☆ | +34 | +80 coins · +9 XP | Willow and Hamish gain experience: their next chicks will be even better. | Lovely!
+d13 19:00 L14 3271c 3299xp · card showday: 🏆 Best in show! | It’s 7 o’clock at the fête: the judge is choosing Best in show. | Watch the judging | Just the results
+d13 19:00 L14 3271c 3299xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d13 19:00 L14 3271c 3299xp · card bisres: 🏆 Best in show | 🏆 | Ginger is Best in show! | 🎗️ A Best in show sash for Ginger’s card | +290 coins · +40 XP | Back to the farm
+d13 19:00 L14 3631c 3299xp · word: Sold: 26 · +360 coins
+d13 19:00 L14 3652c 3302xp · word: An apple egg sold · +21 coins · +3 XP
+d13 19:00 L14 3676c 3305xp · word: An apple egg sold · +24 coins · +3 XP
+d13 19:00 L14 3700c 3326xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d13 19:00 L14 3700c 3326xp · word: Job done: Collect 26 eggs! Collect your reward in Today’s jobs.
+d13 19:00 L14 3700c 3326xp · word: Arthur filled 6 feeders with grain from the wheat field
+d13 19:01 L14 3700c 3338xp · word: Wheat harvested: +8 grain for the feeders · +12 XP
+d13 19:01 L14 3700c 3338xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 235 of 235 | Sow · 20 coins
+d13 19:01 L14 3680c 3338xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d13 19:01 L14 3680c 3339xp · word: 🥕 +6 carrots in your basket · +1 XP
+d13 19:01 L14 3660c 3339xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d13 19:01 L14 3660c 3340xp · word: 🥕 +6 carrots in your basket · +1 XP
+d13 19:01 L14 3640c 3340xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d13 19:01 L14 3640c 3341xp · word: 🥕 +6 carrots in your basket · +1 XP
+d13 19:01 L14 3620c 3341xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d13 19:01 L14 3620c 3341xp · word: 🍎 Two apples, and Maple laid an apple egg! Tap it to sell it
+d13 19:01 L14 3620c 3341xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d13 19:01 L14 3620c 3341xp · word: Arthur brings them a treat · extra eggs coming soon
+d13 19:02 L14 3620c 3341xp · card jobs: Today’s jobs | 🥚 | Collect 26 eggs | 26 / 26 · +97 coins · +7 XP | Collect | 🎀 | Enter a bird in a show | 1 / 1 · +97 coins · +7 XP | Collect | 🌾 | Fill a feeder | 1 / 1 · +97 coins · +7 XP | Done ✓ | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 4 of 5 goals | See the goals
+d13 19:02 L14 3717c 3348xp · word: +97 coins · +7 XP
+d13 19:02 L14 814c 3400xp · word: 🍎 No room for the apple tree beside the bigger pen: it’s safe in its tub and comes back by itself when the coop has room at its side (move the coop to give it some).
+d13 19:02 L14 814c 3400xp · word: Pagoda Coop is now Cosy! +45 XP
+d13 19:02 L14 814c 3400xp · card feteday: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | 🥇 Dumpling | 75/100 | 1st in Village | ✓ Next: County · needs 🏃🚧 Level 3, Trusting | 🚧 Obstacle course | 🥇 Dumpling | 74/100 | 1st in Village | ✓ Next: County · needs 🚧 Level 3, Trusting | 🕹️ Track dash | 🥇 Dumpling | 80/100 | 1st in Village | ✓ Next: County · needs 🏃 Level 3, Trusting | 🏆 | Best in show | Ginger is Best in show! | 🏆 | Triple crown · won today! | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d13 19:02 L14 814c 3400xp · sunday race: no Enter a hen: 🏃 Hen race 🥇 Dumpling 75/100 1st in Village ✓ Next: County · needs 🏃🚧 Level 3, Trusting
+d13 19:02 L14 814c 3400xp · sunday course: no Enter a hen: 🚧 Obstacle course 🥇 Dumpling 74/100 1st in Village ✓ Next: County · needs 🚧 Level 3, Trusting
+d13 19:02 L14 814c 3400xp · sunday dash: no Enter a hen: 🕹️ Track dash 🥇 Dumpling 80/100 1st in Village ✓ Next: County · needs 🏃 Level 3, Trusting
+d13 19:02 L14 814c 3400xp · card feteday after: 🎪 The fête is on! | Three games till 9 pm. Each game once in each class: Village, County, National. | 🏃 Hen race | 🥇 Dumpling | 75/100 | 1st in Village | ✓ Next: County · needs 🏃🚧 Level 3, Trusting | 🚧 Obstacle course | 🥇 Dumpling | 74/100 | 1st in Village | ✓ Next: County · needs 🚧 Level 3, Trusting | 🕹️ Track dash | 🥇 Dumpling | 80/100 | 1st in Village | ✓ Next: County · needs 🏃 Level 3, Trusting | 🏆 | Best in show | Ginger is Best in show! | 🏆 | Triple crown · won today! | 🎪 | Clean sweep · three different hens win one each: prizes ×2
+d13 19:03 L14 814c 3400xp · card crslv: 🚧 Which level for Nutmeg? | 🚧 Level 1 · 35 to level 2 | 1 | — | Hurdle dash | 2 | 🔒 | at her level 2 | 3 | 🔒 | at her level 3 | 4 | 🔒 | at her level 4 | 5 | 🔒 | at her level 5 | 6 | 🔒 | at her level 6 | 7 | 🔒 | at her level 7 | 8 | 🔒 | at her level 8 | 9 | 🔒 | at her level 9 | 10 | 🔒 | at her level 10
+d13 19:03 L14 814c 3400xp · door: Not everyone’s in yet: Chester, Dumpling and 5 more are still out
+d13 19:03 L14 814c 3400xp · door: Not everyone’s in yet: Monty, Maple and 1 more are still out
+d13 19:03 L14 814c 3400xp · END: level 14, 814 coins, 3400 XP · 21 taps in 4 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"coop look":1,"training":1}
+d14 08:00 L14 974c 3428xp · VISIT: day 14 08:00
+d14 08:00 L14 974c 3428xp · card away: While you were away | You were away 12 h 57 min. | 🥚 | 10 eggs are waiting in your nests | 🐣 | Ivy hatched 3 chicks | 🍯 | 6 jars of honey in the hives | 🍎 | 2 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 🎀 | The show results are in: they’re next | 📋 | New jobs for today | Collect all eggs (10) | Off to the farm
+d14 08:00 L14 974c 3444xp · word: 🥚 10 eggs to your pantry · +16 XP
+d14 08:00 L14 974c 3444xp · card showday: 🎀 Show day! | The results of the National Poultry Championship are in: the judge is looking at the birds. | Watch the judging | Just the results
+d14 08:00 L14 974c 3444xp · card showres: 🏆 Show results | Ginger came 1st in the Ashwell Village Show! | Margot came 1st in the Fenshire County Show! | Chester didn’t place in the National Poultry Championship this time (10th of 10). Time on the farm and cuddles will help. | +160 coins · +26 XP | Lovely!
+d14 08:00 L14 974c 3444xp · word: 🏅 16 milestones reached! Their rewards are waiting in your Book.
+d14 08:00 L14 974c 3444xp · card basket: 🧺 Mrs Potts’ basket | Mrs Potts left a basket by your stall: “A little something for you, dear!” | Day 1 | 🪙 | 120 | Day 2 | 🧺 | Day 3 | 🧺 | Day 4 | 🧺 | Day 5 | 🧺 | Day 6 | 🧺 | Day 7 | 🥚 | Golden egg | 🪙 | Take 120 coins | One basket each day you play. Missed a day? The next one waits for you.
+d14 08:00 L14 1094c 3444xp · word: 🧺 From Mrs Potts: 120 coins
+d14 08:00 L14 1184c 3454xp · word: ✨ You found Peggy’s golden egg! +90 coins, +10 XP · 15 days in a row · golden eggs found: 15
+d14 08:00 L14 1319c 3454xp · word: Sold: 10 · +135 coins
+d14 08:00 L14 1346c 3454xp · word: Sold: 9 · +27 coins
+d14 08:00 L14 1367c 3457xp · word: An apple egg sold · +21 coins · +3 XP
+d14 08:00 L14 1367c 3475xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d14 08:00 L14 1367c 3475xp · word: Job done: Give 4 cuddles! Collect your reward in Today’s jobs.
+d14 08:00 L14 1367c 3475xp · word: 🎪 Cuddle every bird once: done! 1 of 5
+d14 08:00 L14 1367c 3475xp · word: 🍎 Two apples, and Willow laid an apple egg! Tap it to sell it
+d14 08:00 L14 1367c 3475xp · word: Arthur filled 6 feeders with grain from the wheat field
+d14 08:01 L14 1367c 3475xp · word: Chester is finding 3 worms for Arthur 🪱
+d14 08:01 L14 1367c 3475xp · word: Dumpling is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:02 L14 1367c 3475xp · word: Nutmeg is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:02 L14 1367c 3475xp · word: Percy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:02 L14 1367c 3475xp · word: Truffle is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:03 L14 1367c 3475xp · word: Ginger is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:03 L14 1367c 3475xp · word: Monty is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:04 L14 1367c 3475xp · word: Maple is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:04 L14 1367c 3475xp · word: Margot is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:04 L14 1367c 3475xp · word: Fergus is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:04 L14 1367c 3475xp · word: Peggy is finding 3 worms for Arthur 🪱 · Arthur will be there as soon as possible
+d14 08:04 L14 1367c 3475xp · word: Ivy is finding 3 worms for Arthur 🪱
+d14 08:04 L14 1367c 3475xp · word: Hamish is finding 3 worms for Arthur 🪱
+d14 08:04 L14 1367c 3475xp · word: Willow is finding 3 worms for Arthur 🪱
+d14 08:04 L14 1367c 3475xp · word: Fern is finding 3 worms for Arthur 🪱
+d14 08:04 L14 1367c 3487xp · word: Wheat harvested: +10 grain for the feeders · +12 XP
+d14 08:04 L14 1367c 3487xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 235 of 235 | Sow · 20 coins
+d14 08:05 L14 1347c 3487xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d14 08:05 L14 1347c 3491xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d14 08:05 L14 1342c 3491xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d14 08:05 L14 1342c 3495xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d14 08:05 L14 1337c 3495xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d14 08:05 L14 1337c 3499xp · word: 🎃 +2 pumpkins in your basket · +4 XP
+d14 08:05 L14 1332c 3499xp · word: 🥕 Carrots sown · −5 coins. Ripe in 1 h.
+d14 08:05 L14 1332c 3499xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d14 08:05 L14 1332c 3499xp · word: Arthur brings them a treat · extra eggs coming soon, and a little experience for every bird
+d14 08:05 L14 1332c 3499xp · card jobs: Today’s jobs | 🥚 | Collect 26 eggs | 10 / 26 · +97 coins · +7 XP | ♥ | Give 4 cuddles | 4 / 4 · +97 coins · +7 XP | Collect | 🎀 | Enter a bird in a show | 0 / 1 · +97 coins · +7 XP | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 1 of 5 goals | See the goals
+d14 08:05 L14 1429c 3506xp · word: +97 coins · +7 XP
+d14 08:05 L14 229c 3506xp · bought the second wheat field: 
+d14 08:05 L14 229c 3506xp · word: 🌾 Your second wheat field is ready to sow · −1,200 coins. Move it from its card if you like.
+d14 08:05 L14 219c 3506xp · word: Ginger is entered in the Thornbury Green Village Show!
+d14 08:05 L14 189c 3506xp · word: Margot is entered in the Fenshire County Show!
+d14 08:05 L14 89c 3506xp · word: Chester is entered in the National Poultry Championship!
+d14 08:06 L14 89c 3512xp · card trainres: 🏁 Farm track dash · Level 2 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 15 | 🌽 Corn 40 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 2 → 3! | +16 | 42 to level 4 | ♥ +4 for her love | 🔋 63% | Back to the farm | ▶ Level 3
+d14 08:06 L14 89c 3512xp · word: What a jumper!
+d14 08:06 L14 89c 3512xp · word: Job done: Enter a bird in a show! Collect your reward in Today’s jobs.
+d14 08:06 L14 89c 3512xp · word: Arthur’s list is full: 3 jobs waiting.
+d14 08:07 L14 89c 3512xp · fishing: on the dock ready after 90 s
+d14 08:09 L14 89c 3512xp · fishing done: 0 caught, 0 got away; species so far 6 of 20; worms left 30
+d14 08:09 L14 89c 3512xp · END: level 14, 89 coins, 3512 XP · 35 taps in 9 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":1,"job cuddle":1,"job feed":1,"worms":15,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"buy wheat 2":1,"training":1}
+d14 19:00 L14 89c 3512xp · VISIT: day 14 19:00
+d14 19:00 L14 89c 3512xp · word: Drag to look around, pinch to zoom, tap a bird.
+d14 19:00 L14 89c 3512xp · card away: While you were away | You were away 10 h 51 min. | 🥚 | 21 eggs are waiting in your nests | 🍯 | 6 jars of honey in the hives | 🍎 | 3 apple eggs under the apple trees | 🌾 | Your wheat is ripe: tap the field to harvest it | 🥕 | Your vegetable garden is ready to pick | 📋 | A job reward to collect | Collect all eggs (21) | Off to the farm
+d14 19:00 L14 89c 3541xp · word: 🥚 21 eggs to your pantry · +29 XP
+d14 19:00 L14 381c 3541xp · word: Sold: 21 · +292 coins
+d14 19:00 L14 402c 3544xp · word: An apple egg sold · +21 coins · +3 XP
+d14 19:00 L14 426c 3547xp · word: An apple egg sold · +24 coins · +3 XP
+d14 19:00 L14 426c 3565xp · word: Arthur is off to cuddle everyone ♥ 18 birds · +18 XP
+d14 19:00 L14 426c 3565xp · word: Job done: Collect 26 eggs! Collect your reward in Today’s jobs.
+d14 19:00 L14 426c 3565xp · word: Arthur filled 6 feeders with grain from the wheat field
+d14 19:01 L14 426c 3577xp · word: Wheat harvested: +8 grain for the feeders · +12 XP
+d14 19:01 L14 426c 3577xp · card wheat: Your wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 235 of 235 | Sow · 20 coins
+d14 19:01 L14 406c 3577xp · word: Wheat sown · −20 coins. Ripe in 4 hours.
+d14 19:01 L14 406c 3577xp · card wheat: Your second wheat field | Ploughed and ready to sow. | 🌾 Grain in store: 235 of 235 | Sow · 20 coins
+d14 19:01 L14 386c 3578xp · word: 🥕 +6 carrots in your basket · +1 XP
+d14 19:01 L14 366c 3578xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d14 19:01 L14 366c 3579xp · word: 🥕 +6 carrots in your basket · +1 XP
+d14 19:01 L14 346c 3579xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d14 19:01 L14 346c 3580xp · word: 🥕 +6 carrots in your basket · +1 XP
+d14 19:01 L14 326c 3580xp · word: 🎃 Pumpkins sown · −20 coins. Ripe in 8 h.
+d14 19:01 L14 326c 3580xp · word: Arthur brings them a treat · extra eggs coming soon
+d14 19:01 L14 326c 3580xp · word: 🍎 Two apples, and Truffle laid an apple egg! Tap it to sell it
+d14 19:02 L14 326c 3580xp · word: Arthur brings them a treat · extra eggs coming soon
+d14 19:02 L14 326c 3580xp · card jobs: Today’s jobs | 🥚 | Collect 26 eggs | 26 / 26 · +97 coins · +7 XP | Collect | ♥ | Give 4 cuddles | 4 / 4 · +97 coins · +7 XP | Done ✓ | 🎀 | Enter a bird in a show | 1 / 1 · +97 coins · +7 XP | Collect | Collect all | New jobs every day at midnight. Finish all three for 5 worms. | 🎪 | Sunday fête · 1 of 5 goals | See the goals
+d14 19:02 L14 423c 3587xp · word: +97 coins · +7 XP
+d14 19:02 L14 520c 3600xp · card trainres: 🏁 Farm track dash · Level 2 | 100 / 100 | Best: 100 | 🏆 Farm best: 100 · Dumpling | 🚧 Jumps 15 | 🌽 Corn 40 | 🥚 Golden eggs 2 | 🥇 Gold · +6 XP | 🏃 Level 2 → 3! | +16 | 42 to level 4 | ♥ +4 for her love | 🔋 63% | Back to the farm | ▶ Level 3
+d14 19:03 L14 520c 3600xp · word: What a jumper!
+d14 19:03 L14 520c 3600xp · door: Not everyone’s in yet: Monty and Maple are still out
+d14 19:03 L14 520c 3600xp · moment visit: 🧁 Mrs Potts is here!
+d14 19:03 L14 520c 3600xp · card visitor: 🧁 Mrs Potts · the baker | “Could I have these, dear? I’m in a hurry, so I’ll pay double!” | 🥚 Eggs × 5 · you have 12 | 🪙 | +104 coins (double!) · +5 XP | ⏱ She can wait 7 min more | 🧺 Give her 5 🥚 | Not today
+d14 19:03 L14 624c 3605xp · Mrs Potts: given
+d14 19:03 L14 624c 3605xp · word: 🧁 Mrs Potts paid you double! +104 coins, +5 XP
+d14 19:03 L14 624c 3605xp · END: level 14, 624 coins, 3605 XP · 21 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"wheat":3,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1,"Mrs Potts":1}
+d14 19:03 L14 624c 3605xp · MONEY: bought: ["£0.99","Adopt this trio · £6.99","£1.99"] · never done: [] · first seen: {"bag:purse":1,"trios":1,"shelves":1,"w":1} · farm {"coins":624,"level":14,"paid":[],"trios":["sil_lavender"],"gift":[],"shelves":true,"birds":18,"coops":["rir:3","orp:3","sil:3","sil_lavender:2","aya:2","call:2"],"basket":0,"edited":false}
+d14 19:03 L14 624c 3605xp · DONE: day 14, level 14, 624 coins; page errors: []; QA problems: 5

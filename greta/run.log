@@ -1,0 +1,853 @@
+d0 --:-- L0 0c 0xp · story: Oma hat dir ihren Hof hinterlassen, mit einem Brief: „Kümmere dich um meine Hühner. Der Rest kommt Schritt für Schritt.“
+d0 --:-- L0 0c 0xp · story: Feather & Field gehört jetzt dir. Ihre drei Rhodeländer warten am Tor.
+d0 --:-- L0 0c 0xp · story: Jedes Feld gehört dir, aber das Unkraut hat es sich zurückgeholt. Jedes braucht Arbeit und Münzen, um wieder aufzublühen.
+d0 --:-- L0 0c 0xp · story: Sammle die Eier, kümmere dich um deine Hühner und erwecke den Hof Feld für Feld wieder zum Leben.
+d0 --:-- L0 0c 0xp · start welcome: Willkommen auf deinem Hof | Drei Rhodeländer warten auf dich: ein Hahn und zwei Hennen. Sie gehören dir für immer – lerne sie kennen! | SPRACHE | English | Français | Deutsch | Español | Português | Italiano | BAUER ODER BÄUERIN | 👨‍🌾 | Er | 👩‍🌾 | Sie | NAME | Meinen Hof starten | Schon einen Hof online gespeichert? Anmelden
+d0 10:00 L1 100c 0xp · intro intro: Deine Hühnerschar für immer | Deine drei Rhodeländer gehören dir für immer, und jedes hat seinen eigenen Charakter: eine Diva, eine Rebellin, ein Vielfraß … Kuschle mit ihnen: Dann vertrauen sie dir mehr, sammeln Sterne und legen bessere Eier. | Weiter | Überspringen
+d0 10:00 L1 100c 0xp · intro intro: Eier und Küken | Jede Henne legt etwa zwei Eier am Tag: Sammle sie ein und verkaufe sie. Ab und zu zieht eine Henne Küken groß; sind sie erwachsen, ziehen sie auf einen neuen Hof, und du bekommst Münzen. | Weiter | Überspringen
+d0 10:00 L1 100c 0xp · intro intro: Land und neue Rassen | Mit jedem Level kannst du ein weiteres Feld des Hofs herrichten, und neue Rassen kommen als Trio mit eigenem Stall. Stell alles dorthin, wo es dir gefällt. | Weiter | Überspringen
+d0 10:00 L1 100c 0xp · intro intro: Fuchs Rusty | Ab Level 5 kommt Rusty vielleicht nachts und holt sich Eier – den Hühnern tut er nie etwas. Schließ abends die Türen der Ställe, oder lass ein mutiges Huhn, die Gänse oder deinen Hund ihn verjagen. | Weiter | Überspringen
+d0 10:00 L1 100c 0xp · intro intro: Geflügelschauen, Honig und mehr | Gewinne Rosetten bei Schauen, angle im Teich und im Fluss, baue Weizen für die Futterspender an, verschönere deinen Hof und verkaufe Honig. In deinem Tempo: jeden Tag ein bisschen. | Los geht’s!
+d0 10:00 L1 100c 0xp · guide: 
+d0 10:00 L1 100c 0xp · VISIT: day 0 10:00
+d0 10:00 L1 100c 0xp · guide: ERSTER TAG · 1 VON 5 | Dein erstes Ei ist unterwegs: Gleich geht eine Henne hinein, um zu legen. | Überspringen
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/cuddle.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/feed.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/worms.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/dog.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/geese.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/cuddle.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/feed.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/worms.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/dog.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/geese.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | 🔒 Ab 3 Ställen | Alle Futterspender füllen | 🔒 Ab 3 Ställen | Würmer von allen | 🔒 Ab 3 Ställen | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d0 10:00 L1 100c 1xp · word: Arthur kuschelt mit Monty ♥ +1 XP
+d0 10:00 L1 100c 1xp · word: Aufgabe erledigt: Einmal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d0 10:00 L1 100c 2xp · word: Arthur kuschelt mit Poppy ♥ +1 XP
+d0 10:00 L1 100c 3xp · word: Arthur kuschelt mit Cosette ♥ +1 XP
+d0 10:01 L1 100c 3xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 0 von 120 | Säen · 20 Münzen
+d0 10:01 L1 80c 3xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d0 10:01 L1 80c 3xp · card jobs: Tagesaufgaben | 🥚 | 6 Eier einsammeln | 0 / 6 · +36 Münzen · +4 XP | ♥ | Einmal kuscheln | 1 / 1 · +36 Münzen · +4 XP | Abholen | 🌾 | Futterspender füllen | 0 / 1 · +36 Münzen · +4 XP | Jeden Tag um Mitternacht gibt’s neue Aufgaben.
+d0 10:01 L1 116c 7xp · word: +36 Münzen · +4 XP
+d0 10:01 L1 116c 7xp · card shows: Geflügelschauen? | Dorfschau | Marlow Down | ⏰ 21 Stunden | 🥇 40 | 🥈 20 | 🥉 10 | Monty | 🎀 10 % | ⇄ | Anmelden · | 10 | Regionalschau | Weald | 🔒 Ab Level 5 | Meisterschaft | 🔒 Ab Level 11
+d0 10:01 L1 106c 7xp · word: Monty ist für die Dorfschau Marlow Down angemeldet!
+d0 10:01 L1 106c 7xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | 🔒 Ab 3 Ställen | Alle Futterspender füllen | 🔒 Ab 3 Ställen | Würmer von allen | 🔒 Ab 3 Ställen | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d0 10:01 L1 106c 7xp · QA picture cropped a lot (to look at): [card coop] themes/winter_rir.webp 33% cut off (seen in passing)
+d0 10:01 L1 106c 7xp · card coop: Rote Scheune | Rhodeländer | RUSTIKAL | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Geflickt | 🥚 Mehr Eier | 300 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d0 10:01 L1 106c 7xp · END: level 1, 106 coins, 7 XP · 5 taps in 1 min on the farm's clock · taps {"cuddle":3,"wheat":1,"jobs":1}
+d0 10:01 L1 106c 7xp · guide after the first visit: Erster Tag · 1 von 5Dein erstes Ei ist unterwegs: Gleich geht eine Henne hinein, um zu legen.Zeig’s mirÜberspringen
+d0 19:00 L1 106c 7xp · VISIT: day 0 19:00
+d0 19:00 L1 106c 7xp · card away: Während du weg warst | Du warst 8 Std. 59 Min. weg. | 🥚 | 4 Eier warten in deinen Nestern | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | Alle Eier einsammeln (4) | Ab auf den Hof
+d0 19:00 L2 116c 18xp · word: 🥚 4 Eier in deine Speisekammer · +6 XP
+d0 19:00 L2 116c 18xp · card levelup: 🎉 Level 2! | Dein Hof wächst. | 2 | 🎁 Ein Geschenk zum neuen Level: +200 Münzen | 🥚 | Neu: jeden Tag ein goldenes Ei zu finden | Jeden Tag versteckt eine deiner Hennen ein goldenes Ei irgendwo auf deinem Hof. Finde es für Münzen und XP, mehr für jeden Tag hintereinander. | 🎣 | Angeln am Teich: Tippe auf den Steg | Eine Dose mit 10 Würmern für den Anfang 🪱 | Deine Hühner, die Arthur lieben, finden jeden Tag Würmer: Tippe eins an und frag. | Zeig mir den Teich | 🌱 | Neu in diesem Level | Ein Feld wartet darauf, hergerichtet zu werden: 100 Münzen | Feld ansehen
+d0 19:00 L2 316c 18xp · word: Gut gemacht! +10 Münzen, +5 XP
+d0 19:00 L2 346c 22xp · word: ✨ Du hast das goldene Ei von Cosette gefunden! +30 Münzen, +4 XP · goldene Eier gefunden: 1
+d0 19:00 L2 346c 22xp · guide: ERSTER TAG · 2 VON 5 | Kuschle mit einer Henne: Tippe eine Henne an, dann auf ♥ Kuscheln. | Zeig’s mir | Überspringen
+d0 19:00 L2 370c 22xp · word: Verkauft: 4 · +24 Münzen
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/feed.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/worms.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/dog.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/geese.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 380c 28xp · QA off the screen: [farm] Arthur kuschelt mit Monty ♥ +1 XP (seen in passing)
+d0 19:00 L2 380c 28xp · word: Arthur kuschelt mit Monty ♥ +1 XP
+d0 19:00 L2 380c 28xp · QA off the screen: [farm] 🥚 Neu in deiner Eiersammlung: Rhodeländer · Braun (seen in passing)
+d0 19:00 L2 380c 28xp · word: 🥚 Neu in deiner Eiersammlung: Rhodeländer · Braune Eier
+d0 19:00 L2 380c 28xp · QA off the screen: [farm] 🏅 Seltene Funde: Meilenstein erreicht! +50 Münzen (seen in passing)
+d0 19:00 L2 380c 28xp · word: 🏅 Seltene Funde: Meilenstein erreicht! +50 Münzen warten in deinem Buch.
+d0 19:00 L2 380c 28xp · word: Gut gemacht! +10 Münzen, +5 XP
+d0 19:00 L2 380c 29xp · QA off the screen: [farm] Arthur kuschelt mit Poppy ♥ +1 XP (seen in passing)
+d0 19:00 L2 380c 29xp · word: Arthur kuschelt mit Poppy ♥ +1 XP
+d0 19:00 L2 380c 30xp · QA off the screen: [farm] Arthur kuschelt mit Cosette ♥ +1 XP (seen in passing)
+d0 19:00 L2 380c 30xp · word: Arthur kuschelt mit Cosette ♥ +1 XP
+d0 19:01 L2 380c 42xp · QA off the screen: [farm] Weizen geerntet: +20 Getreide für die Futterspende (seen in passing)
+d0 19:01 L2 380c 42xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d0 19:01 L2 380c 42xp · QA off the screen: [card wheat] hint 825,729,1427,782 (seen in passing)
+d0 19:01 L2 380c 42xp · QA off the screen: [card wheat] Weizen geerntet: +20 Getreide für die Futterspende (seen in passing)
+d0 19:01 L2 380c 42xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 20 von 120 | Säen · 20 Münzen
+d0 19:01 L3 370c 47xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d0 19:01 L3 370c 47xp · card levelup: 🎉 Level 3! | Dein Hof wächst. | 3 | 🎁 Ein Geschenk zum neuen Level: +300 Münzen | Neue Rasse: Gelbe Orpington! | Ein Hahn und zwei Hennen mit eigenem Stall – sie gehören dir für immer. Stell den Stall auf deinem Land auf, wo du willst. | Neu im Hofladen: Blumenbeet | Im Hofladen: Tippe oben auf deine Münzen. | 🧺 | Neu: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich Körbe mit Eiern, Fischen, Honig oder Korn und zahlen gut: Tippe auf den Stand am Bauernhaus. | 🌱 | Ein Feld wartet darauf, hergerichtet zu werden: 100 Münzen | Er wartet in deinem Buch auf dich, wann immer du magst. | Stall jetzt aufstellen | Später
+d0 19:01 L3 670c 47xp · word: Willkommen, Chester, Truffle und Ginger!
+d0 19:01 L3 670c 47xp · placed a coop: ["rir","orp"]
+d0 19:01 L3 670c 47xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 65 | Tag 2 | 🧺 | Tag 3 | 🧺 | Tag 4 | 🧺 | Tag 5 | 🧺 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🪙 | 65 Münzen nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d0 19:01 L3 735c 47xp · word: 🧺 Von Frau Potts: 65 Münzen
+d0 19:01 L3 735c 47xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 100 Münzen herrichten
+d0 19:01 L3 635c 47xp · word: Das Feld ist hergerichtet!
+d0 19:01 L3 635c 47xp · QA picture cropped a lot (to look at): [card coop] themes/winter_rir.webp 33% cut off (seen in passing)
+d0 19:01 L3 635c 47xp · card coop: Rote Scheune | Rhodeländer | RUSTIKAL | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Geflickt | 🥚 Mehr Eier | 300 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d0 19:01 L3 335c 55xp · word: Rote Scheune: jetzt im Stil „Geflickt“! +8 XP
+d0 19:01 L3 335c 55xp · QA off the screen: [farm] Rote Scheune: jetzt im Stil „Geflickt“! +8 XP (seen in passing)
+d0 19:01 L3 335c 55xp · QA off the screen: [card shows] hint 910,729,1342,782 (seen in passing)
+d0 19:01 L3 335c 55xp · QA off the screen: [card shows] Rote Scheune: jetzt im Stil „Geflickt“! +8 XP (seen in passing)
+d0 19:01 L3 335c 55xp · guide: ERSTER TAG · 4 VON 5 | Tagesaufgaben: Tippe rechts auf das Klemmbrett. | Überspringen
+d0 19:01 L3 335c 55xp · word: 🎪 Trainingsplatz: jetzt auf deinem Hof!
+d0 19:01 L3 335c 55xp · training ground: put down
+d0 19:01 L3 335c 55xp · card upgraded: Rote Scheune | ✨ Geflickt | 🥚 Mehr Eier
+d0 19:01 L3 335c 55xp · END: level 3, 335 coins, 55 XP · 10 taps in 2 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"cuddle":3,"wheat":2,"land":1,"coop look":1,"training ground":1}
+d1 08:00 L3 335c 57xp · VISIT: day 1 08:00
+d1 08:00 L3 335c 57xp · card away: Während du weg warst | Du warst 12 Std. 59 Min. weg. | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Ab auf den Hof
+d1 08:00 L3 335c 57xp · word: 🏅 2 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d1 08:00 L3 335c 57xp · card showday: 🎀 Schautag! | Die Ergebnisse der Dorfschau Marlow Down sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d1 08:00 L3 335c 57xp · card showres: 🏆 Ergebnisse der Schauen | Monty hat es bei der Dorfschau Marlow Down diesmal nicht aufs Treppchen geschafft (4. von 6). Zeit auf dem Hof und Kuscheln helfen. | +0 Münzen · +2 XP | Wie schön!
+d1 08:00 L3 335c 57xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 65 | Tag 2 | 🪱 | 5 | Tag 3 | 🧺 | Tag 4 | 🧺 | Tag 5 | 🧺 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🪱 5 Würmer nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d1 08:00 L3 335c 57xp · word: 🧺 Von Frau Potts: 5 Würmer
+d1 08:00 L3 375c 62xp · word: ✨ Du hast das goldene Ei von Truffle gefunden! +40 Münzen, +5 XP · 2 Tage hintereinander · goldene Eier gefunden: 2
+d1 08:00 L3 375c 63xp · word: Monty freundet sich mit Arthur an.
+d1 08:00 L3 375c 64xp · word: Poppy freundet sich mit Arthur an. · Arthur ist da, sobald es geht
+d1 08:01 L3 375c 65xp · word: Cosette freundet sich mit Arthur an. · Arthur ist da, sobald es geht
+d1 08:01 L3 375c 66xp · word: Arthur kuschelt mit Chester ♥ +1 XP · Arthur ist da, sobald es geht
+d1 08:01 L3 375c 67xp · word: Arthur kuschelt mit Truffle ♥ +1 XP · Arthur ist da, sobald es geht
+d1 08:02 L3 375c 68xp · word: Arthur kuschelt mit Ginger ♥ +1 XP · Arthur ist da, sobald es geht
+d1 08:02 L3 375c 68xp · word: 🎪 Jeden Vogel einmal kuscheln: geschafft! 1 von 5
+d1 08:02 L4 375c 80xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d1 08:02 L4 375c 80xp · card levelup: 🎉 Level 4! | Dein Hof wächst. | 4 | 🎁 Ein Geschenk zum neuen Level: +400 Münzen | 🥕 | Neu: dein Gemüsegarten | Am Bauernhaus: Baue Karotten, Erdbeeren und Kürbisse an. Leckereien, die deine Vögel lieben, und die Leute aus dem Dorf werden danach fragen. | 🌱 | Neu in diesem Level | Ein Feld wartet darauf, hergerichtet zu werden: 120 Münzen | Feld ansehen
+d1 08:02 L4 775c 80xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 40 von 120 | Säen · 20 Münzen
+d1 08:02 L4 755c 80xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d1 08:02 L4 755c 80xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 120 Münzen herrichten
+d1 08:02 L4 635c 80xp · word: Das Feld ist hergerichtet!
+d1 08:02 L4 335c 88xp · word: Reetdachhaus: jetzt im Stil „Geflickt“! +8 XP
+d1 08:03 L4 325c 88xp · word: Ginger ist für die Dorfschau Ashwell angemeldet!
+d1 08:03 L4 325c 88xp · card coop: Rote Scheune | Rhodeländer | GEFLICKT | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Behaglich | 🥚 Jeden Tag Eier | 1.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d1 08:03 L4 325c 88xp · word: Arthur geht zum Steg
+d1 08:03 L4 325c 88xp · word: Aufgabe erledigt: Ein Huhn bei einer Schau anmelden! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d1 08:03 L4 325c 88xp · word: 🎪 Einen Vogel für eine Schau pflegen: geschafft! 2 von 5
+d1 08:03 L4 325c 88xp · card fishhelp: 🎣 So wird geangelt | 👆 | 1. Auswerfen Tippe aufs Wasser. | ❗ | 2. Warten, bis einer anbeißt Beobachte den Schwimmer, bis er abtaucht. | 🎯 | 3. Im Grünen tippen Tippe, wenn der Zeiger im grünen Bereich ist. Du hast 3 Versuche. | ✨ Dein erster Fang wird ein leichter. | Verstanden!
+d1 08:03 L4 325c 88xp · fishing: on the dock ready after 11 s
+d1 08:03 L4 325c 88xp · guide: ERSTER TAG · 4 VON 5 | Tagesaufgaben: Tippe rechts auf das Klemmbrett. | Überspringen
+d1 08:03 L4 325c 99xp · card fish: Barsch | 15 cm | ✨ Ein neuer Fisch für dein Buch! | In den Setzkescher 🧺 · 9 Münzen wert | +11 XP · Einmal gefangen | 🎣 Weiterangeln · 🪱 17 | Beenden
+d1 08:03 L5 325c 110xp · card levelup: 🎉 Level 5! | Dein Hof wächst. | 5 | 🎁 Ein Geschenk zum neuen Level: +500 Münzen | Neu im Hofladen: Vogelbad | Neu im Hofladen: Gertrude und Hector, die Gänse | Im Hofladen: Tippe oben auf deine Münzen. | 🦊 | Ab jetzt kommt Fuchs Rusty vielleicht nachts und holt sich Eier: Schließ die Türen der Ställe oder hol dir die Gänse. | Die Regionalschau: Startgeld 30, 1. Preis 120 Münzen | 🌱 | Neu in diesem Level | Ein Feld wartet darauf, hergerichtet zu werden: 140 Münzen | Feld ansehen
+d1 08:03 L5 825c 110xp · card fish: Rotauge | 21 cm | ✨ Ein neuer Fisch für dein Buch! | In den Setzkescher 🧺 · 9 Münzen wert | +11 XP · Einmal gefangen | 🎣 Weiterangeln · 🪱 16 | Beenden
+d1 08:03 L5 825c 110xp · word: 🐟 2 Fische in deine Speisekammer
+d1 08:04 L5 825c 110xp · fishing done: 2 caught, 0 got away; species so far 2 of 20; worms left 16
+d1 08:04 L5 825c 110xp · END: level 5, 825 coins, 110 XP · 11 taps in 4 min on the farm's clock · taps {"golden egg":1,"cuddle":6,"wheat":2,"land":1,"coop look":1}
+d1 19:00 L5 825c 110xp · VISIT: day 1 19:00
+d1 19:00 L5 825c 110xp · card away: Während du weg warst | Du warst 10 Std. 56 Min. weg. | 🥚 | 8 Eier warten in deinen Nestern | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 📋 | Eine Belohnung zum Abholen | Alle Eier einsammeln (8) | Ab auf den Hof
+d1 19:00 L5 825c 124xp · word: 🥚 8 Eier in deine Speisekammer · +14 XP
+d1 19:00 L5 825c 124xp · word: 🏅 2 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d1 19:00 L5 825c 124xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🫖 | Lily · die Teestube | „Warme Scones verdienen nur das Beste!“ | 🥚 Eier 5 (in deiner Speisekammer: 8) | 🪙 | 52 Münzen · 5 XP | 🧺 Korb liefern | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🥚 Eier 4 (in deiner Speisekammer: 8) | 🪙 | 44 Münzen · 4 XP | 🧺 Korb liefern | Diese nicht | 🎪 | Das Dorffest · das Festkomitee | „Preise für die Tombola, bitte!“ | 🐟 Fische 2 / 2 | 🌾 Korn 15 (in deiner Speisekammer: 40) | 🪙 | 103 Münzen · 8 XP | 🧺 Korb liefern | Diese nicht
+d1 19:00 L5 877c 129xp · word: An Lily geliefert: +52 Münzen, +5 XP
+d1 19:00 L5 877c 129xp · word: 🥚 Neu in deiner Eiersammlung: Gelbe Orpington · Hellbraune Eier
+d1 19:00 L5 877c 129xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🥚 Eier 4 (in deiner Speisekammer: 3) | 🪙 | 44 Münzen · 4 XP | Diese nicht | 🎪 | Das Dorffest · das Festkomitee | „Preise für die Tombola, bitte!“ | 🐟 Fische 2 / 2 | 🌾 Korn 15 (in deiner Speisekammer: 40) | 🪙 | 103 Münzen · 8 XP | 🧺 Korb liefern | Diese nicht | Die nächste kommt in 30 Min..
+d1 19:00 L5 877c 129xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | 🔒 Ab 3 Ställen | Alle Futterspender füllen | 🔒 Ab 3 Ställen | Leckereien für alle | 🔒 Ab 3 Ställen | Würmer von allen | 🔒 Ab 3 Ställen | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d1 19:00 L5 877c 130xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d1 19:00 L5 877c 131xp · word: Arthur kuschelt mit Poppy ♥ +1 XP
+d1 19:01 L5 877c 132xp · word: Arthur kuschelt mit Cosette ♥ +1 XP
+d1 19:01 L5 877c 133xp · word: Arthur kuschelt mit Chester ♥ +1 XP · Arthur ist da, sobald es geht
+d1 19:01 L5 877c 134xp · word: Arthur kuschelt mit Truffle ♥ +1 XP · Arthur ist da, sobald es geht
+d1 19:02 L5 877c 135xp · word: Arthur kuschelt mit Ginger ♥ +1 XP
+d1 19:02 L5 877c 147xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d1 19:02 L5 877c 147xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 60 von 120 | Säen · 20 Münzen
+d1 19:02 L5 857c 147xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d1 19:02 L5 857c 147xp · guide: ERSTER TAG · 4 VON 5 | Tagesaufgaben: Tippe rechts auf das Klemmbrett. | Überspringen
+d1 19:02 L5 837c 147xp · sowed: pump
+d1 19:02 L5 837c 147xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d1 19:02 L6 807c 152xp · card jobs: Tagesaufgaben | 🥚 | 10 Eier einsammeln | 8 / 10 · +48 Münzen · +4 XP | 🎀 | Ein Huhn bei einer Schau anmelden | 1 / 1 · +48 Münzen · +4 XP | Abholen | 🌾 | Futterspender füllen | 0 / 1 · +48 Münzen · +4 XP | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 3 von 5 Zielen | Ziele ansehen
+d1 19:02 L6 855c 156xp · word: +48 Münzen · +4 XP
+d1 19:02 L6 855c 156xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 140 Münzen herrichten
+d1 19:02 L6 715c 156xp · word: Das Feld ist hergerichtet!
+d1 19:02 L6 715c 156xp · card levelup: 🎉 Level 6! | Dein Hof wächst. | 6 | 🎁 Ein Geschenk zum neuen Level: +600 Münzen | Neue Rasse: Weißes Seidenhuhn! | Ein Hahn und zwei Hennen mit eigenem Stall – sie gehören dir für immer. Stell den Stall auf deinem Land auf, wo du willst. | Neues Outfit für Arthur: Markttag | Im Hofladen: Tippe oben auf deine Münzen. | 🌱 | Ein Feld wartet darauf, hergerichtet zu werden: 160 Münzen | Er wartet in deinem Buch auf dich, wann immer du magst. | Stall jetzt aufstellen | Später
+d1 19:02 L6 1315c 156xp · word: Willkommen, Basil, Maple und Margot!
+d1 19:02 L6 1315c 156xp · placed a coop: ["rir","orp","sil"]
+d1 19:02 L6 1015c 164xp · word: Pagodenstall: jetzt im Stil „Geflickt“! +8 XP
+d1 19:03 L6 655c 187xp · word: Neu auf dem Hof: Blumenbeet! +8 XP
+d1 19:03 L6 625c 187xp · word: Monty ist für die Regionalschau Downland angemeldet!
+d1 19:03 L6 625c 187xp · END: level 6, 625 coins, 187 XP · 15 taps in 3 min on the farm's clock · taps {"orders":1,"cuddle":6,"wheat":2,"garden sow":3,"jobs":1,"land":1,"coop look":1}
+d2 08:00 L6 625c 191xp · VISIT: day 2 08:00
+d2 08:00 L6 625c 191xp · card away: Während du weg warst | Du warst 12 Std. 57 Min. weg. | 🥚 | Ein Ei wartet in einem Nest | 🍎 | Ein goldenes Ei unter dem Apfelbaum | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Alle Eier einsammeln (1) | Ab auf den Hof
+d2 08:00 L6 625c 194xp · word: 🥚 1 Ei in deine Speisekammer · +3 XP
+d2 08:00 L6 625c 194xp · card showday: 🎀 Schautag! | Die Ergebnisse der Regionalschau Downland sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d2 08:00 L6 625c 194xp · card showres: 🏆 Ergebnisse der Schauen | Ginger hat es bei der Dorfschau Ashwell diesmal nicht aufs Treppchen geschafft (5. von 6). Zeit auf dem Hof und Kuscheln helfen. | Monty hat es bei der Regionalschau Downland diesmal nicht aufs Treppchen geschafft (8. von 8). Zeit auf dem Hof und Kuscheln helfen. | +0 Münzen · +4 XP | Wie schön!
+d2 08:00 L6 625c 194xp · word: Margot ist aus dem Gehege entwischt. Such sie auf dem Hof und tipp sie an!
+d2 08:00 L6 625c 194xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 80 | Tag 2 | 🪱 | 5 | Tag 3 | 🥕 | 6 | Tag 4 | 🧺 | Tag 5 | 🧺 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🥕 6 Karotten nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d2 08:00 L6 625c 194xp · word: 🧺 Von Frau Potts: 6 Karotten
+d2 08:00 L6 625c 194xp · moment hen: 🐔 Ein Huhn ist ausgebüxt!
+d2 08:00 L6 650c 198xp · word: ✨ Du hast Margot gefunden! Arthur trägt sie nach Hause. +25 Münzen, +4 XP
+d2 08:00 L6 650c 198xp · word: 🏅 2 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d2 08:00 L6 650c 198xp · word: 🥚✨ Maple hat das goldene Ei des Tages irgendwo auf deinem Hof versteckt. Findest du es?
+d2 08:00 L6 700c 204xp · word: ✨ Du hast das goldene Ei von Maple gefunden! +50 Münzen, +6 XP · 3 Tage hintereinander · goldene Eier gefunden: 3
+d2 08:00 L6 718c 204xp · word: Verkauft: 6 · +18 Münzen
+d2 08:00 L6 739c 207xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d2 08:00 L6 739c 207xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🥚 Eier 4 (in deiner Speisekammer: 4) | 🪙 | 44 Münzen · 4 XP | 🧺 Korb liefern | Diese nicht | 🎪 | Das Dorffest · das Festkomitee | „Preise für die Tombola, bitte!“ | 🐟 Fische 2 / 2 | 🌾 Korn 15 (in deiner Speisekammer: 60) | 🪙 | 103 Münzen · 8 XP | 🧺 Korb liefern | Diese nicht | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht
+d2 08:00 L6 783c 211xp · word: An Fräulein Clara geliefert: +44 Münzen, +4 XP
+d2 08:00 L6 783c 211xp · word: 🎪 2 Dorfbestellungen liefern: geschafft! 4 von 5
+d2 08:00 L6 783c 211xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🎪 | Das Dorffest · das Festkomitee | „Preise für die Tombola, bitte!“ | 🐟 Fische 2 / 2 | 🌾 Korn 15 (in deiner Speisekammer: 60) | 🪙 | 103 Münzen · 8 XP | 🧺 Korb liefern | Diese nicht | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | Die nächste kommt in 30 Min..
+d2 08:00 L6 783c 211xp · word: 🎪 Vier Ziele geschafft! Festwimpel: für dich zum Behalten.
+d2 08:00 L6 783c 211xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 8 warten | Alle kuscheln | ♥ Kuscheln | 🌾 3 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | 🪱 3 Würmer | Würmer von allen | 🪱 Einsammeln | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d2 08:00 L6 783c 219xp · word: Arthur geht alle kuscheln ♥ 8 Vögel · +8 XP · Chester freundet sich mit Arthur an.
+d2 08:01 L6 783c 219xp · word: Aufgabe erledigt: 2-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d2 08:01 L6 783c 219xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | 🌾 3 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | 🪱 6 Würmer | Würmer von allen | 🪱 Einsammeln | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d2 08:01 L6 783c 221xp · word: Arthur hat 3 Futterspender mit Getreide vom Weizenfeld gefüllt
+d2 08:01 L6 783c 221xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d2 08:01 L6 783c 221xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | 🌱 Erst ernten | 🪱 6 Würmer | Würmer von allen | 🪱 Einsammeln | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d2 08:01 L6 783c 221xp · word: Monty sucht einen Wurm für Arthur 🪱
+d2 08:02 L6 783c 221xp · word: Poppy sucht einen Wurm für Arthur 🪱
+d2 08:02 L6 783c 221xp · word: Cosette sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d2 08:02 L6 783c 221xp · word: Chester sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d2 08:02 L6 783c 221xp · word: Truffle sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d2 08:02 L6 783c 221xp · word: Ginger sucht einen Wurm für Arthur 🪱
+d2 08:02 L6 783c 233xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d2 08:02 L6 783c 233xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 68 von 120 | Säen · 20 Münzen
+d2 08:02 L6 763c 233xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d2 08:02 L6 763c 237xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d2 08:02 L6 758c 237xp · sowed: carrot
+d2 08:02 L6 758c 237xp · word: 🥕 Karotten gesät · −5 Münzen. Reif in 1 Std..
+d2 08:02 L7 758c 241xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d2 08:02 L7 755c 241xp · sowed: lettuce
+d2 08:02 L7 755c 241xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d2 08:02 L7 755c 245xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d2 08:02 L7 755c 245xp · card levelup: 🎉 Level 7! | Dein Hof wächst. | 7 | 🎁 Ein Geschenk zum neuen Level: +700 Münzen | Neu im Hofladen: Bienenstöcke | Im Hofladen: Tippe oben auf deine Münzen. | 🌱 | Neu in diesem Level | Ein Feld wartet darauf, hergerichtet zu werden: 160 Münzen | Feld ansehen
+d2 08:02 L7 1452c 245xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d2 08:02 L7 1452c 245xp · card treat: 🍓 Eine Leckerei für Rote Scheune | Etwas aus dem Garten! Eine Leckerei pro Tag für jeden Stall. | 🥕 | Karotten | Ein Ei mehr von jeder Henne, kurz danach. | Man braucht 3 · in deinem Korb: 0 | Geben | 🍓 | Erdbeeren | Ein Ei mehr von jeder Henne und ein bisschen Erfahrung für jeden Vogel. | Man braucht 3 · in deinem Korb: 0 | Geben | 🎃 | Kürbisse | Zwei Eier mehr von jeder Henne und ein bisschen Erfahrung für jeden Vogel. | Man braucht 2 · in deinem Korb: 6 | Geben | 🥬 | Salat | Ein Ei mehr von jeder Henne, kurz danach. | Man braucht 3 · in deinem Korb: 0 | Geben
+d2 08:02 L7 1452c 245xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d2 08:03 L7 1452c 245xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d2 08:03 L7 1452c 245xp · card jobs: Tagesaufgaben | ♥ | 2-mal kuscheln | 2 / 2 · +60 Münzen · +5 XP | Abholen | 🎀 | Ein Huhn bei einer Schau anmelden | 0 / 1 · +60 Münzen · +5 XP | 🥚 | 14 Eier einsammeln | 1 / 14 · +60 Münzen · +5 XP | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 4 von 5 Zielen | Ziele ansehen
+d2 08:03 L7 1512c 250xp · word: +60 Münzen · +5 XP
+d2 08:03 L7 1512c 250xp · word: 🎪 Festwimpel: jetzt auf deinem Hof!
+d2 08:03 L7 1512c 250xp · keepsake put down: fete_bunting
+d2 08:03 L7 1512c 250xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 160 Münzen herrichten
+d2 08:03 L7 1352c 250xp · word: Das Feld ist hergerichtet!
+d2 08:03 L7 1352c 250xp · card coop: Rote Scheune | Rhodeländer | GEFLICKT | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Behaglich | 🥚 Jeden Tag Eier | 1.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d2 08:03 L7 352c 270xp · word: Rote Scheune: jetzt im Stil „Behaglich“! +20 XP
+d2 08:03 L7 342c 270xp · word: Ginger ist für die Dorfschau Kettlewick angemeldet!
+d2 08:03 L7 312c 270xp · word: Monty ist für die Regionalschau Wessex angemeldet!
+d2 08:03 L7 312c 270xp · training ground: a tap opened: upgraded
+d2 08:03 L7 312c 270xp · card coop: Rote Scheune | Rhodeländer | BEHAGLICH | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Gemütlich | 🥚 Abendeier · 🐣 bessere Küken | 3.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d2 08:03 L7 312c 270xp · word: Die Liste von Arthur ist voll: 3 Aufgaben warten.
+d2 08:03 L7 312c 270xp · word: Aufgabe erledigt: Ein Huhn bei einer Schau anmelden! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d2 08:05 L7 312c 270xp · fishing: on the dock ready after 90 s
+d2 08:06 L7 312c 270xp · fishing done: 0 caught, 0 got away; species so far 2 of 20; worms left 25
+d2 08:06 L7 312c 270xp · END: level 7, 312 coins, 270 XP · 28 taps in 7 min on the farm's clock · taps {"hen out":1,"golden egg":1,"pantry sell":1,"apple egg":1,"orders":1,"job cuddle":1,"job feed":1,"worms":6,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"keepsake":1,"land":1,"coop look":1}
+d2 19:00 L7 312c 270xp · VISIT: day 2 19:00
+d2 19:00 L7 312c 270xp · card away: Während du weg warst | Du warst 10 Std. 54 Min. weg. | 🥚 | 16 Eier warten in deinen Nestern | 🍎 | 2 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 📋 | Eine Belohnung zum Abholen | Alle Eier einsammeln (16) | Ab auf den Hof
+d2 19:00 L7 312c 290xp · word: 🥚 16 Eier in deine Speisekammer · +20 XP
+d2 19:00 L7 312c 290xp · moment visit: 🧁 Frau Potts ist da!
+d2 19:00 L7 312c 290xp · word: 🏅 2 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d2 19:00 L7 312c 290xp · word: 🥚 Neu in deiner Eiersammlung: Seidenhuhn · Cremefarbene Eier
+d2 19:00 L7 312c 290xp · word: Aufgabe erledigt: 14 Eier einsammeln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d2 19:00 L7 312c 290xp · word: 🎪 10 Eier sammeln: geschafft! 5 von 5
+d2 19:00 L7 312c 290xp · word: 🏅 3 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d2 19:00 L7 312c 290xp · card visitor: 🧁 Frau Potts · die Bäckerin | „Könnte ich das hier bekommen, Liebes? Ich hab’s eilig, also zahle ich das Doppelte!“ | 🥚 Eier × 4 · du hast 16 | 🪙 | +88 Münzen (doppelt!) · +4 XP | ⏱ Sie kann noch 10 Min. warten | 🧺 Ihr 4 🥚 geben | Heute nicht
+d2 19:00 L7 400c 294xp · Mrs Potts: given
+d2 19:00 L7 400c 294xp · word: 🧁 Frau Potts hat dir das Doppelte bezahlt! +88 Münzen, +4 XP
+d2 19:00 L7 485c 294xp · word: Verkauft: 12 · +85 Münzen
+d2 19:00 L7 506c 297xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d2 19:00 L7 530c 300xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d2 19:00 L7 530c 300xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🎪 | Das Dorffest · das Festkomitee | „Preise für die Tombola, bitte!“ | 🐟 Fische 2 / 2 | 🌾 Korn 15 (in deiner Speisekammer: 68) | 🪙 | 103 Münzen · 8 XP | 🧺 Korb liefern | Diese nicht | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | 🐠 | Herr Finch · die Zoohandlung | „Etwas für das große Aquarium in meinem Schaufenster.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht
+d2 19:00 L7 633c 308xp · word: An das Dorffest geliefert: +103 Münzen, +8 XP
+d2 19:00 L7 633c 308xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🐟 Fische 0 / 2 | 🪙 | 72 Münzen · 6 XP | Diese nicht | 🐠 | Herr Finch · die Zoohandlung | „Etwas für das große Aquarium in meinem Schaufenster.“ | 🐟 Fische 0 / 2 | 🪙 | 72 Münzen · 6 XP | Diese nicht | Die nächste kommt in 30 Min..
+d2 19:00 L7 633c 308xp · word: 🏅 4 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d2 19:00 L7 633c 308xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 9 warten | Alle kuscheln | ♥ Kuscheln | 🌾 3 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | ✓ Heute erledigt | Würmer von allen | ✓ Heute alle gesammelt | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d2 19:00 L7 633c 317xp · word: Arthur geht alle kuscheln ♥ 9 Vögel · +9 XP
+d2 19:01 L7 633c 317xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | 🌾 3 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | ✓ Heute erledigt | Würmer von allen | ✓ Heute alle gesammelt | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d2 19:01 L7 633c 317xp · word: Arthur hat 3 Futterspender mit Getreide vom Weizenfeld gefüllt
+d2 19:01 L7 633c 317xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | ✓ Heute erledigt | Würmer von allen | ✓ Heute alle gesammelt | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d2 19:01 L7 633c 329xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d2 19:01 L7 633c 329xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 68 von 126 | Säen · 20 Münzen
+d2 19:01 L7 613c 329xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d2 19:01 L7 613c 330xp · word: 🥕 +6 Karotten in deinem Korb · +1 XP
+d2 19:01 L7 593c 330xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d2 19:01 L7 593c 331xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d2 19:01 L7 573c 331xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d2 19:01 L7 573c 332xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d2 19:01 L7 553c 332xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d2 19:01 L7 553c 332xp · card jobs: Tagesaufgaben | ♥ | 2-mal kuscheln | 2 / 2 · +60 Münzen · +5 XP | Erledigt ✓ | 🎀 | Ein Huhn bei einer Schau anmelden | 1 / 1 · +60 Münzen · +5 XP | Abholen | 🥚 | 14 Eier einsammeln | 14 / 14 · +60 Münzen · +5 XP | Abholen | Alles abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d2 19:01 L7 613c 337xp · word: +60 Münzen · +5 XP
+d2 19:01 L7 673c 342xp · word: +60 Münzen · +5 XP · Alle drei Aufgaben erledigt: +5 Würmer 🪱
+d2 19:01 L7 673c 342xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 190 Münzen herrichten
+d2 19:01 L7 483c 342xp · word: Das Feld ist hergerichtet!
+d2 19:01 L7 483c 342xp · card trainpick: 🏁 Wer trainiert? | Tippe auf eine Henne, um sie zu trainieren. Jeder Lauf zählt; jeder Lauf kostet Energie. | Verschieben | Alle | 🔋 Ausgeruht | Poppy | 🏃 1 🚧 1 | 🔋 | Cosette | 🏃 1 🚧 1 | 🔋 | Truffle | 🏃 1 🚧 1 | 🔋 | Ginger | 🏃 1 🚧 1 | 🔋 | Maple | 🔒 Freundlich | Margot | 🔒 Freundlich
+d2 19:01 L7 483c 342xp · card runpick: 🏁 Welcher Parcours für Poppy? | 🔋 100 % übrig | 🏃 Level 1 | Feldweg-Sprint | 10 Level · 1 offen | 🔋 40 % pro Lauf | 🚧 Level 1 | Hindernisparcours | 10 Level · 1 offen | 🔋 40 % pro Lauf
+d2 19:01 L7 483c 342xp · card trainhelp: 🏁 Feldweg-Sprint | 🏃 | 30 bis 60 Sekunden auf dem Feldweg, immer schneller. | 👆 | Tippen: über Baumstämme, Strohballen und Pfützen hüpfen. Halten: ein großer Sprung über Eimer und gestapelte Ballen. Nach unten wischen (Finger bleibt drauf: sie bleibt unten): unter Ästen und der Wäscheleine ducken. | 🥇 | 10 Level, jedes mit Punkten von 100, geöffnet von ihrem Sprint-Level. Jeder Lauf hebt es (mehr auf höherem Level, mehr, wenn sie dich liebt) und kostet Energie. Ein Zusammenstoß tut ihr nie weh. | Auf gehts!
+d2 19:01 L7 483c 342xp · card arclv: 🕹️ Welches Level für Poppy? | 🏃 Level 1 · Noch 35 bis Level 2 Ihre eigenen Punkte, von 100. 🏆 der Hofrekord. | 1 | — | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d2 19:02 L7 483c 348xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +10 | Noch 25 bis Level 2 | 🔋 60% | Zurück zum Hof | ↻ Level 1
+d2 19:02 L7 483c 348xp · word: Was für eine Springerin!
+d2 19:02 L7 483c 348xp · word: 🏅 5 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d2 19:02 L7 483c 348xp · END: level 7, 483 coins, 348 XP · 19 taps in 3 min on the farm's clock · taps {"Mrs Potts":1,"pantry sell":1,"apple egg":2,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"jobs":2,"land":1,"training":1}
+d3 08:00 L7 483c 354xp · VISIT: day 3 08:00
+d3 08:00 L7 483c 354xp · card away: Während du weg warst | Du warst 12 Std. 58 Min. weg. | 🐣 | Bei Cosette sind 3 Küken geschlüpft | 🍎 | Ein goldenes Ei unter dem Apfelbaum | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Ab auf den Hof
+d3 08:00 L7 483c 354xp · word: Schnee fällt auf den Hof: Die Hühner hinterlassen ihre Spuren darin.
+d3 08:00 L7 483c 354xp · card showday: 🎀 Schautag! | Die Ergebnisse der Regionalschau Wessex sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d3 08:00 L7 483c 354xp · card showres: 🏆 Ergebnisse der Schauen | Ginger hat es bei der Dorfschau Kettlewick diesmal nicht aufs Treppchen geschafft (6. von 6). Zeit auf dem Hof und Kuscheln helfen. | Monty hat es bei der Regionalschau Wessex diesmal nicht aufs Treppchen geschafft (8. von 8). Zeit auf dem Hof und Kuscheln helfen. | +0 Münzen · +4 XP | Wie schön!
+d3 08:00 L7 483c 354xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 85 | Tag 2 | 🪙 | 40 | Tag 3 | 🥕 | 6 | Tag 4 | 🌾 | 30 | Tag 5 | 🧺 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🌾 30 Korn nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d3 08:00 L7 483c 354xp · word: 🧺 Von Frau Potts: 30 Korn
+d3 08:00 L7 483c 354xp · moment snow: ❄️ Es schneit!
+d3 08:00 L7 483c 354xp · word: 🏅 6 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d3 08:00 L7 483c 354xp · moment snow: ❄️ Es schneit!
+d3 08:00 L7 483c 354xp · moment snow: ❄️ Es schneit!
+d3 08:00 L7 483c 354xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d3 08:00 L7 483c 354xp · moment snow: ❄️ Es schneit!
+d3 08:00 L7 543c 361xp · word: ✨ Du hast das goldene Ei von Ginger gefunden! +60 Münzen, +7 XP · 4 Tage hintereinander · goldene Eier gefunden: 4
+d3 08:00 L7 561c 361xp · word: Verkauft: 6 · +18 Münzen
+d3 08:00 L7 585c 361xp · word: Verkauft: 12 · +24 Münzen
+d3 08:00 L7 606c 364xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d3 08:00 L7 630c 367xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d3 08:00 L7 630c 367xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 9 warten | Alle kuscheln | ♥ Kuscheln | 🌾 3 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | 🪱 Dose voll | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d3 08:00 L7 630c 376xp · word: Arthur geht alle kuscheln ♥ 9 Vögel · +9 XP · Basil freundet sich mit Arthur an.
+d3 08:00 L7 630c 376xp · word: Aufgabe erledigt: 3-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d3 08:01 L7 630c 376xp · word: Arthur hat 3 Futterspender mit Getreide vom Weizenfeld gefüllt
+d3 08:01 L7 630c 376xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | 🪱 Dose voll | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d3 08:01 L7 630c 376xp · word: Monty sucht einen Wurm für Arthur 🪱
+d3 08:01 L7 630c 376xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d3 08:02 L7 630c 376xp · word: Poppy sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d3 08:02 L7 630c 376xp · word: Cosette sucht einen Wurm für Arthur 🪱
+d3 08:02 L7 630c 376xp · word: Chester sucht einen Wurm für Arthur 🪱
+d3 08:03 L7 630c 376xp · word: Es schneit nicht mehr. Der Hof bleibt noch eine Weile weiß.
+d3 08:03 L7 630c 376xp · word: Truffle sucht einen Wurm für Arthur 🪱
+d3 08:03 L7 630c 376xp · word: Ginger sucht einen Wurm für Arthur 🪱
+d3 08:03 L7 630c 376xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d3 08:03 L7 630c 376xp · word: Basil sucht einen Wurm für Arthur 🪱
+d3 08:04 L7 630c 376xp · word: Maple sucht einen Wurm für Arthur 🪱
+d3 08:04 L7 630c 376xp · word: Margot sucht einen Wurm für Arthur 🪱
+d3 08:04 L7 630c 388xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d3 08:04 L7 630c 388xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 114 von 126 | Säen · 20 Münzen
+d3 08:04 L7 610c 388xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d3 08:05 L7 610c 392xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d3 08:05 L7 607c 392xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d3 08:05 L7 607c 396xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d3 08:05 L7 604c 396xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d3 08:05 L7 604c 400xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d3 08:05 L7 601c 400xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d3 08:05 L7 601c 400xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d3 08:05 L7 601c 400xp · card jobs: Tagesaufgaben | ♥ | 3-mal kuscheln | 3 / 3 · +66 Münzen · +5 XP | Abholen | 🎀 | Ein Huhn bei einer Schau anmelden | 0 / 1 · +66 Münzen · +5 XP | 🌾 | Futterspender füllen | 1 / 1 · +66 Münzen · +5 XP | Abholen | Alles abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d3 08:05 L7 667c 405xp · word: +66 Münzen · +5 XP
+d3 08:05 L8 733c 410xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 230 Münzen herrichten
+d3 08:05 L8 503c 410xp · word: Das Feld ist hergerichtet!
+d3 08:05 L8 503c 410xp · card levelup: 🎉 Level 8! | Dein Hof wächst. | 8 | 🎁 Ein Geschenk zum neuen Level: +800 Münzen | Neue Rasse: Ayam Cemani! | Ein Hahn und zwei Hennen mit eigenem Stall – sie gehören dir für immer. Stell den Stall auf deinem Land auf, wo du willst. | Neu: die Schauscheune | Auf der Koppel: Zeig dem Dorf deine Vögel für einen Tag. Besucher lassen Münzen in der Kasse. Bauen kostet 2.500 Münzen. | Ansehen | 🌱 | Ein Feld wartet darauf, hergerichtet zu werden: 270 Münzen | Er wartet in deinem Buch auf dich, wann immer du magst. | Stall jetzt aufstellen | Später
+d3 08:05 L8 1303c 410xp · word: Willkommen, Rupert, Fern und Clover!
+d3 08:05 L8 1303c 410xp · placed a coop: ["rir","orp","sil","aya"]
+d3 08:05 L8 1303c 410xp · word: 🍎 Ein Apfelbaum für Clover, unseren Vielfraß, gleich neben ihrem Stall: Schau zu, wie sie für seine Äpfel ausbüxt
+d3 08:06 L8 1003c 418xp · word: Javanisches Haus: jetzt im Stil „Geflickt“! +8 XP
+d3 08:06 L8 203c 434xp · word: Neu auf dem Hof: Vogelbad! +16 XP
+d3 08:06 L8 193c 434xp · word: Ginger ist für die Dorfschau Bramley Cross angemeldet!
+d3 08:06 L8 163c 434xp · word: Margot ist für die Regionalschau Mercia angemeldet!
+d3 08:06 L8 163c 434xp · card crslv: 🚧 Welches Level für Poppy? | 🚧 Level 1 · Noch 35 bis Level 2 | 1 | — | Hürdenlauf | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d3 08:06 L8 163c 434xp · card coop: Rote Scheune | Rhodeländer | BEHAGLICH | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Gemütlich | 🥚 Abendeier · 🐣 bessere Küken | 3.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d3 08:06 L8 163c 434xp · word: Arthur geht zum Steg
+d3 08:07 L8 163c 434xp · fishing: on the dock ready after 13 s
+d3 08:07 L8 163c 446xp · card fish: Schleie | 20 cm | ✨ Ein neuer Fisch für dein Buch! | In den Setzkescher 🧺 · 11 Münzen wert | +12 XP · Einmal gefangen | 🎣 Weiterangeln · 🪱 29 | Beenden
+d3 08:07 L8 163c 458xp · card fish: Brachse | 30 cm | ✨ Ein neuer Fisch für dein Buch! | In den Setzkescher 🧺 · 11 Münzen wert | +12 XP · Einmal gefangen | 🎣 Weiterangeln · 🪱 28 | Beenden
+d3 08:07 L8 163c 458xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d3 08:07 L8 163c 458xp · word: 🐟 2 Fische in deine Speisekammer
+d3 08:07 L8 163c 458xp · fishing done: 2 caught, 0 got away; species so far 4 of 20; worms left 28
+d3 08:07 L8 163c 458xp · END: level 8, 163 coins, 458 XP · 32 taps in 8 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":2,"job cuddle":1,"job feed":1,"worms":9,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"land":1,"coop look":1,"training":1}
+d3 19:00 L8 163c 458xp · VISIT: day 3 19:00
+d3 19:00 L8 163c 458xp · card away: Während du weg warst | Du warst 10 Std. 53 Min. weg. | 🥚 | 19 Eier warten in deinen Nestern | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 📋 | Eine Belohnung zum Abholen | Alle Eier einsammeln (19) | Ab auf den Hof
+d3 19:00 L8 163c 483xp · word: 🥚 19 Eier in deine Speisekammer · +25 XP
+d3 19:00 L8 163c 483xp · card acctask: ☁️ Sichere deinen Hof | Melde dich mit Google an, dann wird dein Hof auch online gespeichert. So geht er nicht verloren, wenn du das Handy wechselst, und du kannst auf einem anderen Handy weiterspielen. | In welchem Jahr bist du geboren? | Jahr | 2026 | 2025 | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 | 2017 | 2016 | 2015 | 2014 | 2013 | 2012 | 2011 | 2010 | 2009 | 2008 | 2007 | 2006 | 2005 | 2004 | 2003 | 2002 | 2001 | 2000 | 1999 | 1998 | 1997 | 1996 | 1995 | 1994 | 1993 | 1992 | 1991 | 1990 | 1989 | 1988 | 1987 | 1986 | 1985 | 1984 | 1983 | 1982 | 1981 | 1980 | 1979 | 1978 | 1977 | 1976 | 1975 | 1974 | 1973 | 1972 | 1971 | 1970 | 1969 | 1968 | 1967 | 1966 | 1965 | 1964 | 1963 | 1962 | 1961 | 1960 | 1959 | 1958 | 1957 | 1956 | 1955 | 1954 | 1953 | 1952 | 1951 | 1950 | 1949 | 1948 | 1947 | 1946 | 1945 | 1944 | 1943 | 1942 | 1941 | 1940 | 1939 | 1938 | 1937 | 1936 | 1935 | 1934 | 19
+d3 19:00 L8 163c 483xp · word: Eins von Cosettes Küken ist weggelaufen. Folge dem Piepen und tipp es an!
+d3 19:00 L8 163c 483xp · moment chick: 🐣 Ein Küken ist verloren!
+d3 19:00 L8 187c 487xp · word: ✨ Du hast das Küken gefunden! Arthur bringt es zu Cosette zurück. +24 Münzen, +4 XP
+d3 19:00 L8 187c 487xp · word: 🏅 6 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d3 19:00 L8 187c 487xp · word: 🥚 Neu in deiner Eiersammlung: Ayam Cemani · Cremefarbene Eier
+d3 19:00 L8 187c 487xp · word: Cosette vertraut Arthur jetzt und kommt an den Zaun, um Hallo zu sagen.
+d3 19:00 L8 324c 487xp · word: Verkauft: 19 · +137 Münzen
+d3 19:00 L8 345c 490xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d3 19:00 L8 369c 493xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d3 19:00 L8 393c 496xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | 🐠 | Herr Finch · die Zoohandlung | „Etwas für das große Aquarium in meinem Schaufenster.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht
+d3 19:00 L8 465c 502xp · word: An Marco geliefert: +72 Münzen, +6 XP
+d3 19:00 L8 465c 502xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🐠 | Herr Finch · die Zoohandlung | „Etwas für das große Aquarium in meinem Schaufenster.“ | 🐟 Fische 0 / 2 | 🪙 | 72 Münzen · 6 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | Die nächste kommt in 30 Min..
+d3 19:00 L8 465c 513xp · word: Arthur geht alle kuscheln ♥ 11 Vögel · +11 XP · Monty vertraut Arthur jetzt und kommt an den Zaun, um Hallo zu sagen.
+d3 19:01 L8 465c 513xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | 🌾 4 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d3 19:01 L8 465c 513xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d3 19:01 L8 465c 513xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d3 19:01 L8 465c 525xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d3 19:01 L8 465c 525xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 128 von 132 | Säen · 20 Münzen
+d3 19:01 L8 445c 525xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d3 19:01 L8 445c 526xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d3 19:01 L8 425c 526xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d3 19:01 L8 425c 527xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d3 19:01 L8 405c 527xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d3 19:01 L8 405c 528xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d3 19:01 L8 385c 528xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d3 19:01 L8 385c 528xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d3 19:01 L8 385c 528xp · card jobs: Tagesaufgaben | ♥ | 3-mal kuscheln | 3 / 3 · +66 Münzen · +5 XP | Erledigt ✓ | 🎀 | Ein Huhn bei einer Schau anmelden | 1 / 1 · +66 Münzen · +5 XP | Abholen | 🌾 | Futterspender füllen | 1 / 1 · +66 Münzen · +5 XP | Erledigt ✓ | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d3 19:01 L8 451c 533xp · word: +66 Münzen · +5 XP · Alle drei Aufgaben erledigt: +2 Würmer 🪱
+d3 19:01 L8 451c 533xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 270 Münzen herrichten
+d3 19:01 L8 181c 533xp · word: Das Feld ist hergerichtet!
+d3 19:01 L8 181c 533xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d3 19:02 L8 181c 533xp · card crslv: 🚧 Welches Level für Poppy? | 🚧 Level 1 · Noch 35 bis Level 2 | 1 | — | Hürdenlauf | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d3 19:02 L8 181c 533xp · END: level 8, 181 coins, 533 XP · 20 taps in 3 min on the farm's clock · taps {"lost chick":1,"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"land":1,"training":1}
+d4 08:00 L8 191c 538xp · VISIT: day 4 08:00
+d4 08:00 L8 191c 538xp · card away: Während du weg warst | Du warst 12 Std. 58 Min. weg. | 🥚 | 2 Eier warten in deinen Nestern | 🍎 | Ein goldenes Ei unter dem Apfelbaum | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Alle Eier einsammeln (2) | Ab auf den Hof
+d4 08:00 L8 191c 540xp · word: 🥚 2 Eier in deine Speisekammer · +2 XP
+d4 08:00 L8 191c 540xp · card fox: 🦊 Letzte Nacht auf dem Hof | Fuchs Rusty hat die Tür zum Stall von Cosette offen gefunden, aber das Nest war leer: Cosette hat ihm in die Nase gepickt, und er ist nach Hause gegangen. | Damit die Eier sicher sind: Schließ nachts die Türen der Ställe (tippe auf den Mond über jeder Tür) oder hol dir die Gänse (Hofladen, Tiere). | 🎞 Ansehen | OK
+d4 08:00 L8 191c 540xp · card showday: 🎀 Schautag! | Die Ergebnisse der Regionalschau Mercia sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d4 08:00 L8 191c 540xp · word: 🏅 9 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d4 08:00 L8 191c 540xp · card showres: 🏆 Ergebnisse der Schauen | Ginger belegt den 3. Platz bei der Dorfschau Bramley Cross! | Margot hat es bei der Regionalschau Mercia diesmal nicht aufs Treppchen geschafft (7. von 8). Zeit auf dem Hof und Kuscheln helfen. | +10 Münzen · +5 XP | Wie schön!
+d4 08:00 L8 191c 540xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 90 | Tag 2 | 🪙 | 40 | Tag 3 | 🥕 | 6 | Tag 4 | 🌾 | 3 | Tag 5 | 🪙 | 144 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🪙 | 144 Münzen nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d4 08:00 L8 335c 540xp · word: 🧺 Von Frau Potts: 144 Münzen
+d4 08:00 L8 405c 548xp · word: ✨ Du hast das goldene Ei von Cosette gefunden! +70 Münzen, +8 XP · 5 Tage hintereinander · goldene Eier gefunden: 5
+d4 08:00 L8 435c 548xp · word: Verkauft: 15 · +30 Münzen
+d4 08:00 L8 459c 551xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d4 08:00 L8 459c 551xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 12 warten | Alle kuscheln | ♥ Kuscheln | 🌾 4 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | 🪱 Dose voll | Mit dem Hund spielen | 🔒 Ab Level 10 | Die Gänse | 🔒 Ab Level 5
+d4 08:00 L8 459c 563xp · word: Arthur geht alle kuscheln ♥ 12 Vögel · +12 XP
+d4 08:00 L8 459c 563xp · word: 🏅 10 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d4 08:00 L8 459c 563xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d4 08:00 L8 459c 563xp · word: Aufgabe erledigt: 3-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d4 08:00 L8 459c 563xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d4 08:00 L8 459c 563xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d4 08:00 L8 459c 563xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d4 08:01 L8 459c 563xp · word: Monty sucht 2 Würmer für Arthur 🪱
+d4 08:01 L8 459c 563xp · word: Poppy sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d4 08:02 L8 459c 563xp · word: Cosette sucht 2 Würmer für Arthur 🪱
+d4 08:02 L8 459c 563xp · word: Chester sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d4 08:02 L8 459c 563xp · word: Truffle sucht einen Wurm für Arthur 🪱
+d4 08:03 L8 459c 563xp · word: Ginger sucht einen Wurm für Arthur 🪱
+d4 08:03 L8 459c 563xp · word: Basil sucht einen Wurm für Arthur 🪱
+d4 08:03 L8 459c 563xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d4 08:04 L8 459c 563xp · word: Maple sucht einen Wurm für Arthur 🪱
+d4 08:04 L8 459c 563xp · word: Margot sucht einen Wurm für Arthur 🪱
+d4 08:04 L8 459c 575xp · word: Weizen geerntet: +10 Getreide für die Futterspender · +12 XP
+d4 08:04 L8 459c 575xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 132 von 132 | Säen · 20 Münzen
+d4 08:04 L8 439c 575xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d4 08:04 L8 439c 579xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d4 08:04 L8 436c 579xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d4 08:04 L8 436c 583xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d4 08:04 L8 433c 583xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d4 08:04 L8 433c 587xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d4 08:04 L8 430c 587xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d4 08:04 L8 430c 587xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d4 08:05 L8 430c 587xp · card jobs: Tagesaufgaben | ♥ | 3-mal kuscheln | 3 / 3 · +72 Münzen · +6 XP | Abholen | 🥚 | 18 Eier einsammeln | 2 / 18 · +72 Münzen · +6 XP | 🌾 | Futterspender füllen | 1 / 1 · +72 Münzen · +6 XP | Abholen | Alles abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d4 08:05 L8 502c 593xp · word: +72 Münzen · +6 XP
+d4 08:05 L8 564c 599xp · word: Ginger ist für die Dorfschau Ashwell angemeldet!
+d4 08:05 L8 534c 599xp · word: Monty ist für die Regionalschau Weald angemeldet!
+d4 08:06 L8 534c 605xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | Noch 13 bis Level 2 | ♥ +2 für ihre Liebe | 🔋 60% | Zurück zum Hof | ↻ Level 1
+d4 08:06 L8 534c 605xp · word: Was für eine Springerin!
+d4 08:06 L8 534c 605xp · word: Arthur geht zum Steg
+d4 08:06 L8 534c 605xp · fishing: on the dock ready after 13 s
+d4 08:06 L8 534c 606xp · card fish: Rotauge | 20 cm | In den Setzkescher 🧺 · 8 Münzen wert | +1 XP · 2-mal gefangen | 🎣 Weiterangeln · 🪱 29 | Beenden
+d4 08:07 L8 534c 607xp · card fish: Rotauge | 17 cm | In den Setzkescher 🧺 · 8 Münzen wert | +1 XP · 3-mal gefangen | 🎣 Weiterangeln · 🪱 28 | Beenden
+d4 08:07 L8 534c 607xp · word: 🐟 2 Fische in deine Speisekammer
+d4 08:07 L8 534c 607xp · fishing done: 2 caught, 0 got away; species so far 4 of 20; worms left 28
+d4 08:07 L8 534c 607xp · END: level 8, 534 coins, 607 XP · 28 taps in 8 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"apple egg":1,"job cuddle":1,"job feed":1,"worms":9,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d4 19:00 L8 534c 607xp · VISIT: day 4 19:00
+d4 19:00 L8 534c 607xp · card away: Während du weg warst | Du warst 10 Std. 53 Min. weg. | 🥚 | 20 Eier warten in deinen Nestern | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | Alle Eier einsammeln (20) | Ab auf den Hof
+d4 19:00 L9 534c 633xp · word: 🥚 20 Eier in deine Speisekammer · +26 XP
+d4 19:00 L9 534c 633xp · card levelup: 🎉 Level 9! | Dein Hof wächst. | 9 | 🎁 Ein Geschenk zum neuen Level: +900 Münzen | In der Sammlervitrine: Gelbes Seidenhuhn | Zur Vitrine | Neu im Hofladen: Entenhaus | Im Hofladen: Tippe oben auf deine Münzen. | 🎣 | Angeln am Fluss: Tippe auf den Steg (der große blaue Fisch) | Zeig mir den Fluss | 🌱 | Neu in diesem Level | Ein Feld wartet darauf, hergerichtet zu werden: 320 Münzen | Feld ansehen
+d4 19:00 L9 1434c 633xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d4 19:00 L9 1552c 633xp · word: Verkauft: 15 · +118 Münzen
+d4 19:00 L9 1573c 636xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d4 19:00 L9 1597c 639xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d4 19:00 L9 1621c 642xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🐠 | Herr Finch · die Zoohandlung | „Etwas für das große Aquarium in meinem Schaufenster.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | 🩺 | Dr. Amara · die Tierärztin | „Etwas Feines für mich und eins für meine Katze Pudding.“ | 🥚 Eier 7 (in deiner Speisekammer: 7) | 🪙 | 69 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht
+d4 19:00 L9 1693c 648xp · word: An Herrn Finch geliefert: +72 Münzen, +6 XP
+d4 19:00 L9 1693c 648xp · word: Aufgabe erledigt: 18 Eier einsammeln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d4 19:00 L9 1693c 648xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | 🩺 | Dr. Amara · die Tierärztin | „Etwas Feines für mich und eins für meine Katze Pudding.“ | 🥚 Eier 7 (in deiner Speisekammer: 7) | 🪙 | 69 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | Die nächste kommt in 30 Min..
+d4 19:00 L9 1693c 660xp · word: Arthur geht alle kuscheln ♥ 12 Vögel · +12 XP · Chester vertraut Arthur jetzt und kommt an den Zaun, um Hallo zu sagen.
+d4 19:00 L9 1693c 660xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d4 19:01 L9 1693c 660xp · word: Rupert sucht einen Wurm für Arthur 🪱
+d4 19:01 L9 1693c 660xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d4 19:01 L9 1693c 660xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d4 19:01 L9 1693c 660xp · word: Fern sucht einen Wurm für Arthur 🪱
+d4 19:01 L9 1693c 660xp · word: Clover sucht einen Wurm für Arthur 🪱
+d4 19:02 L9 1693c 672xp · word: Weizen geerntet: +12 Getreide für die Futterspender · +12 XP
+d4 19:02 L9 1693c 672xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 138 von 138 | Säen · 20 Münzen
+d4 19:02 L9 1673c 672xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d4 19:02 L9 1673c 673xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d4 19:02 L9 1653c 673xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d4 19:02 L9 1653c 674xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d4 19:02 L9 1633c 674xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d4 19:02 L9 1633c 675xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d4 19:02 L9 1613c 675xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d4 19:02 L9 1613c 675xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d4 19:02 L9 1613c 675xp · card jobs: Tagesaufgaben | ♥ | 3-mal kuscheln | 3 / 3 · +72 Münzen · +6 XP | Erledigt ✓ | 🥚 | 18 Eier einsammeln | 18 / 18 · +72 Münzen · +6 XP | Abholen | 🌾 | Futterspender füllen | 1 / 1 · +72 Münzen · +6 XP | Erledigt ✓ | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d4 19:02 L9 1685c 681xp · word: +72 Münzen · +6 XP
+d4 19:02 L9 1685c 681xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 320 Münzen herrichten
+d4 19:02 L9 1365c 681xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d4 19:02 L9 365c 701xp · word: Reetdachhaus: jetzt im Stil „Behaglich“! +20 XP
+d4 19:03 L9 365c 707xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | Noch 23 bis Level 2 | ♥ +2 für ihre Liebe | 🔋 60% | Zurück zum Hof | ↻ Level 1
+d4 19:03 L9 365c 707xp · word: Was für eine Springerin!
+d4 19:03 L9 365c 707xp · door: 🌙 Die Tür schließt sich heute Nacht von selbst, sobald alle drin sind
+d4 19:03 L9 365c 707xp · END: level 9, 365 coins, 707 XP · 23 taps in 4 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":3,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"land":1,"coop look":1,"training":1}
+d5 08:00 L9 405c 716xp · VISIT: day 5 08:00
+d5 08:00 L9 405c 716xp · card away: Während du weg warst | Du warst 12 Std. 57 Min. weg. | 🥚 | 7 Eier warten in deinen Nestern | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Alle Eier einsammeln (7) | Ab auf den Hof
+d5 08:00 L9 405c 731xp · word: 🥚 7 Eier in deine Speisekammer · +15 XP
+d5 08:00 L9 405c 731xp · card showday: 🎀 Schautag! | Die Ergebnisse der Regionalschau Weald sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d5 08:00 L9 405c 731xp · card showres: 🏆 Ergebnisse der Schauen | Ginger belegt den 1. Platz bei der Dorfschau Ashwell! | Monty hat es bei der Regionalschau Weald diesmal nicht aufs Treppchen geschafft (8. von 8). Zeit auf dem Hof und Kuscheln helfen. | +40 Münzen · +9 XP | Wie schön!
+d5 08:00 L9 405c 731xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d5 08:00 L9 405c 731xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 95 | Tag 2 | 🪙 | 40 | Tag 3 | 🥕 | 6 | Tag 4 | 🪙 | 40 | Tag 5 | 🪙 | 152 | Tag 6 | 🍓 | 4 | Tag 7 | 🥚 | Goldenes Ei | 🍓 4 Erdbeeren nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d5 08:00 L9 405c 731xp · word: 🧺 Von Frau Potts: 4 Erdbeeren
+d5 08:00 L9 485c 740xp · word: ✨ Du hast das goldene Ei von Cosette gefunden! +80 Münzen, +9 XP · 6 Tage hintereinander · goldene Eier gefunden: 6
+d5 08:00 L9 493c 740xp · word: Verkauft: 1 · +8 Münzen
+d5 08:00 L9 523c 740xp · word: Verkauft: 15 · +30 Münzen
+d5 08:00 L9 544c 743xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d5 08:00 L9 568c 746xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d5 08:00 L9 592c 749xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 4) | 🪙 | 32 Münzen · 3 XP | 🧺 Korb liefern | Diese nicht | 🩺 | Dr. Amara · die Tierärztin | „Etwas Feines für mich und eins für meine Katze Pudding.“ | 🥚 Eier 7 (in deiner Speisekammer: 13) | 🪙 | 69 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 13) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht
+d5 08:00 L9 624c 752xp · word: An Fräulein Clara geliefert: +32 Münzen, +3 XP
+d5 08:00 L9 624c 752xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🩺 | Dr. Amara · die Tierärztin | „Etwas Feines für mich und eins für meine Katze Pudding.“ | 🥚 Eier 7 (in deiner Speisekammer: 13) | 🪙 | 69 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 13) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | Die nächste kommt in 30 Min..
+d5 08:00 L9 624c 764xp · word: Arthur geht alle kuscheln ♥ 12 Vögel · +12 XP
+d5 08:00 L9 624c 764xp · word: Aufgabe erledigt: 3-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d5 08:00 L9 624c 764xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d5 08:01 L9 624c 764xp · word: Monty sucht 2 Würmer für Arthur 🪱
+d5 08:01 L9 624c 764xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d5 08:01 L9 624c 764xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d5 08:02 L9 624c 764xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d5 08:02 L9 624c 764xp · word: Cosette sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:02 L9 624c 764xp · word: Chester sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:03 L9 624c 764xp · word: Truffle sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:03 L9 624c 764xp · word: Ginger sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:03 L9 624c 764xp · word: Basil sucht einen Wurm für Arthur 🪱
+d5 08:04 L9 624c 764xp · word: Maple sucht einen Wurm für Arthur 🪱
+d5 08:04 L9 624c 764xp · word: Margot sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:04 L9 624c 764xp · word: Rupert sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:04 L9 624c 764xp · word: Fern sucht einen Wurm für Arthur 🪱 · Arthur ist da, sobald es geht
+d5 08:04 L9 624c 764xp · word: Clover sucht einen Wurm für Arthur 🪱
+d5 08:04 L9 624c 776xp · word: Weizen geerntet: +7 Getreide für die Futterspender · +12 XP
+d5 08:04 L9 624c 776xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 138 von 138 | Säen · 20 Münzen
+d5 08:04 L9 604c 776xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d5 08:04 L9 604c 780xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d5 08:04 L9 601c 780xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d5 08:04 L9 601c 784xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d5 08:04 L9 598c 784xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d5 08:04 L9 598c 788xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d5 08:04 L9 595c 788xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d5 08:04 L9 595c 788xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d5 08:05 L9 595c 788xp · card jobs: Tagesaufgaben | ♥ | 3-mal kuscheln | 3 / 3 · +78 Münzen · +6 XP | Abholen | 🌾 | Futterspender füllen | 1 / 1 · +78 Münzen · +6 XP | Abholen | 🎀 | Ein Huhn bei einer Schau anmelden | 0 / 1 · +78 Münzen · +6 XP | Alles abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d5 08:05 L9 673c 794xp · word: +78 Münzen · +6 XP
+d5 08:05 L9 741c 800xp · word: Ginger ist für die Dorfschau Thornbury Green angemeldet!
+d5 08:05 L9 711c 800xp · word: Monty ist für die Regionalschau Downland angemeldet!
+d5 08:05 L9 711c 800xp · card crslv: 🚧 Welches Level für Poppy? | 🚧 Level 1 · Noch 35 bis Level 2 | 1 | — | Hürdenlauf | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d5 08:05 L9 711c 800xp · card coop: Rote Scheune | Rhodeländer | BEHAGLICH | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Gemütlich | 🥚 Abendeier · 🐣 bessere Küken | 3.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d5 08:05 L9 711c 800xp · word: Die Liste von Arthur ist voll: 3 Aufgaben warten.
+d5 08:07 L9 711c 800xp · fishing: on the dock ready after 90 s
+d5 08:09 L9 711c 800xp · fishing done: 0 caught, 0 got away; species so far 4 of 20; worms left 30
+d5 08:09 L9 711c 800xp · END: level 9, 711 coins, 800 XP · 35 taps in 9 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d5 19:00 L9 774c 811xp · VISIT: day 5 19:00
+d5 19:00 L9 774c 811xp · card away: Während du weg warst | Du warst 10 Std. 51 Min. weg. | 🥚 | 16 Eier warten in deinen Nestern | 🎉 | Die Küken von Cosette sind groß geworden: Gleich kommt ihre Karte | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 📋 | Eine Belohnung zum Abholen | Alle Eier einsammeln (16) | Ab auf den Hof
+d5 19:00 L9 782c 833xp · word: 🥚 15 Eier in deine Speisekammer · +22 XP | 🪙 Regale voll: 1 sofort verkauft · +8 Münzen
+d5 19:00 L9 782c 833xp · card congrats: 🎉 Herzlichen Glückwunsch! | Während du weg warst, sind die Kleinen von Cosette groß geworden | Junghenne | ★☆☆☆☆ | +18 | Junghenne | ★★☆☆☆ | +27 | Junghenne | ★☆☆☆☆ | +18 | +63 Münzen · +11 XP | Cosette und Monty sammeln Erfahrung, und ihre nächsten Küken werden noch besser. | Wie schön!
+d5 19:00 L9 782c 833xp · word: Clover ist aus dem Gehege entwischt. Such sie auf dem Hof und tipp sie an!
+d5 19:00 L9 782c 833xp · moment hen: 🐔 Ein Huhn ist ausgebüxt!
+d5 19:00 L9 813c 837xp · word: ✨ Du hast Clover gefunden! Arthur trägt sie nach Hause. +31 Münzen, +4 XP
+d5 19:00 L9 813c 837xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d5 19:00 L9 951c 837xp · word: Verkauft: 15 · +138 Münzen
+d5 19:01 L9 972c 840xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d5 19:01 L9 996c 843xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d5 19:01 L9 1020c 846xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | 🩺 | Dr. Amara · die Tierärztin | „Etwas Feines für mich und eins für meine Katze Pudding.“ | 🥚 Eier 7 (in deiner Speisekammer: 13) | 🪙 | 69 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 13) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht
+d5 19:01 L9 1089c 852xp · word: An Dr. Amara geliefert: +69 Münzen, +6 XP
+d5 19:01 L9 1089c 852xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | Die nächste kommt in 30 Min..
+d5 19:01 L9 1089c 863xp · word: Arthur geht alle kuscheln ♥ 11 Vögel · +11 XP · Basil vertraut Arthur jetzt und kommt an den Zaun, um Hallo zu sagen.
+d5 19:01 L9 1089c 863xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d5 19:02 L9 1089c 875xp · word: Weizen geerntet: +6 Getreide für die Futterspender · +12 XP
+d5 19:02 L9 1089c 875xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 138 von 138 | Säen · 20 Münzen
+d5 19:02 L9 1069c 875xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d5 19:02 L9 1069c 876xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d5 19:02 L9 1049c 876xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d5 19:02 L9 1049c 877xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d5 19:02 L9 1029c 877xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d5 19:02 L9 1029c 878xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d5 19:02 L9 1009c 878xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d5 19:02 L9 1009c 878xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d5 19:02 L9 1009c 878xp · card jobs: Tagesaufgaben | ♥ | 3-mal kuscheln | 3 / 3 · +78 Münzen · +6 XP | Erledigt ✓ | 🌾 | Futterspender füllen | 1 / 1 · +78 Münzen · +6 XP | Erledigt ✓ | 🎀 | Ein Huhn bei einer Schau anmelden | 1 / 1 · +78 Münzen · +6 XP | Abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d5 19:02 L9 1087c 884xp · word: +78 Münzen · +6 XP
+d5 19:02 L9 1087c 884xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d5 19:03 L9 1087c 884xp · card crslv: 🚧 Welches Level für Poppy? | 🚧 Level 1 · Noch 35 bis Level 2 | 1 | — | Hürdenlauf | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d5 19:03 L9 1087c 884xp · END: level 9, 1087 coins, 884 XP · 19 taps in 4 min on the farm's clock · taps {"hen out":1,"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"training":1}
+d6 08:00 L9 1127c 895xp · VISIT: day 6 08:00
+d6 08:00 L9 1127c 895xp · card away: Während du weg warst | Du warst 12 Std. 57 Min. weg. | 🥚 | 2 Eier warten in deinen Nestern | 🐣 | Bei Margot sind 3 Küken geschlüpft | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Alle Eier einsammeln (2) | Ab auf den Hof
+d6 08:00 L9 1127c 897xp · word: 🥚 2 Eier in deine Speisekammer · +2 XP
+d6 08:00 L9 1127c 897xp · card showday: 🎀 Schautag! | Die Ergebnisse der Regionalschau Downland sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d6 08:00 L9 1127c 897xp · card showres: 🏆 Ergebnisse der Schauen | Ginger belegt den 1. Platz bei der Dorfschau Thornbury Green! | Monty hat es bei der Regionalschau Downland diesmal nicht aufs Treppchen geschafft (4. von 8). Zeit auf dem Hof und Kuscheln helfen. | +40 Münzen · +9 XP | Wie schön!
+d6 08:00 L9 1127c 897xp · word: Cosette ist aus dem Gehege entwischt. Such sie auf dem Hof und tipp sie an!
+d6 08:00 L9 1127c 897xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 95 | Tag 2 | 🪙 | 40 | Tag 3 | 🥕 | 6 | Tag 4 | 🪙 | 40 | Tag 5 | 🪙 | 152 | Tag 6 | 🍓 | 4 | Tag 7 | 🥚 | Goldenes Ei | 🥚 ein goldenes Ei (+190 Münzen) nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d6 08:00 L10 1317c 917xp · word: 🧺 Von Frau Potts: ein goldenes Ei (+190 Münzen)
+d6 08:00 L10 1317c 917xp · card levelup: 🎉 Level 10! | Dein Hof wächst. | 10 | 🎁 Ein Geschenk zum neuen Level: +1.000 Münzen | Neu im Hofladen: Biscuit, der Hofhund | Im Hofladen: Tippe oben auf deine Münzen. | 🌱 | Neu in diesem Level | Ein Feld wartet darauf, hergerichtet zu werden: 370 Münzen | Feld ansehen
+d6 08:00 L10 2317c 917xp · moment hen: 🐔 Ein Huhn ist ausgebüxt!
+d6 08:00 L10 2348c 921xp · word: ✨ Du hast Cosette gefunden! Arthur trägt sie nach Hause. +31 Münzen, +4 XP
+d6 08:00 L10 2348c 921xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d6 08:00 L10 2348c 921xp · word: 🥚✨ Clover hat das goldene Ei des Tages irgendwo auf deinem Hof versteckt. Findest du es?
+d6 08:00 L10 2438c 931xp · word: ✨ Du hast das goldene Ei von Clover gefunden! +90 Münzen, +10 XP · 7 Tage hintereinander · goldene Eier gefunden: 7
+d6 08:00 L10 2456c 931xp · word: Verkauft: 2 · +18 Münzen
+d6 08:00 L10 2486c 931xp · word: Verkauft: 15 · +30 Münzen
+d6 08:00 L10 2507c 934xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d6 08:00 L10 2531c 937xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d6 08:00 L10 2555c 940xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | 🌾 | Der alte Tom · der Müller | „Meine Mühle stand die ganze Woche still.“ | 🌾 Korn 30 (in deiner Speisekammer: 138) | 🪙 | 73 Münzen · 6 XP · 🎁 Mit Überraschung! | 🧺 Korb liefern | Diese nicht
+d6 08:00 L10 2628c 946xp · word: An den alten Tom geliefert: +73 Münzen, +6 XP
+d6 08:00 L10 2628c 946xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | Die nächste kommt in 30 Min..
+d6 08:00 L10 2628c 946xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 11 warten | Alle kuscheln | ♥ Kuscheln | 🌾 4 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | 🪱 Dose voll | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | Die Gänse | 🔒 Ab Level 5
+d6 08:00 L10 2628c 957xp · word: Arthur geht alle kuscheln ♥ 11 Vögel · +11 XP
+d6 08:01 L10 2628c 957xp · word: Aufgabe erledigt: 3-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d6 08:01 L10 2628c 957xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | 🌾 4 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | 🪱 Dose voll | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | Die Gänse | 🔒 Ab Level 5
+d6 08:01 L10 2628c 957xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d6 08:01 L10 2628c 957xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | 🪱 Dose voll | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | Die Gänse | 🔒 Ab Level 5
+d6 08:01 L10 2628c 957xp · word: Monty sucht 2 Würmer für Arthur 🪱
+d6 08:02 L10 2628c 957xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d6 08:02 L10 2628c 957xp · word: Poppy sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d6 08:02 L10 2628c 957xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d6 08:02 L10 2628c 957xp · word: Cosette sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d6 08:03 L10 2628c 957xp · word: Chester sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d6 08:03 L10 2628c 957xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d6 08:03 L10 2628c 957xp · word: Truffle sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d6 08:04 L10 2628c 957xp · word: Ginger sucht 2 Würmer für Arthur 🪱
+d6 08:04 L10 2628c 957xp · word: Basil sucht 2 Würmer für Arthur 🪱
+d6 08:04 L10 2628c 957xp · word: Maple sucht 2 Würmer für Arthur 🪱
+d6 08:05 L10 2628c 957xp · word: Margot sucht 2 Würmer für Arthur 🪱
+d6 08:05 L10 2628c 957xp · word: Rupert sucht einen Wurm für Arthur 🪱
+d6 08:06 L10 2628c 957xp · word: Fern sucht einen Wurm für Arthur 🪱
+d6 08:06 L10 2628c 957xp · word: Clover sucht einen Wurm für Arthur 🪱
+d6 08:06 L10 2628c 969xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d6 08:06 L10 2628c 969xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 121 von 138 | Säen · 20 Münzen
+d6 08:06 L10 2608c 969xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d6 08:06 L10 2608c 973xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d6 08:06 L10 2605c 973xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d6 08:06 L10 2605c 977xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d6 08:06 L10 2602c 977xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d6 08:06 L10 2602c 981xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d6 08:06 L10 2599c 981xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d6 08:06 L10 2599c 981xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d6 08:07 L10 2599c 981xp · card jobs: Tagesaufgaben | 🥚 | 20 Eier einsammeln | 2 / 20 · +78 Münzen · +6 XP | 🌾 | Futterspender füllen | 1 / 1 · +78 Münzen · +6 XP | Abholen | ♥ | 3-mal kuscheln | 3 / 3 · +78 Münzen · +6 XP | Abholen | Alles abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d6 08:07 L10 2677c 987xp · word: +78 Münzen · +6 XP
+d6 08:07 L10 2755c 993xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 370 Münzen herrichten
+d6 08:07 L10 2385c 993xp · word: Das Feld ist hergerichtet!
+d6 08:07 L10 1385c 1013xp · word: Pagodenstall: jetzt im Stil „Behaglich“! +20 XP
+d6 08:07 L10 385c 1033xp · word: Javanisches Haus: jetzt im Stil „Behaglich“! +20 XP
+d6 08:07 L10 375c 1033xp · word: Cosette ist für die Dorfschau Bramley Cross angemeldet!
+d6 08:07 L10 345c 1033xp · word: Ginger ist für die Regionalschau Downland angemeldet!
+d6 08:07 L10 345c 1033xp · card feteday: 🎪 Das Fest ist da! | Drei Spiele bis 21 Uhr. Jedes Spiel einmal pro Klasse: Dorfschau, Regionalschau, Meisterschaft. | 🏃 Hühnerrennen | Tippe, um sie anzufeuern! | + Henne anmelden | 🚧 Hindernisparcours | Sprünge, Tunnel und mehr | + Henne anmelden | 🕹️ Feldweg-Sprint | Hüpfen und Ducken auf dem Weg | + Henne anmelden | 🏆 | Best in Show | Richten um 19 Uhr | Cosette anmelden | 🏆 | Dreifachkrone · eine Henne gewinnt alle drei: Preise ×3 und ihre Siegerschärpe | 🎪 | Dreifachsieg · drei verschiedene Hennen gewinnen je eins: Preise ×2
+d6 08:07 L10 345c 1033xp · word: 🏆 Cosette ist für Best in Show angemeldet: Richten um 19 Uhr
+d6 08:08 L10 525c 1063xp · sunday race: Poppy in v: play 81, form 56, score 71, place 1, +180 coins (fee 0), +30 XP
+d6 08:08 L10 705c 1093xp · sunday course: Poppy in v: play 84, form 56, score 73, place 1, +180 coins (fee 0), +30 XP
+d6 08:08 L10 1965c 1123xp · sunday dash: Poppy in v: play 77, form 56, score 69, place 1, +180 coins (fee -1080), +30 XP, TRIPLE CROWN +1080
+d6 08:08 L10 1965c 1123xp · card feteday after: 🎪 Das Fest ist da! | Drei Spiele bis 21 Uhr. Jedes Spiel einmal pro Klasse: Dorfschau, Regionalschau, Meisterschaft. | 🏃 Hühnerrennen | 🥇 Poppy | 71/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🏃🚧 Level 3, Zutraulich | 🚧 Hindernisparcours | 🥇 Poppy | 73/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🚧 Level 3, Zutraulich | 🕹️ Feldweg-Sprint | 🥇 Poppy | 69/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🏃 Level 3, Zutraulich | 🏆 | Best in Show | Angemeldet: Cosette · Richten um 19 Uhr | 🏆 | Dreifachkrone · heute gewonnen! | 🎪 | Dreifachsieg · drei verschiedene Hennen gewinnen je eins: Preise ×2
+d6 08:08 L10 1965c 1129xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | Noch 11 bis Level 2 | ♥ +2 für ihre Liebe | 🔋 60% | Zurück zum Hof | ↻ Level 1
+d6 08:08 L10 1965c 1129xp · word: Was für eine Springerin!
+d6 08:08 L10 1965c 1129xp · card coop: Rote Scheune | Rhodeländer | BEHAGLICH | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Gemütlich | 🥚 Abendeier · 🐣 bessere Küken | 3.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d6 08:08 L10 1965c 1129xp · word: Arthur geht zum Steg
+d6 08:08 L10 1965c 1129xp · fishing: on the dock ready after 13 s
+d6 08:09 L10 1965c 1130xp · card fish: Barsch | 28 cm | 🏆 Dein bisher größter! | In den Setzkescher 🧺 · 12 Münzen wert | +1 XP · 2-mal gefangen | 🎣 Weiterangeln · 🪱 29 | Beenden
+d6 08:09 L10 1965c 1131xp · card fish: Barsch | 35 cm | 🏆 Dein bisher größter! | In den Setzkescher 🧺 · 13 Münzen wert | +1 XP · 3-mal gefangen | 🎣 Weiterangeln · 🪱 28 | Beenden
+d6 08:09 L10 1965c 1131xp · word: 🐟 2 Fische in deine Speisekammer
+d6 08:09 L10 1965c 1131xp · fishing done: 2 caught, 0 got away; species so far 4 of 20; worms left 28
+d6 08:09 L10 1965c 1131xp · END: level 10, 1965 coins, 1131 XP · 110 taps in 10 min on the farm's clock · taps {"hen out":1,"golden egg":1,"pantry sell":2,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"land":1,"coop look":2,"best in show":1,"sunday enter":3,"sunday pick":3,"sunday play":64,"training":1}
+d6 19:00 L10 2195c 1171xp · VISIT: day 6 19:00
+d6 19:00 L10 2195c 1171xp · card away: Während du weg warst | Du warst 10 Std. 51 Min. weg. | 🥚 | 23 Eier warten in deinen Nestern | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | Alle Eier einsammeln (23) | Ab auf den Hof
+d6 19:00 L10 2203c 1204xp · word: 🥚 22 Eier in deine Speisekammer · +33 XP | 🪙 Regale voll: 1 sofort verkauft · +8 Münzen
+d6 19:00 L10 2203c 1204xp · card showday: 🏆 Best in Show! | Es ist 19 Uhr auf dem Fest: Der Richter wählt Best in Show. | Bewertung ansehen | Nur die Ergebnisse
+d6 19:00 L10 2203c 1204xp · card bisres: 🏆 Best in Show | 🏆 | Cosette ist Best in Show! | 🎗️ Eine Best-in-Show-Schärpe auf der Karte von Cosette | +230 Münzen · +40 XP | Zurück zum Hof
+d6 19:00 L10 2203c 1204xp · word: Margot ist aus dem Gehege entwischt. Such sie auf dem Hof und tipp sie an!
+d6 19:00 L10 2203c 1204xp · moment hen: 🐔 Ein Huhn ist ausgebüxt!
+d6 19:00 L10 2234c 1208xp · word: ✨ Du hast Margot gefunden! Arthur trägt sie nach Hause. +31 Münzen, +4 XP
+d6 19:00 L10 2234c 1208xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d6 19:00 L10 2234c 1208xp · word: Aufgabe erledigt: 20 Eier einsammeln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d6 19:00 L10 2449c 1208xp · word: Verkauft: 22 · +215 Münzen
+d6 19:00 L10 2449c 1211xp · word: 🍎 Ein goldenes Ei für Lily zurückgelegt · +3 XP
+d6 19:00 L10 2473c 1214xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d6 19:00 L10 2497c 1217xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 2 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | 🫖 | Lily · die Teestube | „Warme Scones verdienen nur das Beste!“ | 🍎 Goldene Eier 1 / 1 | 🪙 | 44 Münzen · 4 XP | 🧺 Korb liefern | Diese nicht
+d6 19:00 L10 2541c 1221xp · word: An Lily geliefert: +44 Münzen, +4 XP
+d6 19:01 L10 2541c 1221xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 2 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | Die nächste kommt in 30 Min..
+d6 19:01 L10 2541c 1221xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 11 warten | Alle kuscheln | ♥ Kuscheln | 🌾 4 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | Die Gänse | 🔒 Ab Level 5
+d6 19:01 L10 2541c 1232xp · word: Arthur geht alle kuscheln ♥ 11 Vögel · +11 XP
+d6 19:01 L10 2541c 1232xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d6 19:02 L10 2541c 1232xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | Die Gänse | 🔒 Ab Level 5
+d6 19:02 L10 2541c 1244xp · word: Weizen geerntet: +20 Getreide für die Futterspender · +12 XP
+d6 19:02 L10 2541c 1244xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 136 von 138 | Säen · 20 Münzen
+d6 19:02 L10 2521c 1244xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d6 19:02 L10 2521c 1245xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d6 19:02 L10 2501c 1245xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d6 19:02 L10 2501c 1246xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d6 19:02 L10 2481c 1246xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d6 19:02 L10 2481c 1247xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d6 19:02 L10 2461c 1247xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d6 19:02 L10 2461c 1247xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d6 19:02 L10 2461c 1247xp · card jobs: Tagesaufgaben | 🥚 | 20 Eier einsammeln | 20 / 20 · +78 Münzen · +6 XP | Abholen | 🌾 | Futterspender füllen | 1 / 1 · +78 Münzen · +6 XP | Erledigt ✓ | ♥ | 3-mal kuscheln | 3 / 3 · +78 Münzen · +6 XP | Erledigt ✓ | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 5 von 5 Zielen | Ziele ansehen
+d6 19:02 L11 2539c 1253xp · word: +78 Münzen · +6 XP · Alle drei Aufgaben erledigt: +2 Würmer 🪱
+d6 19:02 L11 2539c 1253xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 440 Münzen herrichten
+d6 19:02 L11 2099c 1253xp · word: Das Feld ist hergerichtet!
+d6 19:02 L11 2099c 1253xp · card levelup: 🎉 Level 11! | Dein Hof wächst. | 11 | 🎁 Ein Geschenk zum neuen Level: +1.100 Münzen | In der Sammlervitrine: Araucana lavendel | Zur Vitrine | Neues Outfit für Arthur: Gartenparty | Im Hofladen: Tippe oben auf deine Münzen. | Die Nationale Meisterschaft: Startgeld 100, 1. Preis 300 Münzen | Wie schön!
+d6 19:02 L11 3199c 1253xp · card coop: Rote Scheune | Rhodeländer | BEHAGLICH | 🐓 | Monty | ♥ 6 Stunden | 🐔 | Poppy | ♥ 6 Stunden | 🐔 | Cosette | ♥ 6 Stunden | NÄCHSTER LOOK | Gemütlich | 🥚 Abendeier · 🐣 bessere Küken | 3.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 6 Stunden | ✥ Verschieben
+d6 19:02 L11 199c 1298xp · word: Rote Scheune: jetzt im Stil „Gemütlich“! +45 XP
+d6 19:02 L11 99c 1298xp · word: Monty ist für die Nationale Geflügelmeisterschaft angemeldet!
+d6 19:02 L11 99c 1298xp · card feteday: 🎪 Das Fest ist da! | Drei Spiele bis 21 Uhr. Jedes Spiel einmal pro Klasse: Dorfschau, Regionalschau, Meisterschaft. | 🏃 Hühnerrennen | 🥇 Poppy | 71/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🏃🚧 Level 3, Zutraulich | 🚧 Hindernisparcours | 🥇 Poppy | 73/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🚧 Level 3, Zutraulich | 🕹️ Feldweg-Sprint | 🥇 Poppy | 69/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🏃 Level 3, Zutraulich | 🏆 | Best in Show | Cosette ist Best in Show! | 🏆 | Dreifachkrone · heute gewonnen! | 🎪 | Dreifachsieg · drei verschiedene Hennen gewinnen je eins: Preise ×2
+d6 19:02 L11 99c 1298xp · sunday race: no Enter a hen: 🏃 Hühnerrennen 🥇 Poppy 71/100 1. · Dorfschau ✓ Als Nächstes: Regionalschau · braucht 🏃🚧 Level 3, Zutraulich
+d6 19:02 L11 99c 1298xp · sunday course: no Enter a hen: 🚧 Hindernisparcours 🥇 Poppy 73/100 1. · Dorfschau ✓ Als Nächstes: Regionalschau · braucht 🚧 Level 3, Zutraulich
+d6 19:02 L11 99c 1298xp · sunday dash: no Enter a hen: 🕹️ Feldweg-Sprint 🥇 Poppy 69/100 1. · Dorfschau ✓ Als Nächstes: Regionalschau · braucht 🏃 Level 3, Zutraulich
+d6 19:02 L11 99c 1298xp · card feteday after: 🎪 Das Fest ist da! | Drei Spiele bis 21 Uhr. Jedes Spiel einmal pro Klasse: Dorfschau, Regionalschau, Meisterschaft. | 🏃 Hühnerrennen | 🥇 Poppy | 71/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🏃🚧 Level 3, Zutraulich | 🚧 Hindernisparcours | 🥇 Poppy | 73/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🚧 Level 3, Zutraulich | 🕹️ Feldweg-Sprint | 🥇 Poppy | 69/100 | 1. · Dorfschau | ✓ Als Nächstes: Regionalschau · braucht 🏃 Level 3, Zutraulich | 🏆 | Best in Show | Cosette ist Best in Show! | 🏆 | Dreifachkrone · heute gewonnen! | 🎪 | Dreifachsieg · drei verschiedene Hennen gewinnen je eins: Preise ×2
+d6 19:02 L11 99c 1298xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d6 19:03 L11 99c 1304xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 | +12 | Noch 23 bis Level 2 | ♥ +2 für ihre Liebe | 🔋 60% | Zurück zum Hof | ↻ Level 1
+d6 19:03 L11 99c 1304xp · word: Was für eine Springerin!
+d6 19:03 L11 99c 1304xp · door: Noch nicht alle drin: Monty, Poppy und 1 weitere sind noch draußen
+d6 19:03 L11 99c 1304xp · END: level 11, 99 coins, 1304 XP · 21 taps in 4 min on the farm's clock · taps {"hen out":1,"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"land":1,"coop look":1,"training":1}
+d7 08:00 L11 139c 1315xp · VISIT: day 7 08:00
+d7 08:00 L11 139c 1315xp · card away: Während du weg warst | Du warst 12 Std. 57 Min. weg. | 🥚 | 2 Eier warten in deinen Nestern | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Alle Eier einsammeln (2) | Ab auf den Hof
+d7 08:00 L11 139c 1317xp · word: 🥚 2 Eier in deine Speisekammer · +2 XP
+d7 08:00 L11 139c 1317xp · card fox: 🦊 Letzte Nacht auf dem Hof | Fuchs Rusty wollte sich die Eier holen, aber die Türen waren zu. Er musste mit leeren Pfoten nach Hause. | 🎞 Ansehen | OK
+d7 08:00 L11 139c 1317xp · card showday: 🎀 Schautag! | Die Ergebnisse der Nationale Geflügelmeisterschaft sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d7 08:00 L11 139c 1317xp · word: 🏅 11 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d7 08:00 L11 139c 1317xp · card showres: 🏆 Ergebnisse der Schauen | Cosette belegt den 1. Platz bei der Dorfschau Bramley Cross! | Ginger hat es bei der Regionalschau Downland diesmal nicht aufs Treppchen geschafft (4. von 8). Zeit auf dem Hof und Kuscheln helfen. | Monty hat es bei der Nationale Geflügelmeisterschaft diesmal nicht aufs Treppchen geschafft (9. von 10). Zeit auf dem Hof und Kuscheln helfen. | +40 Münzen · +11 XP | Wie schön!
+d7 08:00 L11 139c 1317xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 105 | Tag 2 | 🧺 | Tag 3 | 🧺 | Tag 4 | 🧺 | Tag 5 | 🧺 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🪙 | 105 Münzen nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d7 08:00 L11 244c 1317xp · word: 🧺 Von Frau Potts: 105 Münzen
+d7 08:00 L11 334c 1327xp · word: ✨ Du hast das goldene Ei von Fern gefunden! +90 Münzen, +10 XP · 8 Tage hintereinander · goldene Eier gefunden: 8
+d7 08:00 L11 353c 1327xp · word: Verkauft: 2 · +19 Münzen
+d7 08:00 L11 383c 1327xp · word: Verkauft: 15 · +30 Münzen
+d7 08:00 L11 404c 1330xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d7 08:00 L11 428c 1333xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d7 08:00 L11 452c 1336xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 2 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | 🐠 | Herr Finch · die Zoohandlung | „Etwas für das große Aquarium in meinem Schaufenster.“ | 🐟 Fische 2 / 2 | 🪙 | 72 Münzen · 6 XP | 🧺 Korb liefern | Diese nicht
+d7 08:00 L11 524c 1342xp · word: An Herrn Finch geliefert: +72 Münzen, +6 XP
+d7 08:00 L11 524c 1342xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | Die nächste kommt in 30 Min..
+d7 08:00 L11 524c 1414xp · word: Arthur geht alle kuscheln ♥ 12 Vögel · +72 XP · Monty und Arthur sind unzertrennlich! +21 XP
+d7 08:00 L11 524c 1414xp · word: Aufgabe erledigt: 4-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d7 08:00 L11 524c 1414xp · word: 🎪 Jeden Vogel einmal kuscheln: geschafft! 1 von 5
+d7 08:00 L11 524c 1414xp · word: 🏅 12 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d7 08:00 L11 524c 1414xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d7 08:01 L11 524c 1414xp · word: Monty sucht 3 Würmer für Arthur 🪱
+d7 08:01 L11 524c 1414xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d7 08:01 L11 524c 1414xp · word: Poppy sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d7 08:01 L11 524c 1414xp · word: Cosette sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d7 08:01 L11 524c 1414xp · word: Chester sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d7 08:01 L11 524c 1414xp · word: Truffle sucht 2 Würmer für Arthur 🪱
+d7 08:01 L11 524c 1414xp · word: Ginger sucht 2 Würmer für Arthur 🪱
+d7 08:01 L11 524c 1414xp · word: Basil sucht 2 Würmer für Arthur 🪱
+d7 08:02 L11 524c 1414xp · word: Maple sucht 2 Würmer für Arthur 🪱
+d7 08:02 L11 524c 1414xp · word: Margot sucht 2 Würmer für Arthur 🪱
+d7 08:02 L11 524c 1414xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d7 08:02 L11 524c 1414xp · word: Fern sucht 2 Würmer für Arthur 🪱
+d7 08:02 L11 524c 1414xp · word: Clover sucht 2 Würmer für Arthur 🪱
+d7 08:02 L11 524c 1426xp · word: Weizen geerntet: +14 Getreide für die Futterspender · +12 XP
+d7 08:02 L11 524c 1426xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 144 von 144 | Säen · 20 Münzen
+d7 08:02 L11 504c 1426xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d7 08:02 L11 504c 1430xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d7 08:02 L11 501c 1430xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d7 08:02 L11 501c 1430xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d7 08:02 L11 501c 1434xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d7 08:02 L11 498c 1434xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d7 08:02 L11 498c 1438xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d7 08:02 L11 495c 1438xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d7 08:02 L11 495c 1438xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d7 08:02 L11 495c 1438xp · card jobs: Tagesaufgaben | ♥ | 4-mal kuscheln | 4 / 4 · +84 Münzen · +6 XP | Abholen | 🎀 | Ein Huhn bei einer Schau anmelden | 0 / 1 · +84 Münzen · +6 XP | 🌾 | Futterspender füllen | 1 / 1 · +84 Münzen · +6 XP | Abholen | Alles abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 1 von 5 Zielen | Ziele ansehen
+d7 08:02 L11 579c 1444xp · word: +84 Münzen · +6 XP
+d7 08:02 L11 653c 1450xp · word: Cosette ist für die Dorfschau Marlow Down angemeldet!
+d7 08:02 L11 623c 1450xp · word: Monty ist für die Regionalschau Mercia angemeldet!
+d7 08:02 L11 523c 1450xp · word: Ginger ist für die Nationale Geflügelmeisterschaft angemeldet!
+d7 08:03 L11 523c 1450xp · card crslv: 🚧 Welches Level für Poppy? | 🚧 Level 1 · Noch 35 bis Level 2 | 1 | — | Hürdenlauf | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d7 08:03 L11 523c 1450xp · card coop: Rote Scheune | Rhodeländer | GEMÜTLICH | 🐓 | Monty | ♥ 5 Stunden | 🐔 | Poppy | ♥ 5 Stunden | 🐔 | Cosette | ♥ 5 Stunden | NÄCHSTER LOOK | Luxus | 🥚 Mehr Abendeier · 🐣 bessere Küken | 8.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 5 Stunden | ✥ Verschieben
+d7 08:03 L11 523c 1450xp · word: Die Liste von Arthur ist voll: 3 Aufgaben warten.
+d7 08:04 L11 523c 1450xp · fishing: on the dock ready after 90 s
+d7 08:06 L11 523c 1450xp · fishing done: 0 caught, 0 got away; species so far 4 of 20; worms left 30
+d7 08:06 L11 523c 1450xp · END: level 11, 523 coins, 1450 XP · 35 taps in 7 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d7 19:00 L11 523c 1450xp · VISIT: day 7 19:00
+d7 19:00 L11 523c 1450xp · card away: Während du weg warst | Du warst 10 Std. 54 Min. weg. | 🥚 | 15 Eier warten in deinen Nestern | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 📋 | Eine Belohnung zum Abholen | Alle Eier einsammeln (15) | Ab auf den Hof
+d7 19:00 L11 523c 1473xp · word: 🥚 15 Eier in deine Speisekammer · +23 XP
+d7 19:00 L11 593c 1473xp · word: Verkauft: 7 · +70 Münzen
+d7 19:00 L11 614c 1476xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d7 19:00 L11 638c 1479xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d7 19:00 L11 662c 1482xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 14) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | 🌾 | Der alte Tom · der Müller | „Meine Mühle stand die ganze Woche still.“ | 🥚 Eier 8 (in deiner Speisekammer: 14) | 🪙 | 77 Münzen · 6 XP · 🎁 Mit Überraschung! | 🧺 Korb liefern | Diese nicht
+d7 19:00 L11 739c 1488xp · word: An den alten Tom geliefert: +77 Münzen, +6 XP
+d7 19:00 L11 739c 1488xp · word: 🏅 12 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d7 19:00 L11 739c 1488xp · card orders: Bestellungen aus dem Dorf | Die Leute aus dem Dorf wünschen sich einen Korb. Fülle ihn und liefere ihn für Münzen. Alles kommt aus deiner Speisekammer. | ☕ | Marco · das Café | „Mein Frühstück ist dank dir berühmt.“ | 🥚 Eier 6 (in deiner Speisekammer: 6) | 🐟 Fische 0 / 3 | 🪙 | 153 Münzen · 11 XP | Diese nicht | 🏫 | Fräulein Clara · die Dorfschule | „Am Freitag ist Kochstunde!“ | 🍓 Erdbeeren 4 (in deiner Speisekammer: 0) | 🪙 | 32 Münzen · 3 XP | Diese nicht | Die nächste kommt in 30 Min..
+d7 19:00 L11 739c 1500xp · word: Arthur geht alle kuscheln ♥ 12 Vögel · +12 XP
+d7 19:00 L11 739c 1500xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d7 19:01 L11 739c 1512xp · word: Weizen geerntet: +5 Getreide für die Futterspender · +12 XP
+d7 19:01 L11 739c 1512xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 144 von 144 | Säen · 20 Münzen
+d7 19:01 L11 719c 1512xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d7 19:01 L11 719c 1513xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d7 19:01 L11 699c 1513xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d7 19:01 L11 699c 1514xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d7 19:01 L11 679c 1514xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d7 19:01 L11 679c 1515xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d7 19:01 L11 659c 1515xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d7 19:01 L11 659c 1515xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d7 19:01 L11 659c 1515xp · card jobs: Tagesaufgaben | ♥ | 4-mal kuscheln | 4 / 4 · +84 Münzen · +6 XP | Erledigt ✓ | 🎀 | Ein Huhn bei einer Schau anmelden | 1 / 1 · +84 Münzen · +6 XP | Abholen | 🌾 | Futterspender füllen | 1 / 1 · +84 Münzen · +6 XP | Erledigt ✓ | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 2 von 5 Zielen | Ziele ansehen
+d7 19:01 L11 743c 1521xp · word: +84 Münzen · +6 XP
+d7 19:01 L11 743c 1521xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d7 19:02 L11 743c 1521xp · card crslv: 🚧 Welches Level für Poppy? | 🚧 Level 1 · Noch 35 bis Level 2 | 1 | — | Hürdenlauf | 2 | 🔒 | ab ihrem Level 2 | 3 | 🔒 | ab ihrem Level 3 | 4 | 🔒 | ab ihrem Level 4 | 5 | 🔒 | ab ihrem Level 5 | 6 | 🔒 | ab ihrem Level 6 | 7 | 🔒 | ab ihrem Level 7 | 8 | 🔒 | ab ihrem Level 8 | 9 | 🔒 | ab ihrem Level 9 | 10 | 🔒 | ab ihrem Level 10
+d7 19:02 L11 743c 1521xp · door: Noch nicht alle drin: Monty und Cosette sind noch draußen
+d7 19:02 L11 743c 1521xp · END: level 11, 743 coins, 1521 XP · 18 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"training":1}
+d8 08:00 L11 763c 1534xp · VISIT: day 8 08:00
+d8 08:00 L11 763c 1534xp · card away: Während du weg warst | Du warst 12 Std. 58 Min. weg. | 🥚 | 2 Eier warten in deinen Nestern | 🐣 | Bei Poppy sind 4 Küken geschlüpft | 🐣 | Bei Ginger sind 3 Küken geschlüpft | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 🎀 | Die Ergebnisse der Schauen sind da: gleich im Anschluss | 📋 | Neue Tagesaufgaben | Alle Eier einsammeln (2) | Ab auf den Hof
+d8 08:00 L11 763c 1538xp · word: 🥚 2 Eier in deine Speisekammer · +4 XP
+d8 08:00 L11 763c 1538xp · card showday: 🎀 Schautag! | Die Ergebnisse der Nationale Geflügelmeisterschaft sind da: Der Preisrichter begutachtet die Hühner. | Bewertung ansehen | Nur die Ergebnisse
+d8 08:00 L11 763c 1538xp · card showres: 🏆 Ergebnisse der Schauen | Cosette belegt den 2. Platz bei der Dorfschau Marlow Down! | Monty hat es bei der Regionalschau Mercia diesmal nicht aufs Treppchen geschafft (6. von 8). Zeit auf dem Hof und Kuscheln helfen. | Ginger hat es bei der Nationale Geflügelmeisterschaft diesmal nicht aufs Treppchen geschafft (10. von 10). Zeit auf dem Hof und Kuscheln helfen. | +20 Münzen · +9 XP | Wie schön!
+d8 08:00 L11 763c 1538xp · word: 🏅 12 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d8 08:00 L11 763c 1538xp · card basket: 🧺 Der Korb von Frau Potts | Frau Potts hat dir einen Korb an den Stand gestellt: „Eine Kleinigkeit für dich!“ | Tag 1 | 🪙 | 105 | Tag 2 | 🪙 | 40 | Tag 3 | 🧺 | Tag 4 | 🧺 | Tag 5 | 🧺 | Tag 6 | 🧺 | Tag 7 | 🥚 | Goldenes Ei | 🪙 | 40 Münzen nehmen | Ein Korb an jedem Tag, an dem du spielst. Einen Tag verpasst? Der nächste wartet auf dich.
+d8 08:00 L11 803c 1538xp · word: 🧺 Von Frau Potts: 40 Münzen
+d8 08:00 L11 893c 1548xp · word: ✨ Du hast das goldene Ei von Clover gefunden! +90 Münzen, +10 XP · 9 Tage hintereinander · goldene Eier gefunden: 9
+d8 08:00 L11 912c 1548xp · word: Verkauft: 2 · +19 Münzen
+d8 08:00 L11 942c 1548xp · word: Verkauft: 15 · +30 Münzen
+d8 08:00 L11 963c 1551xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d8 08:00 L11 987c 1554xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d8 08:00 L11 1011c 1629xp · word: Arthur geht alle kuscheln ♥ 12 Vögel · +72 XP · Chester und Arthur sind unzertrennlich! +21 XP
+d8 08:00 L11 1011c 1629xp · word: Aufgabe erledigt: 4-mal kuscheln! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d8 08:00 L11 1011c 1629xp · word: Arthur hat 4 Futterspender mit Getreide vom Weizenfeld gefüllt
+d8 08:01 L11 1011c 1629xp · word: Monty sucht 3 Würmer für Arthur 🪱
+d8 08:01 L11 1011c 1629xp · word: Poppy sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:02 L11 1011c 1629xp · word: 🍎 Zwei Äpfel, und Clover hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d8 08:02 L11 1011c 1629xp · word: Cosette sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:02 L11 1011c 1629xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d8 08:02 L11 1011c 1629xp · word: Chester sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:02 L11 1011c 1629xp · word: Truffle sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:03 L11 1011c 1629xp · word: Ginger sucht 3 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:03 L11 1011c 1629xp · word: Basil sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:04 L11 1011c 1629xp · word: Maple sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:04 L11 1011c 1629xp · word: 🍎 Zwei Äpfel, und Truffle hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d8 08:04 L11 1011c 1629xp · word: Margot sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:05 L11 1011c 1629xp · word: Rupert sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:05 L11 1011c 1629xp · word: Fern sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:05 L11 1011c 1629xp · word: Clover sucht 2 Würmer für Arthur 🪱 · Arthur ist da, sobald es geht
+d8 08:05 L11 1011c 1641xp · word: Weizen geerntet: +6 Getreide für die Futterspender · +12 XP
+d8 08:05 L11 1011c 1641xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 144 von 144 | Säen · 20 Münzen
+d8 08:05 L11 991c 1641xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d8 08:05 L11 991c 1645xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d8 08:05 L11 988c 1645xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d8 08:05 L11 988c 1649xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d8 08:05 L11 985c 1649xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d8 08:05 L12 985c 1653xp · word: 🎃 +2 Kürbisse in deinem Korb · +4 XP
+d8 08:05 L12 985c 1653xp · card levelup: 🎉 Level 12! | Dein Hof wächst. | 12 | 🎁 Ein Geschenk zum neuen Level: +1.200 Münzen | Neue Rasse: Call-Ente! | Ein Erpel und zwei Enten mit eigenem Haus auf einem Teich – sie gehören dir für immer. Stell es auf deinem Land auf, wo du willst. | Neu im Hofladen: Gewächshaus | Im Hofladen: Tippe oben auf deine Münzen. | 🌱 | Ein Feld wartet darauf, hergerichtet zu werden: 520 Münzen | Er wartet in deinem Buch auf dich, wann immer du magst. | Stall jetzt aufstellen | Später
+d8 08:06 L12 2185c 1653xp · word: Willkommen, Puddington, Sunny und Button!
+d8 08:06 L12 2185c 1653xp · placed a coop: ["rir","orp","sil","aya","call"]
+d8 08:06 L12 2182c 1653xp · word: 🥬 Salat gesät · −3 Münzen. Reif in 30 Min..
+d8 08:06 L12 2182c 1653xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel · Arthur ist da, sobald es geht
+d8 08:06 L12 2182c 1653xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier und ein bisschen Erfahrung für jeden Vogel
+d8 08:06 L12 2182c 1653xp · card jobs: Tagesaufgaben | 🥚 | 22 Eier einsammeln | 2 / 22 · +84 Münzen · +6 XP | 🎀 | Ein Huhn bei einer Schau anmelden | 0 / 1 · +84 Münzen · +6 XP | ♥ | 4-mal kuscheln | 4 / 4 · +84 Münzen · +6 XP | Abholen | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 2 von 5 Zielen | Ziele ansehen
+d8 08:06 L12 2266c 1659xp · word: +84 Münzen · +6 XP
+d8 08:06 L12 2266c 1659xp · card land: Ein verwildertes Feld | Dieses Feld gehört zu deinem Hof, aber es ist verwildert: Brombeeren, Brennnesseln und alter Krempel. Richte es her, dann ist es für immer bereit für deine Ställe. | Für 520 Münzen herrichten
+d8 08:06 L12 1746c 1659xp · word: Das Feld ist hergerichtet!
+d8 08:06 L12 1446c 1667xp · word: Schwimmendes Haus: jetzt im Stil „Geflickt“! +8 XP
+d8 08:06 L12 246c 1691xp · word: Gertrude und Hector wohnen jetzt am Teich! +24 XP
+d8 08:06 L12 236c 1691xp · word: Ginger ist für die Dorfschau Kettlewick angemeldet!
+d8 08:06 L12 206c 1691xp · word: Cosette ist für die Regionalschau Weald angemeldet!
+d8 08:06 L12 106c 1691xp · word: Monty ist für die Nationale Geflügelmeisterschaft angemeldet!
+d8 08:07 L12 106c 1697xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 → 2! | +13 | Noch 40 bis Level 3 | ♥ +3 für ihre Liebe | 🔋 60% | Zurück zum Hof | ▶ Level 2
+d8 08:07 L12 106c 1697xp · word: Was für eine Springerin!
+d8 08:07 L12 106c 1697xp · word: Tippe eine Gans an, um Hallo zu sagen.
+d8 08:07 L12 106c 1697xp · card coop: Rote Scheune | Rhodeländer | GEMÜTLICH | 🐓 | Monty | ♥ 5 Stunden | 🐔 | Poppy | ♥ 5 Stunden | 🐔 | Cosette | ♥ 5 Stunden | NÄCHSTER LOOK | Luxus | 🥚 Mehr Abendeier · 🐣 bessere Küken | 8.000 | ❄️ WINTER | Schneechalet | 15.000 | ♥ in 5 Stunden | ✥ Verschieben
+d8 08:07 L12 106c 1697xp · word: Die Liste von Arthur ist voll: 3 Aufgaben warten.
+d8 08:07 L12 106c 1697xp · word: Aufgabe erledigt: Ein Huhn bei einer Schau anmelden! Hol dir deine Belohnung bei den Tagesaufgaben ab.
+d8 08:08 L12 106c 1697xp · fishing: on the dock ready after 90 s
+d8 08:10 L12 106c 1697xp · fishing done: 0 caught, 0 got away; species so far 4 of 20; worms left 30
+d8 08:10 L12 106c 1697xp · END: level 12, 106 coins, 1697 XP · 35 taps in 10 min on the farm's clock · taps {"golden egg":1,"pantry sell":2,"apple egg":3,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"land":1,"coop look":1,"training":1}
+d8 19:00 L12 217c 1709xp · VISIT: day 8 19:00
+d8 19:00 L12 217c 1709xp · card away: Während du weg warst | Du warst 10 Std. 50 Min. weg. | 🥚 | 16 Eier warten in deinen Nestern | 🎉 | Die Küken von Margot sind groß geworden: Gleich kommt ihre Karte | 🍎 | 3 goldene Eier unter den Apfelbäumen | 🌾 | Dein Weizen ist reif: Tippe aufs Feld, um ihn zu ernten | 🥕 | Dein Gemüsegarten ist bereit zum Ernten | 📋 | Eine Belohnung zum Abholen | Alle Eier einsammeln (16) | Ab auf den Hof
+d8 19:00 L12 217c 1731xp · word: 🥚 16 Eier in deine Speisekammer · +22 XP
+d8 19:00 L12 217c 1731xp · card congrats: 🎉 Herzlichen Glückwunsch! | Während du weg warst, sind die Kleinen von Margot groß geworden | Junghahn | ★★★☆☆ | +50 | Junghahn | ★☆☆☆☆ | +24 | Junghahn | ★★☆☆☆ | +37 | +111 Münzen · +12 XP | Margot und Basil sammeln Erfahrung, und ihre nächsten Küken werden noch besser. | Wie schön!
+d8 19:00 L12 217c 1731xp · word: Cosette ist aus dem Gehege entwischt. Such sie auf dem Hof und tipp sie an!
+d8 19:00 L12 217c 1731xp · moment hen: 🐔 Ein Huhn ist ausgebüxt!
+d8 19:00 L12 252c 1735xp · word: ✨ Du hast Cosette gefunden! Arthur trägt sie nach Hause. +35 Münzen, +4 XP
+d8 19:00 L12 252c 1735xp · word: 🏅 13 Meilensteine erreicht! Ihre Belohnungen warten in deinem Buch.
+d8 19:00 L12 252c 1735xp · word: 🥚 Neu in deiner Eiersammlung: Call-Ente · Blassgrüne Enteneier
+d8 19:00 L12 252c 1735xp · word: 🎪 30 Eier sammeln: geschafft! 3 von 5
+d8 19:00 L12 430c 1735xp · word: Verkauft: 16 · +178 Münzen
+d8 19:00 L12 451c 1738xp · word: Ein goldenes Ei verkauft · +21 Münzen · +3 XP
+d8 19:00 L12 475c 1741xp · word: Ein goldenes Ei verkauft · +24 Münzen · +3 XP
+d8 19:00 L12 499c 1744xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | ♥ 14 warten | Alle kuscheln | ♥ Kuscheln | 🌾 5 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | ♡♡♡ Grantig | Die Gänse | 👋 Besuchen
+d8 19:00 L12 499c 1758xp · word: Arthur geht alle kuscheln ♥ 14 Vögel · +14 XP
+d8 19:01 L12 499c 1758xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | 🌾 5 zu füllen | Alle Futterspender füllen | 🌾 Füllen | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | ♡♡♡ Grantig | Die Gänse | 👋 Besuchen
+d8 19:01 L12 499c 1758xp · word: Arthur hat 5 Futterspender mit Getreide vom Weizenfeld gefüllt
+d8 19:01 L12 499c 1758xp · card farmer: 🧑‍🌾 Arthur | ✅ Aufgaben | 👒 Outfits | 📍 Arthur finden | Alle kuscheln | ✓ Alle gekuschelt | Alle Futterspender füllen | ✓ Alle voll | Leckereien für alle | 🌱 Erst ernten | Würmer von allen | ✓ Heute alle gesammelt | 🪙 | 2.500 | Mit dem Hund spielen | 🐾 Laden | ♡♡♡ Grantig | Die Gänse | 👋 Besuchen
+d8 19:01 L12 499c 1770xp · word: Weizen geerntet: +13 Getreide für die Futterspender · +12 XP
+d8 19:01 L12 499c 1770xp · card wheat: Dein Weizenfeld | Gepflügt und bereit zur Aussaat. | 🌾 Getreide im Vorrat: 150 von 150 | Säen · 20 Münzen
+d8 19:01 L12 479c 1770xp · word: Weizen gesät · −20 Münzen. Reif in 4 Stunden.
+d8 19:02 L12 479c 1771xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d8 19:02 L12 459c 1771xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d8 19:02 L12 459c 1772xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d8 19:02 L12 439c 1772xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d8 19:02 L12 439c 1773xp · word: 🥬 +6 Salatköpfe in deinem Korb · +1 XP
+d8 19:02 L12 419c 1773xp · word: 🎃 Kürbisse gesät · −20 Münzen. Reif in 8 Std..
+d8 19:02 L12 419c 1773xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d8 19:02 L12 419c 1773xp · word: 🍎 Zwei Äpfel, und Maple hat ein goldenes Ei gelegt! Tipp es an, um es zu verkaufen
+d8 19:02 L12 419c 1773xp · word: Arthur bringt ihnen eine Leckerei · bald gibt es Extra-Eier
+d8 19:02 L12 419c 1773xp · card jobs: Tagesaufgaben | 🥚 | 22 Eier einsammeln | 18 / 22 · +84 Münzen · +6 XP | 🎀 | Ein Huhn bei einer Schau anmelden | 1 / 1 · +84 Münzen · +6 XP | Abholen | ♥ | 4-mal kuscheln | 4 / 4 · +84 Münzen · +6 XP | Erledigt ✓ | Jeden Tag um Mitternacht gibt’s neue Aufgaben. Erledige alle drei für 5 Würmer. | 🎪 | Sonntagsfest · 3 von 5 Zielen | Ziele ansehen
+d8 19:02 L12 503c 1779xp · word: +84 Münzen · +6 XP
+d8 19:03 L12 503c 1785xp · card trainres: 🏁 Feldweg-Sprint · Level 1 | 100 / 100 | Rekord: 100 | 🏆 Hofrekord: 100 · Poppy | 🚧 Sprünge 11 | 🌽 Mais 25 | 🥚 Goldene Eier 2 | 🥇 Gold · +6 XP | 🏃 Level 1 → 2! | +13 | Noch 38 bis Level 3 | ♥ +3 für ihre Liebe | 🔋 60% | Zurück zum Hof | ▶ Level 2
+d8 19:03 L12 503c 1785xp · word: Was für eine Springerin!
+d8 19:03 L12 503c 1785xp · door: Noch nicht alle drin: Monty, Poppy und 5 weitere sind noch draußen
+d8 19:03 L12 503c 1785xp · END: level 12, 503 coins, 1785 XP · 19 taps in 4 min on the farm's clock · taps {"hen out":1,"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"training":1}
+d8 19:03 L12 503c 1785xp · DONE: day 8, level 12, 503 coins; page errors: []; QA problems: 27

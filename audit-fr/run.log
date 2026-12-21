@@ -1,0 +1,73 @@
+FAIL fr 667x375 feteday · {"title":"🎪 C’est la fête !","issues":[["words cut in their box","🚧 Parcours d’obstacles","top"],["picture cropped a lot (to look at)","runs/race.webp","36% cut off","top"],["words cut in their box","🚧 Parcours d’obstacles","bottom"],["picture cropped a lot (to look at)","runs/race.webp","36% cut off","bottom"]]}
+FAIL fr 667x375 farmer · {"title":"🧑‍🌾 Arthur","issues":[["words cut in their box","🔒 Dès 3 poulaillers","top"],["words cut in their box","🔒 Dès 3 poulaillers","top"],["words cut in their box","🔒 Dès 3 poulaillers","top"],["words cut in their box","🔒 Dès 3 poulaillers","top"],["covered","🪙 2 500","gfj-i","top"]]}
+FAIL fr 667x375 sun_dash · {"title":"🕹️ Sprint du chemin · qui participe ?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x375 sun_race · {"title":"🏃 Course de poules · qui participe ?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x375 sun_course · {"title":"🚧 Parcours d’obstacles · qui participe ?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x375 barn · {"title":"🎀 Votre grange d’exposition","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"]]}
+FAIL fr 667x375 barnpick · {"title":"🎀 Qui va à la grange d’exposition aujourd’hui ?","issues":[["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"]]}
+FAIL fr 667x375 shows0 · {"title":"Concours?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"]]}
+FAIL fr 667x375 tip_honey · {"title":"Le miel de vos abeilles","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL fr 667x375 tip_jobs · {"title":"Rosie peut faire la tournée","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+fr 667x375: done (10 problems so far)
+FAIL fr 844x390 feteday · {"title":"🎪 C’est la fête !","issues":[["picture cropped a lot (to look at)","runs/agility.webp","53% cut off","top"],["picture cropped a lot (to look at)","runs/arcade.webp","53% cut off","top"]]}
+FAIL fr 844x390 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2 500","gfj-i","top"]]}
+FAIL fr 844x390 barn · {"title":"🎀 Votre grange d’exposition","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"]]}
+FAIL fr 844x390 barnpick · {"title":"🎀 Qui va à la grange d’exposition aujourd’hui ?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL fr 844x390 tip_honey · {"title":"Le miel de vos abeilles","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL fr 844x390 tip_jobs · {"title":"Rosie peut faire la tournée","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+fr 844x390: done (16 problems so far)
+FAIL fr 874x402 feteday · {"title":"🎪 C’est la fête !","issues":[["picture cropped a lot (to look at)","runs/race.webp","36% cut off","top"]]}
+FAIL fr 874x402 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2 500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL fr 874x402 barnpick · {"title":"🎀 Qui va à la grange d’exposition aujourd’hui ?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL fr 874x402 tip_honey · {"title":"Le miel de vos abeilles","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL fr 874x402 tip_jobs · {"title":"Rosie peut faire la tournée","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+fr 874x402: done (21 problems so far)
+FAIL fr 932x430 feteday · {"title":"🎪 C’est la fête !","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL fr 932x430 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2 500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL fr 932x430 barnpick · {"title":"🎀 Qui va à la grange d’exposition aujourd’hui ?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL fr 932x430 tip_honey · {"title":"Le miel de vos abeilles","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL fr 932x430 tip_jobs · {"title":"Rosie peut faire la tournée","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+fr 932x430: done (26 problems so far)
+FAIL fr 956x440 feteday · {"title":"🎪 C’est la fête !","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL fr 956x440 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2 500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL fr 956x440 barnpick · {"title":"🎀 Qui va à la grange d’exposition aujourd’hui ?","issues":[["words cut in their box","Bartholomina","top"]]}
+FAIL fr 956x440 tip_honey · {"title":"Le miel de vos abeilles","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"]]}
+FAIL fr 956x440 tip_jobs · {"title":"Rosie peut faire la tournée","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"]]}
+fr 956x440: done (31 problems so far)
+FAIL fr 667x320 feteday · {"title":"🎪 C’est la fête !","issues":[["words cut in their box","🚧 Parcours d’obstacles","top"],["picture cropped a lot (to look at)","runs/race.webp","36% cut off","top"],["words cut in their box","🚧 Parcours d’obstacles","bottom"],["picture cropped a lot (to look at)","runs/race.webp","36% cut off","bottom"]]}
+FAIL fr 667x320 farmer · {"title":"🧑‍🌾 Arthur","issues":[["words cut in their box","🔒 Dès 3 poulaillers","top"],["words cut in their box","🔒 Dès 3 poulaillers","top"],["words cut in their box","🔒 Dès 3 poulaillers","top"],["words cut in their box","🔒 Dès 3 poulaillers","top"],["covered","🪙 2 500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","56% cut off","top"]]}
+FAIL fr 667x320 sun_dash · {"title":"🕹️ Sprint du chemin · qui participe ?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x320 sun_race · {"title":"🏃 Course de poules · qui participe ?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x320 sun_course · {"title":"🚧 Parcours d’obstacles · qui participe ?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x320 barn · {"title":"🎀 Votre grange d’exposition","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Marguerite","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Marguerite","bottom"]]}
+FAIL fr 667x320 barnpick · {"title":"🎀 Qui va à la grange d’exposition aujourd’hui ?","issues":[["words cut in their box","Wilhelmina","top"],["words cut in their box","Bartholomina","top"]]}
+FAIL fr 667x320 shows0 · {"title":"Concours?","issues":[["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"],["words cut in their box","Clementine","top"],["words cut in their box","Clementine","bottom"],["words cut in their box","Clementine","bottom"],["words cut in their box","Clementine","bottom"]]}
+FAIL fr 667x320 tip_honey · {"title":"Le miel de vos abeilles","issues":[["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","top"],["picture cropped a lot (to look at)","decor/beehives.webp","36% cut off","bottom"]]}
+FAIL fr 667x320 tip_jobs · {"title":"Rosie peut faire la tournée","issues":[["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","38% cut off","bottom"]]}
+fr 667x320: done (41 problems so far)
+FAIL fr 1133x744 feteday · {"title":"🎪 C’est la fête !","issues":[["picture cropped a lot (to look at)","runs/race.webp","31% cut off","top"]]}
+FAIL fr 1133x744 farmer · {"title":"🧑‍🌾 Arthur","issues":[["covered","🪙 2 500","gfj-i","top"],["picture cropped a lot (to look at)","jobs/cuddle.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/feed.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/treat.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/worms.webp","44% cut off","top"],["picture cropped a lot (to look at)","jobs/dog.webp","44% cut off","top"]]}
+FAIL fr 1133x744 sunres · {"title":"🕹️ Sprint du chemin","issues":[["squashed","89 / 100","gsg-big",5,"top"]]}
+FAIL fr 1133x744 sunres3 · {"title":"🚧 Parcours d’obstacles","issues":[["squashed","55 / 100","gsg-big",5,"top"]]}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.screenshot: Clipped area is either empty or outside the resulting image
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at report (/home/runner/work/feather-and-field/feather-and-field/web3d/cardaudit.mjs:110:26)
+    at async file:///home/runner/work/feather-and-field/feather-and-field/web3d/cardaudit.mjs:220:5 {
+  log: [
+    '  - taking page screenshot',
+    '  - waiting for fonts to load...',
+    '  - fonts loaded'
+  ],
+  name: 'Error'
+}
+
+Node.js v22.24.0
+ended: 1

@@ -1,0 +1,861 @@
+d0 --:-- L0 0c 0xp · story: Mamie vous a laissé sa ferme, avec une lettre : « Prends soin de mes poules. Le reste viendra, pas à pas. »
+d0 --:-- L0 0c 0xp · story: Feather & Field est à vous maintenant. Ses trois Rhode Island Red vous attendent au portail.
+d0 --:-- L0 0c 0xp · story: Chaque terrain est à vous, mais les mauvaises herbes l’ont repris. Chacun demande du travail, et des pièces, pour revivre.
+d0 --:-- L0 0c 0xp · story: Ramassez les œufs, prenez soin de vos poules et redonnez vie à la ferme, terrain après terrain.
+d0 --:-- L0 0c 0xp · start welcome: Bienvenue dans votre ferme | Trois Rhode Island Red vous attendent : un coq et deux poules. Ils sont à vous pour toujours, apprenez à les connaître ! | LANGUE | English | Français | Deutsch | Español | Português | Italiano | VOTRE FERMIER | 👨‍🌾 | Lui | 👩‍🌾 | Elle | PRÉNOM | Commencer ma ferme | Une ferme enregistrée en ligne ? Connectez-vous
+d0 10:00 L1 100c 0xp · intro intro: Votre basse-cour pour toujours | Vos trois Rhode Island Red sont à vous pour toujours, et chacune a sa personnalité : une Diva, une Rebelle, une Gourmande… Faites-leur des câlins : elles vous font davantage confiance, gagnent des étoiles et pondent de meilleurs œufs. | Suivant | Passer
+d0 10:00 L1 100c 0xp · intro intro: Œufs et poussins | Chaque poule pond environ deux œufs par jour : ramassez-les pour les vendre. De temps en temps, une poule élève des poussins ; une fois grands, ils partent pour une nouvelle ferme et vous gagnez des pièces. | Suivant | Passer
+d0 10:00 L1 100c 0xp · intro intro: Terres et nouvelles races | À chaque niveau, un autre terrain de la ferme peut être remis en état, et de nouvelles races arrivent par trio avec leur poulailler. Placez tout où vous voulez. | Suivant | Passer
+d0 10:00 L1 100c 0xp · intro intro: Rusty le renard | Dès le niveau 5, Rusty peut venir la nuit chercher les œufs ; il ne fait jamais de mal aux volailles. Fermez les portes des poulaillers à la tombée du jour, ou laissez une poule Courageuse, les oies ou votre chien le chasser. | Suivant | Passer
+d0 10:00 L1 100c 0xp · intro intro: Concours, miel et plus encore | Gagnez des cocardes aux concours, pêchez dans l’étang et la rivière, cultivez du blé pour les mangeoires, décorez votre ferme et vendez du miel. À votre rythme : un peu chaque jour. | C’est parti !
+d0 10:00 L1 100c 0xp · guide: 
+d0 10:00 L1 100c 0xp · VISIT: day 0 10:00
+d0 10:00 L1 100c 0xp · guide: PREMIER JOUR · 1 SUR 5 | Votre premier œuf arrive : une poule va aller pondre dans un instant. | Passer
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/cuddle.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/feed.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/worms.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/dog.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA picture cropped a lot (to look at): [card farmer] jobs/geese.webp 44% cut off (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/cuddle.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/feed.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/worms.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/dog.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · QA blurry picture: [card farmer] jobs/geese.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 10:00 L1 100c 0xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | 🔒 Dès 3 poulaillers | Remplir les mangeoires | 🔒 Dès 3 poulaillers | Ramasser les vers | 🔒 Dès 3 poulaillers | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d0 10:00 L1 100c 1xp · word: Arthur fait un câlin à Monty ♥ +1 XP
+d0 10:00 L1 100c 1xp · word: Tâche faite : Faire un câlin ! Récupérez la récompense dans Les tâches du jour.
+d0 10:00 L1 100c 2xp · word: Arthur fait un câlin à Olive ♥ +1 XP
+d0 10:00 L1 100c 3xp · word: Arthur fait un câlin à Willow ♥ +1 XP
+d0 10:01 L1 100c 3xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 0 sur 120 | Semer · 20 pièces
+d0 10:01 L1 80c 3xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d0 10:01 L1 80c 3xp · card jobs: Les tâches du jour | 🥚 | Ramasser 6 œufs | 0 / 6 · +36 pièces · +4 XP | ♥ | Faire un câlin | 1 / 1 · +36 pièces · +4 XP | Récupérer | 🌾 | Remplir une mangeoire | 0 / 1 · +36 pièces · +4 XP | De nouvelles tâches chaque jour à minuit.
+d0 10:01 L1 116c 7xp · word: +36 pièces · +4 XP
+d0 10:01 L1 116c 7xp · card shows: Concours? | Village | Marlow Down | ⏰ 21 heures | 🥇 40 | 🥈 20 | 🥉 10 | Monty | 🎀 10 % | ⇄ | Inscrire · | 10 | Régional | Weald | 🔒 À partir du niveau 5 | National | 🔒 À partir du niveau 11
+d0 10:01 L1 106c 7xp · word: Monty est inscrit au Concours de Marlow Down !
+d0 10:01 L1 106c 7xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | 🔒 Dès 3 poulaillers | Remplir les mangeoires | 🔒 Dès 3 poulaillers | Ramasser les vers | 🔒 Dès 3 poulaillers | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d0 10:01 L1 106c 7xp · QA picture cropped a lot (to look at): [card coop] themes/winter_rir.webp 33% cut off (seen in passing)
+d0 10:01 L1 106c 7xp · card coop: Grange rouge | Rhode Island Red | RUSTIQUE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Rafistolé | 🥚 Plus d’œufs | 300 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d0 10:01 L1 106c 7xp · END: level 1, 106 coins, 7 XP · 5 taps in 1 min on the farm's clock · taps {"cuddle":3,"wheat":1,"jobs":1}
+d0 10:01 L1 106c 7xp · guide after the first visit: Premier jour · 1 sur 5Votre premier œuf arrive : une poule va aller pondre dans un instant.MontrerPasser
+d0 19:00 L1 106c 7xp · VISIT: day 0 19:00
+d0 19:00 L1 106c 7xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 8 h 59 min. | 🥚 | 4 œufs vous attendent dans les pondoirs | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | Ramasser les œufs (4) | À la ferme
+d0 19:00 L2 116c 18xp · word: 🥚 4 œufs dans votre garde-manger · +6 XP
+d0 19:00 L2 116c 18xp · card levelup: 🎉 Niveau 2 ! | Votre ferme s’agrandit. | 2 | 🎁 Un cadeau pour votre nouveau niveau : +200 pièces | 🥚 | Nouveau : un œuf d’or à trouver chaque jour | Chaque jour, une de vos poules cache un œuf d’or quelque part sur votre ferme. Trouvez-le pour des pièces et de l’XP, davantage chaque jour de suite. | 🎣 | La pêche à l’étang : touchez son ponton | Une boîte de 10 vers pour commencer 🪱 | Vos poules qui aiment Arthur lui trouvent des vers chaque jour : touchez-en une et demandez. | Voir l’étang | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 100 pièces | Voir le terrain
+d0 19:00 L2 316c 18xp · word: Bravo ! +10 pièces, +5 XP
+d0 19:00 L2 346c 22xp · word: ✨ Vous avez trouvé l’œuf d’or de Willow ! +30 pièces, +4 XP · œufs d’or trouvés : 1
+d0 19:00 L2 346c 22xp · guide: PREMIER JOUR · 2 SUR 5 | Faites un câlin à une poule : touchez une poule, puis ♥ Faire un câlin. | Montrer | Passer
+d0 19:00 L2 370c 22xp · word: Vendu : 4 · +24 pièces
+d0 19:00 L2 370c 22xp · QA picture cropped a lot (to look at): [card farmer] jobs/geese.webp 44% cut off (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/cuddle.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/feed.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/worms.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/dog.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 370c 22xp · QA blurry picture: [card farmer] jobs/geese.webp ×1.48 (160x178 pt, 384x240 px) (seen in passing)
+d0 19:00 L2 380c 28xp · QA off the screen: [farm] Arthur fait un câlin à Monty ♥ +1 XP (seen in passing)
+d0 19:00 L2 380c 28xp · word: Arthur fait un câlin à Monty ♥ +1 XP
+d0 19:00 L2 380c 28xp · QA off the screen: [farm] 🥚 Nouveau dans votre collection d’œufs : Rhode Is (seen in passing)
+d0 19:00 L2 380c 28xp · word: 🥚 Nouveau dans votre collection d’œufs : Rhode Island Red · Œufs bruns
+d0 19:00 L2 380c 28xp · QA off the screen: [farm] 🏅 Trouvailles rares : objectif atteint ! +50 pièc (seen in passing)
+d0 19:00 L2 380c 28xp · word: 🏅 Trouvailles rares : objectif atteint ! +50 pièces vous attendent dans votre Livre.
+d0 19:00 L2 380c 28xp · word: Bravo ! +10 pièces, +5 XP
+d0 19:00 L2 380c 29xp · QA off the screen: [farm] Arthur fait un câlin à Olive ♥ +1 XP (seen in passing)
+d0 19:00 L2 380c 29xp · word: Arthur fait un câlin à Olive ♥ +1 XP
+d0 19:00 L2 380c 30xp · QA off the screen: [farm] Arthur fait un câlin à Willow ♥ +1 XP (seen in passing)
+d0 19:00 L2 380c 30xp · word: Arthur fait un câlin à Willow ♥ +1 XP
+d0 19:01 L2 380c 42xp · QA off the screen: [farm] Blé récolté : +20 de grain pour les mangeoires · + (seen in passing)
+d0 19:01 L2 380c 42xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d0 19:01 L2 380c 42xp · QA off the screen: [card wheat] hint 789,749,1333,802 (seen in passing)
+d0 19:01 L2 380c 42xp · QA off the screen: [card wheat] Blé récolté : +20 de grain pour les mangeoires · + (seen in passing)
+d0 19:01 L2 380c 42xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 20 sur 120 | Semer · 20 pièces
+d0 19:01 L3 370c 47xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d0 19:01 L3 370c 47xp · card levelup: 🎉 Niveau 3 ! | Votre ferme s’agrandit. | 3 | 🎁 Un cadeau pour votre nouveau niveau : +300 pièces | Nouvelle race : Orpington fauve ! | Un coq et deux poules, à vous pour toujours, avec leur poulailler. Installez-le où vous voulez sur votre terrain. | Nouveau à acheter : Massif de fleurs | Dans la boutique : touchez vos pièces en haut. | 🧺 | Nouveau : les commandes du village | Les villageois demandent des paniers d’œufs, de poissons, de miel ou de grain, et paient bien : touchez l’étal près de la ferme. | 🌱 | Un terrain est prêt à être remis en état : 100 pièces | Il vous attend dans votre Livre, pour quand vous voudrez. | Installer leur poulailler | Plus tard
+d0 19:01 L3 670c 47xp · word: Bienvenue, Chester, Pippa et Ginger !
+d0 19:01 L3 670c 47xp · placed a coop: ["rir","orp"]
+d0 19:01 L3 670c 47xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 65 | Jour 2 | 🧺 | Jour 3 | 🧺 | Jour 4 | 🧺 | Jour 5 | 🧺 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🪙 | Prendre 65 pièces | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d0 19:01 L3 735c 47xp · word: 🧺 De la part de Mme Potts : 65 pièces
+d0 19:01 L3 735c 47xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 100 pièces
+d0 19:01 L3 635c 47xp · word: Le terrain est remis en état !
+d0 19:01 L3 635c 47xp · QA picture cropped a lot (to look at): [card coop] themes/winter_rir.webp 33% cut off (seen in passing)
+d0 19:01 L3 635c 47xp · card coop: Grange rouge | Rhode Island Red | RUSTIQUE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Rafistolé | 🥚 Plus d’œufs | 300 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d0 19:01 L3 335c 55xp · word: Grange rouge passe au style Rafistolé ! +8 XP
+d0 19:01 L3 335c 55xp · QA off the screen: [farm] Grange rouge passe au style Rafistolé ! +8 XP (seen in passing)
+d0 19:01 L3 335c 55xp · QA off the screen: [card shows] hint 832,749,1290,802 (seen in passing)
+d0 19:01 L3 335c 55xp · QA off the screen: [card shows] Grange rouge passe au style Rafistolé ! +8 XP (seen in passing)
+d0 19:01 L3 335c 55xp · guide: PREMIER JOUR · 4 SUR 5 | Les tâches du jour : touchez le presse-papiers à droite. | Passer
+d0 19:01 L3 335c 55xp · word: 🎪 Terrain d’entraînement : installée sur votre ferme !
+d0 19:01 L3 335c 55xp · training ground: put down
+d0 19:01 L3 335c 55xp · card upgraded: Grange rouge | ✨ Rafistolé | 🥚 Plus d’œufs
+d0 19:01 L3 335c 55xp · END: level 3, 335 coins, 55 XP · 10 taps in 2 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"cuddle":3,"wheat":2,"land":1,"coop look":1,"training ground":1}
+d1 08:00 L3 335c 57xp · VISIT: day 1 08:00
+d1 08:00 L3 335c 57xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 59 min. | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | À la ferme
+d1 08:00 L3 335c 57xp · word: 🏅 2 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d1 08:00 L3 335c 57xp · card showday: 🎀 Jour de concours ! | Les résultats du Concours de Marlow Down sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d1 08:00 L3 335c 57xp · card showres: 🏆 Résultats des concours | Monty n’est pas classé au Concours de Marlow Down cette fois (4e sur 6). Le temps à la ferme et les câlins l’aideront. | +0 pièces · +2 XP | Super !
+d1 08:00 L3 335c 57xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 65 | Jour 2 | 🪱 | 5 | Jour 3 | 🧺 | Jour 4 | 🧺 | Jour 5 | 🧺 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🪱 Prendre 5 vers | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d1 08:00 L3 335c 57xp · word: 🧺 De la part de Mme Potts : 5 vers
+d1 08:00 L3 375c 62xp · word: ✨ Vous avez trouvé l’œuf d’or de Pippa ! +40 pièces, +5 XP · 2 jours de suite · œufs d’or trouvés : 2
+d1 08:00 L3 375c 63xp · word: Monty devient sociable avec Arthur.
+d1 08:00 L3 375c 64xp · word: Olive devient sociable avec Arthur.
+d1 08:01 L3 375c 65xp · word: Willow devient sociable avec Arthur.
+d1 08:01 L3 375c 66xp · word: Arthur fait un câlin à Chester ♥ +1 XP
+d1 08:01 L3 375c 67xp · word: Arthur fait un câlin à Pippa ♥ +1 XP
+d1 08:02 L3 375c 68xp · word: Arthur fait un câlin à Ginger ♥ +1 XP
+d1 08:02 L3 375c 68xp · word: 🎪 Câliner chaque oiseau une fois : fait ! 1 sur 5
+d1 08:02 L4 375c 80xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d1 08:02 L4 375c 80xp · card levelup: 🎉 Niveau 4 ! | Votre ferme s’agrandit. | 4 | 🎁 Un cadeau pour votre nouveau niveau : +400 pièces | 🥕 | Nouveau : votre potager | Près de la ferme : faites pousser carottes, fraises et citrouilles. Des friandises que vos oiseaux adorent, et les villageois vous en demanderont. | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 120 pièces | Voir le terrain
+d1 08:02 L4 775c 80xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 40 sur 120 | Semer · 20 pièces
+d1 08:02 L4 755c 80xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d1 08:02 L4 755c 80xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 120 pièces
+d1 08:02 L4 635c 80xp · word: Le terrain est remis en état !
+d1 08:02 L4 335c 88xp · word: Chaumière passe au style Rafistolé ! +8 XP
+d1 08:02 L4 325c 88xp · word: Ginger est inscrite au Concours d’Ashwell !
+d1 08:02 L4 325c 88xp · card coop: Grange rouge | Rhode Island Red | RAFISTOLÉ | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Confortable | 🥚 Des œufs chaque jour | 1 000 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d1 08:02 L4 325c 88xp · word: Arthur part au ponton
+d1 08:02 L4 325c 88xp · word: Tâche faite : Inscrire une volaille à un concours ! Récupérez la récompense dans Les tâches du jour.
+d1 08:02 L4 325c 88xp · word: 🎪 Pomponner un oiseau pour un concours : fait ! 2 sur 5
+d1 08:03 L4 325c 88xp · card fishhelp: 🎣 Comment pêcher | 👆 | 1. Lancer Touchez l’eau. | ❗ | 2. Attendre que ça morde Surveillez le bouchon jusqu’à ce qu’il plonge. | 🎯 | 3. Toucher dans le vert Touchez quand le curseur est dans le vert. Vous avez 3 essais. | ✨ Votre première prise sera facile. | Compris !
+d1 08:03 L4 325c 88xp · fishing: on the dock ready after 12 s
+d1 08:03 L4 325c 88xp · guide: PREMIER JOUR · 4 SUR 5 | Les tâches du jour : touchez le presse-papiers à droite. | Passer
+d1 08:03 L4 325c 99xp · card fish: Rotengle | 15 cm | ✨ Un nouveau poisson pour votre livre ! | Dans la bourriche 🧺 · vaut 7 pièces | +11 XP · Pêché une fois | 🎣 Continuer · 🪱 17 | Arrêter
+d1 08:03 L5 325c 110xp · card levelup: 🎉 Niveau 5 ! | Votre ferme s’agrandit. | 5 | 🎁 Un cadeau pour votre nouveau niveau : +500 pièces | Nouveau à acheter : Bain d’oiseaux | Nouveau à acheter : Gertrude et Hector, les oies | Dans la boutique : touchez vos pièces en haut. | 🦊 | Désormais, Rusty le renard peut venir la nuit chercher les œufs : fermez les portes des poulaillers, ou prenez les oies. | Le concours régional : inscription 30, 1er prix 120 pièces | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 140 pièces | Voir le terrain
+d1 08:03 L5 825c 110xp · card fish: Gardon | 22 cm | ✨ Un nouveau poisson pour votre livre ! | Dans la bourriche 🧺 · vaut 9 pièces | +11 XP · Pêché une fois | 🎣 Continuer · 🪱 16 | Arrêter
+d1 08:03 L5 825c 110xp · word: 🐟 2 poissons dans votre garde-manger
+d1 08:03 L5 825c 110xp · fishing done: 2 caught, 0 got away; species so far 2 of 20; worms left 16
+d1 08:03 L5 825c 110xp · END: level 5, 825 coins, 110 XP · 11 taps in 4 min on the farm's clock · taps {"golden egg":1,"cuddle":6,"wheat":2,"land":1,"coop look":1}
+d1 19:00 L5 825c 110xp · VISIT: day 1 19:00
+d1 19:00 L5 825c 110xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 57 min. | 🥚 | 8 œufs vous attendent dans les pondoirs | 🍎 | Un œuf doré sous le pommier | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 📋 | Une récompense de tâche à récupérer | Ramasser les œufs (8) | À la ferme
+d1 19:00 L5 825c 124xp · word: 🥚 8 œufs dans votre garde-manger · +14 XP
+d1 19:00 L5 846c 127xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d1 19:00 L5 846c 127xp · guide: PREMIER JOUR · 4 SUR 5 | Les tâches du jour : touchez le presse-papiers à droite. | Passer
+d1 19:00 L5 846c 127xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🌾 | Le vieux Tom · le meunier | « Mon moulin est resté bien calme cette semaine. » | 🥚 Œufs 5 (dans votre garde-manger : 8) | 🪙 | 52 pièces · 5 XP · 🎁 Une surprise dedans ! | 🧺 Livrer le panier | Pas celle-ci | ☕ | Marco · le café | « Mes petits-déjeuners sont célèbres grâce à vous. » | 🥚 Œufs 5 (dans votre garde-manger : 8) | 🐟 Poissons 2 / 2 | 🪙 | 114 pièces · 8 XP | 🧺 Livrer le panier | Pas celle-ci | 🏫 | Mlle Clara · l’école du village | « Vendredi, c’est l’atelier cuisine ! » | 🥚 Œufs 5 (dans votre garde-manger : 8) | 🪙 | 52 pièces · 5 XP | 🧺 Livrer le panier | Pas celle-ci
+d1 19:00 L5 898c 132xp · word: Panier livré pour le vieux Tom : +52 pièces, +5 XP · 🎁 Surprise : un sac de grain (+20) !
+d1 19:00 L5 898c 132xp · word: 🏅 2 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d1 19:00 L5 898c 132xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | ☕ | Marco · le café | « Mes petits-déjeuners sont célèbres grâce à vous. » | 🥚 Œufs 5 (dans votre garde-manger : 3) | 🐟 Poissons 2 / 2 | 🪙 | 114 pièces · 8 XP | Pas celle-ci | 🏫 | Mlle Clara · l’école du village | « Vendredi, c’est l’atelier cuisine ! » | 🥚 Œufs 5 (dans votre garde-manger : 3) | 🪙 | 52 pièces · 5 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d1 19:00 L5 898c 132xp · word: 🥚 Nouveau dans votre collection d’œufs : Orpington fauve · Œufs brun clair
+d1 19:00 L5 898c 132xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | 🔒 Dès 3 poulaillers | Remplir les mangeoires | 🔒 Dès 3 poulaillers | Friandises pour tous | 🔒 Dès 3 poulaillers | Ramasser les vers | 🔒 Dès 3 poulaillers | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d1 19:00 L5 898c 133xp · word: Arthur fait un câlin à Monty ♥ +1 XP
+d1 19:00 L5 898c 134xp · word: Arthur fait un câlin à Olive ♥ +1 XP
+d1 19:01 L5 898c 135xp · word: Arthur fait un câlin à Willow ♥ +1 XP · Arthur sera là dès que possible
+d1 19:01 L5 898c 135xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d1 19:01 L5 898c 136xp · word: Arthur fait un câlin à Chester ♥ +1 XP · Arthur sera là dès que possible
+d1 19:01 L5 898c 137xp · word: Arthur fait un câlin à Pippa ♥ +1 XP
+d1 19:02 L5 898c 138xp · word: Arthur fait un câlin à Ginger ♥ +1 XP
+d1 19:02 L6 898c 150xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d1 19:02 L6 898c 150xp · card levelup: 🎉 Niveau 6 ! | Votre ferme s’agrandit. | 6 | 🎁 Un cadeau pour votre nouveau niveau : +600 pièces | Nouvelle race : Poule soie blanche ! | Un coq et deux poules, à vous pour toujours, avec leur poulailler. Installez-le où vous voulez sur votre terrain. | Nouvelle tenue pour Arthur : Jour de marché | Dans la boutique : touchez vos pièces en haut. | 🌱 | Un terrain est prêt à être remis en état : 140 pièces | Il vous attend dans votre Livre, pour quand vous voudrez. | Installer leur poulailler | Plus tard
+d1 19:02 L6 1498c 150xp · word: Pas encore de place sur votre terrain pour un autre poulailler : remettez en état le prochain terrain.
+d1 19:02 L6 1498c 150xp · placed a coop: ["rir","orp"]
+d1 19:02 L6 1498c 150xp · word: 🎪 Moissonner le blé 2 fois : fait ! 3 sur 5
+d1 19:02 L6 1498c 150xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 80 sur 120 | Semer · 20 pièces
+d1 19:02 L6 1478c 150xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d1 19:02 L6 1478c 150xp · guide: PREMIER JOUR · 4 SUR 5 | Les tâches du jour : touchez le presse-papiers à droite. | Passer
+d1 19:02 L6 1458c 150xp · sowed: pump
+d1 19:02 L6 1458c 150xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d1 19:02 L6 1428c 155xp · card jobs: Les tâches du jour | 🥚 | Ramasser 10 œufs | 8 / 10 · +48 pièces · +4 XP | 🎀 | Inscrire une volaille à un concours | 1 / 1 · +48 pièces · +4 XP | Récupérer | 🌾 | Remplir une mangeoire | 0 / 1 · +48 pièces · +4 XP | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 3 objectifs sur 5 | Voir les objectifs
+d1 19:02 L6 1476c 159xp · word: +48 pièces · +4 XP
+d1 19:02 L6 1476c 159xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 140 pièces
+d1 19:02 L6 1336c 159xp · word: Le terrain est remis en état !
+d1 19:02 L6 1336c 159xp · card coop: Grange rouge | Rhode Island Red | RAFISTOLÉ | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Confortable | 🥚 Des œufs chaque jour | 1 000 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d1 19:03 L6 336c 179xp · word: Grange rouge passe au style Confortable ! +20 XP
+d1 19:03 L6 336c 179xp · guide: PREMIER JOUR · 5 SUR 5 | Touchez vos pièces : la boutique des décorations, des animaux et des tenues. | Passer
+d1 19:03 L6 306c 179xp · word: Monty est inscrit au Concours régional du Downland !
+d1 19:03 L6 306c 179xp · word: Bienvenue, Basil, Maple et Margot !
+d1 19:03 L6 306c 179xp · placed a coop: sil
+d1 19:03 L6 306c 179xp · card upgraded: Grange rouge | ✨ Confortable | 🥚 Des œufs chaque jour
+d1 19:03 L6 306c 179xp · END: level 6, 306 coins, 179 XP · 16 taps in 3 min on the farm's clock · taps {"apple egg":1,"orders":1,"cuddle":6,"wheat":2,"garden sow":3,"jobs":1,"land":1,"coop look":1}
+d2 08:00 L6 306c 183xp · VISIT: day 2 08:00
+d2 08:00 L6 306c 183xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 57 min. | 🥚 | Un œuf vous attend dans un pondoir | 🍎 | Un œuf doré sous le pommier | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (1) | À la ferme
+d2 08:00 L6 306c 186xp · word: 🥚 1 œuf dans votre garde-manger · +3 XP
+d2 08:00 L6 306c 186xp · card showday: 🎀 Jour de concours ! | Les résultats du Concours régional du Downland sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d2 08:00 L6 306c 186xp · card showres: 🏆 Résultats des concours | Ginger n’est pas classée au Concours d’Ashwell cette fois (5e sur 6). Le temps à la ferme et les câlins l’aideront. | Monty n’est pas classé au Concours régional du Downland cette fois (8e sur 8). Le temps à la ferme et les câlins l’aideront. | +0 pièces · +4 XP | Super !
+d2 08:00 L6 306c 186xp · word: 🏅 2 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d2 08:00 L6 306c 186xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 80 | Jour 2 | 🪱 | 5 | Jour 3 | 🥕 | 6 | Jour 4 | 🧺 | Jour 5 | 🧺 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🥕 Prendre 6 carottes | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d2 08:00 L6 306c 186xp · word: 🧺 De la part de Mme Potts : 6 carottes
+d2 08:00 L6 356c 192xp · word: ✨ Vous avez trouvé l’œuf d’or de Maple ! +50 pièces, +6 XP · 3 jours de suite · œufs d’or trouvés : 3
+d2 08:00 L6 359c 192xp · word: Vendu : 1 · +3 pièces
+d2 08:00 L6 380c 195xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d2 08:00 L6 380c 195xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | ♥ 9 en attente | Câlins pour tous | ♥ Câliner | 🌾 3 à remplir | Remplir les mangeoires | 🌾 Remplir | 🥕 1 poulailler | Friandises pour tous | 🥕 Régaler | 🪱 3 vers | Ramasser les vers | 🪱 Ramasser | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d2 08:00 L6 380c 204xp · word: Arthur part câliner tout le monde ♥ 9 oiseaux · +9 XP · Chester devient sociable avec Arthur.
+d2 08:00 L6 380c 204xp · word: Tâche faite : Faire 2 câlins ! Récupérez la récompense dans Les tâches du jour.
+d2 08:00 L6 380c 204xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | 🌾 3 à remplir | Remplir les mangeoires | 🌾 Remplir | 🥕 1 poulailler | Friandises pour tous | 🥕 Régaler | 🪱 6 vers | Ramasser les vers | 🪱 Ramasser | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d2 08:00 L6 380c 206xp · word: Arthur a rempli 3 mangeoires avec le grain du champ de blé
+d2 08:01 L6 380c 206xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | Remplir les mangeoires | ✓ Toutes pleines | 🥕 1 poulailler | Friandises pour tous | 🥕 Régaler | 🪱 6 vers | Ramasser les vers | 🪱 Ramasser | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d2 08:01 L6 380c 206xp · word: Une friandise pour 1 poulailler : plus d’œufs à venir !
+d2 08:01 L6 380c 206xp · word: Monty cherche un ver pour Arthur 🪱
+d2 08:01 L6 380c 206xp · word: Olive cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d2 08:02 L6 380c 206xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d2 08:02 L6 380c 206xp · word: Willow cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d2 08:02 L6 380c 206xp · word: Chester cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d2 08:02 L6 380c 206xp · word: Pippa cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d2 08:02 L6 380c 206xp · word: Ginger cherche un ver pour Arthur 🪱
+d2 08:02 L6 380c 218xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d2 08:02 L6 380c 218xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 88 sur 120 | Semer · 20 pièces
+d2 08:02 L6 360c 218xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d2 08:02 L6 360c 222xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d2 08:02 L6 350c 222xp · sowed: straw
+d2 08:02 L6 350c 222xp · word: 🍓 Fraises semées · −10 pièces. Mûres dans 3 h.
+d2 08:02 L6 350c 226xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d2 08:02 L6 340c 226xp · word: 🍓 Fraises semées · −10 pièces. Mûres dans 3 h.
+d2 08:02 L6 340c 230xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d2 08:02 L6 330c 230xp · word: 🍓 Fraises semées · −10 pièces. Mûres dans 3 h.
+d2 08:02 L6 330c 230xp · card treat: 🍓 Une friandise pour Chaumière | Quelque chose du potager ! Une friandise par jour pour chaque poulailler. | 🥕 | Carottes | Un œuf de plus de chaque poule, peu après. | Il en faut 3 · dans votre panier : 2 | L’offrir | 🍓 | Fraises | Un œuf de plus de chaque poule, et un peu d’expérience pour chaque oiseau. | Il en faut 3 · dans votre panier : 0 | L’offrir | 🎃 | Citrouilles | Deux œufs de plus de chaque poule, et un peu d’expérience pour chaque oiseau. | Il en faut 2 · dans votre panier : 6 | L’offrir
+d2 08:02 L6 330c 230xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d2 08:02 L6 330c 230xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d2 08:03 L6 330c 230xp · guide: PREMIER JOUR · 5 SUR 5 | Touchez vos pièces : la boutique des décorations, des animaux et des tenues. | Passer
+d2 08:03 L6 330c 230xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d2 08:03 L6 330c 230xp · card jobs: Les tâches du jour | ♥ | Faire 2 câlins | 2 / 2 · +60 pièces · +5 XP | Récupérer | 🎀 | Inscrire une volaille à un concours | 0 / 1 · +60 pièces · +5 XP | 🥚 | Ramasser 14 œufs | 1 / 14 · +60 pièces · +5 XP | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 3 objectifs sur 5 | Voir les objectifs
+d2 08:03 L6 390c 235xp · word: +60 pièces · +5 XP
+d2 08:03 L6 390c 235xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 160 pièces
+d2 08:03 L6 230c 235xp · word: Le terrain est remis en état !
+d2 08:03 L6 220c 235xp · word: Ginger est inscrite au Concours de Kettlewick !
+d2 08:03 L6 190c 235xp · word: Monty est inscrit au Concours régional du Wessex !
+d2 08:03 L6 190c 235xp · card trainpick: 🏁 Qui s’entraîne ? | Touchez une poule pour l’entraîner. Chaque course compte ; chaque course use de l’énergie. | Déplacer | Toutes | 🔋 En forme | Olive | 🏃 1 🚧 1 | 🔋 | Willow | 🏃 1 🚧 1 | 🔋 | Pippa | 🏃 1 🚧 1 | 🔋 | Ginger | 🏃 1 🚧 1 | 🔋 | Maple | 🔒 Sociable | Margot | 🔒 Sociable
+d2 08:03 L6 190c 235xp · card runpick: 🏁 Quel parcours pour Olive ? | 🔋 100 % restants | 🏃 Niveau 1 | Sprint du chemin | 10 niveaux · 1 ouverts | 🔋 40 % par course | 🚧 Niveau 1 | Parcours d’obstacles | 10 niveaux · 1 ouverts | 🔋 40 % par course
+d2 08:03 L6 190c 235xp · card trainhelp: 🏁 Sprint du chemin | 🏃 | 30 à 60 secondes sur le chemin de la ferme, de plus en plus vite. | 👆 | Toucher : sauter les bûches, les bottes de foin et les flaques. Garder le doigt : un grand saut par-dessus les seaux et les bottes empilées. Glisser vers le bas (doigt posé : elle reste baissée) : se baisser sous les branches et le fil à linge. | 🥇 | 10 niveaux, chacun noté sur 100, ouverts par son niveau au sprint. Chaque course le fait monter (plus à un niveau élevé, plus si elle vous aime) et use de l’énergie. Un choc ne lui fait jamais mal. | À l’entraînement !
+d2 08:03 L6 190c 235xp · card arclv: 🕹️ Quel niveau pour Olive ? | 🏃 Niveau 1 · Encore 35 pour le niveau 2 Ses propres scores, sur 100. 🏆 le record de la ferme. | 1 | — | 2 | 🔒 | à son niveau 2 | 3 | 🔒 | à son niveau 3 | 4 | 🔒 | à son niveau 4 | 5 | 🔒 | à son niveau 5 | 6 | 🔒 | à son niveau 6 | 7 | 🔒 | à son niveau 7 | 8 | 🔒 | à son niveau 8 | 9 | 🔒 | à son niveau 9 | 10 | 🔒 | à son niveau 10
+d2 08:03 L7 190c 241xp · card trainres: 🏁 Sprint du chemin · Niveau 1 | 100 / 100 | Record : 100 | 🏆 Record de la ferme : 100 · Olive | 🚧 Sauts 11 | 🌽 Maïs 25 | 🥚 Œufs d’or 2 | 🥇 Or · +6 XP | 🏃 Niveau 1 | +10 | Encore 25 pour le niveau 2 | 🔋 60% | Retour à la ferme | ↻ Niveau 1
+d2 08:03 L7 190c 241xp · word: Quelle sauteuse !
+d2 08:03 L7 190c 241xp · card levelup: 🎉 Niveau 7 ! | Votre ferme s’agrandit. | 7 | 🎁 Un cadeau pour votre nouveau niveau : +700 pièces | Nouveau à acheter : Ruches | Dans la boutique : touchez vos pièces en haut. | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 190 pièces | Voir le terrain
+d2 08:03 L7 890c 241xp · word: Tâche faite : Inscrire une volaille à un concours ! Récupérez la récompense dans Les tâches du jour.
+d2 08:03 L7 890c 241xp · card coop: Grange rouge | Rhode Island Red | CONFORTABLE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Douillet | 🥚 Œufs du soir · 🐣 meilleurs poussins | 3 000 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d2 08:03 L7 890c 241xp · word: La liste d’Arthur est pleine : 3 tâches en attente.
+d2 08:05 L7 890c 241xp · fishing: on the dock ready after 90 s
+d2 08:07 L7 890c 241xp · fishing done: 0 caught, 0 got away; species so far 2 of 20; worms left 25
+d2 08:07 L7 890c 241xp · END: level 7, 890 coins, 241 XP · 25 taps in 7 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"apple egg":1,"job cuddle":1,"job feed":1,"job treat":1,"worms":6,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"land":1,"training":1}
+d2 19:00 L7 890c 241xp · VISIT: day 2 19:00
+d2 19:00 L7 890c 241xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 53 min. | 🥚 | 14 œufs vous attendent dans les pondoirs | 🍎 | 2 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 📋 | Une récompense de tâche à récupérer | Ramasser les œufs (14) | À la ferme
+d2 19:00 L7 890c 257xp · word: 🥚 14 œufs dans votre garde-manger · +16 XP
+d2 19:00 L7 904c 257xp · word: Vendu : 2 · +14 pièces
+d2 19:00 L7 940c 257xp · word: Vendu : 2 · +36 pièces
+d2 19:00 L7 961c 260xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d2 19:00 L7 985c 263xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d2 19:00 L7 985c 263xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | ☕ | Marco · le café | « Mes petits-déjeuners sont célèbres grâce à vous. » | 🥚 Œufs 5 (dans votre garde-manger : 16) | 🐟 Poissons 2 / 2 | 🪙 | 114 pièces · 8 XP | 🧺 Livrer le panier | Pas celle-ci | 🏫 | Mlle Clara · l’école du village | « Vendredi, c’est l’atelier cuisine ! » | 🥚 Œufs 5 (dans votre garde-manger : 16) | 🪙 | 52 pièces · 5 XP | 🧺 Livrer le panier | Pas celle-ci | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 16) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci
+d2 19:00 L7 1099c 271xp · word: Panier livré pour Marco : +114 pièces, +8 XP
+d2 19:00 L7 1099c 271xp · word: 🏅 2 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d2 19:00 L7 1099c 271xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🏫 | Mlle Clara · l’école du village | « Vendredi, c’est l’atelier cuisine ! » | 🥚 Œufs 5 (dans votre garde-manger : 11) | 🪙 | 52 pièces · 5 XP | 🧺 Livrer le panier | Pas celle-ci | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 11) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d2 19:00 L7 1099c 271xp · word: 🥚 Nouveau dans votre collection d’œufs : Poule soie · Œufs teintés crème
+d2 19:00 L7 1099c 271xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | ♥ 9 en attente | Câlins pour tous | ♥ Câliner | 🌾 3 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | ✓ Fait pour aujourd’hui | Ramasser les vers | ✓ Tous ramassés aujourd’hui | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d2 19:00 L7 1099c 280xp · word: Arthur part câliner tout le monde ♥ 9 oiseaux · +9 XP
+d2 19:00 L7 1099c 280xp · word: Tâche faite : Ramasser 14 œufs ! Récupérez la récompense dans Les tâches du jour.
+d2 19:00 L7 1099c 280xp · word: 🎪 Ramasser 10 œufs : fait ! 4 sur 5
+d2 19:00 L7 1099c 280xp · word: 🎪 Quatre objectifs atteints ! Guirlande de fête : à vous pour toujours.
+d2 19:00 L7 1099c 280xp · word: 🏅 3 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d2 19:00 L7 1099c 280xp · word: 🎪 Livrer 2 commandes du village : fait ! 5 sur 5
+d2 19:00 L7 1099c 280xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | 🌾 3 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | ✓ Fait pour aujourd’hui | Ramasser les vers | ✓ Tous ramassés aujourd’hui | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d2 19:00 L7 1099c 280xp · word: Arthur a rempli 3 mangeoires avec le grain du champ de blé
+d2 19:01 L7 1099c 292xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d2 19:01 L7 1099c 292xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 103 sur 126 | Semer · 20 pièces
+d2 19:01 L7 1079c 292xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d2 19:01 L7 1079c 294xp · word: 🍓 +6 fraises dans votre panier · +2 XP
+d2 19:01 L7 1059c 294xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d2 19:01 L7 1059c 296xp · word: 🍓 +6 fraises dans votre panier · +2 XP
+d2 19:01 L7 1039c 296xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d2 19:01 L7 1039c 298xp · word: 🍓 +6 fraises dans votre panier · +2 XP
+d2 19:01 L7 1019c 298xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d2 19:01 L7 1019c 298xp · card jobs: Les tâches du jour | ♥ | Faire 2 câlins | 2 / 2 · +60 pièces · +5 XP | Fait ✓ | 🎀 | Inscrire une volaille à un concours | 1 / 1 · +60 pièces · +5 XP | Récupérer | 🥚 | Ramasser 14 œufs | 14 / 14 · +60 pièces · +5 XP | Récupérer | Tout récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d2 19:01 L7 1079c 303xp · word: +60 pièces · +5 XP
+d2 19:01 L7 1139c 308xp · word: +60 pièces · +5 XP · Les trois tâches faites : +5 vers 🪱
+d2 19:01 L7 1139c 308xp · word: 🎪 Guirlande de fête : installée sur votre ferme !
+d2 19:01 L7 1139c 308xp · keepsake put down: fete_bunting
+d2 19:01 L7 1139c 308xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 190 pièces
+d2 19:01 L7 949c 308xp · word: Le terrain est remis en état !
+d2 19:01 L7 649c 316xp · word: Poulailler pagode passe au style Rafistolé ! +8 XP
+d2 19:01 L7 289c 339xp · word: Nouveau dans la ferme : Massif de fleurs ! +8 XP
+d2 19:02 L7 289c 345xp · card trainres: 🏁 Sprint du chemin · Niveau 1 | 100 / 100 | Record : 100 | 🏆 Record de la ferme : 100 · Olive | 🚧 Sauts 11 | 🌽 Maïs 25 | 🥚 Œufs d’or 2 | 🥇 Or · +6 XP | 🏃 Niveau 1 | +10 | Encore 25 pour le niveau 2 | 🔋 60% | Retour à la ferme | ↻ Niveau 1
+d2 19:02 L7 289c 345xp · word: Quelle sauteuse !
+d2 19:02 L7 289c 345xp · word: 🏅 4 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d2 19:02 L7 289c 345xp · END: level 7, 289 coins, 345 XP · 21 taps in 2 min on the farm's clock · taps {"pantry sell":2,"apple egg":2,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"jobs":2,"keepsake":1,"land":1,"coop look":1,"training":1}
+d3 08:00 L7 289c 351xp · VISIT: day 3 08:00
+d3 08:00 L7 289c 351xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 58 min. | 🥚 | Un œuf vous attend dans un pondoir | 🐣 | Willow a fait éclore 3 poussins | 🍎 | 2 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (1) | À la ferme
+d3 08:00 L7 289c 352xp · word: 🥚 1 œuf dans votre garde-manger · +1 XP
+d3 08:00 L7 289c 352xp · card showday: 🎀 Jour de concours ! | Les résultats du Concours régional du Wessex sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d3 08:00 L7 289c 352xp · card showres: 🏆 Résultats des concours | Ginger n’est pas classée au Concours de Kettlewick cette fois (6e sur 6). Le temps à la ferme et les câlins l’aideront. | Monty n’est pas classé au Concours régional du Wessex cette fois (8e sur 8). Le temps à la ferme et les câlins l’aideront. | +0 pièces · +4 XP | Super !
+d3 08:00 L7 289c 352xp · word: Willow s’est échappée de son enclos. Trouvez-la sur la ferme et touchez-la !
+d3 08:00 L7 289c 352xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 85 | Jour 2 | 🪙 | 40 | Jour 3 | 🥕 | 6 | Jour 4 | 🌾 | 22 | Jour 5 | 🧺 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🌾 Prendre un sac de grain (+22) | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d3 08:00 L7 289c 352xp · word: 🧺 De la part de Mme Potts : un sac de grain (+22)
+d3 08:00 L7 289c 352xp · moment hen: 🐔 Une poule s’est échappée !
+d3 08:00 L7 316c 356xp · word: ✨ Vous avez retrouvé Willow ! Arthur la ramène chez elle. +27 pièces, +4 XP
+d3 08:00 L7 316c 356xp · word: 🏅 5 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d3 08:00 L7 316c 356xp · word: 🥚✨ Ginger a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?
+d3 08:00 L7 376c 363xp · word: ✨ Vous avez trouvé l’œuf d’or de Ginger ! +60 pièces, +7 XP · 4 jours de suite · œufs d’or trouvés : 4
+d3 08:00 L7 383c 363xp · word: Vendu : 1 · +7 pièces
+d3 08:00 L7 455c 363xp · word: Vendu : 18 · +72 pièces
+d3 08:00 L7 476c 366xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d3 08:00 L7 500c 369xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d3 08:00 L7 500c 369xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🏫 | Mlle Clara · l’école du village | « Vendredi, c’est l’atelier cuisine ! » | 🥚 Œufs 5 (dans votre garde-manger : 11) | 🪙 | 52 pièces · 5 XP | 🧺 Livrer le panier | Pas celle-ci | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 11) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci
+d3 08:00 L7 552c 374xp · word: Panier livré pour Mlle Clara : +52 pièces, +5 XP
+d3 08:00 L7 552c 374xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d3 08:00 L7 552c 374xp · word: 🏅 6 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d3 08:00 L7 552c 374xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | ♥ 8 en attente | Câlins pour tous | ♥ Câliner | 🌾 3 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | 🪱 Boîte pleine | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d3 08:00 L7 552c 382xp · word: Arthur part câliner tout le monde ♥ 8 oiseaux · +8 XP · Basil devient sociable avec Arthur.
+d3 08:00 L7 552c 382xp · word: Tâche faite : Faire 3 câlins ! Récupérez la récompense dans Les tâches du jour.
+d3 08:01 L7 552c 382xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | 🌾 3 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | 🪱 Boîte pleine | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d3 08:01 L7 552c 382xp · word: Arthur a rempli 3 mangeoires avec le grain du champ de blé
+d3 08:01 L7 552c 382xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d3 08:01 L7 552c 382xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | Remplir les mangeoires | ✓ Toutes pleines | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | 🪱 Boîte pleine | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d3 08:01 L7 552c 382xp · word: Monty cherche un ver pour Arthur 🪱
+d3 08:02 L7 552c 382xp · word: Olive cherche un ver pour Arthur 🪱
+d3 08:02 L7 552c 382xp · word: Willow cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d3 08:02 L7 552c 382xp · word: Chester cherche un ver pour Arthur 🪱
+d3 08:03 L7 552c 382xp · word: Pippa cherche un ver pour Arthur 🪱
+d3 08:03 L7 552c 382xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d3 08:03 L7 552c 382xp · word: Ginger cherche un ver pour Arthur 🪱
+d3 08:04 L7 552c 382xp · word: Basil cherche un ver pour Arthur 🪱
+d3 08:04 L7 552c 382xp · word: Maple cherche un ver pour Arthur 🪱
+d3 08:04 L7 552c 382xp · word: Margot cherche un ver pour Arthur 🪱
+d3 08:05 L7 552c 394xp · word: Blé récolté : +5 de grain pour les mangeoires · +12 XP
+d3 08:05 L7 552c 394xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 126 sur 126 | Semer · 20 pièces
+d3 08:05 L7 532c 394xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d3 08:05 L7 532c 398xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d3 08:05 L7 529c 398xp · sowed: lettuce
+d3 08:05 L7 529c 398xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d3 08:05 L7 529c 402xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d3 08:05 L7 526c 402xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d3 08:05 L7 526c 406xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d3 08:05 L7 523c 406xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d3 08:05 L7 523c 406xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d3 08:06 L7 523c 406xp · card jobs: Les tâches du jour | ♥ | Faire 3 câlins | 3 / 3 · +66 pièces · +5 XP | Récupérer | 🎀 | Inscrire une volaille à un concours | 0 / 1 · +66 pièces · +5 XP | 🌾 | Remplir une mangeoire | 1 / 1 · +66 pièces · +5 XP | Récupérer | Tout récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d3 08:06 L8 589c 411xp · word: +66 pièces · +5 XP
+d3 08:06 L8 655c 416xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 230 pièces
+d3 08:06 L8 425c 416xp · word: Le terrain est remis en état !
+d3 08:06 L8 425c 416xp · card levelup: 🎉 Niveau 8 ! | Votre ferme s’agrandit. | 8 | 🎁 Un cadeau pour votre nouveau niveau : +800 pièces | Nouvelle race : Ayam Cemani ! | Un coq et deux poules, à vous pour toujours, avec leur poulailler. Installez-le où vous voulez sur votre terrain. | Nouveau : la grange d’exposition | Dans l’enclos : montrez vos oiseaux au village pour la journée. Les visiteurs laissent des pièces dans la boîte. 2 500 pièces pour la construire. | La voir | 🌱 | Un terrain est prêt à être remis en état : 270 pièces | Il vous attend dans votre Livre, pour quand vous voudrez. | Installer leur poulailler | Plus tard
+d3 08:06 L8 1225c 416xp · word: Bienvenue, Rupert, Fern et Clover !
+d3 08:06 L8 1225c 416xp · placed a coop: ["rir","orp","sil","aya"]
+d3 08:06 L8 1225c 416xp · word: 🍎 Un pommier pour Clover la Gourmande, juste à côté de son poulailler : regardez-la s’échapper pour ses pommes
+d3 08:06 L8 925c 424xp · word: Maison javanaise passe au style Rafistolé ! +8 XP
+d3 08:06 L8 915c 424xp · word: Ginger est inscrite au Concours de Bramley Cross !
+d3 08:06 L8 885c 424xp · word: Margot est inscrite au Concours régional du Mercia !
+d3 08:06 L8 885c 424xp · training ground: a tap opened: upgraded
+d3 08:06 L8 885c 424xp · card coop: Grange rouge | Rhode Island Red | CONFORTABLE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Douillet | 🥚 Œufs du soir · 🐣 meilleurs poussins | 3 000 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d3 08:06 L8 885c 424xp · word: Arthur part au ponton
+d3 08:06 L8 885c 424xp · word: Tâche faite : Inscrire une volaille à un concours ! Récupérez la récompense dans Les tâches du jour.
+d3 08:06 L8 885c 424xp · fishing: on the dock ready after 13 s
+d3 08:06 L8 885c 435xp · card fish: Perche | 23 cm | ✨ Un nouveau poisson pour votre livre ! | Dans la bourriche 🧺 · vaut 11 pièces | +11 XP · Pêché une fois | 🎣 Continuer · 🪱 29 | Arrêter
+d3 08:07 L8 885c 436xp · card fish: Rotengle | 16 cm | 🏆 Votre plus beau ! | Dans la bourriche 🧺 · vaut 7 pièces | +1 XP · Pêché 2 fois | 🎣 Continuer · 🪱 28 | Arrêter
+d3 08:07 L8 885c 436xp · word: 🐟 2 poissons dans votre garde-manger
+d3 08:07 L8 885c 436xp · fishing done: 2 caught, 0 got away; species so far 3 of 20; worms left 28
+d3 08:07 L8 885c 436xp · END: level 8, 885 coins, 436 XP · 33 taps in 7 min on the farm's clock · taps {"hen out":1,"golden egg":1,"pantry sell":2,"apple egg":2,"orders":1,"job cuddle":1,"job feed":1,"worms":9,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"land":1,"coop look":1}
+d3 19:00 L8 885c 436xp · VISIT: day 3 19:00
+d3 19:00 L8 885c 436xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 53 min. | 🥚 | 19 œufs vous attendent dans les pondoirs | 🍎 | 2 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 📋 | Une récompense de tâche à récupérer | Ramasser les œufs (19) | À la ferme
+d3 19:00 L8 885c 461xp · word: 🥚 19 œufs dans votre garde-manger · +25 XP
+d3 19:00 L8 885c 461xp · card acctask: ☁️ Mettez votre ferme à l’abri | Connectez-vous avec Google et votre ferme sera aussi enregistrée en ligne. Vous ne la perdrez pas en changeant de téléphone, et vous pourrez y jouer sur un autre téléphone. | Votre année de naissance ? | Année | 2026 | 2025 | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 | 2017 | 2016 | 2015 | 2014 | 2013 | 2012 | 2011 | 2010 | 2009 | 2008 | 2007 | 2006 | 2005 | 2004 | 2003 | 2002 | 2001 | 2000 | 1999 | 1998 | 1997 | 1996 | 1995 | 1994 | 1993 | 1992 | 1991 | 1990 | 1989 | 1988 | 1987 | 1986 | 1985 | 1984 | 1983 | 1982 | 1981 | 1980 | 1979 | 1978 | 1977 | 1976 | 1975 | 1974 | 1973 | 1972 | 1971 | 1970 | 1969 | 1968 | 1967 | 1966 | 1965 | 1964 | 1963 | 1962 | 1961 | 1960 | 1959 | 1958 | 1957 | 1956 | 1955 | 1954 | 1953 | 1952 | 1951 | 1950 | 1949 | 1948 | 1947 | 1946 | 1945 | 1944 | 1943 | 1942 | 1941 | 1940 | 1939 | 1938 | 1937 | 1936 | 1935 | 1934 | 1933
+d3 19:00 L8 885c 461xp · word: 🏅 6 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d3 19:00 L8 885c 461xp · moment visit: 🧁 Mme Potts est là !
+d3 19:00 L8 885c 461xp · word: 🥚 Nouveau dans votre collection d’œufs : Ayam Cemani · Œufs crème
+d3 19:00 L8 885c 461xp · card visitor: 🧁 Mme Potts · la boulangère | « Pourriez-vous me donner ceci, mon petit ? Je suis pressée, alors je paie le double ! » | 🥚 Œufs × 4 · vous en avez 25 | 🪙 | +88 pièces (le double !) · +4 XP | ⏱ Elle peut attendre encore 10 min | 🧺 Lui donner 4 🥚 | Pas aujourd’hui
+d3 19:00 L8 973c 465xp · Mrs Potts: given
+d3 19:00 L8 973c 465xp · word: 🧁 Mme Potts vous a payé le double ! +88 pièces, +4 XP
+d3 19:00 L8 1080c 465xp · word: Vendu : 15 · +107 pièces
+d3 19:00 L8 1101c 468xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d3 19:00 L8 1125c 471xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d3 19:00 L8 1125c 471xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 2 / 2 | 🪙 | 72 pièces · 6 XP | 🧺 Livrer le panier | Pas celle-ci | 🎪 | La fête · le comité du village | « Des lots pour la tombola, s’il vous plaît ! » | 🐟 Poissons 2 / 2 | 🪙 | 72 pièces · 6 XP · 🎁 Une surprise dedans ! | 🧺 Livrer le panier | Pas celle-ci
+d3 19:00 L8 1197c 477xp · word: Panier livré pour M. Finch : +72 pièces, +6 XP
+d3 19:00 L8 1197c 477xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🎪 | La fête · le comité du village | « Des lots pour la tombola, s’il vous plaît ! » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP · 🎁 Une surprise dedans ! | Pas celle-ci | La prochaine arrive dans 30 min.
+d3 19:00 L8 1197c 477xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | ♥ 12 en attente | Câlins pour tous | ♥ Câliner | 🌾 4 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | ✓ Tous ramassés aujourd’hui | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d3 19:00 L8 1197c 489xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +12 XP · Monty a confiance en Arthur et vient lui dire bonjour à la clôture.
+d3 19:00 L8 1197c 489xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d3 19:01 L8 1197c 489xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | 🌾 4 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | ✓ Tous ramassés aujourd’hui | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d3 19:01 L8 1197c 489xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d3 19:01 L8 1197c 489xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | Câlins pour tous | ✓ Tous câlinés | Remplir les mangeoires | ✓ Toutes pleines | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | ✓ Tous ramassés aujourd’hui | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d3 19:01 L8 1197c 501xp · word: Blé récolté : +11 de grain pour les mangeoires · +12 XP
+d3 19:01 L8 1197c 501xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 132 sur 132 | Semer · 20 pièces
+d3 19:01 L8 1177c 501xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d3 19:01 L8 1177c 502xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d3 19:01 L8 1157c 502xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d3 19:01 L8 1157c 503xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d3 19:01 L8 1137c 503xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d3 19:01 L8 1137c 504xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d3 19:01 L8 1117c 504xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d3 19:01 L8 1117c 504xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt
+d3 19:01 L8 1117c 504xp · card jobs: Les tâches du jour | ♥ | Faire 3 câlins | 3 / 3 · +66 pièces · +5 XP | Fait ✓ | 🎀 | Inscrire une volaille à un concours | 1 / 1 · +66 pièces · +5 XP | Récupérer | 🌾 | Remplir une mangeoire | 1 / 1 · +66 pièces · +5 XP | Fait ✓ | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d3 19:01 L8 1183c 509xp · word: +66 pièces · +5 XP · Les trois tâches faites : +2 vers 🪱
+d3 19:01 L8 1183c 509xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 270 pièces
+d3 19:01 L8 913c 509xp · word: Le terrain est remis en état !
+d3 19:02 L8 913c 509xp · card crslv: 🚧 Quel niveau pour Olive ? | 🚧 Niveau 1 · Encore 35 pour le niveau 2 | 1 | — | Course de haies | 2 | 🔒 | à son niveau 2 | 3 | 🔒 | à son niveau 3 | 4 | 🔒 | à son niveau 4 | 5 | 🔒 | à son niveau 5 | 6 | 🔒 | à son niveau 6 | 7 | 🔒 | à son niveau 7 | 8 | 🔒 | à son niveau 8 | 9 | 🔒 | à son niveau 9 | 10 | 🔒 | à son niveau 10
+d3 19:02 L8 913c 509xp · END: level 8, 913 coins, 509 XP · 19 taps in 3 min on the farm's clock · taps {"Mrs Potts":1,"pantry sell":1,"apple egg":2,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"land":1,"training":1}
+d4 08:00 L8 923c 514xp · VISIT: day 4 08:00
+d4 08:00 L8 923c 514xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 58 min. | 🥚 | 2 œufs vous attendent dans les pondoirs | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (2) | À la ferme
+d4 08:00 L8 923c 516xp · word: 🥚 2 œufs dans votre garde-manger · +2 XP
+d4 08:00 L8 923c 516xp · card fox: 🦊 La nuit dernière à la ferme | Rusty le renard a trouvé ouverte la porte du poulailler de Willow, mais le nid était vide : Willow lui a pincé le nez et il est rentré chez lui. | Pour protéger les œufs, fermez les portes des poulaillers la nuit (touchez la lune au-dessus de chaque porte), ou prenez les oies (la boutique, Animaux). | 🎞 Le voir | OK
+d4 08:00 L8 923c 516xp · card showday: 🎀 Jour de concours ! | Les résultats du Concours régional du Mercia sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d4 08:00 L8 923c 516xp · word: La neige tombe sur la ferme : les poules y laissent leurs empreintes.
+d4 08:00 L8 923c 516xp · card showres: 🏆 Résultats des concours | Ginger prend la 3e place au Concours de Bramley Cross ! | Margot n’est pas classée au Concours régional du Mercia cette fois (7e sur 8). Le temps à la ferme et les câlins l’aideront. | +10 pièces · +5 XP | Super !
+d4 08:00 L8 923c 516xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 90 | Jour 2 | 🪙 | 40 | Jour 3 | 🥕 | 6 | Jour 4 | 🪙 | 40 | Jour 5 | 🪙 | 144 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🪙 | Prendre 144 pièces | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d4 08:00 L8 1067c 516xp · word: 🧺 De la part de Mme Potts : 144 pièces
+d4 08:00 L8 1067c 516xp · moment snow: ❄️ Il neige !
+d4 08:00 L8 1067c 516xp · word: 🏅 9 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d4 08:00 L8 1067c 516xp · moment snow: ❄️ Il neige !
+d4 08:00 L8 1067c 516xp · moment snow: ❄️ Il neige !
+d4 08:00 L8 1067c 516xp · moment snow: ❄️ Il neige !
+d4 08:00 L8 1137c 524xp · word: ✨ Vous avez trouvé l’œuf d’or de Willow ! +70 pièces, +8 XP · 5 jours de suite · œufs d’or trouvés : 5
+d4 08:00 L8 1167c 524xp · word: Vendu : 15 · +30 pièces
+d4 08:00 L8 1188c 527xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d4 08:00 L8 1212c 530xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d4 08:00 L8 1236c 533xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 8) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🎪 | La fête · le comité du village | « Des lots pour la tombola, s’il vous plaît ! » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP · 🎁 Une surprise dedans ! | Pas celle-ci | 🌾 | Le vieux Tom · le meunier | « Mon moulin est resté bien calme cette semaine. » | 🥚 Œufs 6 (dans votre garde-manger : 8) | 🪙 | 60 pièces · 5 XP | 🧺 Livrer le panier | Pas celle-ci
+d4 08:00 L8 1296c 538xp · word: Panier livré pour le vieux Tom : +60 pièces, +5 XP
+d4 08:00 L8 1296c 538xp · word: 🏅 10 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d4 08:00 L8 1296c 538xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 2) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🎪 | La fête · le comité du village | « Des lots pour la tombola, s’il vous plaît ! » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP · 🎁 Une surprise dedans ! | Pas celle-ci | La prochaine arrive dans 30 min.
+d4 08:00 L8 1296c 538xp · card farmer: 🧑‍🌾 Arthur | ✅ Tâches | 👒 Tenues | 📍 Trouver Arthur | ♥ 12 en attente | Câlins pour tous | ♥ Câliner | 🌾 4 à remplir | Remplir les mangeoires | 🌾 Remplir | Friandises pour tous | 🌱 Potager d’abord | Ramasser les vers | 🪱 Boîte pleine | Jouer avec le chien | 🔒 Arrive au niveau 10 | Les oies | 🔒 Arrive au niveau 5
+d4 08:00 L8 1296c 550xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +12 XP
+d4 08:00 L8 1296c 550xp · word: Tâche faite : Faire 3 câlins ! Récupérez la récompense dans Les tâches du jour.
+d4 08:01 L8 1296c 550xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d4 08:01 L8 1296c 550xp · word: Monty cherche 2 vers pour Arthur 🪱
+d4 08:01 L8 1296c 550xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d4 08:02 L8 1296c 550xp · word: Olive cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d4 08:02 L8 1296c 550xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d4 08:02 L8 1296c 550xp · word: Willow cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d4 08:02 L8 1296c 550xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d4 08:03 L8 1296c 550xp · word: Il ne neige plus. La ferme reste blanche un moment.
+d4 08:03 L8 1296c 550xp · word: Chester cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d4 08:03 L8 1296c 550xp · word: Pippa cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d4 08:03 L8 1296c 550xp · word: Ginger cherche un ver pour Arthur 🪱
+d4 08:04 L8 1296c 550xp · word: Basil cherche un ver pour Arthur 🪱
+d4 08:04 L8 1296c 550xp · word: Maple cherche un ver pour Arthur 🪱
+d4 08:04 L8 1296c 550xp · word: Margot cherche un ver pour Arthur 🪱
+d4 08:05 L8 1296c 562xp · word: Blé récolté : +7 de grain pour les mangeoires · +12 XP
+d4 08:05 L8 1296c 562xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 132 sur 132 | Semer · 20 pièces
+d4 08:05 L8 1276c 562xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d4 08:05 L8 1276c 566xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d4 08:05 L8 1273c 566xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d4 08:05 L8 1273c 570xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d4 08:05 L8 1270c 570xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d4 08:05 L8 1270c 574xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d4 08:05 L8 1267c 574xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d4 08:05 L8 1267c 574xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d4 08:06 L8 1267c 574xp · card jobs: Les tâches du jour | ♥ | Faire 3 câlins | 3 / 3 · +72 pièces · +6 XP | Récupérer | 🥚 | Ramasser 18 œufs | 2 / 18 · +72 pièces · +6 XP | 🌾 | Remplir une mangeoire | 1 / 1 · +72 pièces · +6 XP | Récupérer | Tout récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d4 08:06 L8 1339c 580xp · word: +72 pièces · +6 XP
+d4 08:06 L8 411c 606xp · word: Chaumière passe au style Confortable ! +20 XP
+d4 08:06 L8 401c 606xp · word: Ginger est inscrite au Concours d’Ashwell !
+d4 08:06 L8 371c 606xp · word: Margot est inscrite au Concours régional du Weald !
+d4 08:07 L8 371c 612xp · card trainres: 🏁 Sprint du chemin · Niveau 1 | 100 / 100 | Record : 100 | 🏆 Record de la ferme : 100 · Olive | 🚧 Sauts 11 | 🌽 Maïs 25 | 🥚 Œufs d’or 2 | 🥇 Or · +6 XP | 🏃 Niveau 1 | +12 | Encore 13 pour le niveau 2 | ♥ +2 pour son amour | 🔋 60% | Retour à la ferme | ↻ Niveau 1
+d4 08:07 L8 371c 612xp · word: Quelle sauteuse !
+d4 08:07 L8 371c 612xp · word: Arthur part au ponton
+d4 08:07 L8 371c 612xp · fishing: on the dock ready after 14 s
+d4 08:07 L8 371c 613xp · card fish: Perche | 32 cm | 🏆 Votre plus beau ! | Dans la bourriche 🧺 · vaut 13 pièces | +1 XP · Pêché 2 fois | 🎣 Continuer · 🪱 29 | Arrêter
+d4 08:08 L8 371c 624xp · card fish: Carassin | 13 cm | ✨ Un nouveau poisson pour votre livre ! | Dans la bourriche 🧺 · vaut 10 pièces | +11 XP · Pêché une fois | 🎣 Continuer · 🪱 28 | Arrêter
+d4 08:08 L8 371c 624xp · word: 🐟 2 poissons dans votre garde-manger
+d4 08:08 L8 371c 624xp · fishing done: 2 caught, 0 got away; species so far 4 of 20; worms left 28
+d4 08:08 L8 371c 624xp · END: level 8, 371 coins, 624 XP · 32 taps in 8 min on the farm's clock · taps {"golden egg":1,"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":9,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"coop look":1,"training":1}
+d4 19:00 L8 371c 624xp · VISIT: day 4 19:00
+d4 19:00 L8 371c 624xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 52 min. | 🥚 | 22 œufs vous attendent dans les pondoirs | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | Ramasser les œufs (22) | À la ferme
+d4 19:00 L9 371c 652xp · word: 🥚 22 œufs dans votre garde-manger · +28 XP
+d4 19:00 L9 371c 652xp · card levelup: 🎉 Niveau 9 ! | Votre ferme s’agrandit. | 9 | 🎁 Un cadeau pour votre nouveau niveau : +900 pièces | Dans la vitrine du collectionneur : Poule soie fauve | Voir la vitrine | Nouveau à acheter : Maison des canards | Dans la boutique : touchez vos pièces en haut. | 🎣 | La pêche à la rivière : touchez son ponton (le gros poisson bleu) | Voir la rivière | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 320 pièces | Voir le terrain
+d4 19:00 L9 1271c 652xp · word: 🏅 10 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d4 19:00 L9 1411c 652xp · word: Vendu : 18 · +140 pièces
+d4 19:00 L9 1432c 655xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d4 19:00 L9 1456c 658xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d4 19:00 L9 1480c 661xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🎪 | La fête · le comité du village | « Des lots pour la tombola, s’il vous plaît ! » | 🐟 Poissons 2 / 2 | 🪙 | 72 pièces · 6 XP · 🎁 Une surprise dedans ! | 🧺 Livrer le panier | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 2 / 2 | 🪙 | 72 pièces · 6 XP | 🧺 Livrer le panier | Pas celle-ci
+d4 19:00 L9 1552c 667xp · word: Panier livré pour la fête : +72 pièces, +6 XP · 🎁 Surprise : une boîte de 2 vers !
+d4 19:00 L9 1552c 667xp · word: Tâche faite : Ramasser 18 œufs ! Récupérez la récompense dans Les tâches du jour.
+d4 19:00 L9 1552c 667xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d4 19:00 L9 1552c 667xp · word: 🏅 11 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d4 19:00 L9 1552c 679xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +12 XP · Chester a confiance en Arthur et vient lui dire bonjour à la clôture.
+d4 19:00 L9 1552c 679xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d4 19:01 L9 1552c 679xp · word: Rupert cherche un ver pour Arthur 🪱
+d4 19:01 L9 1552c 679xp · word: Fern cherche un ver pour Arthur 🪱
+d4 19:01 L9 1552c 679xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d4 19:01 L9 1552c 679xp · word: Clover cherche un ver pour Arthur 🪱
+d4 19:02 L9 1552c 691xp · word: Blé récolté : +11 de grain pour les mangeoires · +12 XP
+d4 19:02 L9 1552c 691xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 138 sur 138 | Semer · 20 pièces
+d4 19:02 L9 1532c 691xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d4 19:02 L9 1532c 692xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d4 19:02 L9 1512c 692xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d4 19:02 L9 1512c 693xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d4 19:02 L9 1492c 693xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d4 19:02 L9 1492c 694xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d4 19:02 L9 1472c 694xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d4 19:02 L9 1472c 694xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt
+d4 19:02 L9 1472c 694xp · card jobs: Les tâches du jour | ♥ | Faire 3 câlins | 3 / 3 · +72 pièces · +6 XP | Fait ✓ | 🥚 | Ramasser 18 œufs | 18 / 18 · +72 pièces · +6 XP | Récupérer | 🌾 | Remplir une mangeoire | 1 / 1 · +72 pièces · +6 XP | Fait ✓ | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d4 19:02 L9 1544c 700xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d4 19:02 L9 1544c 700xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 320 pièces
+d4 19:02 L9 1224c 700xp · word: Le terrain est remis en état !
+d4 19:02 L9 224c 720xp · word: Poulailler pagode passe au style Confortable ! +20 XP
+d4 19:02 L9 224c 720xp · training ground: a tap opened: upgraded
+d4 19:03 L9 224c 720xp · door: 🌙 La porte se fermera toute seule ce soir, quand tout le monde sera rentré
+d4 19:03 L9 224c 720xp · END: level 9, 224 coins, 720 XP · 22 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":3,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"land":1,"coop look":1}
+d5 08:00 L9 264c 729xp · VISIT: day 5 08:00
+d5 08:00 L9 264c 729xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 57 min. | 🥚 | 7 œufs vous attendent dans les pondoirs | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (7) | À la ferme
+d5 08:00 L9 264c 744xp · word: 🥚 7 œufs dans votre garde-manger · +15 XP
+d5 08:00 L9 264c 744xp · card showday: 🎀 Jour de concours ! | Les résultats du Concours régional du Weald sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d5 08:00 L9 264c 744xp · card showres: 🏆 Résultats des concours | Ginger prend la 1re place au Concours d’Ashwell ! | Margot n’est pas classée au Concours régional du Weald cette fois (8e sur 8). Le temps à la ferme et les câlins l’aideront. | +40 pièces · +9 XP | Super !
+d5 08:00 L9 264c 744xp · word: 🏅 11 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d5 08:00 L9 264c 744xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 95 | Jour 2 | 🪙 | 40 | Jour 3 | 🥕 | 6 | Jour 4 | 🪙 | 40 | Jour 5 | 🪙 | 152 | Jour 6 | 🍓 | 4 | Jour 7 | 🥚 | Œuf d’or | 🍓 Prendre 4 fraises | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d5 08:00 L9 264c 744xp · word: 🧺 De la part de Mme Potts : 4 fraises
+d5 08:00 L9 344c 753xp · word: ✨ Vous avez trouvé l’œuf d’or de Willow ! +80 pièces, +9 XP · 6 jours de suite · œufs d’or trouvés : 6
+d5 08:00 L9 401c 753xp · word: Vendu : 7 · +57 pièces
+d5 08:00 L9 417c 753xp · word: Vendu : 4 · +16 pièces
+d5 08:00 L9 447c 753xp · word: Vendu : 15 · +30 pièces
+d5 08:00 L9 468c 756xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d5 08:00 L9 492c 759xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d5 08:00 L9 516c 762xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | 🌾 | Le vieux Tom · le meunier | « Mon moulin est resté bien calme cette semaine. » | 🌾 Grain 30 (dans votre garde-manger : 138) | 🪙 | 73 pièces · 6 XP | 🧺 Livrer le panier | Pas celle-ci
+d5 08:00 L9 589c 768xp · word: Panier livré pour le vieux Tom : +73 pièces, +6 XP
+d5 08:00 L9 589c 768xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d5 08:00 L9 589c 780xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +12 XP
+d5 08:00 L9 589c 780xp · word: Tâche faite : Faire 3 câlins ! Récupérez la récompense dans Les tâches du jour.
+d5 08:00 L9 589c 780xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d5 08:01 L9 589c 780xp · word: Monty cherche 2 vers pour Arthur 🪱
+d5 08:01 L9 589c 780xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d5 08:01 L9 589c 780xp · word: Olive cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:02 L9 589c 780xp · word: Willow cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:02 L9 589c 780xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d5 08:02 L9 589c 780xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d5 08:02 L9 589c 780xp · word: Chester cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:03 L9 589c 780xp · word: Pippa cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:03 L9 589c 780xp · word: Ginger cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:03 L9 589c 780xp · word: Basil cherche un ver pour Arthur 🪱
+d5 08:04 L9 589c 780xp · word: Maple cherche un ver pour Arthur 🪱
+d5 08:04 L9 589c 780xp · word: Margot cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:04 L9 589c 780xp · word: Rupert cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:04 L9 589c 780xp · word: Fern cherche un ver pour Arthur 🪱 · Arthur sera là dès que possible
+d5 08:04 L9 589c 780xp · word: Clover cherche un ver pour Arthur 🪱
+d5 08:04 L9 589c 792xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d5 08:04 L9 589c 792xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 121 sur 138 | Semer · 20 pièces
+d5 08:04 L9 569c 792xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d5 08:04 L9 569c 796xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d5 08:04 L9 566c 796xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d5 08:04 L9 566c 800xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d5 08:04 L9 563c 800xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d5 08:04 L9 563c 804xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d5 08:04 L9 560c 804xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d5 08:04 L9 560c 804xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d5 08:04 L9 560c 804xp · card jobs: Les tâches du jour | ♥ | Faire 3 câlins | 3 / 3 · +78 pièces · +6 XP | Récupérer | 🌾 | Remplir une mangeoire | 1 / 1 · +78 pièces · +6 XP | Récupérer | 🎀 | Inscrire une volaille à un concours | 0 / 1 · +78 pièces · +6 XP | Tout récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d5 08:04 L9 638c 810xp · word: +78 pièces · +6 XP
+d5 08:05 L9 706c 816xp · word: Ginger est inscrite au Concours de Thornbury Green !
+d5 08:05 L9 676c 816xp · word: Margot est inscrite au Concours régional du Downland !
+d5 08:05 L9 676c 816xp · card crslv: 🚧 Quel niveau pour Olive ? | 🚧 Niveau 1 · Encore 35 pour le niveau 2 | 1 | — | Course de haies | 2 | 🔒 | à son niveau 2 | 3 | 🔒 | à son niveau 3 | 4 | 🔒 | à son niveau 4 | 5 | 🔒 | à son niveau 5 | 6 | 🔒 | à son niveau 6 | 7 | 🔒 | à son niveau 7 | 8 | 🔒 | à son niveau 8 | 9 | 🔒 | à son niveau 9 | 10 | 🔒 | à son niveau 10
+d5 08:05 L9 676c 816xp · card coop: Grange rouge | Rhode Island Red | CONFORTABLE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Douillet | 🥚 Œufs du soir · 🐣 meilleurs poussins | 3 000 | ❄️ HIVER | Chalet des neiges | 15 000 | ♥ dans 6 heures | ✥ Déplacer
+d5 08:05 L9 676c 816xp · word: La liste d’Arthur est pleine : 3 tâches en attente.
+d5 08:07 L9 676c 816xp · fishing: on the dock ready after 90 s
+d5 08:08 L9 676c 816xp · fishing done: 0 caught, 0 got away; species so far 4 of 20; worms left 30
+d5 08:09 L9 676c 816xp · END: level 9, 676 coins, 816 XP · 36 taps in 9 min on the farm's clock · taps {"golden egg":1,"pantry sell":3,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d5 19:00 L9 739c 827xp · VISIT: day 5 19:00
+d5 19:00 L9 739c 827xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 52 min. | 🥚 | 16 œufs vous attendent dans les pondoirs | 🎉 | Les poussins de Willow ont grandi : leur carte arrive | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 📋 | Une récompense de tâche à récupérer | Ramasser les œufs (16) | À la ferme
+d5 19:00 L9 739c 849xp · word: 🥚 16 œufs dans votre garde-manger · +22 XP
+d5 19:00 L9 739c 849xp · card congrats: 🎉 Félicitations ! | Pendant votre absence, les petits de Willow ont grandi | Jeune poule | ★☆☆☆☆ | +18 | Jeune poule | ★★☆☆☆ | +27 | Jeune poule | ★☆☆☆☆ | +18 | +63 pièces · +11 XP | Willow et Monty gagnent de l’expérience : leurs prochains poussins seront encore meilleurs. | Super !
+d5 19:00 L9 739c 849xp · word: Clover s’est échappée de son enclos. Trouvez-la sur la ferme et touchez-la !
+d5 19:00 L9 739c 849xp · moment hen: 🐔 Une poule s’est échappée !
+d5 19:00 L9 770c 853xp · word: ✨ Vous avez retrouvé Clover ! Arthur la ramène chez elle. +31 pièces, +4 XP
+d5 19:00 L9 770c 853xp · word: 🏅 11 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d5 19:00 L9 918c 853xp · word: Vendu : 16 · +148 pièces
+d5 19:01 L9 939c 856xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d5 19:01 L9 963c 859xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d5 19:01 L9 987c 873xp · word: Arthur part câliner tout le monde ♥ 11 oiseaux · +11 XP · Basil a confiance en Arthur et vient lui dire bonjour à la clôture.
+d5 19:01 L9 987c 873xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d5 19:01 L9 987c 885xp · word: Blé récolté : +20 de grain pour les mangeoires · +12 XP
+d5 19:02 L9 987c 885xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 135 sur 138 | Semer · 20 pièces
+d5 19:02 L9 967c 885xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d5 19:02 L9 967c 886xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d5 19:02 L9 947c 886xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d5 19:02 L9 947c 887xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d5 19:02 L9 927c 887xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d5 19:02 L9 927c 888xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d5 19:02 L9 907c 888xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d5 19:02 L9 907c 888xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt
+d5 19:02 L9 907c 888xp · card jobs: Les tâches du jour | ♥ | Faire 3 câlins | 3 / 3 · +78 pièces · +6 XP | Fait ✓ | 🌾 | Remplir une mangeoire | 1 / 1 · +78 pièces · +6 XP | Fait ✓ | 🎀 | Inscrire une volaille à un concours | 1 / 1 · +78 pièces · +6 XP | Récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d5 19:02 L9 985c 894xp · word: +78 pièces · +6 XP
+d5 19:02 L9 985c 894xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d5 19:02 L10 185c 910xp · word: Nouveau dans la ferme : Bain d’oiseaux ! +16 XP
+d5 19:02 L10 185c 910xp · card levelup: 🎉 Niveau 10 ! | Votre ferme s’agrandit. | 10 | 🎁 Un cadeau pour votre nouveau niveau : +1 000 pièces | Nouveau à acheter : Biscuit, le chien de la ferme | Dans la boutique : touchez vos pièces en haut. | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 370 pièces | Voir le terrain
+d5 19:03 L10 1185c 910xp · card crslv: 🚧 Quel niveau pour Olive ? | 🚧 Niveau 1 · Encore 35 pour le niveau 2 | 1 | — | Course de haies | 2 | 🔒 | à son niveau 2 | 3 | 🔒 | à son niveau 3 | 4 | 🔒 | à son niveau 4 | 5 | 🔒 | à son niveau 5 | 6 | 🔒 | à son niveau 6 | 7 | 🔒 | à son niveau 7 | 8 | 🔒 | à son niveau 8 | 9 | 🔒 | à son niveau 9 | 10 | 🔒 | à son niveau 10
+d5 19:03 L10 1185c 910xp · END: level 10, 1185 coins, 910 XP · 18 taps in 4 min on the farm's clock · taps {"hen out":1,"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"training":1}
+d6 08:00 L10 1345c 936xp · VISIT: day 6 08:00
+d6 08:00 L10 1345c 936xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 57 min. | 🥚 | 2 œufs vous attendent dans les pondoirs | 🐣 | Margot a fait éclore 3 poussins | 🍎 | 2 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (2) | À la ferme
+d6 08:00 L10 1345c 938xp · word: 🥚 2 œufs dans votre garde-manger · +2 XP
+d6 08:00 L10 1345c 938xp · card showday: 🎀 Jour de concours ! | Les résultats du Concours régional du Downland sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d6 08:00 L10 1345c 938xp · card showres: 🏆 Résultats des concours | Ginger prend la 1re place au Concours de Thornbury Green ! | Margot prend la 1re place au Concours régional du Downland ! | 🏆 Margot est championne maintenant ! | 🎄 Et en prime : la parure de Noël ! | +160 pièces · +24 XP | Super !
+d6 08:00 L10 1345c 938xp · word: Un poussin de Margot s’est éloigné. Suivez les piou-piou et touchez-le !
+d6 08:00 L10 1345c 938xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 100 | Jour 2 | 🪙 | 40 | Jour 3 | 🥕 | 6 | Jour 4 | 🌾 | 2 | Jour 5 | 🪙 | 160 | Jour 6 | 🍓 | 4 | Jour 7 | 🥚 | Œuf d’or | 🥚 Prendre un œuf d’or (+200 pièces) | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d6 08:00 L10 1545c 958xp · word: 🧺 De la part de Mme Potts : un œuf d’or (+200 pièces)
+d6 08:00 L10 1545c 958xp · moment chick: 🐣 Un poussin s’est perdu !
+d6 08:00 L10 1571c 962xp · word: ✨ Vous avez retrouvé le poussin ! Arthur le ramène à Margot. +26 pièces, +4 XP
+d6 08:00 L10 1571c 962xp · word: 🏅 11 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d6 08:00 L10 1571c 962xp · word: 🥚✨ Clover a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?
+d6 08:00 L10 1571c 962xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d6 08:00 L10 1661c 972xp · word: ✨ Vous avez trouvé l’œuf d’or de Clover ! +90 pièces, +10 XP · 7 jours de suite · œufs d’or trouvés : 7
+d6 08:00 L10 1679c 972xp · word: Vendu : 2 · +18 pièces
+d6 08:00 L10 1699c 972xp · word: Vendu : 10 · +20 pièces
+d6 08:00 L10 1720c 975xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d6 08:00 L10 1744c 978xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d6 08:00 L10 1768c 981xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | 🫖 | Lily · le salon de thé | « Mes scones méritent ce qu’il y a de mieux ! » | 🥬 Laitues 5 (dans votre garde-manger : 5) | 🪙 | 24 pièces · 3 XP | 🧺 Livrer le panier | Pas celle-ci
+d6 08:00 L10 1792c 984xp · word: Panier livré pour Lily : +24 pièces, +3 XP
+d6 08:00 L10 1792c 984xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d6 08:00 L10 1792c 995xp · word: Arthur part câliner tout le monde ♥ 11 oiseaux · +11 XP
+d6 08:00 L10 1792c 995xp · word: Tâche faite : Faire 3 câlins ! Récupérez la récompense dans Les tâches du jour.
+d6 08:01 L10 1792c 995xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d6 08:01 L10 1792c 995xp · word: Monty cherche 2 vers pour Arthur 🪱
+d6 08:01 L10 1792c 995xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d6 08:02 L10 1792c 995xp · word: Olive cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d6 08:02 L10 1792c 995xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d6 08:02 L10 1792c 995xp · word: Willow cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d6 08:03 L10 1792c 995xp · word: Chester cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d6 08:03 L10 1792c 995xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d6 08:03 L10 1792c 995xp · word: Pippa cherche 2 vers pour Arthur 🪱
+d6 08:03 L10 1792c 995xp · word: Ginger cherche 2 vers pour Arthur 🪱
+d6 08:04 L10 1792c 995xp · word: Basil cherche 2 vers pour Arthur 🪱
+d6 08:04 L10 1792c 995xp · word: Maple cherche 2 vers pour Arthur 🪱
+d6 08:04 L10 1792c 995xp · word: Margot cherche 2 vers pour Arthur 🪱
+d6 08:05 L10 1792c 995xp · word: Rupert cherche un ver pour Arthur 🪱
+d6 08:05 L10 1792c 995xp · word: Fern cherche un ver pour Arthur 🪱
+d6 08:06 L10 1792c 995xp · word: Clover cherche un ver pour Arthur 🪱
+d6 08:06 L10 1792c 1007xp · word: Blé récolté : +9 de grain pour les mangeoires · +12 XP
+d6 08:06 L10 1792c 1007xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 138 sur 138 | Semer · 20 pièces
+d6 08:06 L10 1772c 1007xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d6 08:06 L10 1772c 1011xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d6 08:06 L10 1769c 1011xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d6 08:06 L10 1769c 1015xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d6 08:06 L10 1766c 1015xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d6 08:06 L10 1766c 1019xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d6 08:06 L10 1763c 1019xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d6 08:06 L10 1763c 1019xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d6 08:07 L10 1763c 1019xp · card jobs: Les tâches du jour | 🥚 | Ramasser 20 œufs | 2 / 20 · +78 pièces · +6 XP | 🌾 | Remplir une mangeoire | 1 / 1 · +78 pièces · +6 XP | Récupérer | ♥ | Faire 3 câlins | 3 / 3 · +78 pièces · +6 XP | Récupérer | Tout récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d6 08:07 L10 1841c 1025xp · word: +78 pièces · +6 XP
+d6 08:07 L10 1919c 1031xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 370 pièces
+d6 08:07 L10 1549c 1031xp · word: Le terrain est remis en état !
+d6 08:07 L10 549c 1051xp · word: Maison javanaise passe au style Confortable ! +20 XP
+d6 08:07 L10 539c 1051xp · word: Willow est inscrite au Concours de Bramley Cross !
+d6 08:07 L10 509c 1051xp · word: Ginger est inscrite au Concours régional du Downland !
+d6 08:07 L10 509c 1051xp · card feteday: 🎪 C’est la fête ! | Trois jeux jusqu’à 21 h. Chaque jeu une fois par catégorie : Village, Régional, National. | 🏃 Course de poules | Touchez pour l’encourager ! | + Inscrire une poule | 🚧 Parcours d’obstacles | Sauts, tunnels et plus encore | + Inscrire une poule | 🕹️ Sprint du chemin | Sauter et se baisser sur le chemin | + Inscrire une poule | 🏆 | Plus belle volaille | Jugement à 19 h | Inscrire Willow | 🏆 | Triple couronne · une poule gagne les trois : prix ×3 et son écharpe de championne | 🎪 | Grand chelem · trois poules différentes gagnent chacune un jeu : prix ×2
+d6 08:07 L10 509c 1051xp · word: 🏆 Inscription de Willow pour la plus belle volaille : jugement à 19 h
+d6 08:07 L10 689c 1081xp · sunday race: Olive in v: play 79, form 56, score 70, place 1, +180 coins (fee 0), +30 XP
+d6 08:07 L10 869c 1111xp · sunday course: Olive in v: play 65, form 56, score 61, place 1, +180 coins (fee 0), +30 XP
+d6 08:07 L10 959c 1126xp · sunday dash: Olive in v: play 64, form 56, score 61, place 2, +90 coins (fee 0), +15 XP
+d6 08:07 L10 959c 1126xp · card feteday after: 🎪 C’est la fête ! | Trois jeux jusqu’à 21 h. Chaque jeu une fois par catégorie : Village, Régional, National. | 🏃 Course de poules | 🥇 Olive | 70/100 | 1re en Village | ✓ Ensuite : Régional · il faut 🏃🚧 Niveau 3, En confiance | 🚧 Parcours d’obstacles | 🥇 Olive | 61/100 | 1re en Village | ✓ Ensuite : Régional · il faut 🚧 Niveau 3, En confiance | 🕹️ Sprint du chemin | 🥈 Olive | 61/100 | 2e en Village | ✓ Ensuite : Régional · il faut 🏃 Niveau 3, En confiance | 🏆 | Plus belle volaille | Inscription : Willow · jugement à 19 h | 🏆 | Triple couronne · une poule gagne les trois : prix ×3 et son écharpe de championne | 🎪 | Grand chelem · trois poules différentes gagnent chacune un jeu : prix ×2
+d6 08:08 L10 959c 1132xp · card trainres: 🏁 Sprint du chemin · Niveau 1 | 100 / 100 | Record : 100 | 🏆 Record de la ferme : 100 · Olive | 🚧 Sauts 11 | 🌽 Maïs 25 | 🥚 Œufs d’or 2 | 🥇 Or · +6 XP | 🏃 Niveau 1 | +12 | Encore 13 pour le niveau 2 | ♥ +2 pour son amour | 🔋 60% | Retour à la ferme | ↻ Niveau 1
+d6 08:08 L10 959c 1132xp · word: Quelle sauteuse !
+d6 08:08 L10 959c 1132xp · card coop: Grange rouge | Rhode Island Red | CONFORTABLE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Douillet | 🥚 Œufs du soir · 🐣 meilleurs poussins | 3 000 | ❄️ HIVER | Chalet des neiges | 15 000 | 🎄 NOËL | Parure de Noël | L’installer | ♥ dans 6 heures | ✥ Déplacer
+d6 08:08 L10 959c 1132xp · word: Arthur part au ponton
+d6 08:08 L10 959c 1132xp · fishing: on the dock ready after 13 s
+d6 08:08 L10 959c 1148xp · word: 🏅 12 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d6 08:08 L10 959c 1148xp · card fish: Tanche dorée | 21 cm | ✨ Un nouveau poisson pour votre livre ! | Dans la bourriche 🧺 · vaut 57 pièces | +16 XP · Pêché une fois | 🎣 Continuer · 🪱 29 | Arrêter
+d6 08:09 L10 959c 1149xp · card fish: Carassin | 28 cm | 🏆 Votre plus beau ! | Dans la bourriche 🧺 · vaut 14 pièces | +1 XP · Pêché 2 fois | 🎣 Continuer · 🪱 28 | Arrêter
+d6 08:09 L10 959c 1149xp · word: 🐟 2 poissons dans votre garde-manger
+d6 08:09 L10 959c 1149xp · fishing done: 2 caught, 0 got away; species so far 5 of 20; worms left 28
+d6 08:09 L10 959c 1149xp · END: level 10, 959 coins, 1149 XP · 109 taps in 9 min on the farm's clock · taps {"lost chick":1,"golden egg":1,"pantry sell":2,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"land":1,"coop look":1,"best in show":1,"sunday enter":3,"sunday pick":3,"sunday play":64,"training":1}
+d6 19:00 L10 1189c 1189xp · VISIT: day 6 19:00
+d6 19:00 L10 1189c 1189xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 51 min. | 🥚 | 23 œufs vous attendent dans les pondoirs | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | Ramasser les œufs (23) | À la ferme
+d6 19:00 L10 1197c 1222xp · word: 🥚 22 œufs dans votre garde-manger · +33 XP | 🪙 Étagères pleines : 1 vendus tout de suite · +8 pièces
+d6 19:00 L10 1197c 1222xp · card showday: 🏆 Plus belle volaille ! | Il est 19 h à la fête : le juge choisit la plus belle volaille. | Regarder le jugement | Juste les résultats
+d6 19:00 L10 1197c 1222xp · card bisres: 🏆 Plus belle volaille | 🏆 | Willow : plus belle volaille de la fête ! | 🎗️ Une écharpe de plus belle volaille sur la fiche de Willow | +230 pièces · +40 XP | Retour à la ferme
+d6 19:00 L10 1197c 1222xp · word: 🏅 12 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d6 19:00 L10 1197c 1222xp · moment visit: 🧁 Mme Potts est là !
+d6 19:00 L10 1197c 1222xp · word: Tâche faite : Ramasser 20 œufs ! Récupérez la récompense dans Les tâches du jour.
+d6 19:00 L10 1197c 1222xp · card visitor: 🧁 Mme Potts · la boulangère | « Pourriez-vous me donner ceci, mon petit ? Je suis pressée, alors je paie le double ! » | 🥚 Œufs × 4 · vous en avez 28 | 🪙 | +88 pièces (le double !) · +4 XP | ⏱ Elle peut attendre encore 10 min | 🧺 Lui donner 4 🥚 | Pas aujourd’hui
+d6 19:00 L10 1285c 1226xp · Mrs Potts: given
+d6 19:00 L10 1285c 1226xp · word: 🧁 Mme Potts vous a payé le double ! +88 pièces, +4 XP
+d6 19:00 L10 1403c 1226xp · word: Vendu : 12 · +118 pièces
+d6 19:00 L10 1424c 1229xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d6 19:00 L10 1448c 1232xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d6 19:00 L10 1472c 1235xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 12) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 2 / 2 | 🪙 | 72 pièces · 6 XP | 🧺 Livrer le panier | Pas celle-ci | ☕ | Marco · le café | « Mes petits-déjeuners sont célèbres grâce à vous. » | 🥚 Œufs 6 (dans votre garde-manger : 12) | 🪙 | 60 pièces · 5 XP · 🎁 Une surprise dedans ! | 🧺 Livrer le panier | Pas celle-ci
+d6 19:00 L10 1544c 1241xp · word: Panier livré pour M. Finch : +72 pièces, +6 XP
+d6 19:00 L10 1544c 1241xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 12) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | ☕ | Marco · le café | « Mes petits-déjeuners sont célèbres grâce à vous. » | 🥚 Œufs 6 (dans votre garde-manger : 12) | 🪙 | 60 pièces · 5 XP · 🎁 Une surprise dedans ! | 🧺 Livrer le panier | Pas celle-ci | La prochaine arrive dans 30 min.
+d6 19:00 L11 1544c 1253xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +12 XP
+d6 19:00 L11 1544c 1253xp · card levelup: 🎉 Niveau 11 ! | Votre ferme s’agrandit. | 11 | 🎁 Un cadeau pour votre nouveau niveau : +1 100 pièces | Dans la vitrine du collectionneur : Araucana lavande | Voir la vitrine | Nouvelle tenue pour Arthur : Garden-party | Dans la boutique : touchez vos pièces en haut. | Le championnat national : inscription 100, 1er prix 300 pièces | 🌱 | Nouveau à ce niveau | Un terrain est prêt à être remis en état : 440 pièces | Voir le terrain
+d6 19:01 L11 2644c 1253xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d6 19:01 L11 2644c 1265xp · word: Blé récolté : +11 de grain pour les mangeoires · +12 XP
+d6 19:01 L11 2644c 1265xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 144 sur 144 | Semer · 20 pièces
+d6 19:01 L11 2624c 1265xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d6 19:01 L11 2624c 1266xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d6 19:01 L11 2604c 1266xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d6 19:01 L11 2604c 1267xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d6 19:01 L11 2584c 1267xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d6 19:01 L11 2584c 1268xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d6 19:01 L11 2564c 1268xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d6 19:01 L11 2564c 1268xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt
+d6 19:01 L11 2564c 1268xp · card jobs: Les tâches du jour | 🥚 | Ramasser 20 œufs | 20 / 20 · +78 pièces · +6 XP | Récupérer | 🌾 | Remplir une mangeoire | 1 / 1 · +78 pièces · +6 XP | Fait ✓ | ♥ | Faire 3 câlins | 3 / 3 · +78 pièces · +6 XP | Fait ✓ | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 5 objectifs sur 5 | Voir les objectifs
+d6 19:01 L11 2642c 1274xp · word: +78 pièces · +6 XP · Les trois tâches faites : +2 vers 🪱
+d6 19:01 L11 2642c 1274xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 440 pièces
+d6 19:01 L11 2202c 1274xp · word: Le terrain est remis en état !
+d6 19:01 L11 1002c 1298xp · word: Gertrude et Hector viennent vivre au bord de l’étang ! +24 XP
+d6 19:01 L11 902c 1298xp · word: Margot est inscrite au Championnat national avicole !
+d6 19:02 L11 902c 1298xp · word: Touchez une oie pour lui dire bonjour.
+d6 19:02 L11 902c 1298xp · card feteday: 🎪 C’est la fête ! | Trois jeux jusqu’à 21 h. Chaque jeu une fois par catégorie : Village, Régional, National. | 🏃 Course de poules | 🥇 Olive | 70/100 | 1re en Village | ✓ Ensuite : Régional · il faut 🏃🚧 Niveau 3, En confiance | 🚧 Parcours d’obstacles | 🥇 Olive | 61/100 | 1re en Village | ✓ Ensuite : Régional · il faut 🚧 Niveau 3, En confiance | 🕹️ Sprint du chemin | 🥈 Olive | 61/100 | 2e en Village | ✓ Ensuite : Régional · il faut 🏃 Niveau 3, En confiance | 🏆 | Plus belle volaille | Willow : plus belle volaille de la fête ! | 🏆 | Triple couronne · une poule gagne les trois : prix ×3 et son écharpe de championne | 🎪 | Grand chelem · trois poules différentes gagnent chacune un jeu : prix ×2
+d6 19:02 L11 902c 1298xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d6 19:02 L11 902c 1298xp · sunday race: no Enter a hen: 🏃 Course de poules 🥇 Olive 70/100 1re en Village ✓ Ensuite : Régional · il faut 🏃🚧 Niveau 3, En confiance
+d6 19:02 L11 902c 1298xp · sunday course: no Enter a hen: 🚧 Parcours d’obstacles 🥇 Olive 61/100 1re en Village ✓ Ensuite : Régional · il faut 🚧 Niveau 3, En confiance
+d6 19:02 L11 902c 1298xp · sunday dash: no Enter a hen: 🕹️ Sprint du chemin 🥈 Olive 61/100 2e en Village ✓ Ensuite : Régional · il faut 🏃 Niveau 3, En confiance
+d6 19:02 L11 902c 1298xp · card feteday after: 🎪 C’est la fête ! | Trois jeux jusqu’à 21 h. Chaque jeu une fois par catégorie : Village, Régional, National. | 🏃 Course de poules | 🥇 Olive | 70/100 | 1re en Village | ✓ Ensuite : Régional · il faut 🏃🚧 Niveau 3, En confiance | 🚧 Parcours d’obstacles | 🥇 Olive | 61/100 | 1re en Village | ✓ Ensuite : Régional · il faut 🚧 Niveau 3, En confiance | 🕹️ Sprint du chemin | 🥈 Olive | 61/100 | 2e en Village | ✓ Ensuite : Régional · il faut 🏃 Niveau 3, En confiance | 🏆 | Plus belle volaille | Willow : plus belle volaille de la fête ! | 🏆 | Triple couronne · une poule gagne les trois : prix ×3 et son écharpe de championne | 🎪 | Grand chelem · trois poules différentes gagnent chacune un jeu : prix ×2
+d6 19:02 L11 902c 1304xp · card trainres: 🏁 Sprint du chemin · Niveau 1 | 100 / 100 | Record : 100 | 🏆 Record de la ferme : 100 · Olive | 🚧 Sauts 11 | 🌽 Maïs 25 | 🥚 Œufs d’or 2 | 🥇 Or · +6 XP | 🏃 Niveau 1 | +12 | Encore 23 pour le niveau 2 | ♥ +2 pour son amour | 🔋 60% | Retour à la ferme | ↻ Niveau 1
+d6 19:02 L11 902c 1304xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d6 19:03 L11 902c 1304xp · END: level 11, 902 coins, 1304 XP · 20 taps in 3 min on the farm's clock · taps {"Mrs Potts":1,"pantry sell":1,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"land":1,"training":1}
+d7 08:00 L11 942c 1315xp · VISIT: day 7 08:00
+d7 08:00 L11 942c 1315xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 57 min. | 🥚 | 2 œufs vous attendent dans les pondoirs | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (2) | À la ferme
+d7 08:00 L11 942c 1317xp · word: 🥚 2 œufs dans votre garde-manger · +2 XP
+d7 08:00 L11 942c 1317xp · card fox: 🦊 La nuit dernière à la ferme | Rusty le renard est venu pour les œufs, mais les portes étaient fermées. Il est rentré bredouille. | 🎞 Le voir | OK
+d7 08:00 L11 942c 1317xp · card showday: 🎀 Jour de concours ! | Les résultats du Championnat national avicole sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d7 08:00 L11 942c 1317xp · word: Maple s’est échappée de son enclos. Trouvez-la sur la ferme et touchez-la !
+d7 08:00 L11 942c 1317xp · card showres: 🏆 Résultats des concours | Willow prend la 1re place au Concours de Bramley Cross ! | Ginger n’est pas classée au Concours régional du Downland cette fois (4e sur 8). Le temps à la ferme et les câlins l’aideront. | Margot n’est pas classée au Championnat national avicole cette fois (10e sur 10). Le temps à la ferme et les câlins l’aideront. | +40 pièces · +11 XP | Super !
+d7 08:00 L11 942c 1317xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 105 | Jour 2 | 🧺 | Jour 3 | 🧺 | Jour 4 | 🧺 | Jour 5 | 🧺 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🪙 | Prendre 105 pièces | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d7 08:00 L11 1047c 1317xp · word: 🧺 De la part de Mme Potts : 105 pièces
+d7 08:00 L11 1047c 1317xp · moment hen: 🐔 Une poule s’est échappée !
+d7 08:00 L11 1080c 1321xp · word: ✨ Vous avez retrouvé Maple ! Arthur la ramène chez elle. +33 pièces, +4 XP
+d7 08:00 L11 1080c 1321xp · word: 🏅 12 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d7 08:00 L11 1080c 1321xp · word: 🥚✨ Fern a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?
+d7 08:00 L11 1170c 1331xp · word: ✨ Vous avez trouvé l’œuf d’or de Fern ! +90 pièces, +10 XP · 8 jours de suite · œufs d’or trouvés : 8
+d7 08:00 L11 1189c 1331xp · word: Vendu : 2 · +19 pièces
+d7 08:00 L11 1219c 1331xp · word: Vendu : 15 · +30 pièces
+d7 08:00 L11 1240c 1334xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d7 08:00 L11 1264c 1337xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d7 08:00 L11 1288c 1340xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 12) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | ☕ | Marco · le café | « Mes petits-déjeuners sont célèbres grâce à vous. » | 🥚 Œufs 6 (dans votre garde-manger : 12) | 🪙 | 60 pièces · 5 XP · 🎁 Une surprise dedans ! | 🧺 Livrer le panier | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci
+d7 08:01 L11 1348c 1345xp · word: Panier livré pour Marco : +60 pièces, +5 XP
+d7 08:01 L11 1348c 1345xp · card orders: Commandes du village | Les villageois demandent un panier. Remplissez-le et livrez-le contre des pièces. Tout vient de votre garde-manger. | 🧁 | Mme Potts · la boulangère | « Pour mes gâteaux, s’il vous plaît ! » | 🥚 Œufs 6 (dans votre garde-manger : 6) | 🥕 Carottes 5 (dans votre garde-manger : 2) | 🪙 | 81 pièces · 6 XP | Pas celle-ci | 🐠 | M. Finch · l’animalerie | « De quoi garnir le grand aquarium de ma vitrine. » | 🐟 Poissons 0 / 2 | 🪙 | 72 pièces · 6 XP | Pas celle-ci | La prochaine arrive dans 30 min.
+d7 08:01 L11 1348c 1416xp · word: Arthur part câliner tout le monde ♥ 11 oiseaux · +71 XP · Monty et Arthur sont inséparables ! +21 XP
+d7 08:01 L11 1348c 1416xp · word: Tâche faite : Faire 4 câlins ! Récupérez la récompense dans Les tâches du jour.
+d7 08:01 L11 1348c 1416xp · word: 🎪 Câliner chaque oiseau une fois : fait ! 1 sur 5
+d7 08:01 L11 1348c 1416xp · word: 🏅 13 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d7 08:01 L11 1348c 1416xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d7 08:02 L11 1348c 1416xp · word: Monty cherche 3 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d7 08:02 L11 1348c 1416xp · word: Olive cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d7 08:02 L11 1348c 1416xp · word: Willow cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d7 08:02 L11 1348c 1416xp · word: Chester cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d7 08:02 L11 1348c 1416xp · word: Pippa cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Ginger cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Basil cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Maple cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Margot cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Rupert cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Fern cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1416xp · word: Clover cherche 2 vers pour Arthur 🪱
+d7 08:02 L11 1348c 1428xp · word: Blé récolté : +7 de grain pour les mangeoires · +12 XP
+d7 08:02 L11 1348c 1428xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 144 sur 144 | Semer · 20 pièces
+d7 08:02 L11 1328c 1428xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d7 08:02 L11 1328c 1432xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d7 08:02 L11 1325c 1432xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d7 08:02 L11 1325c 1436xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d7 08:02 L11 1322c 1436xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d7 08:03 L11 1322c 1440xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d7 08:03 L11 1319c 1440xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d7 08:03 L11 1319c 1440xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d7 08:03 L11 1319c 1440xp · card jobs: Les tâches du jour | ♥ | Faire 4 câlins | 4 / 4 · +84 pièces · +6 XP | Récupérer | 🎀 | Inscrire une volaille à un concours | 0 / 1 · +84 pièces · +6 XP | 🌾 | Remplir une mangeoire | 1 / 1 · +84 pièces · +6 XP | Récupérer | Tout récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 1 objectifs sur 5 | Voir les objectifs
+d7 08:03 L11 1403c 1446xp · word: +84 pièces · +6 XP
+d7 08:03 L11 287c 1476xp · word: Arthur enfile la tenue Jour de marché ! +24 XP
+d7 08:03 L11 277c 1476xp · word: Willow est inscrite au Concours de Marlow Down !
+d7 08:03 L11 247c 1476xp · word: Ginger est inscrite au Concours régional du Mercia !
+d7 08:03 L11 147c 1476xp · word: Monty est inscrit au Championnat national avicole !
+d7 08:04 L11 147c 1476xp · card crslv: 🚧 Quel niveau pour Olive ? | 🚧 Niveau 1 · Encore 35 pour le niveau 2 | 1 | — | Course de haies | 2 | 🔒 | à son niveau 2 | 3 | 🔒 | à son niveau 3 | 4 | 🔒 | à son niveau 4 | 5 | 🔒 | à son niveau 5 | 6 | 🔒 | à son niveau 6 | 7 | 🔒 | à son niveau 7 | 8 | 🔒 | à son niveau 8 | 9 | 🔒 | à son niveau 9 | 10 | 🔒 | à son niveau 10
+d7 08:04 L11 147c 1476xp · card coop: Grange rouge | Rhode Island Red | CONFORTABLE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Douillet | 🥚 Œufs du soir · 🐣 meilleurs poussins | 3 000 | ❄️ HIVER | Chalet des neiges | 15 000 | 🎄 NOËL | Parure de Noël | L’installer | ♥ dans 6 heures | ✥ Déplacer
+d7 08:04 L11 147c 1476xp · word: La liste d’Arthur est pleine : 3 tâches en attente.
+d7 08:05 L11 147c 1476xp · fishing: on the dock ready after 90 s
+d7 08:07 L11 147c 1476xp · fishing done: 0 caught, 0 got away; species so far 5 of 20; worms left 30
+d7 08:07 L11 147c 1476xp · END: level 11, 147 coins, 1476 XP · 36 taps in 7 min on the farm's clock · taps {"hen out":1,"golden egg":1,"pantry sell":2,"apple egg":3,"orders":1,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":2,"training":1}
+d7 19:00 L11 147c 1476xp · VISIT: day 7 19:00
+d7 19:00 L11 147c 1476xp · word: Glissez pour regarder, pincez pour zoomer, touchez une volaille.
+d7 19:00 L11 147c 1476xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 54 min. | 🥚 | 15 œufs vous attendent dans les pondoirs | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 📋 | Une récompense de tâche à récupérer | Ramasser les œufs (15) | À la ferme
+d7 19:00 L11 147c 1499xp · word: 🥚 15 œufs dans votre garde-manger · +23 XP
+d7 19:00 L11 247c 1499xp · word: Vendu : 10 · +100 pièces
+d7 19:00 L11 268c 1502xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d7 19:00 L11 292c 1505xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d7 19:00 L11 316c 1520xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +12 XP
+d7 19:00 L11 316c 1520xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d7 19:01 L11 316c 1532xp · word: Blé récolté : +5 de grain pour les mangeoires · +12 XP
+d7 19:01 L11 316c 1532xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 144 sur 144 | Semer · 20 pièces
+d7 19:01 L11 296c 1532xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d7 19:01 L11 296c 1533xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d7 19:01 L11 276c 1533xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d7 19:01 L11 276c 1534xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d7 19:01 L11 256c 1534xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d7 19:01 L11 256c 1535xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d7 19:01 L11 236c 1535xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d7 19:01 L11 236c 1535xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt
+d7 19:01 L11 236c 1535xp · card jobs: Les tâches du jour | ♥ | Faire 4 câlins | 4 / 4 · +84 pièces · +6 XP | Fait ✓ | 🎀 | Inscrire une volaille à un concours | 1 / 1 · +84 pièces · +6 XP | Récupérer | 🌾 | Remplir une mangeoire | 1 / 1 · +84 pièces · +6 XP | Fait ✓ | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 2 objectifs sur 5 | Voir les objectifs
+d7 19:01 L11 320c 1541xp · word: +84 pièces · +6 XP
+d7 19:01 L11 320c 1541xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d7 19:02 L11 320c 1541xp · card crslv: 🚧 Quel niveau pour Olive ? | 🚧 Niveau 1 · Encore 35 pour le niveau 2 | 1 | — | Course de haies | 2 | 🔒 | à son niveau 2 | 3 | 🔒 | à son niveau 3 | 4 | 🔒 | à son niveau 4 | 5 | 🔒 | à son niveau 5 | 6 | 🔒 | à son niveau 6 | 7 | 🔒 | à son niveau 7 | 8 | 🔒 | à son niveau 8 | 9 | 🔒 | à son niveau 9 | 10 | 🔒 | à son niveau 10
+d7 19:02 L11 320c 1541xp · END: level 11, 320 coins, 1541 XP · 17 taps in 3 min on the farm's clock · taps {"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":1,"jobs":1,"training":1}
+d8 08:00 L11 340c 1554xp · VISIT: day 8 08:00
+d8 08:00 L11 340c 1554xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 12 h 58 min. | 🥚 | 2 œufs vous attendent dans les pondoirs | 🐣 | Olive a fait éclore 4 poussins | 🐣 | Ginger a fait éclore 3 poussins | 🍎 | 2 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 🎀 | Les résultats des concours sont arrivés : ils arrivent juste après | 📋 | De nouvelles tâches aujourd’hui | Ramasser les œufs (2) | À la ferme
+d8 08:00 L11 340c 1558xp · word: 🥚 2 œufs dans votre garde-manger · +4 XP
+d8 08:00 L11 340c 1558xp · card showday: 🎀 Jour de concours ! | Les résultats du Championnat national avicole sont arrivés : le juge regarde les volailles. | Regarder le jugement | Juste les résultats
+d8 08:00 L11 340c 1558xp · card showres: 🏆 Résultats des concours | Willow prend la 2e place au Concours de Marlow Down ! | Ginger n’est pas classée au Concours régional du Mercia cette fois (8e sur 8). Le temps à la ferme et les câlins l’aideront. | Monty n’est pas classé au Championnat national avicole cette fois (10e sur 10). Le temps à la ferme et les câlins l’aideront. | +20 pièces · +9 XP | Super !
+d8 08:00 L11 340c 1558xp · word: 🏅 13 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d8 08:00 L11 340c 1558xp · card basket: 🧺 Le panier de Mme Potts | Mme Potts a laissé un panier près de votre étal : « Un petit quelque chose pour vous ! » | Jour 1 | 🪙 | 105 | Jour 2 | 🪙 | 40 | Jour 3 | 🧺 | Jour 4 | 🧺 | Jour 5 | 🧺 | Jour 6 | 🧺 | Jour 7 | 🥚 | Œuf d’or | 🪙 | Prendre 40 pièces | Un panier chaque jour où vous jouez. Un jour manqué ? Le suivant vous attend.
+d8 08:00 L11 380c 1558xp · word: 🧺 De la part de Mme Potts : 40 pièces
+d8 08:00 L11 380c 1558xp · moment visit: 🧁 Mme Potts est là !
+d8 08:00 L11 380c 1558xp · word: 🥚✨ Clover a caché l’œuf d’or du jour quelque part sur votre ferme. Saurez-vous le trouver ?
+d8 08:00 L11 380c 1558xp · card visitor: 🧁 Mme Potts · la boulangère | « Pourriez-vous me donner ceci, mon petit ? Je suis pressée, alors je paie le double ! » | 🥚 Œufs × 4 · vous en avez 13 | 🪙 | +88 pièces (le double !) · +4 XP | ⏱ Elle peut attendre encore 10 min | 🧺 Lui donner 4 🥚 | Pas aujourd’hui
+d8 08:00 L11 468c 1562xp · Mrs Potts: given
+d8 08:00 L11 468c 1562xp · word: 🧁 Mme Potts vous a payé le double ! +88 pièces, +4 XP
+d8 08:00 L11 558c 1572xp · word: ✨ Vous avez trouvé l’œuf d’or de Clover ! +90 pièces, +10 XP · 9 jours de suite · œufs d’or trouvés : 9
+d8 08:00 L11 588c 1572xp · word: Vendu : 15 · +30 pièces
+d8 08:00 L11 609c 1575xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d8 08:00 L11 633c 1578xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d8 08:00 L12 633c 1650xp · word: Arthur part câliner tout le monde ♥ 12 oiseaux · +72 XP · Chester et Arthur sont inséparables ! +21 XP
+d8 08:00 L12 633c 1650xp · card levelup: 🎉 Niveau 12 ! | Votre ferme s’agrandit. | 12 | 🎁 Un cadeau pour votre nouveau niveau : +1 200 pièces | Nouvelle race : Canard Call ! | Un canard et deux canes, à vous pour toujours, avec leur maison sur une mare. Installez-la où vous voulez sur votre terrain. | Nouveau à acheter : Serre | Dans la boutique : touchez vos pièces en haut. | 🌱 | Un terrain est prêt à être remis en état : 520 pièces | Il vous attend dans votre Livre, pour quand vous voudrez. | Installer leur poulailler | Plus tard
+d8 08:00 L12 1833c 1650xp · word: Bienvenue, Puddington, Sunny et Button !
+d8 08:00 L12 1833c 1650xp · placed a coop: ["rir","orp","sil","aya","call"]
+d8 08:00 L12 1833c 1650xp · word: Tâche faite : Faire 4 câlins ! Récupérez la récompense dans Les tâches du jour.
+d8 08:01 L12 1833c 1650xp · word: Arthur a rempli 4 mangeoires avec le grain du champ de blé
+d8 08:01 L12 1833c 1650xp · word: Monty cherche 3 vers pour Arthur 🪱
+d8 08:01 L12 1833c 1650xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d8 08:02 L12 1833c 1650xp · word: 🍎 Deux pommes, et Clover a pondu un œuf doré ! Touchez-le pour le vendre
+d8 08:02 L12 1833c 1650xp · word: Olive cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:02 L12 1833c 1650xp · word: Willow cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:03 L12 1833c 1650xp · word: Chester cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:03 L12 1833c 1650xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d8 08:03 L12 1833c 1650xp · word: Pippa cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:03 L12 1833c 1650xp · word: Ginger cherche 3 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:04 L12 1833c 1650xp · word: Basil cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:04 L12 1833c 1650xp · word: Maple cherche 2 vers pour Arthur 🪱
+d8 08:05 L12 1833c 1650xp · word: Margot cherche 2 vers pour Arthur 🪱
+d8 08:05 L12 1833c 1650xp · word: Rupert cherche 2 vers pour Arthur 🪱
+d8 08:05 L12 1833c 1650xp · word: Fern cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:05 L12 1833c 1650xp · word: Clover cherche 2 vers pour Arthur 🪱 · Arthur sera là dès que possible
+d8 08:05 L12 1833c 1662xp · word: Blé récolté : +13 de grain pour les mangeoires · +12 XP
+d8 08:05 L12 1833c 1662xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 150 sur 150 | Semer · 20 pièces
+d8 08:06 L12 1813c 1662xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d8 08:06 L12 1813c 1666xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d8 08:06 L12 1810c 1666xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d8 08:06 L12 1810c 1670xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d8 08:06 L12 1807c 1670xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d8 08:06 L12 1807c 1674xp · word: 🎃 +2 citrouilles dans votre panier · +4 XP
+d8 08:06 L12 1804c 1674xp · word: 🥬 Laitues semées · −3 pièces. Mûres dans 30 min.
+d8 08:06 L12 1804c 1674xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau · Arthur sera là dès que possible
+d8 08:06 L12 1804c 1674xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt, et un peu d’expérience pour chaque oiseau
+d8 08:06 L12 1804c 1674xp · card jobs: Les tâches du jour | 🥚 | Ramasser 22 œufs | 2 / 22 · +84 pièces · +6 XP | 🎀 | Inscrire une volaille à un concours | 0 / 1 · +84 pièces · +6 XP | ♥ | Faire 4 câlins | 4 / 4 · +84 pièces · +6 XP | Récupérer | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 2 objectifs sur 5 | Voir les objectifs
+d8 08:06 L12 1888c 1680xp · word: +84 pièces · +6 XP
+d8 08:06 L12 1888c 1680xp · card land: Un terrain en friche | Ce terrain fait partie de votre ferme, mais il est retourné à l’état sauvage : ronces, orties et vieux bric-à-brac. Remettez-le en état et il sera prêt pour vos poulaillers, pour toujours. | Remettre en état : 520 pièces
+d8 08:06 L12 1368c 1680xp · word: Le terrain est remis en état !
+d8 08:06 L12 1068c 1688xp · word: Maison flottante passe au style Rafistolé ! +8 XP
+d8 08:06 L12 1058c 1688xp · word: Ginger est inscrite au Concours de Kettlewick !
+d8 08:06 L12 1028c 1688xp · word: Willow est inscrite au Concours régional du Weald !
+d8 08:06 L12 928c 1688xp · word: Monty est inscrit au Championnat national avicole !
+d8 08:07 L12 928c 1694xp · card trainres: 🏁 Sprint du chemin · Niveau 1 | 100 / 100 | Record : 100 | 🏆 Record de la ferme : 100 · Olive | 🚧 Sauts 11 | 🌽 Maïs 25 | 🥚 Œufs d’or 2 | 🥇 Or · +6 XP | 🏃 Niveau 1 → 2 ! | +13 | Encore 40 pour le niveau 3 | ♥ +3 pour son amour | 🔋 60% | Retour à la ferme | ▶ Niveau 2
+d8 08:07 L12 928c 1694xp · word: Quelle sauteuse !
+d8 08:07 L12 928c 1694xp · word: Tâche faite : Inscrire une volaille à un concours ! Récupérez la récompense dans Les tâches du jour.
+d8 08:07 L12 928c 1694xp · card coop: Grange rouge | Rhode Island Red | CONFORTABLE | 🐓 | Monty | ♥ 6 heures | 🐔 | Olive | ♥ 6 heures | 🐔 | Willow | ♥ 6 heures | PROCHAIN STYLE | Douillet | 🥚 Œufs du soir · 🐣 meilleurs poussins | 3 000 | ❄️ HIVER | Chalet des neiges | 15 000 | 🎄 NOËL | Parure de Noël | L’installer | ♥ dans 6 heures | ✥ Déplacer
+d8 08:07 L12 928c 1694xp · word: La liste d’Arthur est pleine : 3 tâches en attente.
+d8 08:08 L12 928c 1694xp · fishing: on the dock ready after 90 s
+d8 08:10 L12 928c 1694xp · fishing done: 0 caught, 0 got away; species so far 5 of 20; worms left 30
+d8 08:10 L12 928c 1694xp · END: level 12, 928 coins, 1694 XP · 34 taps in 10 min on the farm's clock · taps {"Mrs Potts":1,"golden egg":1,"pantry sell":1,"apple egg":2,"job cuddle":1,"job feed":1,"worms":12,"wheat":2,"garden pick":3,"garden sow":3,"treat":3,"jobs":1,"land":1,"coop look":1,"training":1}
+d8 19:00 L12 1052c 1707xp · VISIT: day 8 19:00
+d8 19:00 L12 1052c 1707xp · card away: Pendant votre absence | Vous étiez loin de la ferme pendant 10 h 50 min. | 🥚 | 16 œufs vous attendent dans les pondoirs | 🎉 | Les poussins de Margot ont grandi : leur carte arrive | 🍎 | 3 œufs dorés sous les pommiers | 🌾 | Votre blé est mûr : touchez le champ pour le récolter | 🥕 | Votre potager est prêt à être récolté | 📋 | Une récompense de tâche à récupérer | Ramasser les œufs (16) | À la ferme
+d8 19:00 L12 1052c 1729xp · word: 🥚 16 œufs dans votre garde-manger · +22 XP
+d8 19:00 L12 1052c 1729xp · card congrats: 🎉 Félicitations ! | Pendant votre absence, les petits de Margot ont grandi | Jeune coq | ★★★☆☆ | +50 | Jeune coq | ★★☆☆☆ | +37 | Jeune coq | ★★☆☆☆ | +37 | +124 pièces · +13 XP | Margot et Basil gagnent de l’expérience : leurs prochains poussins seront encore meilleurs. | Super !
+d8 19:00 L12 1052c 1729xp · word: 🏅 14 objectifs atteints ! Leurs récompenses vous attendent dans votre Livre.
+d8 19:00 L12 1052c 1729xp · moment hen: 🐔 Une poule s’est échappée !
+d8 19:00 L12 1087c 1733xp · word: ✨ Vous avez retrouvé Pippa ! Arthur la ramène chez elle. +35 pièces, +4 XP
+d8 19:00 L12 1087c 1733xp · word: 🥚 Nouveau dans votre collection d’œufs : Canard Call · Œufs de cane vert pâle
+d8 19:00 L12 1087c 1733xp · word: Pippa s’est échappée de son enclos. Trouvez-la sur la ferme et touchez-la !
+d8 19:00 L12 1087c 1733xp · word: 🎪 Ramasser 30 œufs : fait ! 3 sur 5
+d8 19:00 L12 1241c 1733xp · word: Vendu : 14 · +154 pièces
+d8 19:00 L12 1262c 1736xp · word: Un œuf doré vendu · +21 pièces · +3 XP
+d8 19:00 L12 1286c 1739xp · word: Un œuf doré vendu · +24 pièces · +3 XP
+d8 19:00 L12 1310c 1756xp · word: Arthur part câliner tout le monde ♥ 14 oiseaux · +14 XP
+d8 19:01 L12 1310c 1756xp · word: Arthur a rempli 5 mangeoires avec le grain du champ de blé
+d8 19:01 L12 1310c 1768xp · word: Blé récolté : +7 de grain pour les mangeoires · +12 XP
+d8 19:01 L12 1310c 1768xp · word: 🍎 Deux pommes, et Pippa a pondu un œuf doré ! Touchez-le pour le vendre
+d8 19:01 L12 1310c 1768xp · card wheat: Votre champ de blé | Labouré et prêt à semer. | 🌾 Grain en réserve : 150 sur 150 | Semer · 20 pièces
+d8 19:01 L12 1290c 1768xp · word: Blé semé · −20 pièces. Mûr dans 4 heures.
+d8 19:01 L12 1290c 1769xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d8 19:01 L12 1270c 1769xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d8 19:01 L12 1270c 1770xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d8 19:01 L12 1250c 1770xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d8 19:01 L12 1250c 1771xp · word: 🥬 +6 laitues dans votre panier · +1 XP
+d8 19:01 L12 1230c 1771xp · word: 🎃 Citrouilles semées · −20 pièces. Mûres dans 8 h.
+d8 19:01 L12 1230c 1771xp · word: Arthur leur apporte une friandise · des œufs en plus bientôt
+d8 19:02 L12 1230c 1771xp · card jobs: Les tâches du jour | 🥚 | Ramasser 22 œufs | 18 / 22 · +84 pièces · +6 XP | 🎀 | Inscrire une volaille à un concours | 1 / 1 · +84 pièces · +6 XP | Récupérer | ♥ | Faire 4 câlins | 4 / 4 · +84 pièces · +6 XP | Fait ✓ | De nouvelles tâches chaque jour à minuit. Finissez les trois pour gagner 5 vers. | 🎪 | La fête du dimanche · 3 objectifs sur 5 | Voir les objectifs
+d8 19:02 L12 1314c 1777xp · word: +84 pièces · +6 XP
+d8 19:02 L12 1314c 1777xp · word: 🍎 Deux pommes, et Maple a pondu un œuf doré ! Touchez-le pour le vendre
+d8 19:02 L12 314c 1797xp · word: Maison flottante passe au style Confortable ! +20 XP
+d8 19:02 L12 314c 1797xp · training ground: a tap opened: upgraded
+d8 19:03 L12 314c 1797xp · END: level 12, 314 coins, 1797 XP · 19 taps in 3 min on the farm's clock · taps {"hen out":1,"pantry sell":1,"apple egg":3,"job cuddle":1,"job feed":1,"wheat":2,"garden pick":3,"garden sow":3,"treat":2,"jobs":1,"coop look":1}
+d8 19:03 L12 314c 1797xp · DONE: day 8, level 12, 314 coins; page errors: []; QA problems: 29
