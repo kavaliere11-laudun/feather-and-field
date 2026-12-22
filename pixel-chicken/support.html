@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Chicken · Help</title>
+<link rel="stylesheet" href="../3d/fonts/fonts.css">
+<style>
+  :root { --ink: #1f3326; --ink-2: #4d5e50; --meadow: #3f7a2e; --cream: #fbf8ef; --sage: #edf1e4; --line: #dfe3d2; }
+  html { background: var(--cream); }
+  body { margin: 0; color: var(--ink); font: 600 16.5px/1.5 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 680px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) max(18px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 36px) max(18px, env(safe-area-inset-left)); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 20px Fredoka, Nunito, sans-serif; color: var(--meadow); }
+  select { font: 700 15px Nunito, sans-serif; color: var(--ink); background: var(--sage); border: 2px solid var(--line); border-radius: 999px; padding: 7px 12px; }
+  h1 { font: 600 32px/1.15 Fredoka, Nunito, sans-serif; margin: 18px 0 2px; }
+  h2 { font: 600 21px/1.25 Fredoka, Nunito, sans-serif; margin: 26px 0 6px; }
+  p { margin: 0 0 10px; }
+  p.li { padding-left: 1.1em; text-indent: -1.1em; }
+  .date { color: var(--ink-2); font-size: 14.5px; }
+  .intro { background: var(--sage); border-radius: 16px; padding: 12px 15px; margin-top: 12px; }
+  .contact { margin-top: 26px; }
+  a { color: var(--meadow); font-weight: 800; overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 12.5px/1.45 ui-monospace, Menlo, monospace; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; max-height: 260px; overflow: auto; }
+  .lic { color: var(--ink-2); font-size: 14.5px; } .lic .app { color: var(--meadow); }
+  /* */ a.back { display: inline-block; margin-top: 10px; background: #c8452f; color: #fff; text-decoration: none; border-radius: 999px; padding: 11px 20px; font: 600 17px Fredoka, Nunito, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">Pixel Chicken</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="fr">Français</option></select></header>
+<section lang="en" data-title="Help" hidden>
+<h1>Help</h1>
+<p class="intro">Pixel Chicken is a little pixel chicken for your Home Screen, made by Audrey Bellegarde. Something not working, a question or an idea? Write to <a href="mailto:contact.featherfield@gmail.com">contact.featherfield@gmail.com</a>: every message is read, and answered as soon as possible.</p>
+<h2>Adding the widget</h2>
+<p>Touch and hold your Home Screen, tap <b>Edit</b>, then <b>Add Widget</b>, and choose <b>Pixel Chicken</b>. Tap the widget to feed her. For the Lock Screen (with the Coop Pass): touch and hold the Lock Screen, tap <b>Customize</b>, then the Lock Screen, and add Pixel Chicken.</p>
+<h2>No weather?</h2>
+<p>She needs your location to see the weather: Settings → Privacy &amp; Security → Location Services → Pixel Chicken → <b>While Using the App or Widgets</b>. The weather refreshes about every half hour.</p>
+<h2>Special days</h2>
+<p>In the app, tap the gear: choose your country for its holidays. With the Coop Pass you can add your birthday and your own special days.</p>
+<h2>The Coop Pass</h2>
+<p>Bought it and can’t see it? In the app, open the Coop Pass and tap <b>Restore Purchases</b>: the app asks Apple again. Payments and refunds are handled by Apple: <a href="https://reportaproblem.apple.com" rel="noopener">reportaproblem.apple.com</a>.</p>
+<h2>Privacy</h2>
+<p>What the app keeps, and why: <a href="https://kavaliere11-laudun.github.io/feather-and-field/pixel-chicken/privacy.html?lang=en">the privacy page</a>.</p>
+<p class="contact">Contact: Audrey Bellegarde, <a href="mailto:contact.featherfield@gmail.com">contact.featherfield@gmail.com</a></p>
+</section>
+<section lang="fr" data-title="Aide" hidden>
+<h1>Aide</h1>
+<p class="intro">Pixel Chicken est une petite poule en pixels pour votre écran d’accueil, créée par Audrey Bellegarde. Quelque chose ne marche pas, une question ou une idée ? Écrivez à <a href="mailto:contact.featherfield@gmail.com">contact.featherfield@gmail.com</a> : chaque message est lu, et reçoit une réponse dès que possible.</p>
+<h2>Ajouter le widget</h2>
+<p>Maintenez le doigt sur votre écran d’accueil, touchez <b>Modifier</b>, puis <b>Ajouter un widget</b>, et choisissez <b>Pixel Chicken</b>. Touchez le widget pour la nourrir. Pour l’écran verrouillé (avec le Pass Poulailler) : maintenez le doigt sur l’écran verrouillé, touchez <b>Personnaliser</b>, puis l’écran verrouillé, et ajoutez Pixel Chicken.</p>
+<h2>Pas de météo ?</h2>
+<p>Elle a besoin de votre position pour voir la météo : Réglages → Confidentialité et sécurité → Service de localisation → Pixel Chicken → <b>Lorsque l’app ou les widgets sont actifs</b>. La météo se met à jour environ toutes les demi-heures.</p>
+<h2>Les jours spéciaux</h2>
+<p>Dans l’app, touchez la roue dentée : choisissez votre pays pour ses fêtes. Avec le Pass Poulailler, vous pouvez ajouter votre anniversaire et vos propres jours spéciaux.</p>
+<h2>Le Pass Poulailler</h2>
+<p>Vous l’avez acheté et ne le voyez pas ? Dans l’app, ouvrez le Pass Poulailler et touchez <b>Restaurer mes achats</b> : l’app redemande à Apple. Les paiements et remboursements sont gérés par Apple : <a href="https://reportaproblem.apple.com" rel="noopener">reportaproblem.apple.com</a>.</p>
+<h2>Confidentialité</h2>
+<p>Ce que l’app garde, et pourquoi : <a href="https://kavaliere11-laudun.github.io/feather-and-field/pixel-chicken/privacy.html?lang=fr">la page de confidentialité</a>.</p>
+<p class="contact">Contact : Audrey Bellegarde, <a href="mailto:contact.featherfield@gmail.com">contact.featherfield@gmail.com</a></p>
+</section>
+</main>
+<script>
+(function () {
+  var have = ["en","fr"], q = new URLSearchParams(location.search).get('lang'), pick = have.indexOf(q) >= 0 ? q : null;
+  if (!pick) { var ls = navigator.languages || [navigator.language || 'en']; for (var i = 0; i < ls.length && !pick; i++) { var c = String(ls[i]).slice(0, 2).toLowerCase(); if (have.indexOf(c) >= 0) pick = c; } }
+  var sel = document.getElementById('lang');
+  function show(L) { var ss = document.querySelectorAll('section'); for (var i = 0; i < ss.length; i++) { ss[i].hidden = ss[i].lang !== L; if (!ss[i].hidden) document.title = 'Pixel Chicken · ' + ss[i].getAttribute('data-title'); } document.documentElement.lang = L; sel.value = L; }
+  sel.addEventListener('change', function () { show(sel.value); try { history.replaceState(null, '', '?lang=' + sel.value); } catch (e) {} });
+  show(pick || 'en');
+})();
+</script>
+</body>
+</html>
