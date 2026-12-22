@@ -73,7 +73,7 @@ export class Store {
     const within = (p, ms, what) => Promise.race([p, new Promise((ok, no) => setTimeout(() => no(new Error(what)), ms))]);
     const D = this.diag = { wait: true, app: '…', store: '' };
     if (this.S.hello) within(this.S.hello(), 5000, 'x').then(() => { D.app = 'ok'; }, () => { D.app = 'no answer'; });
-    if (this.S.storefront) within(this.S.storefront(), 8000, 'x').then(r => { D.store = r && typeof r.store === 'string' ? r.store.slice(0, 8) : '?'; if (D.store === 'CAN' && this.o.onCanada) this.o.onCanada(); }, () => { D.store = 'no answer'; });      // (the App Store of Canada: Canada's rules for the young, age.js)
+    if (this.S.storefront) within(this.S.storefront(), 8000, 'x').then(r => { D.store = r && typeof r.store === 'string' ? r.store.slice(0, 8) : '?'; if (D.store === 'CAN' && this.o.onCanada) this.o.onCanada(); if (D.store === 'USA' && this.o.onUS) this.o.onUS(); }, () => { D.store = 'no answer'; });      // (the App Store of Canada: Canada's rules for the young, age.js)
     try { const r = await within(this.S.products({ ids: this.ids() }), 20000, 'no answer in 20 s'), known = new Set(this.ids());
       for (const p of (r && Array.isArray(r.products) ? r.products : [])) if (p && known.has(p.id) && typeof p.price === 'string' && p.price.length < 24) this.prices[p.id] = p.price;
       Object.assign(D, { wait: false, found: Object.keys(this.prices).length, asked: known.size });

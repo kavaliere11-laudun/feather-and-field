@@ -99,7 +99,7 @@ function paidBack(ids) {
   if (document.getElementById('loading') !== null) { setTimeout(() => paidBack(ids), 1000); return; }
   for (const id of ids) { const p = plots.find(x => x.gc && x.gc.id === id && !x.draft); if (p && game.coop(id)) retier(p); }
 }
-const store = GAME_MODE && !params.has('poster') ? new Store(game, { onCanada: () => { if (age) { age.where(true); if (age.noAccount() && account && account.user) account.signOut(); } }, onBack: ids => paidBack(ids), onAdopt: list => paidTrios(list), onCoins: () => { if (gameUI) { gameUI.refresh(); gameUI.bumpCoins(); } } }) : null;
+const store = GAME_MODE && !params.has('poster') ? new Store(game, { onCanada: () => { if (age) { age.where(true); if (age.noAccount() && account && account.user) account.signOut(); } }, onUS: () => { if (age) age.inUS().then(() => { if (age.noAccount() && account && account.user) account.signOut(); }); }, onBack: ids => paidBack(ids), onAdopt: list => paidTrios(list), onCoins: () => { if (gameUI) { gameUI.refresh(); gameUI.bumpCoins(); } } }) : null;
 // a rare trio bought has arrived (in its colour's coop, or the basket by the fire with its Pagoda to put down): said, and
 // the birds of a coop already on the farm shown at once (the page again: the simplest way they all come in right)
 function paidTrios(list) {
