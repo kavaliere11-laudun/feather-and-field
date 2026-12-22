@@ -23,7 +23,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    if: (github.event_name != 'push' && !inputs.status) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]') && !contains(github.event.head_commit.message, '[asc-event]') && !contains(github.event.head_commit.message, '[asc-submit]') && !contains(github.event.head_commit.message, '[asc-release]'))
+    if: (github.event_name != 'push' && !inputs.status) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]') && !contains(github.event.head_commit.message, '[asc-event]') && !contains(github.event.head_commit.message, '[asc-submit]') && !contains(github.event.head_commit.message, '[asc-release]') && !contains(github.event.head_commit.message, '[asc-creative]'))
     runs-on: macos-26
     timeout-minutes: 110
     permissions:
@@ -348,6 +348,29 @@ jobs:
           node-version: 22
       - name: The Sunday fête event
         run: node app/tools/asc-event.mjs
+
+  # The App Store's search results video (22 Dec 2026, Audrey: "Yes, send it (Recommended)"): a push whose message has
+  # [asc-creative]: app/tools/asc-creative.mjs puts app/store/search/search-results.mp4 in the Asset Library and sends it
+  # for review on its own (no app version); prints states, never the key.
+  asc-creative:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[asc-creative]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            app/tools
+            app/store/search
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The search results video to Apple
+        run: node app/tools/asc-creative.mjs
 
   # Released to players: a push whose message has [asc-release] (15 Dec 2026, Audrey: "Yes, you release it now"):
   # app/tools/asc-release.mjs releases the version only if Apple approved it and it waits for its release.

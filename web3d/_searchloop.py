@@ -16,6 +16,6 @@ for k in range(L):
         a = cv2.addWeighted(a, w, b, 1 - w, 0)
     cv2.imwrite(os.path.join(tmp, '%05d.png' % k), a)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(tmp, '%05d.png'), '-c:v', 'libx264',
-                '-preset', 'veryfast', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out + '.tmp.mp4'], check=True)
+                '-preset', 'veryfast', '-crf', os.environ.get('CRF', '14'), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out + '.tmp.mp4'], check=True)
 os.replace(out + '.tmp.mp4', out)
 print('frames', L, 'blended', F, '->', out)
