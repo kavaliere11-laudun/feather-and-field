@@ -33,7 +33,7 @@ for (const br of ['orp']) {      // (two coops to begin with: the shortcuts from
 const card = () => p.evaluate(() => {
   const S = document.querySelector('.gsheet:not([hidden])'); if (!S) return null;
   const tiles = [...S.querySelectorAll('.gfj-t')].map(t => { const r = t.getBoundingClientRect(), bt = t.querySelector('button');
-    return { k: t.dataset.job, name: t.querySelector('.gbk-tn').textContent, line: t.querySelector('.gfj-l').textContent, lock: t.classList.contains('glock'), btn: bt ? bt.textContent : null, coin: !!(bt && bt.querySelector('.gcoin')), whole: r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5, vis: !t.closest('[hidden]'),
+    return { k: t.dataset.job, name: t.querySelector('.gbk-tn').textContent, line: (t.querySelector('.gfj-l') || { textContent: '' }).textContent, chip: (q => q ? q.scrollWidth <= q.clientWidth + 1 && q.getBoundingClientRect().right <= r.right : true)(t.querySelector('.gfj-b')), lock: t.classList.contains('glock'), btn: bt ? bt.textContent : null, coin: !!(bt && bt.querySelector('.gcoin')), whole: r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5, vis: !t.closest('[hidden]'),
       cut: bt ? bt.scrollWidth > bt.clientWidth + 1 : false, act: (q => q ? [q.width, q.height, q.top].map(v => +v.toFixed(1)) : null)((t.querySelector('button, .gfj-s') || { getBoundingClientRect: () => null }).getBoundingClientRect()),
       pic: (q => q ? [+q.width.toFixed(1), +q.height.toFixed(1)] : null)(t.querySelector('.gfj-i') && t.querySelector('.gfj-i').getBoundingClientRect()) }; });
   const tabs = [...S.querySelectorAll('.gfar-tabs .gchip:not([data-findfarmer])')].map(c => ({ k: c.dataset.tab, on: c.classList.contains('on'), t: c.textContent }));
@@ -158,7 +158,8 @@ await run(30);
 for (let i = 0; i < 40; i++) { const busy = await p.evaluate(() => { const L = window.__farm.farmLife(); return !L || L.home || !!(L.task && /^(pen|dogplay|pat)/.test(L.task.name)) || !!window.__farm.geeseTrust.V(); }); if (!busy) break; await run(1); }
 await p.evaluate(() => { const g = window.__farm.game(); g.data.animals.geese.trust = 30; g.save(); });
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('friends with the geese: "Play with the geese", a game of chase, Play', (fr ? /Jouer avec les oies/ : /Play with the geese/).test(tile(c, 'geese').name) && (fr ? /partie de chat/ : /game of chase/).test(tile(c, 'geese').line) && (fr ? /Jouer/ : /Play/).test(tile(c, 'geese').btn), tile(c, 'geese'));
+ok('no label runs out of its chip (22 Dec 2026)', c.tiles.every(t => t.chip), c.tiles.map(t => [t.k, t.line, t.chip]));
+ok('friends with the geese: "Play with the geese", Play', (fr ? /Jouer avec les oies/ : /Play with the geese/).test(tile(c, 'geese').name) && (fr ? /Jouer/ : /Play/).test(tile(c, 'geese').btn), tile(c, 'geese'));
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="geese"] button').click()); await run(0.3);
 const gp = await p.evaluate(() => { const V = window.__farm.geeseTrust.V(), L = window.__farm.farmLife(); return { V: !!V, bench: !!(V && V.bench), play: !!(V && V.up), hint: document.getElementById('hint').textContent }; });
 ok('Play: off he goes to play chase with them, said', gp.V && gp.play && (fr ? /jouer au chat avec les oies/ : /play chase with the geese/).test(gp.hint), gp);

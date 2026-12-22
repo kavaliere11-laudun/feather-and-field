@@ -431,14 +431,14 @@ function nightGrade(mat) {
       sh.uniforms.snowCover = SNOW_U; sh.uniforms.snowAll = { value: mat.userData.snowAll || 0 }; sh.uniforms.snowMax = { get value() { return mat.userData.snowMax ?? 1; } };      // (snowMax: how white it may go: a dusting on what must still be seen, 1 Dec 2026)
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vSnowUp;')
-        .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n#ifdef USE_SKINNING\nvSnowUp = -1.0;\n#else\nvSnowUp = (vec4(transformedNormal, 0.0) * viewMatrix).y;\n#endif');
+        .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n#ifdef USE_SKINNING\nvSnowUp = -1.0;\n#else\nvSnowUp = (vec4(' + (mat.userData.snowLeaves ? 'normalize(transformedNormal)' : 'transformedNormal') + ', 0.0) * viewMatrix).y;\n#endif');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vSnowUp;\nuniform float snowCover;\nuniform float snowAll;\nuniform float snowMax;')
         .replace('#include <color_fragment>', '#include <color_fragment>\nif (snowCover > 0.0 && vSnowUp > -0.5) { float su = max(smoothstep(0.35, 0.8, vSnowUp), snowAll); diffuseColor.rgb = mix(diffuseColor.rgb, ' + SNOW_COL + ', snowCover * su * snowMax' + (mat.userData.snowLane ? ' * (1.0 - laneK)' : '') + '); }');
     }
   };
   const base = prevKey && prevKey !== THREE.Material.prototype.customProgramCacheKey ? () => prevKey.call(mat) + '+night' : () => mat.onBeforeCompile.toString();
-  mat.customProgramCacheKey = () => base() + (snowable(mat) ? '+snow' : '');
+  mat.customProgramCacheKey = () => base() + (snowable(mat) ? '+snow' + (mat.userData.snowLeaves ? 'l' : '') : '');
   mat.needsUpdate = true;
 }
 // a material's own copy that the snow only dusts: what must still be seen in deep winter, the vegetables in their beds, the
@@ -1583,7 +1583,7 @@ function batchOne(name, matrices, opts) {
     if (opts.tint && opts.lambert) mat.color.setRGB(...opts.tint);      // (its colours warmed or cooled: the wild meadow's long grass)
     if (opts.wind) { mat = addWind(opts.lambert ? mat : mat.clone(), opts.wind); mat.userData.graded = false; }      // its own copy: other models may share the material
     if (opts.foot) { if (mat === m.material) { mat = mat.clone(); mat.userData.graded = false; } footShade(mat, opts.foot[0], opts.foot[1]); }      // (darker at its foot, in its own shade)
-    if (opts.crown) { if (mat === m.material) { mat = mat.clone(); mat.userData.graded = false; } crownShade(mat, opts.crown); }      // (the story look: leaves deeper inside and underneath, sunlit on top)
+    if (opts.crown) { if (mat === m.material) { mat = mat.clone(); mat.userData.graded = false; } crownShade(mat, opts.crown); mat.userData.snowLeaves = true; }      // (snowLeaves: a bigger tree's normals come short, and it took less snow than a small one: 22 Dec 2026) (the story look: leaves deeper inside and underneath, sunlit on top)
     if (opts.straw) { if (mat === m.material) { mat = mat.clone(); mat.userData.graded = false; } strawShade(mat, opts.straw === 'round_bale'); }
     const dapple = opts.crown && name[0] === 't';      // (a tree's shadow dappled: sunlight through its leaves)
     if (opts.bothLit) { const before = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { if (before) before.call(mat, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; mat.customProgramCacheKey = () => 'bothLit'; }      // (both sides of a blade lit as its front: the long grass, not half its blades in the dark)
@@ -10186,7 +10186,7 @@ function decorModel(id) {
   const g = new THREE.Group(); g.matrixAutoUpdate = false;
   if (id === 'wheat' || id === 'wheat2') {                  // (a wheat field: its bed, and its wheat in the four stages)
     g.userData.wheat = wheat(null, 4.4, 2.4, g);      // (its own soft-edged ploughed ground, not the village model's bed)
-    g.traverse(o => { if (o.material) for (const mm of [].concat(o.material)) if (mm.userData.snowMax === undefined) mm.userData.snowMax = 0.5; });      // (its wheat dusted, not buried: 1 Dec 2026)
+    g.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(mm => snowCapped(mm, mm.userData.snowMax ?? 0.5)) : snowCapped(o.material, o.material.userData.snowMax ?? 0.5); });      // (its wheat dusted, not buried: 1 Dec 2026; on copies: 22 Dec 2026)
     return g;
   }
   if (id === 'garden') g.userData.beds = gardenBeds(g);      // (the vegetable garden: each bed's signs and crops, shown as they grow)
@@ -10801,7 +10801,7 @@ function buildSunfield() {
   const piece = name => { const k = markerOf(name); k.visible = false; g.add(k); return k; };
   SUNF.P = { wild: piece('sunfield_wild'), soil: piece('sunfield_soil'), sprouts: piece('sunfield_1'), growing: piece('sunfield_2'), ripe: piece('sunflowers') };
   if (!parts.sunfield_soil) { SUNF.P.ripe.visible = true; SUNF.shown = 'ripe'; }      // (its stages not loaded: as the village has it)
-  g.traverse(o => { if (o.material) for (const mm of [].concat(o.material)) if (mm.userData.snowMax === undefined) mm.userData.snowMax = 0.3; });      // (dusted with snow in winter, not buried: its stages still seen)
+  g.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(mm => snowCapped(mm, 0.3)) : snowCapped(o.material, 0.3); });      // (dusted with snow in winter, not buried: its stages still seen. On copies of its materials: the village shares them, and the dusting set on them kept every tree and bush green in deep snow, Audrey's picture of 22 Dec 2026)
   SUNF.stars = glowStars(9, 3.2, 1.4, 1.6, 0.3); SUNF.stars.visible = false; g.add(SUNF.stars);
   showSunfield();
 }

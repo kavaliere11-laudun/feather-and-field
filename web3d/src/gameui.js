@@ -130,6 +130,7 @@ const INTRO_PIC = ['fr', 'de', 'es', 'pt', 'it'];
 // the cards that are messages to the player (they come by themselves, or say how things went), shown in the middle of the
 // screen sideways (Audrey, 6 Nov: "Also this should be centered", of "While you were away"); the others are about
 // something on the farm or a menu, and stay on the right so the farm's in view beside them
+const STAY_CARDS = ['orders', 'pantry', 'jobs'];
 const CENTER_CARDS = ['away', 'advent', 'xmas', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro', 'wthanks'];
 export class GameUI {
   constructor(game, o = {}) {
@@ -254,11 +255,14 @@ export class GameUI {
   // ---- sheets
   open(kind, title, modal = false) {
     this.dropPreview();
+    // (22 Dec 2026, Audrey: "When I fill an order it brings me back to the top of the popup I think it should just stay where
+    // it is": a card drawn again by its own buttons keeps its place and doesn't spring in again; one read top to bottom)
+    const stay = !this.sheet.hidden && this.kind === kind && STAY_CARDS.includes(kind) ? this.body.scrollTop : null;
     if (this.twoResolve && kind !== 'twofarms') { const r = this.twoResolve; this.twoResolve = null; r(null); }      // (the two farms' choice not made: asked again later)
     this.kind = kind; this.title.textContent = title; this.body.replaceChildren(); this.pill.hidden = true; this.pill.replaceChildren(); this.openedAt = performance.now(); this.bk.hidden = true; this.bkFn = null;      // (a click begun before this card was drawn isn't for it)
     this.x.hidden = modal; this.dim.hidden = !modal; this.sheet.hidden = false; document.body.classList.add('gopen');
     this.sheet.classList.toggle('gbird', kind === 'bird'); document.body.classList.toggle('gbirdopen', kind === 'bird');      // (a bird's card: beside her, not over her: index.html, 13 Nov 2026)
-    this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in');
+    this.sheet.classList.toggle('modal', modal); this.sheet.classList.toggle('gcongrats', kind === 'congrats' || kind === 'showres'); document.body.classList.toggle('gcong', kind === 'congrats' || kind === 'showres'); if (stay == null) { this.sheet.classList.remove('in'); void this.sheet.offsetWidth; this.sheet.classList.add('in'); } else queueMicrotask(() => { if (this.kind === kind && !this.sheet.hidden) this.body.scrollTop = stay; });
     this.sheet.classList.toggle('gbook', kind === 'book');          // (the Breed Book: a taller sheet, upright)
     this.sheet.classList.toggle('gupd', kind === 'upgraded');
     this.sheet.classList.toggle('gwt', kind === 'wthanks');
@@ -2417,7 +2421,7 @@ export class GameUI {
     const tile = (k, pic, name, badge, act, lock) => {
       const t = el('div', 'gbk-tile gfj-t' + (lock ? ' glock' : '')); t.dataset.job = k;
       const pw = el('div', 'gfj-pw'), im = el('img', 'gfj-i'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || ''); pw.append(im);
-      if (badge) pw.append(el('span', 'gfj-b gfj-l', badge));
+      if (badge) { const c = el('span', 'gfj-b gfj-l'); if (Array.isArray(badge)) c.append(badge[0], el('span', 'gfj-w', badge[1])); else c.textContent = badge; pw.append(c); }      // ([hearts, words]: the hearts alone on a small phone)
       t.append(pw, el('p', 'gbk-tn', name), typeof act === 'string' ? el('p', 'gfj-s gfj-l' + (lock ? ' glock-lv' : ''), act) : act);
       wrap.append(t); return t;
     };
@@ -2462,7 +2466,7 @@ export class GameUI {
     if (!J.dog && J.dogShop && g.level >= J.dogLv) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), '🪙 ' + fmt(J.dogPrice), go('🐾 ' + this.t('fj_dog_see'), J.dogShop));      // (his price on his picture; the button to the shop)
     else if (!J.dog) tile('dog', 'jobs/dog.webp', this.t('fj_dog0'), null, '🔒\u00a0' + this.t('dec_level', { n: J.dogLv }), true);
     else if (J.dog.asleep || J.night) tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), null, '💤 ' + this.t('fj_dog_asleep', { name: J.dog.name }));
-    else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), '🎾 ' + this.t('fj_dog_l'), go('🎾 ' + this.t('fj_play'), J.dogPlay));
+    else tile('dog', 'jobs/dog.webp', this.t('fj_dog', { name: J.dog.name }), null, go('🎾 ' + this.t('fj_play'), J.dogPlay));
     // the geese: a visit (as their own card's), a cuddle once they're friends
     const G = J.geese;
     if (!G && J.geeseShop && g.level >= J.geeseLv && !g.animalOwned('geese')) tile('geese', 'jobs/geese.webp', this.t('fj_geese_get'), '🪙 ' + fmt(J.geesePrice), go('🐾 ' + this.t('fj_dog_see'), J.geeseShop));      // (21 Dec 2026, the read of every card: "🔒 Comes at level 5" was still said at level 10; their price and the shop, as the dog's)
@@ -2472,8 +2476,8 @@ export class GameUI {
       // (their love fading, 8 Dec 2026: hearts gone while he was away, or today the last day before one goes: 💔 and a word)
       const sad = !G.today && (G.lost > 0 || G.fadeIn === 1) ? '💔 ' + this.t('geese_fade_s') + ' · ' : '';
       if (J.night) tile('geese', 'jobs/geese.webp', name, null, night);
-      else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), sad ? sad + hearts : '🪿 ' + this.t('fj_geese_l'), go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
-      else tile('geese', 'jobs/geese.webp', name, sad + hearts + (sad ? '' : ' ' + this.t('geese_lv' + G.level)), go('👋 ' + this.t('fj_visit'), J.geeseGo));
+      else if (G.level === 3) tile('geese', 'jobs/geese.webp', this.t('fj_geese_play'), sad ? ['💔 ' + hearts, ' ' + this.t('geese_fade_s')] : null, go('🪿 ' + this.t('fj_play'), J.geesePlay));      // (friends: a game of chase, 2 Dec 2026)
+      else tile('geese', 'jobs/geese.webp', name, sad ? ['💔 ' + hearts, ' ' + this.t('geese_fade_s')] : [hearts, ' ' + this.t('geese_lv' + G.level)], go('👋 ' + this.t('fj_visit'), J.geeseGo));
     }
     wrap.style.setProperty('--n', wrap.children.length);      // (all in one row: five with the treats, 13 Dec 2026)
     return wrap;
