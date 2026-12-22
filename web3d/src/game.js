@@ -314,7 +314,7 @@ export const TEXT = {
     worms_done: '{name} is finding {n} worms for {farmer} 🪱', worms_done1: '{name} is finding a worm for {farmer} 🪱', worms_night: '{farmer} is asleep: worms in the morning', fish_level: 'Fishing opens at level {n}.',
     // farm moments (20 Nov 2026): a hen out
     mom_hen: '🐔 A hen is out!', mom_hen_hint: '{name} has slipped out of her pen. Find her on the farm and tap her!',
-    mom_hen_found: '✨ You found {name}! {farmer} carries her home. +{c} coins, +{x} XP', mom_hen_back: '{name} went back to her pen by herself for the night.', mom_orch: '🍎 Apple thief!', mom_orch_hint: '{name} has slipped into the orchard after the apples! Tap her and {farmer} will run after her.', mom_orch_found: '🍎 Off runs {name}, {farmer} after her! +{c} coins, +{x} XP', mom_orch_back: '{name} has gone home by herself, full of apples.',
+    mom_hen_found: '✨ You found {name}! {farmer} carries her home. +{c} coins, +{x} XP', mom_hen_back: '{name} went back to her pen by herself for the night.', mom_orch: '🍎 Apple thief!', mom_orch_hint: '{name} has slipped into the orchard after the apples! Tap her and {farmer} will run after her.', mom_tree_hint: '{name} has slipped out to the apple trees! Tap her and {farmer} will run after her.', mom_orch_found: '🍎 Off runs {name}, {farmer} after her! +{c} coins, +{x} XP', mom_orch_back: '{name} has gone home by herself, full of apples.',
     busy_stray: '{farmer} is bringing {name} home.', next_stray: 'bring {name} home',
     mom_chick: '🐣 A chick is lost!', mom_chick_hint: 'One of {name}’s chicks has wandered off. Follow the peeps and tap it!', mom_peep: 'peep!',
     mom_chick_found: '✨ You found the chick! {farmer} takes it back to {name}. +{c} coins, +{x} XP', mom_chick_back: 'The lost chick found its way back to {name} by itself.',
@@ -749,7 +749,7 @@ export const TEXT = {
     worms_done: '{name} cherche {n} vers pour {farmer} 🪱', worms_done1: '{name} cherche un ver pour {farmer} 🪱', worms_night: '{farmer} dort : les vers, ce sera demain matin', fish_level: 'La pêche ouvre au niveau {n}.',
     // les surprises de la ferme (20 nov. 2026) : une poule échappée
     mom_hen: '🐔 Une poule s’est échappée\u00a0!', mom_hen_hint: '{name} s’est échappée de son enclos. Trouvez-la sur la ferme et touchez-la\u00a0!',
-    mom_hen_found: '✨ Vous avez retrouvé {name}\u00a0! {farmer} la ramène chez elle. +{c} pièces, +{x} XP', mom_hen_back: '{name} est rentrée toute seule dans son enclos pour la nuit.', mom_orch: '🍎 Voleuse de pommes\u00a0!', mom_orch_hint: '{name} s’est glissée dans le verger pour les pommes\u00a0! Touchez-la et {farmer} lui courra après.', mom_orch_found: '🍎 {name} file, {farmer} à ses trousses\u00a0! +{c} pièces, +{x} XP', mom_orch_back: '{name} est rentrée toute seule, pleine de pommes.',
+    mom_hen_found: '✨ Vous avez retrouvé {name}\u00a0! {farmer} la ramène chez elle. +{c} pièces, +{x} XP', mom_hen_back: '{name} est rentrée toute seule dans son enclos pour la nuit.', mom_orch: '🍎 Voleuse de pommes\u00a0!', mom_orch_hint: '{name} s’est glissée dans le verger pour les pommes\u00a0! Touchez-la et {farmer} lui courra après.', mom_tree_hint: '{name} s’est échappée jusqu’aux pommiers\u00a0! Touchez-la et {farmer} lui courra après.', mom_orch_found: '🍎 {name} file, {farmer} à ses trousses\u00a0! +{c} pièces, +{x} XP', mom_orch_back: '{name} est rentrée toute seule, pleine de pommes.',
     busy_stray: '{farmer} ramène {name} chez elle.', next_stray: 'ramener {name}',
     mom_chick: '🐣 Un poussin s’est perdu\u00a0!', mom_chick_hint: 'Un poussin de {name} s’est éloigné. Suivez les piou-piou et touchez-le\u00a0!', mom_peep: 'piou\u00a0!',
     mom_chick_found: '✨ Vous avez retrouvé le poussin\u00a0! {farmer} le ramène à {name}. +{c} pièces, +{x} XP', mom_chick_back: 'Le poussin perdu a retrouvé {name} tout seul.',
@@ -2361,7 +2361,9 @@ export function checkFarm(d, now = Date.now()) {
   if (mo && mo.k === 'hen' && L >= MOMENTS.level && typeof mo.b === 'string' && out.birds.some(b => b.id === mo.b && b.sex === 'h' && !kindOf(b.breed)) &&
     Array.isArray(mo.at) && mo.at.length === 2 && mo.at.every(v => Number.isFinite(v) && Math.abs(v) < 150) && Number.isInteger(mo.t) && mo.t >= 0 && mo.t <= now + TZ_SLACK)
     out.moment = { k: 'hen', b: mo.b, at: mo.at.map(v => Math.round(v * 100) / 100), t: mo.t };
-  if (out.moment && out.moment.k === 'hen' && mo.o === 1 && (out.decor || []).some(x => x.id === 'orchard') && out.birds.some(b => b.id === mo.b && b.pers === 'glutton')) out.moment.o = 1;      // (the orchard's apple thief: with the orchard, a Glutton hen)
+  if (out.moment && out.moment.k === 'hen' && mo.o === 1 && (out.decor || []).some(x => x.id === 'orchard') && out.birds.some(b => b.id === mo.b && b.pers === 'glutton')) out.moment.o = 1;
+  if (out.moment && out.moment.k === 'hen' && mo.o === 2 && out.birds.some(b => b.id === mo.b && b.pers === 'glutton')) out.moment.o = 2;      // (at the farm's own apple trees: a Glutton hen; 22 Dec 2026)
+        // (the orchard's apple thief: with the orchard, a Glutton hen)
   // a rainy day: only once fishing's open; begun no later than now, over no later than its length after, the worms caught (a
   // whole number, no more than a shower gives)
   const RN = MOMENTS.rain;
@@ -2386,7 +2388,7 @@ export function checkFarm(d, now = Date.now()) {
     out.moment = { k: 'visit', who: mo.who, item: mo.item, n: mo.n, t: mo.t, until: mo.until };
   const ms = d.moments && typeof d.moments === 'object' ? d.moments : null;
   if (ms) { out.moments = { last: int(ms.last, 0, now + TZ_SLACK, 0), hen: int(ms.hen, 0, 1e6, 0) }; const rn = int(ms.rain, 0, 1e6, 0); if (rn) out.moments.rain = rn; const ck = int(ms.chick, 0, 1e6, 0); if (ck) out.moments.chick = ck; const vi = int(ms.visit, 0, 1e6, 0); if (vi) out.moments.visit = vi; }
-  if (ms && out.moments) { const oc = int(ms.orchard, 0, 1e6, 0); if (oc) out.moments.orchard = oc; const sn = int(ms.snow, 0, 1e6, 0); if (sn) out.moments.snow = sn; const sa = int(ms.snowAt, 0, now + TZ_SLACK, 0); if (sa) out.moments.snowAt = sa; const ra = int(ms.rainAt, 0, now + TZ_SLACK, 0); if (ra) out.moments.rainAt = ra; }      // (the snowy days: how many; when the last began)
+  if (ms && out.moments) { const oc = int(ms.orchard, 0, 1e6, 0); if (oc) out.moments.orchard = oc; const ap = int(ms.apples, 0, 1e6, 0); if (ap) out.moments.apples = ap; const sn = int(ms.snow, 0, 1e6, 0); if (sn) out.moments.snow = sn; const sa = int(ms.snowAt, 0, now + TZ_SLACK, 0); if (sa) out.moments.snowAt = sa; const ra = int(ms.rainAt, 0, now + TZ_SLACK, 0); if (ra) out.moments.rainAt = ra; }      // (the snowy days: how many; when the last began)
   return out;
 }
 
@@ -3231,7 +3233,8 @@ export class Game {
     return { first: !M, rain: this.fishOpen('pond'), firstRain: !!M && !M.rain && this.fishOpen('pond') && !sn,      // (not in the snow's season: there the first rainy day falls as snow, and in deep winter always, so it never came and every moment was snow: 9 Dec 2026, the test players' two weeks from a Christmas launch)
       firstChick: !!M && !M.chick, visit: this.ordersOpen(), firstVisit: !!M && !M.visit && this.ordersOpen(),
       snow: sn, snowOdds: sn ? odds : 0, firstSnow: !!M && sn && (!(M.snowAt && now - M.snowAt < 100 * 864e5) || (deep && !(sl && sl.d && now < sl.until))),      // (deep winter's first fall for sure too)
-      orchard: this.orchardThieves().length > 0, firstOrchard: !!M && !M.orchard && this.orchardThieves().length > 0 };      // (the winter's first snowy day for sure the next time; then, in a rainy day's place, three times in four in December and January, one in two in February)
+      orchard: this.orchardThieves().length > 0, firstOrchard: !!M && !M.orchard && this.orchardThieves().length > 0,
+      apples: this.appleThieves().length > 0, firstApples: !!M && !M.apples && this.appleThieves().length > 0 };      // (the winter's first snowy day for sure the next time; then, in a rainy day's place, three times in four in December and January, one in two in February)
   }
   // a visitor (21 Nov 2026, the 17 Nov mock-up: "a villager at the gate with a quick order, double pay, ten minutes"): Mrs
   // Potts at the farm stall, from the level the village orders open. What she'd like: one of the things she asks for in
@@ -3308,13 +3311,16 @@ export class Game {
   snowFlurry(now = Date.now()) { return snowFlurry(now); }
   // (orchard, 24 Nov 2026, Audrey of the Little Orchard: "the glouton chickens would go in and try to steal apples and the
   // farmer can run after them": a Glutton hen out in the orchard; counted)
+  // ('trees', 22 Dec 2026, Audrey of the four apple trees: "can we get the glutton chickens to escape and go to these trees
+  // sometimes? to eat some apples": a Glutton hen there, no orchard needed; the moment's o: 2; counted)
   henOut(id, at, now = Date.now(), orchard = false) {
+    const trees = orchard === 'trees'; if (trees) orchard = false;
     const b = this.bird(id); if (!this.data || this.data.moment || !b || b.sex !== 'h' || kindOf(b.breed) || this.level < MOMENTS.level) return null;
     if (!Array.isArray(at) || !at.every(v => Number.isFinite(v) && Math.abs(v) < 150)) return null;
-    if (orchard && (!this.decorOwned('orchard') || b.pers !== 'glutton')) return null;
+    if ((orchard && !this.decorOwned('orchard')) || ((orchard || trees) && b.pers !== 'glutton')) return null;
     this.data.moment = { k: 'hen', b: id, at: [Math.round(at[0] * 100) / 100, Math.round(at[1] * 100) / 100], t: now };
-    if (orchard) this.data.moment.o = 1;
-    const M = this.data.moments || (this.data.moments = { last: 0, hen: 0 }); M.last = now; if (orchard) M.orchard = (M.orchard || 0) + 1;
+    if (orchard) this.data.moment.o = 1; if (trees) this.data.moment.o = 2;
+    const M = this.data.moments || (this.data.moments = { last: 0, hen: 0 }); M.last = now; if (orchard) M.orchard = (M.orchard || 0) + 1; if (trees) M.apples = (M.apples || 0) + 1;
     this.save();
     return this.data.moment;
   }
@@ -3328,7 +3334,9 @@ export class Game {
     return { id: b.id, name: b.name, coins, xp: P.xp + (loved ? loved.xp : 0), cuddle: loved };
   }
   // the hens who'd go after the orchard's apples: Glutton hens in chicken coops, once the orchard's on the farm
-  orchardThieves() { return this.data && this.decorOwned('orchard') ? this.data.birds.filter(b => b.sex === 'h' && b.pers === 'glutton' && b.coop && !kindOf(b.breed) && this.coop(b.coop)) : []; }
+  orchardThieves() { return this.data && this.decorOwned('orchard') ? this.appleThieves() : []; }
+  // (and those who'd go to the farm's own apple trees: the same hens, orchard or not)
+  appleThieves() { return this.data ? this.data.birds.filter(b => b.sex === 'h' && b.pers === 'glutton' && b.coop && !kindOf(b.breed) && this.coop(b.coop)) : []; }
   henBack() { const m = this.data && this.data.moment; if (!m || m.k !== 'hen') return null; const b = this.bird(m.b); this.data.moment = null; this.save(); return b ? { id: b.id, name: b.name } : null; }
   // a lost chick (20 Nov 2026): one of a coop's chicks (its first day, an hour of it left at least) out on the farm; found
   // (a few coins, a little XP, a cuddle's worth of love for its mum if she's due one); back by itself (or no longer a chick)

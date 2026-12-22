@@ -27,8 +27,8 @@ const visit = () => p.evaluate(() => { const r = window.__farm.game().visitGeese
 const geeseCard = async () => { await close(); await p.evaluate(() => window.__farm.geeseTrust.card()); await run(0.2); return p.evaluate(() => { const e = document.querySelector('.gsheet:not([hidden])'); return e ? { fade: (e.querySelector('.gfade') || {}).textContent || '', rule: (e.querySelector('.gfade-rule') || {}).textContent || '', hearts: (e.querySelector('.ghearts') || {}).textContent || '', t: e.innerText.replace(/\s+/g, ' ') } : null; }); };
 const tile = async () => { await close(); await p.evaluate(() => { const u = window.__farm.gameUI(); u.farmerTab = null; window.__farm.farmerCard(); }); await run(0.2); return p.evaluate(() => { const t = document.querySelector('.gsheet:not([hidden]) .gfj-t[data-job="geese"]'); return t ? t.querySelector('.gfj-l').textContent : null; }); };
 const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/fade_${fr ? 'fr' : 'en'}_${n}.png` }); };
-const L = fr ? { today: /Venez aujourd’hui, sinon un cœur s’en va demain/, lost1: /Arthur leur a manqué : un cœur en moins/, lost2: /Arthur leur a manqué : 2 cœurs en moins/, rule: '💔 3 jours sans visite : −1 ♥', tileS: '💔 À voir aujourd’hui' }
-  : { today: /Come today, or a heart fades tomorrow/, lost1: /They missed Arthur: a heart has faded/, lost2: /They missed Arthur: 2 hearts have faded/, rule: '💔 3 days without a visit: −1 ♥', tileS: '💔 Visit today' };
+const L = fr ? { today: /Venez aujourd’hui, sinon un cœur s’en va demain/, lost1: /Arthur leur a manqué : un cœur en moins/, lost2: /Arthur leur a manqué : 2 cœurs en moins/, rule: '💔 3 jours sans visite : −1 ♥', tileS: 'À voir aujourd’hui' }
+  : { today: /Come today, or a heart fades tomorrow/, lost1: /They missed Arthur: a heart has faded/, lost2: /They missed Arthur: 2 hearts have faded/, rule: '💔 3 days without a visit: −1 ♥', tileS: 'Visit today' };
 await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00${fr ? '&lang=fr' : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 120000 }); await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
 await load();
@@ -49,12 +49,12 @@ await days(1); t = await tr(); c = await geeseCard();
 ok('two missed: still Friends; their card: "come today, or a heart fades tomorrow"', t.level === 3 && t.fadeIn === 1 && L.today.test(c.fade), { t, fade: c.fade });
 await shot('1_today');
 let tl = await tile();
-ok('the farmer\'s geese tile: 💔 Visit today', tl && tl.startsWith(L.tileS), tl);
+ok('the farmer\'s geese tile: 💔 Visit today', tl && tl.startsWith('💔 ♥♥♥') && tl.includes(L.tileS), tl);
 await shot('2_tile');
 await days(1); t = await tr(); c = await geeseCard();
 ok('three whole days missed: a heart gone, Curious; said on their card', t.level === 2 && t.lost === 1 && L.lost1.test(c.fade) && c.hearts === '♥♥♡', { t, fade: c.fade, h: c.hearts });
 await shot('3_lost');
-tl = await tile(); ok('the tile: 💔 and two hearts', tl && tl.startsWith(L.tileS) && tl.includes('♥♥♡'), tl);
+tl = await tile(); ok('the tile: 💔 and two hearts', tl && tl.startsWith('💔 ♥♥♡') && tl.includes(L.tileS), tl);
 await days(3); t = await tr(); c = await geeseCard();
 ok('six missed: Wary, "2 hearts"', t.level === 1 && t.lost === 2 && L.lost2.test(c.fade), { t, fade: c.fade });
 await days(3); t = await tr();

@@ -11452,7 +11452,8 @@ function strayMake(gid, at) {
   b.name = gb.name; b.pers = gb.pers; b.gid = gb.id; b.blob = freeBlobs.length ? freeBlobs.pop() : -1;
   b.root.position.y = 0.015 + groundY(at[0], at[1]);
   b.stray = { at: [at[0], at[1]], t: 0.6, to: null, act: null, carry: null, called: false, fade: 0 };
-  const mo = game.moment(); if (mo && mo.k === 'hen' && mo.o && mo.b === gid) { b.stray.orchard = true; const tr = orchardAt(...ORCH_TREE[orchSpotOf(at)]); if (tr) b.root.rotation.y = Math.atan2(tr[0] - at[0], tr[1] - at[1]); }      // (the orchard's apple thief: facing her tree)
+  const mo = game.moment(); if (mo && mo.k === 'hen' && mo.o === 1 && mo.b === gid) { b.stray.orchard = true; const tr = orchardAt(...ORCH_TREE[orchSpotOf(at)]); if (tr) b.root.rotation.y = Math.atan2(tr[0] - at[0], tr[1] - at[1]); }      // (the orchard's apple thief: facing her tree)
+  if (mo && mo.k === 'hen' && mo.o === 2 && mo.b === gid) { const T = appleTreeBy(at); if (T) { b.stray.orchard = true; b.stray.tree = [T.pos[0], T.pos[2]]; b.root.rotation.y = Math.atan2(T.pos[0] - at[0], T.pos[2] - at[1]); } }      // (at the farm's own apple trees: facing hers; 22 Dec 2026)
   SP.birds.length = 0; SP.birds.push(b); allBirds.push(b);
   STRAY.bird = b; STRAY.gid = gid; STRAY.seq = null;
   return b;
@@ -11598,6 +11599,68 @@ function startOrchardThief(id = null) {
   hintNext(game.t('mom_orch_hint', { name: b.name, farmer: farmerName() }));
   return m;
 }
+// ---- the farm's own apple trees (22 Dec 2026, Audrey, of the four on the field by the Show barn paddock: "can we get the
+// glutton chickens to escape and go to these trees sometimes? to eat some apples"): the apple thief again, no orchard needed
+// (game.js henOut(…, 'trees'), the moment's o: 2). While one of them stands on your land and a Glutton hen lives here: the
+// first for sure the next time, then one of the moments there can be. She stands under an apple tree on the side the camera
+// sees, leaps and knocks an apple down in front of her, eats it in three bites, a shake, then on round the tree to the next.
+// Tapped: off she runs, wings going, the farmer after her, as from the orchard
+const appleTrees = () => { const own = new Set(game.data.land), gone = new Set(game.data.cleared); return V.trees.filter(t => t.kind === 'apple' && !gone.has(t.id) && own.has(fieldAt(t.pos[0], t.pos[2]))); };
+function appleTreeBy(at) { let best = null, bd = 2.2; for (const t of appleTrees()) { const d = Math.hypot(t.pos[0] - at[0], t.pos[2] - at[1]); if (d < bd) { bd = d; best = t; } } return best; }
+// where she can stand by one of them (its pos): the camera's side, clear and in the farmer's reach, well off the golden egg
+function appleTreeSpots(trees = appleTrees()) {
+  const nav = navGrid(), reach = farmReach(), egg = HUNT_UI.mesh && HUNT_UI.mesh.visible ? HUNT_UI.at : null, out = [];
+  for (const t of trees) for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]) {
+    const a = VIEW_AZ0 + da;
+    for (const R of APPLE_STAND) { const x = t.pos[0] + Math.sin(a) * R, z = t.pos[2] + Math.cos(a) * R; if (nav.freeAt(x, z) && nav.nearestIn(reach, x, z, 0) && !(egg && Math.hypot(x - egg[0], z - egg[1]) < 2.5)) { out.push([x, z]); break; } }
+  }
+  const lit = out.filter(q => !treeShade(q[0], q[1])); return lit.length ? lit : out;      // (in the sun, if she can: in a crown's shade she was a dark shape on the snow)
+}
+// whether a hen standing there is in a tree's shade, as the sun is now
+function treeShade(x, z) {
+  const d = new THREE.Vector3().subVectors(sun.position, sun.target.position).normalize(), gone = new Set(game.data.cleared); if (d.y < 0.05) return false;
+  return V.trees.some(t => { if (gone.has(t.id)) return false; const v = [t.pos[0] - x, t.h * 0.62 - 0.25, t.pos[2] - z], k = v[0] * d.x + v[1] * d.y + v[2] * d.z; return k > 0 && Math.hypot(v[0] - d.x * k, v[1] - d.y * k, v[2] - d.z * k) < t.r * 1.25; });
+}
+const APPLE_STAND = [0.8, 0.95, 1.1];
+function startAppleThief(id = null) {
+  if (STRAY.bird || game.moment()) return null;
+  const r = rng(Math.floor(Date.now() / 1000) % 100000), S = appleTreeSpots(); if (!S.length) return null;
+  const list = allBirds.filter(b => b.gid && b.kind === 'hen' && b.plot && b.plot.kind === 'coop' && !b.busy() && !b.play && b.root.visible && !b.broody && !b.mum && !b.cuddle && !b.called && !b.plot.farmer && !b.plot.fw && !b.isGoose && !b.rig.peafowl
+    && (game.bird(b.gid) || {}).pers === 'glutton' && (!id || b.gid === id));
+  if (!list.length) return null;
+  const b = list[Math.floor(r() * list.length) % list.length], at = S[Math.floor(r() * S.length) % S.length];
+  if (!game.henOut(b.gid, at, Date.now(), 'trees')) return null;
+  const m = game.moment(); strayMake(m.b, m.at);
+  hintNext(game.t('mom_tree_hint', { name: b.name, farmer: farmerName() }));
+  return m;
+}
+// tapped: which way she runs, out from under the tree to clear ground he can get to
+function treeFlee(from, T) {
+  const nav = navGrid(), reach = farmReach(), a0 = Math.atan2(from[0] - T[0], from[1] - T[1]); let best = null, br = -1;
+  for (const d of [2.4, 1.8, 1.2]) for (const da of [0.5, -0.5, 0, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8]) {
+    const a = a0 + da, q = [from[0] + Math.sin(a) * d, from[1] + Math.cos(a) * d]; let free = !!nav.nearestIn(reach, q[0], q[1], 0);
+    for (let k = 1; free && k <= 8; k++) free = nav.freeAt(from[0] + (q[0] - from[0]) * k / 8, from[1] + (q[1] - from[1]) * k / 8);
+    if (!free) continue;
+    let room = 0; for (let k = 0; k < 8; k++) { const x = q[0] + Math.sin(k * 0.785) * 1.5, z = q[1] + Math.cos(k * 0.785) * 1.5; if (nav.freeAt(x, z) && nav.nearestIn(reach, x, z, 0)) room++; }
+    if (room >= 6) return [q]; if (room > br) { br = room; best = q; }      // (room round her there for her last dart away from him)
+  }
+  return [best || [from[0], from[1]]];
+}
+// the apple she knocks down (one, the farm's): falling in front of her, a bounce; smaller at each bite; left behind, it fades
+const TAPPLE = { m: null, st: 'off', v: 0, k: 1, spin: 0 };
+function appleDrop(b) {
+  if (!TAPPLE.m) { TAPPLE.m = new THREE.Mesh(appleGeo(), appleMat()); TAPPLE.m.castShadow = true; TAPPLE.m.userData.moves = true; scene.add(TAPPLE.m); }
+  const p = b.root.position, y = b.root.rotation.y, d = BEAK_EAT * b.rig.scale, x = p.x + Math.sin(y) * d, z = p.z + Math.cos(y) * d;
+  TAPPLE.m.position.set(x, groundY(x, z) + 0.85, z); TAPPLE.m.scale.setScalar(1.25); TAPPLE.m.visible = true; TAPPLE.st = 'fall'; TAPPLE.v = 0; TAPPLE.k = 1; TAPPLE.hits = 0;
+}
+function tickApple(dt) {
+  const A = TAPPLE; if (A.st === 'off') return; const m = A.m, g = groundY(m.position.x, m.position.z) + APPLE_LIE * 1.25;
+  if (A.st === 'fall') { A.v -= 9.8 * dt; m.position.y += A.v * dt; m.rotation.x += dt * 6; if (m.position.y <= g) { m.position.y = g; if (A.hits++ < 1) A.v = -A.v * 0.3; else { A.st = 'lie'; m.rotation.x = 0.25; } } }
+  const b = STRAY.bird, S = b && b.stray;
+  if (!S || !S.tree || S.called || S.flee || S.fade || S.carry) A.k -= dt / 1.2;
+  if (A.k <= 0.02) { A.st = 'off'; m.visible = false; return; }
+  m.scale.setScalar(1.25 * A.k);
+}
 // what she does out there: a few steps about her spot, pecking, scratching, a shake; tapped, she stops and turns to the
 // farmer coming, settling down as he gets near; in his arms (carry); going home by herself (fade: a few steps off, smaller)
 function strayStep(b, dt) {
@@ -11640,16 +11703,29 @@ function strayStep(b, dt) {
     else if (A.type === 'scratch') { if (A.left > 0.9) { o.kick = 1; o.leg = A.leg; } else o.peck = (A.left % 0.45) > 0.2 ? 1 : 0.4; }
     else if (A.type === 'ruffle') o.ruffle = Math.sin(Math.max(0, Math.min(1, 1 - A.left / 0.75)) * Math.PI);
     else if (A.type === 'leap') { const u = 1 - A.left / 0.9; o.flap = u > 0.1 && u < 0.85 ? 1 : 0; S.lift = Math.sin(Math.max(0, Math.min(1, (u - 0.12) / 0.7)) * Math.PI) * 0.32; }      // (the apple thief: up at an apple, wings going)
-    if (A.left <= 0) { S.act = null; S.lift = 0; S.t = 0.3 + b.r() * 0.9; }
+    else if (A.type === 'bite') { const u = A.left % 0.8; o.peck = u < 0.42 ? 1.45 : 0.4; if (Math.ceil(A.left / 0.8) < A.n && TAPPLE.st !== 'off') { A.n--; TAPPLE.k = A.n / 3; } }
+    if (A.apple && A.left < 0.5) { A.apple = false; appleDrop(b); }
+    if (A.left <= 0) { if (A.type === 'bite') TAPPLE.k = Math.min(TAPPLE.k, 0.01); S.act = null; S.lift = 0; S.t = S.tree ? (A.type === 'leap' ? 0.35 : 0.2) : 0.3 + b.r() * 0.9; }
   } else if (S.t <= 0) {
     const x = b.r(), nav = navGrid();
-    if (S.orchard) {      // (in the orchard: pecking at the fallen apples, leaping up at the low ones, a shake)
+    if (S.tree) {      // (at the farm's apple trees: facing the trunk, a leap, the apple down in front of her, eaten in three bites, a shake, on round the tree)
+      const n = S.n || 0, t = b.turnTo(Math.atan2(S.tree[0] - p.x, S.tree[1] - p.z), dt);
+      if (n % 4 !== 3 && !t.done) o.walking = t.walking;
+      else {
+        S.n = n + 1;
+        if (n % 4 === 0) S.act = { type: 'leap', left: 0.9, apple: true };
+        else if (n % 4 === 1) S.act = { type: 'bite', left: 2.4, n: 3 };
+        else if (n % 4 === 2) S.act = { type: 'ruffle', left: 0.75 };
+        else { const Q = appleTreeSpots([{ pos: [S.tree[0], 0, S.tree[1]] }]).filter(q => { const d = Math.hypot(q[0] - p.x, q[1] - p.z); return d > 0.25 && d < 0.75; }); if (Q.length) { S.to = Q[Math.floor(b.r() * Q.length) % Q.length]; S.t = 0; } }
+      }
+      if (!S.to && !S.act && t.done) S.t = 0.5;
+    } else if (S.orchard) {      // (in the orchard: pecking at the fallen apples, leaping up at the low ones, a shake)
       S.n = (S.n || 0) + 1; S.act = S.n % 2 ? { type: 'leap', left: 0.9 } : x < 0.75 ? { type: 'peck', left: 1.2 + b.r() * 1.6 } : { type: 'ruffle', left: 0.75 };
     } else if (x < 0.4) { for (let k = 0; k < 6; k++) { const a = b.r() * 6.28, d = (0.2 + b.r() * 0.7) * (S.chick ? 0.55 : 1), q = [S.at[0] + Math.sin(a) * d, S.at[1] + Math.cos(a) * d]; if (nav.freeAt(q[0], q[1])) { S.to = q; S.t = 0; break; } } }
     else if (x < 0.75) S.act = { type: 'peck', left: 1.2 + b.r() * 1.8 };
     else if (x < 0.9) S.act = { type: 'scratch', left: 1.9, leg: b.r() < 0.5 ? 0 : 1 };
     else S.act = { type: 'ruffle', left: 0.75 };
-    if (!S.to && !S.act) S.t = 0.5;
+    if (!S.to && !S.act && !S.tree) S.t = 0.5;
   }
   p.y = 0.015 + groundY(p.x, p.z) + (S.lift || 0);
   return o;
@@ -11964,7 +12040,7 @@ function strayTap() {
   const r = game.henFound(); if (!r) return false;
   if (b.stray.orchard) {      // (the apple thief: off she runs out of the gate; he comes once she's out: strayStep)
     b.stray.act = null; b.stray.lift = 0;
-    b.stray.flee = (orchardFlee([b.root.position.x, b.root.position.z]) || []).filter(Boolean);
+    b.stray.flee = (b.stray.tree ? treeFlee([b.root.position.x, b.root.position.z], b.stray.tree) : orchardFlee([b.root.position.x, b.root.position.z]) || []).filter(Boolean);
     farmSound('mum', b.root.position.x, b.root.position.z, 1.3);
     hint(game.t('mom_orch_found', { name: r.name, farmer: farmerName(), c: r.coins, x: r.xp }));
     gameUI.refresh(); gameUI.bumpCoins(); if (r.cuddle) { jobsDone(r.cuddle.done); if (r.cuddle.up) hintNext(game.t('trust_up' + r.cuddle.up, { name: r.name, farmer: farmerName(), xp: r.cuddle.xp })); }
@@ -12024,7 +12100,7 @@ function strayHit(rr, x, y) {
 // (or "🌧️ It's raining!" while it rains: farm moments' rainy day)
 function strayPill() {
   const m = game.moment(); let key = '', text = null, tap = null;
-  if (m && m.k === 'hen' && STRAY.bird && !STRAY.bird.stray.called) { key = 'hen' + m.b + (m.o ? 'o' : '') + LANG; text = game.t(m.o ? 'mom_orch' : 'mom_hen'); tap = () => { const gb = game.bird(m.b); if (gb) hint(game.t(m.o ? 'mom_orch_hint' : 'mom_hen_hint', { name: gb.name, farmer: farmerName() })); }; }
+  if (m && m.k === 'hen' && STRAY.bird && !STRAY.bird.stray.called) { key = 'hen' + m.b + (m.o ? 'o' + m.o : '') + LANG; text = game.t(m.o ? 'mom_orch' : 'mom_hen'); tap = () => { const gb = game.bird(m.b); if (gb) hint(game.t(m.o === 2 ? 'mom_tree_hint' : m.o ? 'mom_orch_hint' : 'mom_hen_hint', { name: gb.name, farmer: farmerName() })); }; }
   else if (m && m.k === 'rain' && RAIN.on) { key = 'rain' + LANG; text = game.t('mom_rain'); tap = () => hint(game.t('mom_rain_hint')); }
   else if (m && m.k === 'snow' && SNOWF.on) { key = 'snow' + LANG; text = game.t('mom_snow'); tap = () => hint(game.t('mom_snow_hint')); }
   else if (m && m.k === 'chick' && STRAY.bird && !STRAY.bird.stray.called) { key = 'chick' + m.c + m.i + LANG; text = game.t('mom_chick'); tap = () => { const c = game.coop(m.c), mum = c && c.brood && game.bird(c.brood.hen); hint(game.t('mom_chick_hint', { name: mum ? mum.name : '' })); }; }
@@ -12050,6 +12126,7 @@ function tickStray(dt) {
     if (h >= MOMENTS.home || h < 6 || !P) game.chickBack();
     else if (ch) chickMake(P, ch, mc.at);
   }
+  if (!frozen) tickApple(dt);
   const b = STRAY.bird;
   if (b && b.stray && b.stray.trick) { if (!frozen) { b.update(dt); placeBlob(b); } wake(200); }      // (out for a trick: tickTrick)
   else if (b) {
@@ -12090,11 +12167,11 @@ function tickStray(dt) {
     // (21 Nov 2026: a visitor at the farm stall, once the village orders are open; her first visit straight after the first hen out)
     // (23 Nov 2026, a snowy day: from 1 December to 28 February, the winter's first for sure the next time; then in a rainy
     // day's place three times in four in December and January, one in two in February)
-    const chicks = due && gamePlots().some(p => p.kind === 'coop' && game.chicksIn(p.gc.id)), visit = due && due.visit && !!stallSpot(), orch = due && due.orchard && !!DEC.items.orchard, kinds = ['hen', ...(due && (due.rain || due.snow) ? ['rain'] : []), ...(chicks ? ['chick'] : []), ...(visit ? ['visit'] : []), ...(orch ? ['orchard', 'orchard'] : [])];
-    let kind = !due ? null : due.first ? 'hen' : due.firstOrchard && orch ? 'orchard' : due.firstVisit && visit ? 'visit' : due.firstSnow ? 'snow' : due.firstRain ? 'rain' : due.firstChick && chicks ? 'chick' : Math.random() < MOMENTS.chance ? kinds[Math.floor(Math.random() * kinds.length)] : null;
+    const chicks = due && gamePlots().some(p => p.kind === 'coop' && game.chicksIn(p.gc.id)), visit = due && due.visit && !!stallSpot(), orch = due && due.orchard && !!DEC.items.orchard, kinds = ['hen', ...(due && (due.rain || due.snow) ? ['rain'] : []), ...(chicks ? ['chick'] : []), ...(visit ? ['visit'] : []), ...(orch ? ['orchard', 'orchard'] : []), ...(due && due.apples && appleTreeSpots().length ? ['apples', 'apples'] : [])], trees = kinds.includes('apples');
+    let kind = !due ? null : due.first ? 'hen' : due.firstOrchard && orch ? 'orchard' : due.firstApples && trees ? 'apples' : due.firstVisit && visit ? 'visit' : due.firstSnow ? 'snow' : due.firstRain ? 'rain' : due.firstChick && chicks ? 'chick' : Math.random() < MOMENTS.chance ? kinds[Math.floor(Math.random() * kinds.length)] : null;
     if (kind === 'rain' && due.snow && (!due.rain || Math.random() < due.snowOdds)) kind = 'snow';
     if (kind === 'snow') { if (!snowStart()) startHenOut(); }
-    else if (kind === 'rain') rainStart(); else if (kind === 'chick') { if (!startChickOut()) startHenOut(); } else if (kind === 'visit') { if (!visitStart()) startHenOut(); } else if (kind === 'orchard') { if (!startOrchardThief()) startHenOut(); } else if (kind === 'hen') startHenOut();
+    else if (kind === 'rain') rainStart(); else if (kind === 'chick') { if (!startChickOut()) startHenOut(); } else if (kind === 'visit') { if (!visitStart()) startHenOut(); } else if (kind === 'orchard') { if (!startOrchardThief()) startHenOut(); } else if (kind === 'apples') { if (!startAppleThief()) startHenOut(); } else if (kind === 'hen') startHenOut();
   }
 }
 // ---- farm moments, the rainy day (20 Nov 2026, "Carry on"; the 17 Nov mock-up: "Worms come up in the rain. Tap them";
@@ -14010,7 +14087,7 @@ window.__farm = {
   xmas: { st: () => { const sc = G => { if (!G || !G.visible) return null; const c = G.getWorldPosition(new THREE.Vector3()); c.y += G === XM.present ? 0.22 : -0.32; c.project(camera); return c.z < 1 ? [(c.x + 1) / 2 * canvas.clientWidth, (1 - c.y) / 2 * canvas.clientHeight] : null; }; const S = DEC.items.snowman;
     return { stock: !!(XM.stock && XM.stock.visible), stockE: !!(XM.stockE && XM.stockE.visible), present: !!(XM.present && XM.present.visible), snowman: S ? !!S.group.visible : null, stockAt: sc(XM.stock && XM.stock.visible ? XM.stock : XM.stockE), presentAt: sc(XM.present), pill: xmasPill() ? xmasPill().key : null }; },
     look: (k, size = 2.6) => { const w = xmasWorld(XM_AT[k]); view.target.set(w.x, 0, w.z); view.size = size; clampView(); applyGrass(); placeCamera(); wake(500); }, at: k => xmasWorld(XM_AT[k]).toArray() },      // (Christmas: xmastest.mjs)
-  moment: { seat: STRAY_SEAT, start: id => startHenOut(id), orchard: id => startOrchardThief(id), orchAt: (lx, lz) => orchardAt(lx, lz), reach: (x, z, r) => navGrid().nearestIn(farmReach(), x, z, r), free: (x, z) => navGrid().freeAt(x, z), chick: coopId => startChickOut(coopId), roll: () => { STRAY.roll = true; }, why: () => ({ roll: STRAY.roll, open: gameUI.isOpen, kind: gameUI.kind, inside: inside.open, guide: GUIDE_UI.on, intro: GUIDE_UI.intro, hint: hintLeft, news: performance.now() - newsFrom, home: farmLife && farmLife.home, run: farmLife && farmLife.running, show: !!SHOWDAY }), bird: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); return { gid: b.gid, name: b.name, at: [w.x, w.z], y: w.y, why: STRAY.why || null, orchard: !!b.stray.orchard, flee: !!b.stray.flee, dodged: !!b.stray.dodged, called: b.stray.called, fade: b.stray.fade, carry: b.stray.carry ? b.stray.carry.k : 0, spot: b.stray.at, chick: !!b.stray.chick, kidI: b.kidI, peeps: b.stray.peeps || 0, mum: b.mum && b.mum.worry ? (() => { const q = b.mum.root.getWorldPosition(new THREE.Vector3()), c = b.mum.plot.frame.localToWorld(new THREE.Vector3((penOf(b.mum.plot).yard.min[0] + penOf(b.mum.plot).yard.max[0]) / 2, 0, (penOf(b.mum.plot).yard.min[2] + penOf(b.mum.plot).yard.max[2]) / 2)); return { calls: b.mum.worry.calls || 0, at: [q.x, q.z], mid: [c.x, c.z] }; })() : null }; },
+  moment: { seat: STRAY_SEAT, start: id => startHenOut(id), orchard: id => startOrchardThief(id), trees: id => startAppleThief(id), apple: () => ({ st: TAPPLE.st, k: TAPPLE.k }), orchAt: (lx, lz) => orchardAt(lx, lz), reach: (x, z, r) => navGrid().nearestIn(farmReach(), x, z, r), free: (x, z) => navGrid().freeAt(x, z), chick: coopId => startChickOut(coopId), roll: () => { STRAY.roll = true; }, why: () => ({ roll: STRAY.roll, open: gameUI.isOpen, kind: gameUI.kind, inside: inside.open, guide: GUIDE_UI.on, intro: GUIDE_UI.intro, hint: hintLeft, news: performance.now() - newsFrom, home: farmLife && farmLife.home, run: farmLife && farmLife.running, show: !!SHOWDAY }), bird: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); return { gid: b.gid, name: b.name, at: [w.x, w.z], y: w.y, why: STRAY.why || null, orchard: !!b.stray.orchard, flee: !!b.stray.flee, dodged: !!b.stray.dodged, called: b.stray.called, fade: b.stray.fade, carry: b.stray.carry ? b.stray.carry.k : 0, spot: b.stray.at, chick: !!b.stray.chick, kidI: b.kidI, peeps: b.stray.peeps || 0, mum: b.mum && b.mum.worry ? (() => { const q = b.mum.root.getWorldPosition(new THREE.Vector3()), c = b.mum.plot.frame.localToWorld(new THREE.Vector3((penOf(b.mum.plot).yard.min[0] + penOf(b.mum.plot).yard.max[0]) / 2, 0, (penOf(b.mum.plot).yard.min[2] + penOf(b.mum.plot).yard.max[2]) / 2)); return { calls: b.mum.worry.calls || 0, at: [q.x, q.z], mid: [c.x, c.z] }; })() : null }; },
     screen: () => { const b = STRAY.bird; if (!b) return null; const w = b.root.getWorldPosition(new THREE.Vector3()); bubV.set(w.x, w.y + b.hitY, w.z).project(camera); return { x: (bubV.x + 1) / 2 * canvas.clientWidth, y: (1 - bubV.y) / 2 * canvas.clientHeight, z: bubV.z }; },
     tap: () => strayTap(), seq: () => !!STRAY.seq, pill: () => { const e = document.querySelector('.gmom'); return e && !e.hidden ? e.textContent : null; }, bub: () => STRAY.bub && !STRAY.bub.hidden ? STRAY.bub.textContent : null, spot: id => { const b = allBirds.find(x => x.gid === id && x.plot && x.plot.kind === 'coop'); return b ? straySpot(b.plot, rng(5)) : null; } },
   hunt: { at: () => HUNT_UI.mesh && HUNT_UI.mesh.visible ? HUNT_UI.at : null, tap: () => { const e = HUNT_UI.mesh; if (!e || !e.visible) return false; bubV.set(e.position.x, e.position.y + 0.06, e.position.z).project(camera); return huntTap((bubV.x + 1) / 2 * canvas.clientWidth, (1 - bubV.y) / 2 * canvas.clientHeight); }, tick: dt => tickHunt(dt || 0.03) },      // (tests: the golden egg)

@@ -25,7 +25,7 @@ export const AREAS = {
   'Shop and real money': ['storetest', 'store2test', 'paytest', 'seasonpaytest', 'wthankstest', 'noappletest', 'adtest', 'shophenstest', 'pantrytest'],
   'Shows, training and games': ['showtest', 'showdaytest', 'showgroundtest', 'groomtest', 'tgtest', 'traintest', 'arctest', 'arcpacetest', 'runstest', 'lvuptest', 'formtest', 'suntest', 'sweeptest', 'fetetest', 'fetedaytest'],
   'Garden, fields and land': ['gardentest', 'bedstest', 'bedtaptest', 'vegtest', 'ghtest', 'wheattest', 'wheat2test', 'fixedtest', 'landtest', 'meadowtest', 'roadtest'],
-  'Farm moments, pond and nature': ['hunttest', 'momenttest', 'losttest', 'raintest', 'visitortest', 'milestest', 'foxtest', 'visittest', 'replaytest', 'frogtest', 'lovetest', 'fishtest', 'rivertest', 'jettytest', 'nettest', 'baskettest'],
+  'Farm moments, pond and nature': ['appletreetest', 'hunttest', 'momenttest', 'losttest', 'raintest', 'visitortest', 'milestest', 'foxtest', 'visittest', 'replaytest', 'frogtest', 'lovetest', 'fishtest', 'rivertest', 'jettytest', 'nettest', 'baskettest'],
   'Orders, jobs and decorations': ['ordertest', 'ordmixtest', 'staytest', 'jobtest', 'dectest', 'decortest', 'grandtest', 'bandtest', 'nighttorchtest'],
   'Screens and controls': ['screenstest', 'bubbletest', 'hinttest', 'touchtest', 'viewtest'],
 };
