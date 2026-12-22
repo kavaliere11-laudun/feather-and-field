@@ -13984,7 +13984,7 @@ window.__farm = {
       // (tests: what's said for a breed's first egg or a rare find)      // (tests: Mrs Potts' basket)      // (tests: the game as it comes back on screen, before its own save)
   notes: () => notes,                                       // (the store app's reminders: notetest.mjs)
   ads: () => ads && { on: ads.on, left: ads.left(), privacy: ads.privacy, busy: ads.busy },
-  age: () => age && { band: age.band(), st: age.st, api: age.api, ca: age.canada(), noAccount: age.noAccount(), noVideos: age.noVideos() },
+  age: () => age && { band: age.band(), st: age.apple ? { b: age.apple, by: 'apple', ...(age.canada() ? { ca: true } : {}) } : age.st, apple: age.apple, api: age.api, ca: age.canada(), noAccount: age.noAccount(), noVideos: age.noVideos() },
   account: () => account && { on: account.on, user: account.user, status: account.status, savedAt: account.savedAt, st: account.st, info: account.info, nudge: account.nudgeDue() },
   get birds() { return plots[0] ? plots[0].birds : []; }, allBirds, plots, view, renderer, scene, camera, quality: () => q, meter,
   watched: () => WATCHED.last, watchPlay: (i, fresh, kind) => watchPlay(gamePlots()[i], fresh, kind),

@@ -119,6 +119,7 @@ ok('4: no page errors', B.errs.length === 0, B.errs);
 const Cp = await phone({ law: true, apple: 'child' });
 await newFarm(Cp);
 ok('5: Apple\'s age range asked at the start; under 13 kept from Apple', await until(Cp, () => { const a = window.__farm.age(); return a && a.band === 'child' && a.st.by === 'apple'; }) && (await Cp.evaluate(() => window.__ageCalls.join())) === 'required,range', await Cp.evaluate(() => [window.__ageCalls, window.__farm.age()]));
+ok('5: Apple\'s answer not kept on the phone (22 Dec 2026: asked again at each start)', !/apple/.test(String(await stored(Cp))), await stored(Cp));
 await settings(Cp);
 c = await acct(Cp);
 ok('5: under 13: the line, no Apple or Google button', c && !c.ask && c.kids && c.ins.length === 0, c);

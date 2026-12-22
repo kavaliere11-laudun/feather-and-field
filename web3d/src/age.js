@@ -11,6 +11,9 @@
 //     under 13 (the safe side).
 // Kept on this phone apart from the farm (AGE_KEY: a new farm doesn't ask again, so a child can't answer again to get
 // round it), as the band only, never the year; checked when read. window.__fakeAge stands in for Apple's in the tests.
+// Apple's answer is never kept (22 Dec 2026, Audrey: "Yes, next version": Texas asks age data from the store to be
+// deleted once used): held in memory for this run only (this.apple), asked again at each start; one kept by an older
+// version is wiped when read.
 // Players in Canada (13 Dec 2026, the January update; Audrey, 6 Dec: "Ok with your recommendation"): Quebec's law asks a
 // parent's consent under 14, and bans adverts aimed at children under 13. So in Canada no sign-in under 14 (a fourth band,
 // 'young': 13, or a year that may still make them 13) and no free-coins videos at all under 13. In Canada: the App Store's
@@ -49,8 +52,8 @@ export function phoneInCanada() {
 }
 
 export class Age {
-  constructor() { this.P = plugin(); this.st = read(); this.api = false; this.ready = this.P ? this.P.hello().then(r => { this.api = !!(r && r.api); }, () => {}) : Promise.resolve(); if (phoneInCanada()) this.where(true); }
-  band() { return this.st ? this.st.b : null; }
+  constructor() { this.P = plugin(); this.st = read(); this.apple = null; if (this.st && this.st.by === 'apple') { this.st = this.st.ca ? { b: null, by: null, ca: true } : null; this.save(); } this.api = false; this.ready = this.P ? this.P.hello().then(r => { this.api = !!(r && r.api); }, () => {}) : Promise.resolve(); if (phoneInCanada()) this.where(true); }
+  band() { return this.apple || (this.st ? this.st.b : null); }
   child() { return this.band() === 'child'; }
   // in Canada (seen once: kept); where(true) from the App Store's country or the phone's own settings
   canada() { return !!(this.st && this.st.ca); }
@@ -59,8 +62,8 @@ export class Age {
   noAccount() { const b = this.band(); return b === 'child' || (b === 'young' && this.canada()); }
   noVideos() { return this.canada() && this.child(); }
   accountAge() { return this.canada() ? 14 : 13; }
-  save() { try { localStorage.setItem(AGE_KEY, JSON.stringify(this.st)); } catch (e) { /* */ } }
-  keep(b, by) { this.st = this.canada() ? { b, by, ca: true } : { b, by }; this.save(); return b; }
+  save() { try { if (this.st) localStorage.setItem(AGE_KEY, JSON.stringify(this.st)); else localStorage.removeItem(AGE_KEY); } catch (e) { /* */ } }
+  keep(b, by) { if (by === 'apple') { this.apple = b; return b; } this.st = this.canada() ? { b, by, ca: true } : { b, by }; this.save(); return b; }      // (Apple's: this run only)
   // at the app's start: where the law asks for it here, Apple's age range now (the system's own sheet); where it isn't
   // shared there, under 13 (the safe side, until Apple shares it)
   async atStart() {
