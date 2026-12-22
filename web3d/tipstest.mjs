@@ -42,8 +42,7 @@ await p.evaluate(() => window.__farm.gameUI().close());
 // when: level 1, none; level 2, the golden egg's; once
 let T = await p.evaluate(() => window.__farm.tips());
 ok('level 1: no tip due', !T.due && !T.shown, T);
-await p.evaluate(() => { const g = window.__farm.game(); g.data.xp = window.__farm.xpFor(2) + 1; g.data.lvSeen = 2; g.save(); window.__farm.gameUI().refresh(); });
-await p.evaluate(() => window.__farm.settings ? window.__farm.settings() : window.__farm.gameUI().settings()); await wait(400);
+await p.evaluate(() => { const g = window.__farm.game(); g.data.xp = window.__farm.xpFor(2) + 1; g.data.lvSeen = 2; g.save(); window.__farm.gameUI().refresh(); if (window.__farm.settings) window.__farm.settings(); else window.__farm.gameUI().settings(); }); await wait(400);      // (in one go: between the two, the tip could come first and the card then cover it)
 await wait(4500);      // (more than the game's every-3-seconds look for a tip)
 ok('a card open: no tip over it', (await p.evaluate(() => window.__farm.gameUI().kind)) !== 'tip' && !(await p.evaluate(() => window.__farm.tips().shown)));
 await p.evaluate(() => window.__farm.gameUI().close());
