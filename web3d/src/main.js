@@ -11453,7 +11453,7 @@ function strayMake(gid, at) {
   b.root.position.y = 0.015 + groundY(at[0], at[1]);
   b.stray = { at: [at[0], at[1]], t: 0.6, to: null, act: null, carry: null, called: false, fade: 0 };
   const mo = game.moment(); if (mo && mo.k === 'hen' && mo.o === 1 && mo.b === gid) { b.stray.orchard = true; const tr = orchardAt(...ORCH_TREE[orchSpotOf(at)]); if (tr) b.root.rotation.y = Math.atan2(tr[0] - at[0], tr[1] - at[1]); }      // (the orchard's apple thief: facing her tree)
-  if (mo && mo.k === 'hen' && mo.o === 2 && mo.b === gid) { const T = appleTreeBy(at); if (T) { b.stray.orchard = true; b.stray.tree = [T.pos[0], T.pos[2]]; b.root.rotation.y = Math.atan2(T.pos[0] - at[0], T.pos[2] - at[1]); } }      // (at the farm's own apple trees: facing hers; 22 Dec 2026)
+  if (mo && mo.k === 'hen' && mo.o === 2 && mo.b === gid) { const T = appleTreeBy(at); if (T) { b.stray.orchard = true; b.stray.tree = [T.pos[0], T.pos[2]]; b.root.rotation.y = treeFace(at[0], at[1], b.stray.tree); } }      // (at the farm's own apple trees: 22 Dec 2026)
   SP.birds.length = 0; SP.birds.push(b); allBirds.push(b);
   STRAY.bird = b; STRAY.gid = gid; STRAY.seq = null;
   return b;
@@ -11609,13 +11609,19 @@ const appleTrees = () => { const own = new Set(game.data.land), gone = new Set(g
 function appleTreeBy(at) { let best = null, bd = 2.2; for (const t of appleTrees()) { const d = Math.hypot(t.pos[0] - at[0], t.pos[2] - at[1]); if (d < bd) { bd = d; best = t; } } return best; }
 // where she can stand by one of them (its pos): the camera's side, clear and in the farmer's reach, well off the golden egg
 function appleTreeSpots(trees = appleTrees()) {
-  const nav = navGrid(), reach = farmReach(), egg = HUNT_UI.mesh && HUNT_UI.mesh.visible ? HUNT_UI.at : null, out = [];
-  for (const t of trees) for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]) {
+  const nav = navGrid(), reach = farmReach(), egg = HUNT_UI.mesh && HUNT_UI.mesh.visible ? HUNT_UI.at : null;
+  const at = das => { const out = []; for (const t of trees) for (const da of das) {
     const a = VIEW_AZ0 + da;
     for (const R of APPLE_STAND) { const x = t.pos[0] + Math.sin(a) * R, z = t.pos[2] + Math.cos(a) * R; if (nav.freeAt(x, z) && nav.nearestIn(reach, x, z, 0) && !(egg && Math.hypot(x - egg[0], z - egg[1]) < 2.5)) { out.push([x, z]); break; } }
-  }
-  const lit = out.filter(q => !treeShade(q[0], q[1])); return lit.length ? lit : out;      // (in the sun, if she can: in a crown's shade she was a dark shape on the snow)
+  } return out; };
+  // (in front of it as you see it, not under the leaves; in the sun, if she can: in a crown's shade she was a dark shape on the snow)
+  const front = at([0.5, -0.5, 0.8, -0.8, 1.05, -1.05]), any = at([0, 1.3, -1.3, 1.6, -1.6]), lit = q => !treeShade(q[0], q[1]);
+  for (const l of [front.filter(lit), any.filter(lit), front, any]) if (l.length) return l;
+  return [];
 }
+// which way she faces there: side on to the camera, towards the trunk's side, so she and the apple in front of her are both
+// seen (facing the trunk from the front, her back hid it)
+const treeFace = (x, z, T) => { const w = Math.atan2(T[0] - x, T[1] - z), l = VIEW_AZ0 + Math.PI / 2, r = VIEW_AZ0 - Math.PI / 2; return Math.abs(wrapA(w - l)) < Math.abs(wrapA(w - r)) ? l : r; };
 // whether a hen standing there is in a tree's shade, as the sun is now
 function treeShade(x, z) {
   const d = new THREE.Vector3().subVectors(sun.position, sun.target.position).normalize(), gone = new Set(game.data.cleared); if (d.y < 0.05) return false;
@@ -11651,15 +11657,15 @@ const TAPPLE = { m: null, st: 'off', v: 0, k: 1, spin: 0 };
 function appleDrop(b) {
   if (!TAPPLE.m) { TAPPLE.m = new THREE.Mesh(appleGeo(), appleMat()); TAPPLE.m.castShadow = true; TAPPLE.m.userData.moves = true; scene.add(TAPPLE.m); }
   const p = b.root.position, y = b.root.rotation.y, d = BEAK_EAT * b.rig.scale, x = p.x + Math.sin(y) * d, z = p.z + Math.cos(y) * d;
-  TAPPLE.m.position.set(x, groundY(x, z) + 0.85, z); TAPPLE.m.scale.setScalar(1.25); TAPPLE.m.visible = true; TAPPLE.st = 'fall'; TAPPLE.v = 0; TAPPLE.k = 1; TAPPLE.hits = 0;
+  TAPPLE.m.position.set(x, groundY(x, z) + 0.85, z); TAPPLE.m.scale.setScalar(1.6); TAPPLE.m.visible = true; TAPPLE.st = 'fall'; TAPPLE.v = 0; TAPPLE.k = 1; TAPPLE.hits = 0;
 }
 function tickApple(dt) {
-  const A = TAPPLE; if (A.st === 'off') return; const m = A.m, g = groundY(m.position.x, m.position.z) + APPLE_LIE * 1.25;
+  const A = TAPPLE; if (A.st === 'off') return; const m = A.m, g = groundY(m.position.x, m.position.z) + APPLE_LIE * 1.6;
   if (A.st === 'fall') { A.v -= 9.8 * dt; m.position.y += A.v * dt; m.rotation.x += dt * 6; if (m.position.y <= g) { m.position.y = g; if (A.hits++ < 1) A.v = -A.v * 0.3; else { A.st = 'lie'; m.rotation.x = 0.25; } } }
   const b = STRAY.bird, S = b && b.stray;
   if (!S || !S.tree || S.called || S.flee || S.fade || S.carry) A.k -= dt / 1.2;
   if (A.k <= 0.02) { A.st = 'off'; m.visible = false; return; }
-  m.scale.setScalar(1.25 * A.k);
+  m.scale.setScalar(1.6 * A.k);
 }
 // what she does out there: a few steps about her spot, pecking, scratching, a shake; tapped, she stops and turns to the
 // farmer coming, settling down as he gets near; in his arms (carry); going home by herself (fade: a few steps off, smaller)
@@ -11708,8 +11714,8 @@ function strayStep(b, dt) {
     if (A.left <= 0) { if (A.type === 'bite') TAPPLE.k = Math.min(TAPPLE.k, 0.01); S.act = null; S.lift = 0; S.t = S.tree ? (A.type === 'leap' ? 0.35 : 0.2) : 0.3 + b.r() * 0.9; }
   } else if (S.t <= 0) {
     const x = b.r(), nav = navGrid();
-    if (S.tree) {      // (at the farm's apple trees: facing the trunk, a leap, the apple down in front of her, eaten in three bites, a shake, on round the tree)
-      const n = S.n || 0, t = b.turnTo(Math.atan2(S.tree[0] - p.x, S.tree[1] - p.z), dt);
+    if (S.tree) {      // (at the farm's apple trees: side on, a leap, the apple down in front of her, eaten in three bites, a shake, on round the tree)
+      const n = S.n || 0, t = b.turnTo(treeFace(p.x, p.z, S.tree), dt);
       if (n % 4 !== 3 && !t.done) o.walking = t.walking;
       else {
         S.n = n + 1;
