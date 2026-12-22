@@ -55,3 +55,9 @@ for (const [what, path] of [['app price', `/v1/apps/${app.id}/appPriceSchedule?i
     else console.log(what + ':', s.data.map(v => (v.attributes.state || v.attributes.appStoreState) + ' age:' + v.attributes.appStoreAgeRating).join(', '));
   } catch (e) { console.log(what + ': not set or not readable ·', e.message.slice(0, 160)); }
 }
+// (what is with Apple for review, and the search results video: 22 Dec 2026, Audrey: "where are we at with the video")
+try { const s = await api(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=10`);
+  console.log('review submissions:', s.data.map(x => `${x.id.slice(0, 8)} ${x.attributes.state} ${x.attributes.submittedDate || ''}`).join(' | ')); } catch (e) { console.log('review submissions: not read ·', e.message.slice(0, 160)); }
+try { const lib = await api(`/v1/apps/${app.id}/assetLibrary`);
+  for (const rel of ['appAssetLibraryVideos', 'videos']) { try { const v = await api(`/v1/appAssetLibraries/${lib.data.id}/${rel}?limit=50`); console.log('library videos:', v.data.map(x => `${x.attributes.referenceName} ${x.attributes.state} ${JSON.stringify(x.attributes.stateDetails || null)}`).join(' | ') || 'none'); break; } catch (e) { if (rel === 'videos') console.log('library videos: not read ·', e.message.slice(0, 160)); } }
+} catch (e) { console.log('asset library: not read ·', e.message.slice(0, 160)); }
