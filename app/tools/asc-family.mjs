@@ -1,17 +1,8 @@
 // The Family testers on TestFlight (23 Dec 2026, Audrey, for her sister in France, where the game isn't sold: "Can you do it for
 // me"): an external group "Family", at most 10 people by its public link; the build in family.json added to it, and sent for the
 // testers' check (Apple's beta review: not the App Store's). Run by a push whose message has [asc-family]; again is harmless.
-// This repository's logs are public: only states are printed, never her details; the link only locked with LOCK (its key isn't here).
+// This repository's logs are public: only states are printed, never her details; nor the link.
 import crypto from 'node:crypto'; import fs from 'node:fs';
-const LOCK = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoZzuLVVxts+QU+tpIagV
-zd3PRwtX4IEMSpFBKtf2QkTOdmQKX5mixGXqPEwyWO5oj6iLfDsXTI4MOI/d0kuk
-oIgz1NleNLAIVKYEjFvb0iXtTzLiISN/Doref9BVMRLLf0bqtl8Amv3BktUafNFz
-Mlzagao/GzU4lZkbM78fqp/023GBiSpaOYUGXQ2ELyyej9hgRFI8557ncllbfBdw
-SSpu4lMbgKZ3yz3jin7LhHkQ59IrTkfCR2EGsqtDn0UfhvzgOZc2F9VXrMDL1yjy
-chJo6YJiOW/26Bgb2uQOhdskxMAfPvzf6oGHZXy9bEMr2PqfOdEJZmJv5vsVrMJp
-+wIDAQAB
------END PUBLIC KEY-----`;
 const { BUILD, GROUP, LIMIT, about, whatsNew, email } = JSON.parse(fs.readFileSync('app/store/family.json', 'utf8'));
 const { ASC_KEY_ID: kid, ASC_ISSUER_ID: iss, ASC_KEY_P8: p8 } = process.env;
 const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -30,7 +21,6 @@ let g = (await api(`/v1/betaGroups?filter[app]=${app.id}`)).data.find(x => x.att
 if (!g) { g = (await api('/v1/betaGroups', 'POST', { type: 'betaGroups', attributes: { name: GROUP, ...link, feedbackEnabled: true }, relationships: { app: { data: { type: 'apps', id: app.id } } } })).data; console.log('group made:', GROUP); } else console.log('group there already:', GROUP);
 if (!g.attributes.publicLinkEnabled || g.attributes.publicLinkLimit !== LIMIT) g = (await api(`/v1/betaGroups/${g.id}`, 'PATCH', { type: 'betaGroups', id: g.id, attributes: link })).data;
 console.log('its link on:', g.attributes.publicLinkEnabled, '| at most:', g.attributes.publicLinkLimit);
-if (g.attributes.publicLink) console.log('LOCKED ' + crypto.publicEncrypt({ key: LOCK, oaepHash: 'sha256' }, Buffer.from(g.attributes.publicLink)).toString('base64'));
 // what testers read: about the game (where to write: the game's own public email), and what to test
 const L = (await api(`/v1/apps/${app.id}/betaAppLocalizations`)).data;
 for (const [locale, description] of Object.entries(about)) { const x = L.find(y => y.attributes.locale === locale);
@@ -42,9 +32,16 @@ for (const [locale, t] of Object.entries(whatsNew)) { const x = N.find(y => y.at
   if (!x) await api('/v1/betaBuildLocalizations', 'POST', { type: 'betaBuildLocalizations', attributes: { locale, whatsNew: t }, relationships: { build: { data: { type: 'builds', id: build.id } } } });
   else if (!x.attributes.whatsNew) await api(`/v1/betaBuildLocalizations/${x.id}`, 'PATCH', { type: 'betaBuildLocalizations', id: x.id, attributes: { whatsNew: t } });
   console.log('what to test', locale, 'there'); }
-// the contact Apple's testers use: only whether it's filled in, never what it says; hers to type, so stop if it isn't
-const d = (await api(`/v1/apps/${app.id}/betaAppReviewDetail`)).data, need = ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'].filter(k => !d.attributes[k]);
-console.log('contact for the check:', need.length ? 'MISSING ' + need.join(', ') : 'filled in', '| sign-in asked for:', d.attributes.demoAccountRequired);
+// the contact Apple's testers use: if it's empty, the one she gave for the App Store's check, copied inside her account (her "Yes",
+// 23 Dec 2026, 19:59); only whether it's filled in is printed, never what it says (nor Apple's own words if it's refused)
+const KEYS = ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'], missing = x => KEYS.filter(k => !x.attributes[k]);
+let d = (await api(`/v1/apps/${app.id}/betaAppReviewDetail`)).data;
+if (missing(d).length) {
+  const vs = (await api(`/v1/apps/${app.id}/appStoreVersions?limit=10`)).data; let from = null;
+  for (const v of vs) { let r = null; try { r = (await api(`/v1/appStoreVersions/${v.id}/appStoreReviewDetail`)).data; } catch (e) { /* none */ } if (r && !missing(r).length) { from = r; console.log('a whole contact on version', v.attributes.versionString); break; } }
+  if (from) try { d = (await api(`/v1/betaAppReviewDetails/${d.id}`, 'PATCH', { type: 'betaAppReviewDetails', id: d.id, attributes: { ...Object.fromEntries(KEYS.map(k => [k, from.attributes[k]])), demoAccountRequired: false } })).data; } catch (e) { console.log('the contact: refused by Apple'); }
+}
+const need = missing(d); console.log('contact for the check:', need.length ? 'MISSING ' + need.join(', ') : 'filled in');
 if (need.length) { console.log('STOPPED before the check: the contact is hers to fill in'); process.exit(0); }
 if (d.attributes.demoAccountRequired !== false) await api(`/v1/betaAppReviewDetails/${d.id}`, 'PATCH', { type: 'betaAppReviewDetails', id: d.id, attributes: { demoAccountRequired: false } });
 // the build to the group, testers told by themselves once it's through, and off for the check

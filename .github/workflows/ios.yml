@@ -326,7 +326,7 @@ jobs:
         run: node app/tools/asc-territories.mjs
 
   # The Family testers on TestFlight: a push whose message has [asc-family]. app/tools/asc-family.mjs from app/store/family.json;
-  # prints states, never her details nor the key; the link only locked.
+  # prints states, never her details, the link nor the key.
   asc-family:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[asc-family]')
     runs-on: ubuntu-latest
