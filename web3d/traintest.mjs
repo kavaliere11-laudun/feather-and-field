@@ -24,7 +24,7 @@ const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name
 const run = s => p.evaluate(s => { const f = window.__farm; for (let i = 0; i < s * 30; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); } sessionStorage.setItem('__T', window.__T); f.draw(); }, s);
 const shot = async n => { await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/tr_${n}${fr ? '_fr' : ''}.png`, timeout: 120000 }).catch(e => console.log('(picture skipped: ' + e.message.split('\n')[0] + ')')); };
 const close = () => p.evaluate(() => { const u = window.__farm.gameUI(); for (let i = 0; i < 6 && u.isOpen; i++) u.close(); });
-const sheet = () => p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); return S ? { kind: window.__farm.gameUI().kind, t: S.innerText.replace(/\s+/g, ' ') } : null; });
+const sheet = () => p.evaluate(async () => { await new Promise(done => { const t0 = performance.now(), go = () => { const g = document.querySelector('.gsheet:not([hidden]) .gsk-grow .gsk-g'); if (!g || g.textContent === g.getAttribute('aria-label') || performance.now() - t0 > 8000) done(); else setTimeout(go, 100); }; go(); }); const S = document.querySelector('.gsheet:not([hidden])'); return S ? { kind: window.__farm.gameUI().kind, t: S.innerText.replace(/\s+/g, ' ') } : null; });
 await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00&nbsp`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
 await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
