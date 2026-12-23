@@ -1,7 +1,7 @@
 // The Christmas dress in the game (release 4, seasonal): ./withserver.sh node dresstest.mjs [OUT]   (LANG=fr; W, H: the
 // screen, e.g. W=874 H=402; PORT)
 // A fresh farm on a fake clock on 5 December: the shop's Seasons shelf has the Christmas dress (1,500 coins); not enough
-// coins: says so, the button off; coins given: bought from the shelf (paid, +30 XP, a hint), "yours for good". Its coop's
+// coins: says so, the button off; coins given: bought from the shelf (paid, +30 XP, a hint), "It's yours". Its coop's
 // card: "Put on the Christmas dress"; tapped: the coop dressed there and then (the garland on its fence, the tree in its
 // pen, the star on its roof, the fairy lights on its eave), its birds free to walk and none in the tree; a picture; in a bigger look (Cosy) its dress follows; a reload keeps it, unflagged; its card: "Take off", the
 // dress gone; on again. In July (out of its season): kept (still on), the shelf says it's yours; a farm without it: the
@@ -58,7 +58,7 @@ let s = await state(), hintT = await p.evaluate(() => document.getElementById('h
 ok('bought: 1,500 paid, +30 XP, a hint to dress a coop, the sheet closed', s.coins === s0.coins - 1500 && s.xp === s0.xp + 30 && s.dresses === 'xmas' && !s.dress && (fr ? /parure de Noël est à vous/ : /Christmas dress is yours/).test(hintT), { s, hintT });
 await p.evaluate(() => window.__farm.shopSheet('seasons')); await run(0.2);
 sh = await sheet();
-ok('the shelf: yours for good, no button', sh && (fr ? /À vous pour toujours/ : /Yours for good/).test(sh.dress) && sh.btn === null, sh);
+ok('the shelf: it is yours, no button', sh && (fr ? /C’est à vous/ : /It’s yours/).test(sh.dress) && sh.btn === null, sh);
 // its coop's card: put it on
 await out();
 await p.evaluate(() => { const f = window.__farm; f.gameUI().close(); f.coopCard(0); }); await run(0.2);
@@ -107,7 +107,7 @@ await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load()
 s = await state();
 ok('July: kept, still on, unflagged', s.dress === 'xmas' && s.dresses === 'xmas' && !s.edited, s);
 await p.evaluate(() => { window.__farm.gameUI().close(); window.__farm.shopSheet('seasons'); }); await run(0.2);
-sh = await sheet(); ok('the shelf: yours for good', sh && (fr ? /À vous pour toujours/ : /Yours for good/).test(sh.dress), sh);
+sh = await sheet(); ok('the shelf: it is yours', sh && (fr ? /C’est à vous/ : /It’s yours/).test(sh.dress), sh);
 await p.evaluate(() => { const f = window.__farm, g = f.game(); g.dressCoop(g.data.coops[0].id, null); g.data.dresses = []; g.save(); f.retier(0); f.gameUI().close(); f.shopSheet('seasons'); }); await run(0.2);
 sh = await sheet();
 ok('a farm without it, out of season: when it\'s on sale, no button', sh && (fr ? /En vente du 1er décembre au 6 janvier/ : /On sale from 1 December to 6 January/).test(sh.dress) && sh.btn === null, sh);

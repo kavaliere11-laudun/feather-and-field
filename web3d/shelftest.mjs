@@ -46,8 +46,8 @@ const shelfTab = async () => { await close(); await p.evaluate(() => { const f =
 const tile = br => p.evaluate(br => { const t = document.querySelector(`.gsheet .gshelf-t[data-shelf="${br}"]`); if (!t) return null; const bs = [...t.querySelectorAll('button.gbtn')];
   return { text: t.innerText.replace(/\s+/g, ' '), btns: bs.map(x => ({ t: x.textContent, off: x.disabled, go: x.dataset.shelfgo || (x.dataset.place ? 'place' : '') })), img: !!t.querySelector('img') }; }, br);
 const reload = async () => { await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await close(); await run(0.3); };
-const T = fr ? { buff: 'Poule soie fauve', part: 'Poule soie perdrix', l8: /Niveau 9/, l12: /Niveau 14/, had: /Dans votre ferme/, news: /Dans la vitrine du collectionneur\s*:\s*Poule soie fauve/, see: /Voir la vitrine/, got: /Poule soie fauve\s*: à vous pour toujours · −3\s000 pièces/, paid: /Poule soie perdrix\s*: à vous pour toujours\. Merci/, next: /Au niveau 10 : Canards/ }
-  : { buff: 'Buff Silkie', part: 'Partridge Silkie', l8: /Level 9/, l12: /Level 14/, had: /On your farm/, news: /On the collector’s shelf: Buff Silkie/, see: /See the shelf/, got: /Buff Silkie: yours for good · −3,000 coins/, paid: /Partridge Silkie: yours for good\. Thank you/, next: /At level 10: Call/ };
+const T = fr ? { buff: 'Poule soie fauve', part: 'Poule soie perdrix', l8: /Niveau 9/, l12: /Niveau 14/, had: /Dans votre ferme/, news: /Dans la vitrine du collectionneur\s*:\s*Poule soie fauve/, see: /Voir la vitrine/, got: /Poule soie fauve\s*: à vous · −3\s000 pièces/, paid: /Poule soie perdrix\s*: ils sont à vous\. Merci/, next: /Au niveau 10 : Canards/ }
+  : { buff: 'Buff Silkie', part: 'Partridge Silkie', l8: /Level 9/, l12: /Level 14/, had: /On your farm/, news: /On the collector’s shelf: Buff Silkie/, see: /See the shelf/, got: /Buff Silkie: yours · −3,000 coins/, paid: /Partridge Silkie: they’re yours\. Thank you/, next: /At level 10: Call/ };
 
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
