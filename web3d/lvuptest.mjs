@@ -45,9 +45,21 @@ for (const [W, H] of [[874, 402], [1280, 720]]) {
     ok(`${tag}: the chime once, as "6" pops in`, c.chimes === 1, c.chimes);
     if (arc) await p.screenshot({ path: `${OUT}/lvup_${W}x${H}${fr ? '_fr' : ''}.png` });
   }
-  await open(true, { ...S, k: 'd', lv: 5, to: 0.86, to0: 0.7 }); await p.waitForTimeout(1300);
-  const n = await look();
-  ok(`${W}x${H}, no new level: her chip as before ("${fr ? 'Niveau' : 'Level'} 5", no stars, no animation, no chime)`, !n.lvup && !n.pop && !n.stars && !n.anims.length && n.chimes === 0 && (fr ? /Niveau 5/ : /Level 5/).test(n.label) && !n.scrolls.length, n);
+  // no new level (23 Dec 2026, Audrey: "It would be good to see the progression bar going up at the end of a race"): from where she
+  // was, the points just won grow on in bright green while they count up; the whole in the bar's own green at the end
+  for (const arc of [true, false]) {
+    await open(arc, { ...S, k: arc ? 'd' : 'c', lv0: 5, lv: 5, to: 0.93, to0: 0.7, gain: 23, left: 7, bonus: 5 }); const tag = `${W}x${H} ${arc ? 'arcade dash' : 'obstacle course'}, no new level`;
+    const g = () => p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) .gsk-chip:not(.gsk-en)'), B = c.querySelector('.gsk-bar').getBoundingClientRect(), m = c.querySelector('.gsk-more'), r = m && m.getBoundingClientRect(), x = c.closest('.gsheet').getBoundingClientRect(), cr = c.getBoundingClientRect();
+      return { end: r && Math.round((r.right - B.left) / B.width * 100), pts: c.querySelector('.gsk-g').textContent, say: c.querySelector('.gsk-g').getAttribute('aria-label'), col: m && getComputedStyle(m).backgroundColor, inCard: cr.left >= x.left && cr.right <= x.right, bar: Math.round(B.width) }; });
+    const seek = t => p.evaluate(t => { for (const a of document.querySelector('.gsheet:not([hidden]) .gsk-chip:not(.gsk-en)').getAnimations({ subtree: true })) { a.pause(); a.currentTime = t; } }, t);
+    await seek(300); const a0 = await g(); await seek(900); const a1 = await g(); await seek(2700); const a2 = await g(); await p.waitForTimeout(2600); const a3 = await g(), n = await look();
+    ok(`${tag}: her bar starts where she was (70%), grows, ends where she is (93%) in the bar's own green`, Math.abs(a0.end - 70) <= 1 && a1.end > 74 && a1.end <= 93 && Math.abs(a2.end - 93) <= 1 && a2.col === 'rgb(63, 143, 78)' && a2.inCard, { a0, a1, a2 });
+    ok(`${tag}: "+0" counts up to "+23"`, a0.pts !== '+23' && a3.pts === '+23' && a0.say === '+23', [a0.pts, a1.pts, a3.pts]);
+    ok(`${tag}: her level said, no stars, no chime, nothing to scroll`, !n.lvup && !n.pop && !n.stars && n.chimes === 0 && (fr ? /Niveau 5/ : /Level 5/).test(n.label) && !n.scrolls.length && n.btns.every(Boolean), n);
+    if (!arc) await p.screenshot({ path: `${OUT}/grow_${W}x${H}${fr ? '_fr' : ''}.png` });
+  }
+  await open(true, { ...S, k: 'd', lv0: 5, lv: 5, to: 0.7, to0: 0.7, gain: 0, left: 9, bonus: 0 }); await p.waitForTimeout(200);
+  ok(`${W}x${H}, nothing won: her bar still, "+0"`, await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) .gsk-chip:not(.gsk-en)'); return !c.querySelector('.gsk-more') && !c.getAnimations({ subtree: true }).length && c.querySelector('.gsk-g').textContent === '+0'; }));
   // a closed card's chime doesn't come (closed before it's due)
   await open(true, { ...S, k: 'd' }); await p.evaluate(() => window.__farm.gameUI().close()); await p.waitForTimeout(1300);
   ok(`${W}x${H}: closed straight away, no chime after`, (await p.evaluate(() => window.__chimes)) === 0);

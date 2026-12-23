@@ -132,6 +132,13 @@ const INTRO_PIC = ['fr', 'de', 'es', 'pt', 'it'];
 // something on the farm or a menu, and stay on the right so the farm's in view beside them
 const STAY_CARDS = ['orders', 'pantry', 'jobs'];
 const CENTER_CARDS = ['away', 'advent', 'xmas', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro', 'wthanks'];
+// "+0" counts up to "+n" (a run's points, as her bar grows): `wait` ms, then over `ms`. Read out loud: the whole number at once
+function countUp(e, n, wait, ms) {
+  e.setAttribute('aria-label', '+' + n); e.textContent = '+0'; const t0 = performance.now() + wait;
+  const go = () => { const u = Math.max(0, Math.min(1, (performance.now() - t0) / ms)), k = 1 - (1 - u) ** 3; e.textContent = '+' + (u >= 1 ? n : Math.round(n * k)); if (u < 1 && (e.isConnected || performance.now() < t0)) requestAnimationFrame(go); else e.textContent = '+' + n; };
+  requestAnimationFrame(go);
+}
+
 export class GameUI {
   constructor(game, o = {}) {
     this.g = game; this.o = o;                         // o: { onClose(), version, reload() }
@@ -1867,7 +1874,15 @@ export class GameUI {
           for (let k = 0; k < 10; k++) { const st = el('i');      /* (its star drawn by the CSS: nothing in her chip's words) */ st.style.setProperty('--a', (k * 36 + 8) + 'deg'); st.style.setProperty('--d', (k % 2 ? 44 : 62) + 'px'); burst.append(st); }
           pop.append(burst); if (r.chime) setTimeout(() => { if (this.isOpen && this.kind === 'trainres') r.chime(); }, 900); }
         else l.append(this.t('ar_lv', { n: S.lv }));
-        a.append(l, bar, el('span', 'gsk-g', '+' + S.gain));
+        // (23 Dec 2026, Audrey: "It would be good to see the progression bar going up at the end of a race": from where she was,
+        // the points she's just won grow on in bright green as "+23" counts up, then turn the bar's own green)
+        const pts = el('span', 'gsk-g', '+' + S.gain), w1 = Math.max(3, Math.round(S.to * 100)), w0 = Math.min(w1, Math.max(3, Math.round((S.to0 || 0) * 100)));
+        a.classList.add('gsk-run');
+        if (!up && S.gain > 0 && w1 > w0) {
+          i.style.setProperty('--w', w0 + '%'); const more = el('i', 'gsk-more'); more.style.setProperty('--w0', w0 + '%'); more.style.setProperty('--w', (w1 - w0) + '%'); bar.append(more); a.classList.add('gsk-grow');
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) countUp(pts, S.gain, 500, 1300);
+        }
+        a.append(l, bar, pts);
         a.append(el('span', 'gsk-next', S.lv >= FETE.skill.max ? this.t('sk_top') : this.t('sk_next', { n: S.left, m: S.lv + 1 })));
         if (S.bonus > 0) a.append(el('span', 'gsk-love', this.t('sk_love', { n: S.bonus }))); }
       // (her energy, big and in its colour: 3 Dec 2026, Audrey: "the energy left for the chicken is a critical information it needs to be more dominant")
