@@ -551,6 +551,10 @@
   .gsk-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: #f2eee1; font-size: 13.5px; min-width: 0; } .gsk-chip .gsk-bar { width: 64px; }
   .gsk-chip.up { background: #e3f1d7; }
   /* a level up (9 Dec 2026): the bar to the end (0.25–0.9 s), the chip's flash and a burst of stars, the new level popping in, the bar again from nothing */
+  .gsk-chip.gsk-run .gsk-bar { width: 104px; height: 11px; border-radius: 6px; } .gsk-chip.gsk-run .gsk-bar i { border-radius: 6px; } .gsk-run .gsk-g { min-width: 2.1em; text-align: left; font-variant-numeric: tabular-nums; }
+  .gsk-chip .gsk-bar i.gsk-more { left: calc(var(--w0) - 6px); width: calc(var(--w) + 6px); border-radius: 0 6px 6px 0; animation: gsk-more 1.3s cubic-bezier(.33,1,.68,1) 0.5s backwards, gsk-moreg 0.7s ease-out 2s both; }      /* (the points just won growing on: 23 Dec 2026) */
+  .gsk-grow .gsk-g { animation: gsk-plus 0.45s ease-out 1.75s; display: inline-block; }
+  @keyframes gsk-more { from { width: 6px; } } @keyframes gsk-moreg { from { background: #86cf4f; } to { background: #3f8f4e; } } @keyframes gsk-plus { 40% { transform: scale(1.35); } }
   .gsk-lvup { animation: gsk-flash 0.9s ease-out 0.9s forwards; }
   .gsk-lvup .gsk-bar i { animation: gsk-fill 1.6s ease-in-out 0.25s both; }
   .gsk-lvup .gsk-pop { display: inline-block; position: relative; font-size: 1.2em; color: #2d7a3c; animation: gsk-pop 0.55s cubic-bezier(.3,1.6,.5,1) 0.9s both; }
@@ -563,7 +567,7 @@
   @keyframes gsk-pop { 0% { transform: scale(0); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
   @keyframes gsk-flash { 0% { background: #ffe08a; box-shadow: 0 0 0 0 rgba(240,180,41,0.7); transform: scale(1); } 25% { transform: scale(1.1); } 100% { background: #e3f1d7; box-shadow: 0 0 0 14px rgba(240,180,41,0); transform: scale(1); } }
   @keyframes gsk-star { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .gsk-lvup, .gsk-lvup .gsk-bar i, .gsk-lvup .gsk-pop { animation-duration: 0.01s; animation-delay: 0s; } .gsk-burst { display: none; } } .gsk-l { font: 700 14px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; } .gsk-g { font-weight: 700; color: #3f8f4e; font-size: 13px; } .gsk-f { font-size: 13px; color: #6b6656; }
+  @media (prefers-reduced-motion: reduce) { .gsk-chip .gsk-bar i.gsk-more, .gsk-grow .gsk-g { animation: none; } .gsk-lvup, .gsk-lvup .gsk-bar i, .gsk-lvup .gsk-pop { animation-duration: 0.01s; animation-delay: 0s; } .gsk-burst { display: none; } } .gsk-l { font: 700 14px/1 var(--display, Fredoka), sans-serif; color: #2f3b25; white-space: nowrap; } .gsk-g { font-weight: 700; color: #3f8f4e; font-size: 13px; } .gsk-f { font-size: 13px; color: #6b6656; }
   .gtg-sk { font-size: 12.5px; color: #4a4a3c; white-space: nowrap; } .gtg-en { display: flex; align-items: center; gap: 4px; font-size: 11px; } .gtg-enb { display: block; flex: 1; height: 5px; border-radius: 3px; background: #e6e0cf; position: relative; overflow: hidden; max-width: 70px; }
   .gtg-enb i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; }
   .gform-bars { display: inline-flex; gap: 7px; } .gform-b { display: inline-flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1; }
@@ -1495,6 +1499,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading the village…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1798019842"></script>
+<script src="app.js?v=1798046258"></script>
 </body>
 </html>
