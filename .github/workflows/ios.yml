@@ -23,7 +23,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    if: (github.event_name != 'push' && !inputs.status && !inputs.testflight) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]') && !contains(github.event.head_commit.message, '[asc-event]') && !contains(github.event.head_commit.message, '[asc-submit]') && !contains(github.event.head_commit.message, '[asc-release]') && !contains(github.event.head_commit.message, '[asc-creative]') && !contains(github.event.head_commit.message, '[asc-family]'))
+    if: (github.event_name != 'push' && !inputs.status && !inputs.testflight) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[asc-status]') && !contains(github.event.head_commit.message, '[asc-listing]') && !contains(github.event.head_commit.message, '[asc-territories]') && !contains(github.event.head_commit.message, '[asc-event]') && !contains(github.event.head_commit.message, '[asc-submit]') && !contains(github.event.head_commit.message, '[asc-release]') && !contains(github.event.head_commit.message, '[asc-creative]') && !contains(github.event.head_commit.message, '[asc-family]') && !contains(github.event.head_commit.message, '[asc-place]'))
     runs-on: macos-26
     timeout-minutes: 110
     permissions:
@@ -324,6 +324,26 @@ jobs:
           node-version: 22
       - name: The new countries
         run: node app/tools/asc-territories.mjs
+
+  # The approved search video on the next version's pages: a push whose message has [asc-place]. app/tools/asc-place.mjs;
+  # prints states, never the key; never submits.
+  asc-place:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[asc-place]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: app/tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The search video on the next version
+        run: node app/tools/asc-place.mjs
 
   # The Family testers on TestFlight: a push whose message has [asc-family]. app/tools/asc-family.mjs from app/store/family.json;
   # prints states, never her details, the link nor the key.
