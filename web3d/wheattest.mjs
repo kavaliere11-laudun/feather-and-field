@@ -56,7 +56,7 @@ await shot('1_field');
 const c = await p.evaluate(([x, z]) => window.__farm.screenOf(x, z, 0), s.at);
 await p.touchscreen.tap(c.x, c.y); await run(0.3);
 let t = await sheet();
-ok('tapped: its card, Sow · 20 coins, the grain in store', (await kind()) === 'wheat' && T.sow.test(t) && T.store.test(t), t.slice(0, 300));
+ok('tapped: its card, what it\'s for in four little pictures, Sow · 20 coins', (await kind()) === 'wheat' && T.sow.test(t) && (await p.evaluate(() => document.querySelectorAll('.gsheet .gwway-s').length)) === 4, t.slice(0, 300));      // (the grain in store from the third harvest, or once sown: 24 Dec 2026)
 await shot('2_card');
 const m0 = await money();
 await p.evaluate(() => document.querySelector('.gsheet .gbtn').click()); await run(0.5);

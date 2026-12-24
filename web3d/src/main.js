@@ -10372,8 +10372,9 @@ function duckHouseOn() {
 // ---- the shop, and a decoration's card
 function shopSheet(tab = 'decor') {
   if (DMOVE.id || MOVE.plot) return;
+  const first = game.guideStep() === 'shop' && !GUIDE_OFF && tab === 'decor';      // (the first day's look at the shop: the chickens to come)
   holdBird(null); henOff(); guideDid('shop');
-  gameUI.shopSheet(shopHands(), tab);
+  gameUI.shopSheet(shopHands(), first ? 'hens' : tab);
 }
 // (the shop's Coops shelf, 23 Nov 2026: a seasonal building bought, or moved into, from there, as from its coop's card; the view to it)
 function shopCoop(id) { const p = gamePlots().find(x => x.gc && x.gc.id === id); return p || null; }
@@ -11296,8 +11297,15 @@ function guideTarget(k) {
     if (hen) { hen.root.getWorldPosition(v); v.y += hen.hitY + 0.35; }
     return { world: hen ? v : null, say: 'guide_cuddle' };
   }
+  if (k === 'feed') {
+    if (plot && !gameUI.isOpen && !(plot.pourUntil > performance.now()) && game.feedLeft(plot.gc) > 0.9) { guideDid('feed'); return null; }      // (filled already, before the guide got here)
+    if (gameUI.kind === 'feeder') return { el: sheetEl('[data-fill]'), say: 'guide_feed_card', vars: { b: game.t('fill_free') }, inSheet: true, inside: true };
+    const B = plot && bubbleFor(plot), F = plot && penOf(plot).feeder; if (F) plot.frame.localToWorld(v.set(F[0], 0.46, F[2]));
+    return { el: B && !B.feed.hidden ? B.feed : null, world: F ? v : null, say: 'guide_feed' };
+  }
   if (k === 'sow') {
-    if (gameUI.kind === 'wheat') return { el: sheetEl('.gbtn'), say: 'guide_sow_card', inSheet: true };
+    if (!gameUI.isOpen && game.wheatStage() !== 'soil') { guideDid('sow'); return null; }      // (sown already)
+    if (gameUI.kind === 'wheat') return { el: sheetEl('.gbtn'), say: 'guide_sow_card', inSheet: true, inside: true };
     const W = DEC.items.wheat; if (W) v.set(0, 0.5, 1.0).applyMatrix4(W.d.m);
     return { el: FIELD.f[0].bub && !FIELD.f[0].bub.hidden ? FIELD.f[0].bub : null, world: W ? v : null, say: 'guide_sow' };
   }
@@ -11319,9 +11327,11 @@ function tickGuide() {
   let sx = 0, sy = 0, onScreen = false, up = false;
   if (T.el) { const r = T.el.getBoundingClientRect(); sx = r.left + r.width / 2; sy = r.top; onScreen = r.width > 0 && r.bottom > 0 && r.top < innerHeight; if (r.top < 70) { up = true; sy = r.bottom; } }      // (at the top: the arrow under it, pointing up)
   else if (T.world) { bubV.copy(T.world).project(camera); sx = (bubV.x + 1) / 2 * canvas.clientWidth; sy = (1 - bubV.y) / 2 * canvas.clientHeight; onScreen = bubV.z < 1 && sx > 20 && sx < canvas.clientWidth - 20 && sy > 60 && sy < canvas.clientHeight - 20; }
-  const idx = GUIDE.indexOf(k) + 1, nTxt = game.t('guide_n', { n: idx, of: GUIDE.length }), txt = game.t(T.say);
+  const idx = GUIDE.indexOf(k) + 1, nTxt = game.t('guide_n', { n: idx, of: GUIDE.length }), txt = game.t(T.say, T.vars || {});
   if (G.k !== k + T.say) { G.k = k + T.say; G.n.textContent = nTxt; G.text.textContent = txt; G.show.textContent = game.t('guide_show'); G.skipEl.textContent = game.t('guide_skip'); }
   G.card.hidden = sheetOpen;
+  // (24 Dec 2026: the guide's card hides under an open card, so what to do in it was never read: its words at the top of it)
+  if (sheetOpen && T.inside) { const body = gameUI.body; if (body && !body.querySelector('.gguide-in')) { const e = document.createElement('p'); e.className = 'gguide-in'; e.textContent = txt; const h = body.querySelector('h2, .gsheet-h'); if (h && h.parentNode === body) h.after(e); else body.prepend(e); } }
   G.show.hidden = onScreen || !T.world;
   // the arrow: over the place to tap, bouncing
   if (onScreen && !T.none) { G.arrow.hidden = false; G.arrow.classList.toggle('up', up); G.arrow.style.left = sx.toFixed(1) + 'px'; G.arrow.style.top = (up ? sy + 2 : sy - 2).toFixed(1) + 'px'; }
@@ -11333,12 +11343,13 @@ function guideDid(k) {
   const r = game.guideDid(k); if (!r) return;
   gameUI.refresh(); gameUI.bumpCoins();
   hintNext(game.t(r.done ? 'guide_done' : 'guide_did', { c: r.coins, x: r.xp }));
+  const nx = r.done && game.nextBreed(); if (nx) hintNext(game.t('guide_next', { n: nx.level, breed: game.breedName(nx.breed) }));      // (and what to look forward to)
   GUIDE_UI.k = '';
 }
 // the first day starts: the pictures (a new farm), then the guide
 function startFirstDay(isNew) {
   if (!GAME_MODE || !game.data || !game.guideStep() || GUIDE_OFF) return;
-  if (isNew) { GUIDE_UI.intro = true; holdBird(null); gameUI.introCards(() => {}); }
+  if (isNew) { game.guideStart(); for (const q of gamePlots()) if (q.gc) { setFeed(q, game.feedLeft(q.gc)); bubbleText(Date.now(), q); } GUIDE_UI.intro = true; holdBird(null); gameUI.introCards(() => {}); }
   else GUIDE_UI.on = true;
 }
 // ---- the daily egg hunt (7 Nov 2026, Audrey's choice: "Daily egg hunt: each day a hen hides a golden egg somewhere on the
@@ -13203,7 +13214,7 @@ function mixFav(plot) {
 function fillFeeder(plot) {
   const c = plot.gc, before = game.feedLeft(c), q = game.fillFeeder(c.id);
   if (!q || q.full || q.broke) return null;
-  gameUI.close(); gameUI.refresh(); jobsDone(q.done);
+  gameUI.close(); gameUI.refresh(); jobsDone(q.done); setTimeout(() => guideDid('feed'), 0);      // (after what's said of the feeder)
   const P = farmLife && !farmLife.home && !farmLife.running && !farmLife.pending ? penSpec(plot) : null;
   if (P) {
     P.fill = u => { plot.pourUntil = performance.now() + 4000; setFeed(plot, before + (q.level - before) * Math.max(0, Math.min(1, u))); };

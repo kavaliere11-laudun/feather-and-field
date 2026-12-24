@@ -1152,6 +1152,24 @@ export class GameUI {
   // ---- the shop's Chickens shelf (24 Nov 2026, Audrey: "For the chickens create 3 pills at the top for special breeds and
   // rare breeds please and all"): All, Special breeds (the collector's shelf), Rare breeds (the rare Silkie trios), the one
   // picked kept while the game's open; with no rare trios to be had here (the website), no pills: the special breeds alone
+  // the breeds that come free with a level (24 Dec 2026, Audrey: "for new players in the store they should see the chickens that
+  // they will be able to [have] in the future, not too sure why the tab doesn't show"): the shelf there from level 1, first of
+  // all these: the next ones first, their pictures and "🎁 Level 3"; waiting for its coop: Place it. Those on the farm: not here
+  comingTiles(b, h) {
+    const g = this.g, L = g.comingBreeds().filter(x => !x.placed); if (!L.length) return;
+    b.append(el('p', 'gsub gshelf-h', this.t('come_t')), el('p', 'gnote gshelf-l', this.t('come_l')));
+    const tiles = el('div', 'gcoop-tiles gcshelf gcome');
+    for (const x of L) {
+      const name = g.breedName(x.breed), c = el('div', 'gcard gcoop-tile gshelf-t'), pic = el('div', 'gtheme-pic'), img = el('img'), side = el('div', 'gcoop-ts');
+      c.dataset.come = x.breed; img.alt = name; img.decoding = 'async'; img.src = 'book/' + x.breed + '.webp' + (this.o.bust || ''); pic.append(img);
+      side.append(el('p', 'gtext gtheme-n', name));
+      if (x.wait) { const go = el('button', 'gbtn gsmallbtn', this.t('place_btn')); go.type = 'button'; go.dataset.place = x.breed; go.addEventListener('click', () => h.place && h.place(x.breed)); side.append(go); }
+      else side.append(el('p', 'gnote gshelf-lv', this.t('come_lv', { n: x.level })));
+      c.append(pic, side); tiles.append(c);
+      this.viewable(c, h, { pv: ['trio', x.breed], pic: 'book/' + x.breed + '.webp', name, words: this.t('egg_' + g.baseOf(x.breed)) + ' · ' + this.t('book_coop', { coop: g.coopName({ breed: x.breed, name: '' }) }), facts: [this.t('prev_trio')] });
+    }
+    b.append(tiles);
+  }
   hensShelf(b, h) {
     const rare = this.rareLines().length > 0, pick = rare ? (this.hensPick || 'all') : 'all';
     if (rare) {
@@ -1163,6 +1181,7 @@ export class GameUI {
       }
       b.append(row);
     }
+    if (pick === 'all') this.comingTiles(b, h);
     if (pick !== 'rare') this.shelfPages(b, h, pick === 'all');
     if (pick !== 'special') this.rareTiles(b, h, pick === 'all');
   }
@@ -2065,7 +2084,7 @@ export class GameUI {
     const pill = el('span', 'gshop-c'); pill.append(el('span', 'gcoin gcoin-s'), document.createTextNode(fmt(g.data.coins))); rail.append(pill);
     if (h.outfits) {
       const tabs = el('div', 'gchips gshop-tabs');
-      for (const [k, label, icon] of [...(IAP_DEMO || this.payOn() || this.adsOn() ? [['coins', '', '🪙']] : []), ...(g.level >= PAY_LEVEL ? [['hens', 'shop_hens', '🐔']] : []), ...(h.coops ? [['coops', 'shop_coops', themeInSeason('winter') ? '❄️' : '🏠']] : []), ['decor', 'shop_decor', '🌷'], ['animals', 'shop_animals', '🐾'], ['outfits', 'shop_outfits', '👒']]) {
+      for (const [k, label, icon] of [...(IAP_DEMO || this.payOn() || this.adsOn() ? [['coins', '', '🪙']] : []), ['hens', 'shop_hens', '🐔'], ...(h.coops ? [['coops', 'shop_coops', themeInSeason('winter') ? '❄️' : '🏠']] : []), ['decor', 'shop_decor', '🌷'], ['animals', 'shop_animals', '🐾'], ['outfits', 'shop_outfits', '👒']]) {
         const c = el('button', 'gchip' + (tab === k ? ' on' : ''), icon + ' ' + (k === 'coins' ? this.dt('tab') : this.t(label))); c.type = 'button'; c.dataset.tab = k;
         if (k === 'coins') c.replaceChildren(el('span', 'gcoin gcoin-s'), document.createTextNode(' ' + this.dt('tab')));      // (the game's own gold coin, not the phone's silver one)
         c.addEventListener('click', () => { if (this.shopTab !== k) this.shopSheet(h, k); });
@@ -2077,7 +2096,7 @@ export class GameUI {
     // (a tile's words: shown when its picture is tapped, one at a time)
     b.addEventListener('click', e => { const pic = e.target.closest('.gpage > .gpic'); if (!pic || pic.closest('.gviewable')) return; const card = pic.parentNode, was = card.classList.contains('gsay'); for (const x of b.querySelectorAll('.gsay')) x.classList.remove('gsay'); card.classList.toggle('gsay', !was); });
     if (tab === 'coins' && (IAP_DEMO || this.payOn() || this.adsOn())) { this.coinCards(b); return; }
-    if (tab === 'hens' && g.level >= PAY_LEVEL) { this.hensShelf(b, h); return; }
+    if (tab === 'hens') { this.hensShelf(b, h); return; }
     if (tab === 'coops' && h.coops) { this.coopTiles(b, h); return; }
     if (tab === 'outfits') { this.outfitCards(b, h, fmt); return; }
     if (tab === 'animals') { this.animalCards(b, h, fmt); return; }
@@ -2640,13 +2659,20 @@ export class GameUI {
   wheatSheet(h, k = 0) {      // (k: 1 the second field, once bought, 12 Nov 2026)
     const g = this.g, st = g.wheatStage(undefined, k), b = this.open('wheat', this.t(k ? 'wheat2_title' : 'wheat_title'));
     this.bird = null;
-    b.append(el('p', 'gtext gwheat-s', this.t('wheat_' + st)));
+    // what the field's for, in four little pictures, till she's harvested three times (24 Dec 2026, Audrey: "the field of wheat
+    // also needs to be introduced"; 17 Nov: "This popup is too wordy", so not for ever)
+    const learn = ((g.data.tally || {}).wheat || 0) < 3, few = learn && st === 'soil';      // (few: nothing sown and nothing in store worth a line: the button in sight on a phone)
+    if (learn) {
+      const way = el('div', 'gwway'); ['🌱 wl_sow', '⏳ wl_wait', '🌾 wl_cut', '🐔 wl_feed'].forEach((x, i) => { const [e, k] = x.split(' '), s = el('div', 'gwway-s'); s.append(el('span', 'gwway-e', e), el('span', 'gwway-t', this.t(k))); if (i) way.append(el('span', 'gwway-a', '›')); way.append(s); });
+      b.append(way);
+    }
+    if (!few) b.append(el('p', 'gtext gwheat-s', this.t('wheat_' + st)));
     if (st !== 'soil' && st !== 'ripe') {
       const left = g.wheatLeft(undefined, k), u = 1 - left / WHEAT.grow, bar = el('div', 'gbar-xp gfeedbar'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(100 * Math.max(0.03, u)) + '%'; bar.append(fill);
       b.append(bar, el('p', 'gtext', this.t('wheat_left', { t: this.dur(left) })));
     }
     // (17 Nov 2026, Audrey: "This popup is too wordy": how it works and the second field's card gone from here: the button says the price, the wild field has its own card)
-    b.append(el('p', 'gnote gfound', '🌾 ' + this.t('wheat_store', { n: Math.floor(g.data.grain || 0), max: g.shelf('grain') })));
+    if (!few) b.append(el('p', 'gnote gfound', '🌾 ' + this.t('wheat_store', { n: Math.floor(g.data.grain || 0), max: g.shelf('grain') })));
     if (st === 'soil') {
       const broke = g.data.coins < WHEAT.sow, go = el('button', 'gbtn' + (broke ? ' galt' : ''), broke ? this.t('wheat_broke') : this.t('wheat_sow', { c: WHEAT.sow })); go.type = 'button'; go.disabled = broke;
       go.addEventListener('click', () => { if (!go.disabled) h.sow(); }); b.append(go);

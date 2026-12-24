@@ -1,6 +1,6 @@
 // The game, release 1 step 10 (the first day): node firstdaytest.mjs   (LANG=fr; W, H; SHOTS=folder)
 // A new farm (play.html?q=0&firstday: the tests' pages leave the first day out otherwise): the five pictures (titles, dots,
-// Next, Let's go!); then the guide, "First day · 1 of 5": the first egg on its way, then collected (the arrow over its
+// Next, Let's go!); then the guide, "First day · 1 of 6": the first egg on its way, then collected (the arrow over its
 // bubble), +10 coins; a hen cuddled (the arrow over her, then over ♥ Cuddle in her card); the wheat sown ("Show me" when
 // its sign is off screen, then the arrow over it and over Sow); Today's jobs; the shop; "Your first day is done!" and the
 // bonus; the guide gone, also after a reload. Another new farm: Skip in the pictures, Skip in the guide: gone for good. A
@@ -55,7 +55,7 @@ for (let i = 0; i < 5; i++) {
 }
 ok('a new farm: the five pictures (each shown), Next, then Let\'s go!', seen.every((x, i) => x[0] === TT[i] && x[1] === 5 && x[3] === PIC[i] + (fr && PIC[i] === 3 ? '-fr' : '') + '.webp') && (fr ? /C’est parti/ : /Let’s go/).test(seen[4][2]) && (await kind()) === null, seen);
 let g = await G();
-ok('then the guide: "First day · 1 of 5", the first egg on its way', g.on && g.step === 'eggs' && (fr ? /Premier jour · 1 sur 5/ : /First day · 1 of 5/).test(g.n) && (fr ? /premier œuf arrive/ : /first egg is on its way/).test(g.card), g);
+ok('then the guide: "First day · 1 of 6", the first egg on its way', g.on && g.step === 'eggs' && (fr ? /Premier jour · 1 sur 6/ : /First day · 1 of 6/).test(g.n) && (fr ? /premier œuf arrive/ : /first egg is on its way/).test(g.card), g);
 await shot('2_guide');
 // the first egg
 for (let i = 0; i < 50 && !(await p.evaluate(() => window.__farm.game().data.coops[0].eggs)); i++) await run(5);
@@ -68,17 +68,17 @@ await click('.gbub.geggs'); await run(0.5);
 await p.waitForTimeout(900); await run(0.2);
 g = await G();
 const c1 = await coins();
-ok('collected: the egg to the pantry, +10 coins for the step, on to a cuddle (the arrow over a hen)', g.step === 'cuddle' && c1 >= c0 + 10 && !!g.arrow && (fr ? /câlin à une poule/ : /Give a hen a cuddle/).test(g.card), { g, c0, c1 });
-// a cuddle: tap the hen the arrow's over, then ♥ Cuddle
-const tgt = await p.evaluate(() => { const f = window.__farm, T = f.deco.guide.target(); return T.world ? f.screenOf(T.world[0], T.world[2], T.world[1] - 0.35) : null; });
-await p.touchscreen.tap(tgt.x, tgt.y); await run(0.4);
-g = await G();
-ok('her card: the guide card out of the way, the arrow over ♥ Cuddle', (await kind()) === 'bird' && !g.card && !!g.arrow, { kind: await kind(), g });
-await shot('4_cuddle');
-c0 = await coins();
-await click('.gsheet .gcuddle'); await run(0.5);
-g = await G();
-ok('cuddled: +10 coins, on to the wheat', g.step === 'sow' && (await coins()) === c0 + 10, { g, c: await coins(), c0 });
+ok('collected: the egg to the pantry, +10 coins for the step, on to feeding (the arrow over "Feed low")', g.step === 'feed' && c1 >= c0 + 10 && !!g.arrow && (fr ? /Vos poules ont faim/ : /Your hens are hungry/).test(g.card), { g, c0, c1 });
+// feeding (24 Dec 2026): the feeder low, Grandma's sack of grain; its card says what to do; filled for nothing
+const fd = () => p.evaluate(() => { const g = window.__farm.game(); return { left: g.feedLeft(g.data.coops[0]), grain: g.data.grain, coins: g.data.coins }; });
+const f0 = await fd(); await click('.gbub.gfeed'); await run(0.3); g = await G();
+const say = () => p.evaluate(() => { const s = document.querySelector('.gsheet:not([hidden])'), e = s.querySelector('.gguide-in'), b = [...s.querySelectorAll('.gbtn')].find(x => !x.disabled && x.getBoundingClientRect().height > 0).getBoundingClientRect(), r = s.getBoundingClientRect(); return { say: e && e.textContent, btn: b.bottom <= Math.min(r.bottom, innerHeight) - 4, steps: s.querySelectorAll('.gwway-s').length, over: s.scrollWidth > s.clientWidth + 1 }; });
+let sy = await say();
+ok('the feeder low, a sack of grain: its card says what to do, the arrow over Fill it (free), in sight', Math.abs(f0.left - 0.2) < 0.02 && f0.grain === 8 && (await kind()) === 'feeder' && !!g.arrow && (fr ? /sac de grain/ : /sack of grain/).test(sy.say || '') && sy.btn && !sy.over, { f0, g, sy });
+await shot('3b_feed');
+await click('.gsheet [data-fill]'); await run(0.5); const f1 = await fd(); g = await G();
+for (let i = 0; i < 20 && ((await kind()) === 'levelup' || g.step !== 'sow'); i++) { if ((await kind()) === 'levelup') await p.evaluate(() => window.__farm.gameUI().close()); await run(1); g = await G(); }
+ok('filled with the grain, +10 coins, on to the wheat', f1.left > 0.98 && f1.grain < 1 && g.step === 'sow' && f1.coins === f0.coins + 10, { f0, f1, g });
 // the wheat: Show me if its sign is off screen
 await p.evaluate(() => { const f = window.__farm; f.lookAt(f.view.target.x + 6, f.view.target.z + 6, 2.6); }); await run(0.3);
 g = await G();
@@ -91,24 +91,40 @@ ok('the wheat\'s sign off screen: "Show me" brings it into view, the arrow over 
 await shot('5_sow');
 await click('.gbub.gwheat'); await run(0.3);
 g = await G();
-ok('its card: the arrow over Sow', (await kind()) === 'wheat' && !!g.arrow, g);
+sy = await say();
+ok('its card: what the wheat is for (four little pictures), what to do, the arrow over Sow, in sight', (await kind()) === 'wheat' && !!g.arrow && sy.steps === 4 && !!sy.say && sy.btn && !sy.over, { g, sy });
+await shot('5b_wheat');
 c0 = await coins();
 await click('.gsheet .gbtn'); await run(0.5);
 g = await G();
-ok('sown: −20 and +10 coins, on to Today\'s jobs (the arrow over the clipboard)', g.step === 'jobs' && (await coins()) === c0 - 20 + 10 && !!g.arrow, { g, c: await coins(), c0 });
+ok('sown: −20 and +10 coins, on to a cuddle (an arrow over a hen, or "Show me")', g.step === 'cuddle' && (await coins()) === c0 - 20 + 10 && (!!g.arrow || g.show), { g, c: await coins(), c0 });
+if (g.show) { await click('.gguide-show'); await run(1.5); }
+for (let i = 0; i < 3 && (await kind()) === 'levelup'; i++) { await p.evaluate(() => window.__farm.gameUI().close()); await run(2.0); }
+// a cuddle: tap the hen the arrow's over, then ♥ Cuddle
+const where = () => p.evaluate(() => { const f = window.__farm, T = f.deco.guide.target(); return T.world ? f.screenOf(T.world[0], T.world[2], T.world[1] - 0.35) : null; });
+for (let i = 0; i < 6 && (await kind()) !== 'bird'; i++) { if (await kind()) { await p.evaluate(() => window.__farm.gameUI().close()); await run(1.5); } const tgt = await where(); if (tgt) await p.touchscreen.tap(tgt.x, tgt.y); await run(0.4); }      // (the farmer may be in front of her: again a moment later)
+g = await G();
+ok('her card: the guide card out of the way, the arrow over ♥ Cuddle', (await kind()) === 'bird' && !g.card && !!g.arrow, { kind: await kind(), g });
+await shot('4_cuddle');
+c0 = await coins();
+await click('.gsheet .gcuddle'); await run(0.5);
+g = await G();
+ok('cuddled: +10 coins, on to Today\'s jobs (the arrow over the clipboard)', g.step === 'jobs' && (await coins()) === c0 + 10, { g, c: await coins(), c0 });
 await shot('6_jobs');
 await click('.gbar .gjobs'); await run(0.3);
 g = await G();
 ok('Today\'s jobs opened: on to the shop, waiting while the card is open', g.step === 'shop' && !g.card && !g.arrow, g);
 await p.evaluate(() => window.__farm.gameUI().close()); await run(2.0);
-const lvUp = await kind();                         // (since 7 Nov 2026 the first levels come during the first day: level 2, then 3)
-ok('the first day\'s XP: a new level\'s card by now', lvUp === 'levelup', lvUp);
+const lvUp = await p.evaluate(() => window.__farm.game().level);      // (level 2 comes with the feeding or the wheat since 24 Dec 2026, its card closed above)
+ok('the first day\'s XP: level 2 or more by now', lvUp >= 2, lvUp);
 for (let i = 0; i < 3 && (await kind()) === 'levelup'; i++) { await p.evaluate(() => window.__farm.gameUI().close()); await run(2.0); }
 g = await G();
 ok('the card closed: the arrow over the coins', !!g.arrow && (fr ? /Touchez vos pièces/ : /Tap your coins/).test(g.card), g);
 await shot('7_shop');
 c0 = await coins();
 await click('.gbar .gpill:not(.glvl)'); await run(0.3);
+const sh = await p.evaluate(() => ({ tab: (document.querySelector('.gshop-tabs .on') || {}).dataset?.tab, come: [...document.querySelectorAll('[data-come]')].map(c => c.dataset.come), lv: (document.querySelector('[data-come=sil]') || {}).textContent, pay: document.querySelectorAll('.gsheet .gpay').length }));
+ok('the shop opens on the chickens to come, each with its level, nothing for real money', sh.tab === 'hens' && sh.come.length >= 10 && (fr ? /Niveau 6/ : /Level 6/).test(sh.lv) && !sh.pay, sh);
 await p.evaluate(() => window.__farm.gameUI().close()); await run(1);
 for (let i = 0; i < 40 && !(fr ? /premier jour est terminé/ : /first day is done/).test(await p.evaluate(() => document.getElementById('hint').textContent)); i++) await run(1);
 g = await G();
@@ -133,7 +149,7 @@ ok('Skip in the guide: gone, also after a reload', !g.step && !g.card && !g2.ste
 await p.evaluate(() => { const raw = JSON.parse(localStorage.getItem('ff3d.farm')); raw.d.guide = { step: 99, done: false }; localStorage.setItem('ff3d.farm', JSON.stringify(raw)); });
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
 const ed = await p.evaluate(() => { const g = window.__farm.game(); return { edited: g.edited, guide: g.data.guide }; });
-ok('a guide past its end: checked and flagged', ed.edited && ed.guide.step === 5 && ed.guide.done, ed);
+ok('a guide past its end: checked and flagged', ed.edited && ed.guide.step === 6 && ed.guide.done, ed);
 ok('no page errors', errs.length === 0, errs);
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 await b.close();

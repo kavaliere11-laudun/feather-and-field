@@ -40,7 +40,10 @@ await p.evaluate(() => document.querySelector('.gsheet .gbtn').click());
 await load();
 await setLevel(2); await p.reload({ waitUntil: 'domcontentloaded' }); await load();
 await openTab('decor');
-ok('level 2: no Chickens tab yet', !(await tabs()).includes('hens'), await tabs());
+// (24 Dec 2026, Audrey: "for new players in the store they should see the chickens that they will be able to buy in the future, not too sure why the tab doesn't show")
+await openTab('hens');
+const come = await p.evaluate(() => { const S = document.querySelector('.gsheet:not([hidden])'); return { t: [...S.querySelectorAll('[data-come]')].map(c => [c.dataset.come, c.querySelector('.gshelf-lv') && c.querySelector('.gshelf-lv').textContent, c.querySelector('img').src.split('/').pop().split('?')[0]]), pay: S.querySelectorAll('.gpay').length }; });
+ok('level 2: the Chickens tab there, the breeds to come first, each with its picture and level; nothing for real money', (await tabs()).includes('hens') && come.t.length === 11 && come.t[0][0] === 'orp' && /3/.test(come.t[0][1]) && come.t.every(x => x[1] && x[2] === x[0] + '.webp') && come.pay === 0, come);
 await setLevel(9); await p.reload({ waitUntil: 'domcontentloaded' }); await load();
 await openTab('hens'); let t = await tabs();
 ok('level 9: a Chickens tab, right after Coins', t[0] === 'coins' && t[1] === 'hens', t);
