@@ -204,7 +204,20 @@ export const TEXT = {
     story_3: 'Every field is yours, but the weeds have taken them back. Each one needs work, and coins, to bring it back to life.',
     story_4: 'Collect the eggs, care for your hens, and bring the farm back to life, field by field.',
     settings_story: '📜 The farm’s story',
-    guide_n: 'First day · {n} of {of}', guide_feed: 'Your hens are hungry: tap 🌾 over their feeder.', guide_feed_card: 'Grandma left you a sack of grain: tap “{b}”. Fed hens lay eggs!', guide_next: '🎁 At level {n}, a new breed joins you for free: {breed}', wl_sow: 'Sow', wl_wait: '4 hours', wl_cut: 'Harvest', wl_feed: 'Feeds your hens', come_t: 'Coming to your farm', come_l: '🎁 Free: three new birds and their coop, each at its level.', come_lv: '🎁 Level {n}', guide_skip: 'Skip', guide_show: 'Show me',
+    guide_n: 'First day · {n} of {of}', guide_feed: 'Your hens are hungry: tap 🌾 over their feeder.', guide_feed_card: 'Grandma left you a sack of grain: tap “{b}”. Fed hens lay eggs!', guide_next: '🎁 At level {n}, a new breed joins you for free: {breed}', wl_sow: 'Sow', wl_wait: '4 hours', wl_cut: 'Harvest', wl_feed: 'Feeds your hens', come_t: 'Coming to your farm', come_l: '🎁 Free: three new birds and their coop, each at its level.', come_lv: '🎁 Level {n}', 
+    learn_n: 'New · {what}', ln_harvest: 'Harvest', ln_order: 'Village orders', ln_fish: 'Fishing',
+    ln_run: 'Races', ln_show: 'Shows', ln_door: 'Bedtime', le_harvest: 'Your wheat is golden: tap it to harvest!',
+    le_order: 'A villager’s basket is ready: tap Orders.', le_order2: 'Everything’s in it: tap “{b}”.', le_fish: 'Fancy a catch? Tap the wooden dock on the pond.', le_fish2: 'Tap “{b}”, then tap the water to cast.',
+    le_run: 'Your hens love to run: tap the training ground.', le_run2: 'Pick the hen who’ll run.', le_run3: 'Choose a run: you’ll tap in time to help her.', le_show: 'There’s a show today: tap Shows.',
+    le_show2: 'Enter your hen: the results come tomorrow morning.', le_door: 'Night is falling: tap the coop’s little door to shut it.', how_t: 'How to play', how_hint: '❓ How to play is always in Settings ⚙️',
+    hw_feed: 'Feeding', hw_wheat: 'Wheat', hw_eggs: 'Eggs & coins', hw_love: 'Cuddles',
+    hw_chicks: 'Chicks', hw_new: 'New breeds', hw_fox: 'Rusty the fox', hw_more: 'More to do',
+    hs_feed: 'Tap the feeder|Fill it|Three days of food|They lay eggs', hs_wheat: 'Tap the field to sow|Wait 4 hours|Harvest|Free food for your hens', hs_eggs: 'Tap the egg over the nest|It goes to your Pantry|Sell it, or fill an order|Coins!', hs_love: 'Tap a hen|Tap ♥ Cuddle|She trusts you more|She earns stars',
+    hs_chicks: 'A hen sits on her eggs|They hatch the next day|The chicks grow up|A new home: coins for you', hs_new: 'Everything earns XP|You reach a new level|A field to restore|A new breed, free!', hs_fox: 'From level 5, at night|Shut the coop doors|Rusty goes home hungry', hs_more: 'Fishing|Races|Shows|Sunday fête',
+    hn_feed: 'Hungry hens stop laying, but they never come to harm.', hn_wheat: 'Your own grain is used first; without any, feed costs coins.', hn_eggs: 'Village orders open at level 3 and pay more.', hn_love: 'Cuddle each hen every day.',
+    hn_chicks: 'It happens by itself, now and then.', hn_new: 'See who’s next: Shop, then Chickens.', hn_fox: 'He only wants eggs. He never hurts a bird.', hn_more: 'They open one by one as you level up, and we’ll show you how.',
+    go_feed: 'This is the feeder: tap it.', go_wheat: 'This is your wheat field: tap it.', go_eggs: 'Eggs appear here, over the nest: tap them.', go_love: 'Tap a hen.',
+    guide_skip: 'Skip', guide_show: 'Show me',
     guide_eggs: 'Collect your first egg: tap the egg over the Red Barn.', guide_eggs_wait: 'Your first egg is on its way: a hen will go in to lay in a moment.',
     guide_cuddle: 'Give a hen a cuddle: tap a hen, then ♥ Cuddle.', guide_cuddle_card: 'Now tap ♥ Cuddle.',
     guide_sow: 'Grain for your hens grows in your wheat field: tap its sign.', guide_sow_card: 'Tap Sow: your wheat becomes grain for the feeders.',
@@ -641,7 +654,20 @@ export const TEXT = {
     story_3: 'Chaque terrain est à vous, mais les mauvaises herbes l’ont repris. Chacun demande du travail, et des pièces, pour revivre.',
     story_4: 'Ramassez les œufs, prenez soin de vos poules et redonnez vie à la ferme, terrain après terrain.',
     settings_story: '📜 L’histoire de la ferme',
-    guide_n: 'Premier jour · {n} sur {of}', guide_feed: 'Vos poules ont faim : touchez 🌾 au-dessus de leur mangeoire.', guide_feed_card: 'Mamie vous a laissé un sac de grain : touchez « {b} ». Une poule bien nourrie pond !', guide_next: '🎁 Au niveau {n}, une nouvelle race vous rejoint gratuitement : {breed}', wl_sow: 'Semez', wl_wait: '4 heures', wl_cut: 'Récoltez', wl_feed: 'Nourrit vos poules', come_t: 'Bientôt dans votre ferme', come_l: '🎁 Gratuit : trois nouvelles volailles et leur poulailler, chacune à son niveau.', come_lv: '🎁 Niveau {n}', guide_skip: 'Passer', guide_show: 'Montrer',
+    guide_n: 'Premier jour · {n} sur {of}', guide_feed: 'Vos poules ont faim : touchez 🌾 au-dessus de leur mangeoire.', guide_feed_card: 'Mamie vous a laissé un sac de grain : touchez « {b} ». Une poule bien nourrie pond !', guide_next: '🎁 Au niveau {n}, une nouvelle race vous rejoint gratuitement : {breed}', wl_sow: 'Semez', wl_wait: '4 heures', wl_cut: 'Récoltez', wl_feed: 'Nourrit vos poules', come_t: 'Bientôt dans votre ferme', come_l: '🎁 Gratuit : trois nouvelles volailles et leur poulailler, chacune à son niveau.', come_lv: '🎁 Niveau {n}', 
+    learn_n: 'Nouveau · {what}', ln_harvest: 'La récolte', ln_order: 'Les commandes', ln_fish: 'La pêche',
+    ln_run: 'Les courses', ln_show: 'Les concours', ln_door: 'Au lit !', le_harvest: 'Votre blé est doré : touchez-le pour le récolter !',
+    le_order: 'Le panier d’un villageois est prêt : touchez Commandes.', le_order2: 'Tout y est : touchez « {b} ».', le_fish: 'Envie de pêcher ? Touchez le ponton en bois de l’étang.', le_fish2: 'Touchez « {b} », puis touchez l’eau pour lancer.',
+    le_run: 'Vos poules adorent courir : touchez le terrain d’entraînement.', le_run2: 'Choisissez la poule qui va courir.', le_run3: 'Choisissez une course : vous toucherez au bon moment pour l’aider.', le_show: 'Il y a un concours aujourd’hui : touchez Concours.',
+    le_show2: 'Inscrivez votre poule : les résultats arrivent demain matin.', le_door: 'La nuit tombe : touchez la petite porte du poulailler pour la fermer.', how_t: 'Comment jouer', how_hint: '❓ « Comment jouer » est toujours dans les Réglages ⚙️',
+    hw_feed: 'Nourrir', hw_wheat: 'Le blé', hw_eggs: 'Œufs et pièces', hw_love: 'Les câlins',
+    hw_chicks: 'Les poussins', hw_new: 'Nouvelles races', hw_fox: 'Rusty le renard', hw_more: 'Et aussi',
+    hs_feed: 'Touchez la mangeoire|Remplissez-la|Trois jours de repas|Elles pondent', hs_wheat: 'Touchez le champ pour semer|Attendez 4 heures|Récoltez|Du grain gratuit pour vos poules', hs_eggs: 'Touchez l’œuf au-dessus du nid|Il va au garde-manger|Vendez-le ou servez une commande|Des pièces !', hs_love: 'Touchez une poule|Touchez ♥ Faire un câlin|Elle vous fait confiance|Elle gagne des étoiles',
+    hs_chicks: 'Une poule couve ses œufs|Ils éclosent le lendemain|Les poussins grandissent|Une nouvelle maison : des pièces', hs_new: 'Tout rapporte des XP|Vous montez de niveau|Un champ à restaurer|Une nouvelle race, gratuite !', hs_fox: 'Dès le niveau 5, la nuit|Fermez les poulaillers|Rusty rentre bredouille', hs_more: 'La pêche|Les courses|Les concours|La fête du dimanche',
+    hn_feed: 'Une poule qui a faim ne pond plus, mais il ne lui arrive jamais rien.', hn_wheat: 'Votre grain sert en premier ; sans grain, remplir coûte des pièces.', hn_eggs: 'Les commandes du village s’ouvrent au niveau 3 et rapportent plus.', hn_love: 'Un câlin par poule, chaque jour.',
+    hn_chicks: 'Cela arrive tout seul, de temps en temps.', hn_new: 'Pour voir les prochaines : Boutique, puis Poules.', hn_fox: 'Il ne veut que les œufs. Il ne fait jamais de mal aux poules.', hn_more: 'Tout s’ouvre petit à petit avec vos niveaux, et on vous montre comment faire.',
+    go_feed: 'Voici la mangeoire : touchez-la.', go_wheat: 'Voici votre champ de blé : touchez-le.', go_eggs: 'Les œufs apparaissent ici, au-dessus du nid : touchez-les.', go_love: 'Touchez une poule.',
+    guide_skip: 'Passer', guide_show: 'Montrer',
     guide_eggs: 'Ramassez votre premier œuf : touchez l’œuf au-dessus de la Grange rouge.', guide_eggs_wait: 'Votre premier œuf arrive : une poule va aller pondre dans un instant.',
     guide_cuddle: 'Faites un câlin à une poule : touchez une poule, puis ♥ Faire un câlin.', guide_cuddle_card: 'Touchez maintenant ♥ Faire un câlin.',
     guide_sow: 'Le grain de vos poules pousse dans votre champ de blé : touchez son panneau.', guide_sow_card: 'Touchez Semer : votre blé devient du grain pour les mangeoires.',
@@ -1682,6 +1708,10 @@ export function fishPrice(id, cm) { const R = FISH_RULES[id]; return R.rare === 
 // (24 Dec 2026, Audrey: "for new players how to feed the hens is not clear, and the field of wheat also needs to be introduced",
 // "more explanation and guidance is needed at the start": feeding right after the first egg, then where the grain comes from)
 export const GUIDE = ['eggs', 'feed', 'sow', 'cuddle', 'jobs', 'shop'];
+// ---- the assisted tasks after the first day (24 Dec 2026, Audrey: "Positive feedback on the first assisted tasks to learn how to
+// do things(cuddle etc) so do more of that"): each new thing, the first time it can be done: a little card and the arrow, as
+// the first day's guide; its coins and XP when it's done with them. `learn`: those done, or skipped; a farm from before: all
+export const LEARN = ['harvest', 'order', 'fish', 'run', 'show', 'door'];
 export const GUIDE_FEED = 0.2, GUIDE_GRAIN = 8;      // (a new farm with the guide: the feeder low, 14 hours' worth, and Grandma's sack of grain, enough to fill it for nothing)
 export const GUIDE_COINS = 10, GUIDE_BONUS = 30, GUIDE_XP = 5, GUIDE_XP_BONUS = 10;      // (XP since 7 Nov 2026: level 2 during it, 3 by its end)
 // ---- seasonal dresses for the coops (release 4; Audrey, 27 Oct: seasonal coops, "The next one will be Christmas and should
@@ -2152,6 +2182,7 @@ export function checkFarm(d, now = Date.now()) {
   // the first day's guide: the step reached, done or not (a farm from before it: done)
   const gd = d.guide && typeof d.guide === 'object' ? d.guide : null;
   out.guide = gd ? { step: int(gd.step, 0, GUIDE.length, 0), done: gd.done === true || int(gd.step, 0, GUIDE.length, 0) >= GUIDE.length } : { step: GUIDE.length, done: true };
+  if (Array.isArray(d.learn)) out.learn = LEARN.filter(k => d.learn.includes(k));      // (the assisted tasks done; none: a farm from before them)
   // the day's jobs: a day not ahead of today, set at a level the farm has had, the jobs that day's numbers give, each
   // done at most as far as its target and paid only once done
   const jb = d.jobs && typeof d.jobs === 'object' ? d.jobs : null;
@@ -3543,6 +3574,15 @@ export class Game {
     this.data.coins -= T.price; f.worms = Math.min(FISHING.maxWorms, f.worms + T.n); f.tin = dayKey(now); this.save();
     return { n: T.n, price: T.price, worms: f.worms };
   }
+  // ---- the assisted tasks: learnt already (or a farm from before them); one done, k, with the card up (helped): its reward, once
+  learnt(k) { const L = this.data.learn; return !Array.isArray(L) || L.includes(k); }
+  learnDid(k, helped = false) {
+    if (!LEARN.includes(k) || this.learnt(k)) return null;
+    this.data.learn = LEARN.filter(x => x === k || this.data.learn.includes(x)); const r = helped ? { coins: GUIDE_COINS, xp: GUIDE_XP } : { coins: 0, xp: 0 };
+    this.data.coins += r.coins; this.data.xp += r.xp; this.save(); return r;
+  }
+  // a show she could enter now, its fee in hand (the shows' own task)
+  showToTry(now = Date.now()) { return this.openShows(now).some(s => !s.locked && !this.shows().in.some(e => e.id === s.id) && this.data.coins >= SHOWS[s.id[0]].fee && this.data.birds.some(b => this.canEnter(b, s) === 'ok')); }
   // ---- the first day's guide: the step now ('eggs', 'cuddle', …, or null: done or skipped); a step done (k: only if it's
   // the one now): its coins, the next; skipped: done, no more coins
   guideStep() { const G = this.data.guide; return G && !G.done && G.step < GUIDE.length ? GUIDE[G.step] : null; }
@@ -4029,7 +4069,7 @@ export class Game {
     this.data.shows = { in: [], res: [], seen: '' };
     this.data.decor = [];                              // (in the order the save check gives: a reload the same farm)
     this.data.dresses = []; this.data.themes = [];
-    this.data.wheat = { x: null, z: null, deg: 45, ripe: 0 }; delete this.data.wheat2; this.data.grain = 0; this.data.pantry = { eggs: 0, val: 0, honey: 0 }; this.data.lastSeen = now; this.data.guide = { step: 0, done: false };
+    this.data.wheat = { x: null, z: null, deg: 45, ripe: 0 }; delete this.data.wheat2; this.data.grain = 0; this.data.pantry = { eggs: 0, val: 0, honey: 0 }; this.data.lastSeen = now; this.data.guide = { step: 0, done: false }; this.data.learn = [];
     this.edited = false;
     this.applyPaid();                                  // (what was bought with real money, by Apple's last answer: the buildings, the shelves, a trio again on the new farm)
     this.save();

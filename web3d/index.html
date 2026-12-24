@@ -1126,8 +1126,18 @@
   .gguide[hidden] { display: none; }
   .gguide-in { margin: 2px 0 10px; padding: 9px 12px; border-radius: 14px; background: #fdf0c8; border: 2px solid #f2c94c; font-weight: 800; font-size: 15px; line-height: 1.3; color: var(--ink); }
   @media (max-height: 390px) { .gguide-in { margin: 0 0 6px; padding: 5px 10px; font-size: 13.5px; line-height: 1.22; border-radius: 11px; } }
+  .gguide-in.stay { position: sticky; top: 0; z-index: 3; box-shadow: 0 -9px 0 var(--meringue), 0 6px 10px -4px rgba(58,42,32,.28); }
   .gwway { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 2px 0 10px; } .gwway-s { flex: 1 1 0; min-width: 0; max-width: 104px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
   .gwway-e { font-size: 25px; line-height: 1.15; } .gwway-t { font-weight: 700; font-size: 12.5px; line-height: 1.2; color: var(--ink-2); } .gwway-a { font: 700 20px/30px var(--display); color: #c9a23a; }
+  .ghow { display: flex; flex-direction: column; gap: 12px; } .ghow-top { display: flex; gap: 14px; align-items: center; } .ghow-pic { flex: 0 1 46%; min-width: 0; width: 46%; aspect-ratio: 4 / 3; max-height: 300px; object-fit: cover; border-radius: 16px; background: #d9e8cf; }
+  .ghow-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; } .ghow-n { margin: 0; font-weight: 700; line-height: 1.35; } .ghow-way { margin: 0; } .ghow-way .gwway-s { max-width: 128px; } .ghow-way .gwway-t { color: var(--ink); }
+  .gwway-e.gcoin { width: 25px; height: 25px; margin: 2px 0; } .ghow-btn { align-self: stretch; }
+  @media (max-height: 430px) { .ghow-tabs .gchip { padding: 5px 10px; font-size: 13.5px; } .ghow-tabs { gap: 5px; } .ghow-pic { max-height: 178px; } .ghow { gap: 10px; } .ghow-top { gap: 14px; } }
+  @media (max-height: 390px) { .ghow-pic { max-height: 150px; } }
+  /* (the steps: big enough to read at a glance; bigger still on a tablet) */
+  .ghow-way .gwway-e { font-size: 32px; } .ghow-way .gwway-e.gcoin { width: 31px; height: 31px; margin: 3px 0; } .ghow-way .gwway-t { font-size: 14px; } .ghow-way .gwway-a { line-height: 38px; }
+  @media (max-width: 700px) { .ghow-way .gwway-t { font-size: 13px; } }
+  @media (min-height: 600px) and (min-width: 760px) { .ghow { gap: 26px; } .ghow-n { font-size: 20px; } .ghow-way .gwway-e { font-size: 52px; } .ghow-way .gwway-e.gcoin { width: 50px; height: 50px; } .ghow-way .gwway-t { font-size: 18px; } .ghow-way .gwway-s { max-width: 170px; } .ghow-way .gwway-a { font-size: 30px; line-height: 60px; } }
   .gguide-n { font: 600 12.5px var(--display); color: #a3740d; letter-spacing: 0.02em; text-transform: uppercase; }
   .gguide-t { margin: 3px 0 0; font-weight: 800; font-size: 15px; line-height: 1.3; color: var(--ink); }
   .gguide-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }

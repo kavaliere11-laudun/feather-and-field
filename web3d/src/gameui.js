@@ -276,7 +276,7 @@ export class GameUI {
     this.sheet.classList.toggle('gtres', kind === 'trainres');      // (a run's result, sideways: wider and from the top, all of it in sight, no scrolling: 9 Dec 2026, Audrey's screenshot on her Mac)      // (the whole winter collection bought: wide, every coop's tile in view)
     this.sheet.classList.toggle('gtgp', kind === 'barn' || kind === 'barnpick' || kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
-    this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'settings');
+    this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'howto' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
     return this.body;
   }
@@ -3173,6 +3173,20 @@ export class GameUI {
   // in view lit up as you scroll), each section's things grouped in cards: the game (language, music and sounds, reminders),
   // my account (sign-in, the farm code, purchases), my farm (its story, the first game, starting again), about (ad choices,
   // privacy, licences, thanks, the version). Everything is still there, in one scroll, so nothing is ever a tab away.)
+  // ---- How to play (24 Dec 2026, Audrey: "Create the how to play please"; "simple and visual"): from Settings, any time: eight
+  // things down the left; each a picture, its steps in little pictures, one line, and "Show me" (the arrow on the farm itself)
+  howTo(k = 'feed') {
+    const g = this.g, body = this.open('howto', '💡 ' + this.t('how_t')); this.bird = null; this.backTo(() => this.settings());
+    const T = { feed: ['🌾', 'howto/feed.webp', '👆 🌾 🐔 🥚', 1], wheat: ['🌱', 'howto/wheat.webp', '🌱 ⏳ 🌾 🐔', 1], eggs: ['🥚', 'howto/eggs.webp', '👆 🧺 🏡 C', 1], love: ['❤️', 'jobs/cuddle.webp', '👆 ❤️ 🤝 ⭐', 1], chicks: ['🐥', 'intro/2.webp', '🐔 ⏳ 🐥 C', 0], new: ['🎁', 'intro/3' + (g.lang === 'en' ? '' : '-' + g.lang) + '.webp', '✨ ⬆️ 🏞️ 🎁', 1], fox: ['🦊', 'intro/5.webp', '🌙 🚪 🦊', 0], more: ['🏆', 'intro/4.webp', '🎣 🏃 🏆 🎪', 0] };
+    const wrap = el('div', 'gshop-wrap ghow-wrap'), rail = el('div', 'gshop-rail'), tabs = el('div', 'gchips gshop-tabs ghow-tabs'), main = el('div', 'gshop-main ghow');
+    for (const x of Object.keys(T)) { const c = el('button', 'gchip' + (x === k ? ' on' : ''), T[x][0] + ' ' + this.t('hw_' + x)); c.type = 'button'; c.dataset.tab = x; c.addEventListener('click', () => { if (x !== k) this.howTo(x); }); tabs.append(c); }
+    const [, pic, icons, show] = T[k], top = el('div', 'ghow-top'), im = el('img', 'ghow-pic'), side = el('div', 'ghow-side'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || '');
+    side.append(el('p', 'gtext ghow-n', this.t('hn_' + k)));
+    if (show && this.o.howShow) { const go = el('button', 'gbtn gsmallbtn', '👉 ' + this.t('guide_show')); go.type = 'button'; go.dataset.how = k; go.addEventListener('click', () => this.o.howShow(k)); side.append(go); }
+    const way = el('div', 'gwway ghow-way'), I = icons.split(' '); this.t('hs_' + k).split('|').forEach((w, i) => { const s = el('div', 'gwway-s'); s.append(I[i] === 'C' ? el('span', 'gwway-e gcoin') : el('span', 'gwway-e', I[i]), el('span', 'gwway-t', w)); if (i && k !== 'more') way.append(el('span', 'gwway-a', '›')); way.append(s); });
+    top.append(im, side); main.append(top, way); rail.append(tabs); wrap.append(rail, main); body.append(wrap);
+    const on = tabs.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   settings(at) {
     const g = this.g, body = this.open('settings', this.t('settings'));
     const wrap = el('div', 'gshop-wrap gset-wrap'), rail = el('div', 'gshop-rail'), main = el('div', 'gshop-main gset-main'), tabs = el('div', 'gchips gshop-tabs gset-tabs');
@@ -3193,6 +3207,7 @@ export class GameUI {
       for (const x of tabs.children) x.classList.toggle('on', x.dataset.tab === cur);
     };
     main.addEventListener('scroll', lit, { passive: true }); body.addEventListener('scroll', lit, { passive: true });
+    { const hb = el('button', 'gbtn ghow-btn', '💡 ' + this.t('how_t')); hb.type = 'button'; hb.dataset.howto = '1'; hb.addEventListener('click', () => this.howTo()); sec.game.append(hb); }
     let b = sec.game;
     const group = (where, cls, icon, title) => { const c = el('div', 'gcard gset-card ' + cls); if (title) { const hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', icon), el('span', 'gcard-t', title)); c.append(hd); } where.append(c); return c; };
     b = group(sec.game, 'gset-lang', '🌍', '');
