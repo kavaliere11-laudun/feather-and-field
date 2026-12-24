@@ -94,6 +94,7 @@ async function play(n, act = true) {
   }
   if (holding) await p.mouse.up();
   for (let i = 0; i < 20 && !(await p.evaluate(() => window.__farm.gameUI().kind === 'trainres')); i++) await run(0.5);
+  for (let i = 0, a = '', same = 0; i < 40 && same < 3; i++) { const t = await p.evaluate(() => (document.querySelector('.gsheet:not([hidden])') || document.body).textContent); same = t === a ? same + 1 : 0; a = t; await p.waitForTimeout(250); }      // (her points counting up: till they stop, 24 Dec 2026)
   const res = await sheet(), b = await p.evaluate(id => { const g = window.__farm.game(), b = g.bird(id); return { pts: g.skillPts(b, 'c'), lv: g.skillLv(b, 'c'), today: g.skillToday(b, 'c'), crs: b.crs || [], en: g.energy(b) }; }, hen);
   return { res, b, seen };
 }

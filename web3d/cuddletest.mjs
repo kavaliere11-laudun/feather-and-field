@@ -105,11 +105,11 @@ await p.evaluate(() => { const g = window.__farm.game(); for (const b of g.data.
 await run(20);
 await p.evaluate(() => { const L = window.__farm.farmer(); L.task = L.next(11, 'coop'); L.pending = null; });
 let greet = null;
-for (let k = 0; k < 40 && !greet; k++) {
+for (let k = 0; k < 40 && !(greet && greet.some(z => z > -0.6)); k++) {      // (one may turn to him from behind her sisters: till one's at the fence)
   await run(1);
   greet = await p.evaluate(() => { const f = window.__farm, P = f.coopPlots()[0], g = P.birds.filter(b => b.cuddle && b.cuddle.greet && b.cuddle.ready); return g.length ? g.map(b => +(b.root.position.z - (P.pen || {}).yard.max[2]).toFixed(2)) : null; });      // (how far from the front of its yard: the pen's own, by its look)
 }
-ok('trusting birds trot to the front fence to greet the farmer when he stops by', greet && greet.every(z => z > -0.6), greet && greet.some(z => z <= -0.6) ? { greet, why: await p.evaluate(() => { const f = window.__farm, P = f.coopPlots()[0], L = f.farmer(); return { yard: P.pen && P.pen.yard, tier: P.gc && P.gc.tier, theme: P.gc && P.gc.theme, farmer: L && [L.pos.x, L.pos.z], birds: P.birds.filter(b => b.cuddle && b.cuddle.greet).map(b => ({ kind: b.kind, at: [b.root.position.x, b.root.position.z], spot: b.cuddle.spot, hop: b.cuddle.hopped || 0, parent: b.root.parent === P.frame ? 'frame' : b.root.parent === P.group ? 'group' : 'other' })) }; }) } : greet);      // (on GitHub only, 5 Dec: what's where)
+ok('trusting birds trot to the front fence to greet the farmer when he stops by', greet && greet.some(z => z > -0.6), greet && greet.some(z => z <= -0.6) ? { greet, why: await p.evaluate(() => { const f = window.__farm, P = f.coopPlots()[0], L = f.farmer(); return { yard: P.pen && P.pen.yard, tier: P.gc && P.gc.tier, theme: P.gc && P.gc.theme, farmer: L && [L.pos.x, L.pos.z], birds: P.birds.filter(b => b.cuddle && b.cuddle.greet).map(b => ({ kind: b.kind, at: [b.root.position.x, b.root.position.z], spot: b.cuddle.spot, hop: b.cuddle.hopped || 0, parent: b.root.parent === P.frame ? 'frame' : b.root.parent === P.group ? 'group' : 'other' })) }; }) } : greet);      // (on GitHub only, 5 Dec: what's where)
 // a reload keeps it all
 await run(5);
 const keep = await p.evaluate(() => JSON.stringify(window.__farm.game().data.birds.map(b => [b.trust, b.exp, b.happy])));

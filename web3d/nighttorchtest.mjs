@@ -43,7 +43,7 @@ await p.evaluate(() => { const f = window.__farm, D = f.dock(), F = f.fishing();
 const sags = [];      // (each step closes the how-to card, shown the first time, or the fish waits)
 for (let i = 0; i < 16; i++) { await run(0.25); await close(); sags.push(await p.evaluate(() => { const F = window.__farm.fishing(); return F.sagNow == null ? null : +F.sagNow.toFixed(3); })); }
 const under = await p.evaluate(() => { const F = window.__farm.fishing(), W = F.o.waterY; return F.line.mesh.visible ? Math.min(...F.line.pts.slice(2).map(v => v.y - W)) : null; });
-const jumps = sags.filter(v => v != null).reduce((m, v, i, a) => i ? Math.max(m, Math.abs(v - a[i - 1])) : 0, 0);
+const jumps = sags.filter(v => v != null).reduce((m, v, i, a) => i && !(v < a[i - 1] && a[i - 1] > 0.1) ? Math.max(m, Math.abs(v - a[i - 1])) : m, 0);      // (slack, then drawn in at once: a fish biting)
 ok('the line out to the float: never under the water, its hang easing (no jumps) to slack on the water by the float (taut again if a fish bites)', under != null && under > -0.002 && jumps < 0.1 && Math.max(...sags.filter(v => v != null)) > 0.1, { under, sags, jumps });
 await p.evaluate(() => { const f = window.__farm, L = f.farmLife(); f.view && f.view.lookAt ? f.view.lookAt(L.pos.x, L.pos.z, 3) : null; });
 await shoot('1_fishing');

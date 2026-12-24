@@ -184,7 +184,8 @@ await settings(C);
 await C.evaluate(() => document.querySelector('.gacct-del').click());
 const sure = await C.evaluate(() => document.querySelector('.gacct-del').textContent);
 await scrollTo(C, '.gacct'); await shot(C, '5_delete_sure');
-await C.evaluate(() => document.querySelector('.gacct-del').click());
+// ("Tap again" lasts 4 s: a slow machine's picture can take longer: asked again, then the second tap straight after)
+await C.evaluate(() => { const d = () => document.querySelector('.gacct-del'); if (!d().classList.contains('gdanger')) d().click(); d().click(); });
 ok('C: Delete my account (two taps): the farm online gone, signed out, the farm stays here', await until(C, () => window.__farm.account().status === 'out') && !cloud[UID] && (await coins(C)) === 77 && !(await acct(C)).st.uid, { sure, cloud: !!cloud[UID] });
 
 // 8. a new farm while signed in replaces the one online
