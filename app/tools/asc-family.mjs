@@ -49,3 +49,5 @@ await api(`/v1/betaGroups/${g.id}/relationships/builds`, 'POST', [{ type: 'build
 const bd = build.relationships.buildBetaDetail.data.id; await api(`/v1/buildBetaDetails/${bd}`, 'PATCH', { type: 'buildBetaDetails', id: bd, attributes: { autoNotifyEnabled: true } });
 await api('/v1/betaAppReviewSubmissions', 'POST', { type: 'betaAppReviewSubmissions', relationships: { build: { data: { type: 'builds', id: build.id } } } }).then(j => console.log('sent for the testers\' check:', j.data.attributes.betaReviewState), e => console.log('the check:', e.message));
 console.log('external testing now:', (await api(`/v1/buildBetaDetails/${bd}`)).data.attributes.externalBuildState);
+// (where the other builds of the group stand, states only)
+for (const x of (await api(`/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=6&include=buildBetaDetail`)).data) { const q = await api(`/v1/buildBetaDetails/${x.relationships.buildBetaDetail.data.id}`); console.log('build', x.attributes.version, q.data.attributes.externalBuildState); }
