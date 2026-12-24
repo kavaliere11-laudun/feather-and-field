@@ -1,0 +1,55 @@
+{"name":"story","W":874,"H":402}
+{"name":"welcome","W":874,"H":402,"kind":"gsheet modal in gwelcome gmore","centred":false,"R":[412,8,812,386],"out":[]}
+{"name":"intro1","W":874,"H":402,"kind":"gsheet modal in gintro gcenter","centred":true,"R":[117,75,757,368],"out":[]}
+{"name":"intro2","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+{"name":"intro3","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+{"name":"intro4","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+{"name":"intro5","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+{"name":"hen","W":874,"H":402,"kind":"gsheet gbird in","centred":false,"R":[437,12,812,382],"out":[]}
+{"name":"rooster","W":874,"H":402,"kind":"gsheet gbird in","centred":false,"R":[437,12,812,382],"out":[]}
+{"name":"henbest","W":874,"H":402,"kind":"gsheet gbird in","centred":false,"R":[437,12,812,382],"out":[]}
+{"name":"chick","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,235],"out":[]}
+{"name":"young","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,263],"out":[]}
+{"name":"coop","W":874,"H":402,"kind":"gsheet in gcoop","centred":true,"R":[147,12,727,370],"out":[]}
+{"name":"feeder","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,349],"out":[]}
+{"name":"land","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,289],"out":[]}
+{"name":"level","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,314],"out":[]}
+{"name":"levelup","W":874,"H":402,"kind":"gsheet in gcenter gmore","centred":true,"R":[217,56,657,386],"out":[]}
+{"name":"basket","W":874,"H":402,"kind":"gsheet in gbk","centred":true,"R":[157,60,717,355],"out":[]}
+{"name":"fete","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"feteday","W":874,"H":402,"kind":"gsheet in gtgp","centred":true,"R":[79,60,795,383],"out":[]}
+{"name":"runner","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,250],"out":[]}
+{"name":"feterace","W":874,"H":402,"kind":"gsheet modal in","centred":true,"R":[227,60,647,333],"out":[]}
+{"name":"racehelp","W":874,"H":402,"kind":"gsheet modal in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"trainhelp","W":874,"H":402,"kind":"gsheet modal gmore in","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"trainres","W":874,"H":402,"kind":"gsheet modal in gtres","centred":true,"R":[157,10,717,165],"out":[]}
+{"name":"bisres","W":874,"H":402,"kind":"gsheet modal in","centred":true,"R":[227,60,647,385],"out":[]}
+{"name":"coops","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"book","W":874,"H":402,"kind":"gsheet gmore in gbook","centred":true,"R":[197,60,677,390],"out":[]}
+{"name":"bookeggs","W":874,"H":402,"kind":"gsheet gmore gbook in","centred":true,"R":[197,60,677,390],"out":[]}
+{"name":"shows","W":874,"H":402,"kind":"gsheet in gtgp","centred":true,"R":[79,60,795,341],"out":[]}
+{"name":"showday","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,311],"out":[]}
+{"name":"showres","W":874,"H":402,"kind":"gsheet gcongrats in gcenter","centred":true,"R":[217,5,657,387],"out":[]}
+{"name":"jobs","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"orders","W":874,"H":402,"kind":"gsheet gmore in","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"levelup2","W":874,"H":402,"kind":"gsheet gmore in gcenter","centred":true,"R":[217,56,657,386],"out":[]}
+{"name":"levelup4","W":874,"H":402,"kind":"gsheet gmore gcenter in","centred":true,"R":[217,56,657,386],"out":[]}
+{"name":"shop","W":874,"H":402,"kind":"gsheet gmore in gshop2","centred":true,"R":[62,10,812,382],"out":[]}
+{"name":"shop2","W":874,"H":402,"kind":"gsheet gshop2 in","centred":true,"R":[62,10,812,382],"out":[]}
+{"name":"shop3","W":874,"H":402,"kind":"gsheet gshop2 in gmore","centred":true,"R":[62,10,812,382],"out":[]}
+{"name":"wheat","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,277],"out":[]}
+{"name":"garden","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"treat","W":874,"H":402,"kind":"gsheet gmore in","centred":true,"R":[227,60,647,390],"out":[]}
+{"name":"decor","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,307],"out":[]}
+{"name":"dock","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,232],"out":[]}
+{"name":"fish","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,340],"out":[]}
+{"name":"fox","W":874,"H":402,"kind":"gsheet in gcenter","centred":true,"R":[217,124,657,319],"out":[]}
+{"name":"rare","W":874,"H":402,"kind":"gsheet gcenter in","centred":true,"R":[217,68,657,375],"out":[]}
+{"name":"congrats","W":874,"H":402,"kind":"gsheet gcenter gcongrats in","centred":true,"R":[217,23,657,370],"out":[]}
+{"name":"away","W":874,"H":402,"kind":"gsheet gcenter in gmore","centred":true,"R":[217,56,657,386],"out":[]}
+{"name":"away1","W":874,"H":402,"kind":"gsheet gcenter in","centred":true,"R":[217,105,657,338],"out":[]}
+{"name":"coins","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,201],"out":[]}
+{"name":"acctask","W":874,"H":402,"kind":"gsheet in gcenter gmore","centred":true,"R":[217,56,657,386],"out":[]}
+{"name":"notesask","W":874,"H":402,"kind":"gsheet gcenter in","centred":true,"R":[217,78,657,365],"out":[]}
+{"name":"twofarms","W":874,"H":402,"kind":"gsheet gcenter modal in gmore","centred":true,"R":[217,56,657,386],"out":[]}
+{"name":"paydemo","W

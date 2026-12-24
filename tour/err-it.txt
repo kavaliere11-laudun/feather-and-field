@@ -1,0 +1,2 @@
+2026-12-24 16:43:22.486 App[78597:206455] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/F030923C-A79A-4875-9FC8-FAA91F49F04A/Library/Cookies/com.featherandfield.game.binarycookies
+2026-12-24 16:43:22.777 App[78597:206455] FFStore: ready

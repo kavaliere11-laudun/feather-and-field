@@ -1,0 +1,82 @@
+⚡️  Loading app at capacitor://localhost...
+⚡️  To Native ->  FFAge hello 5680195
+⚡️  TO JS {"v":1,"api":true}
+⚡️  To Native ->  FFStore owned 5680196
+⚡️  To Native ->  FFStore hello 5680197
+⚡️  TO JS {"v":1}
+⚡️  To Native ->  FFStore storefront 5680198
+⚡️  To Native ->  FFStore products 5680199
+⚡️  To Native ->  FFAds hello 5680200
+⚡️  TO JS {"privacy":false,"v":1}
+⚡️  TO JS {"ids":[]}
+⚡️  TO JS {"store":"USA"}
+⚡️  [log] - FFTOUR {"name":"story","W":874,"H":402}
+⚡️  WebView loaded
+⚡️  TO JS {"asked":32,"products":[{"price":"$2.99","id":"com.featherandfield.game.shelf.buff"},{"price":"$1.99","id":"com.featherandfield.game.pantry.shelves"},{"price":"$3.99","id":"com.featherandfield.game.shelf.ara"},{"price":"$6.99","id":"com.featherandfield.gam
+⚡️  To Native ->  LocalNotifications getPending 5680201
+⚡️  To Native ->  SplashScreen hide 5680202
+⚡️  TO JS undefined
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  FFStore pending 5680203
+⚡️  TO JS {"list":[]}
+⚡️  [log] - FFTOUR {"name":"welcome","W":874,"H":402,"kind":"gsheet modal in gwelcome gmore","centred":false,"R":[412,8,812,386],"out":[]}
+⚡️  To Native ->  FFAge required 5680204
+⚡️  [log] - FFTOUR {"name":"intro1","W":874,"H":402,"kind":"gsheet modal in gintro gcenter","centred":true,"R":[117,75,757,368],"out":[]}
+⚡️  [log] - FFTOUR {"name":"intro2","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+⚡️  [log] - FFTOUR {"name":"intro3","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+⚡️  [log] - FFTOUR {"name":"intro4","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+⚡️  [log] - FFTOUR {"name":"intro5","W":874,"H":402,"kind":"gsheet modal gintro gcenter in","centred":true,"R":[117,75,757,368],"out":[]}
+⚡️  [log] - FFTOUR {"name":"hen","W":874,"H":402,"kind":"gsheet gbird in","centred":false,"R":[437,12,812,382],"out":[]}
+⚡️  [log] - FFTOUR {"name":"rooster","W":874,"H":402,"kind":"gsheet gbird in","centred":false,"R":[437,12,812,382],"out":[]}
+⚡️  [log] - FFTOUR {"name":"henbest","W":874,"H":402,"kind":"gsheet gbird in","centred":false,"R":[437,12,812,382],"out":[]}
+⚡️  [log] - FFTOUR {"name":"chick","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,235],"out":[]}
+⚡️  [log] - FFTOUR {"name":"young","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,263],"out":[]}
+⚡️  [log] - FFTOUR {"name":"coop","W":874,"H":402,"kind":"gsheet in gcoop","centred":true,"R":[147,12,727,370],"out":[]}
+⚡️  [log] - FFTOUR {"name":"feeder","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,339],"out":[]}
+⚡️  [log] - FFTOUR {"name":"land","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,289],"out":[]}
+⚡️  [log] - FFTOUR {"name":"level","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,293],"out":[]}
+⚡️  [log] - FFTOUR {"name":"levelup","W":874,"H":402,"kind":"gsheet in gcenter gmore","centred":true,"R":[217,56,657,386],"out":[]}
+⚡️  [log] - FFTOUR {"name":"basket","W":874,"H":402,"kind":"gsheet in gbk","centred":true,"R":[157,60,717,364],"out":[]}
+⚡️  [log] - FFTOUR {"name":"fete","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"feteday","W":874,"H":402,"kind":"gsheet in gtgp","centred":true,"R":[79,60,795,385],"out":[]}
+⚡️  [log] - FFTOUR {"name":"runner","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,270],"out":[]}
+⚡️  [log] - FFTOUR {"name":"feterace","W":874,"H":402,"kind":"gsheet modal in","centred":true,"R":[227,60,647,333],"out":[]}
+⚡️  [log] - FFTOUR {"name":"racehelp","W":874,"H":402,"kind":"gsheet modal in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"trainhelp","W":874,"H":402,"kind":"gsheet modal gmore in","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"trainres","W":874,"H":402,"kind":"gsheet modal in gtres","centred":true,"R":[157,10,717,165],"out":[]}
+⚡️  [log] - FFTOUR {"name":"bisres","W":874,"H":402,"kind":"gsheet modal in","centred":true,"R":[227,60,647,385],"out":[]}
+⚡️  [log] - FFTOUR {"name":"coops","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"book","W":874,"H":402,"kind":"gsheet gmore in gbook","centred":true,"R":[197,60,677,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"bookeggs","W":874,"H":402,"kind":"gsheet gmore gbook in","centred":true,"R":[197,60,677,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"shows","W":874,"H":402,"kind":"gsheet in gtgp","centred":true,"R":[79,60,795,341],"out":[]}
+⚡️  [log] - FFTOUR {"name":"showday","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,311],"out":[]}
+⚡️  [log] - FFTOUR {"name":"showres","W":874,"H":402,"kind":"gsheet gcongrats in gcenter","centred":true,"R":[217,5,657,387],"out":[]}
+⚡️  [log] - FFTOUR {"name":"jobs","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"orders","W":874,"H":402,"kind":"gsheet gmore in","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"levelup2","W":874,"H":402,"kind":"gsheet gmore in gcenter","centred":true,"R":[217,56,657,386],"out":[]}
+⚡️  [log] - FFTOUR {"name":"levelup4","W":874,"H":402,"kind":"gsheet gmore gcenter in","centred":true,"R":[217,56,657,386],"out":[]}
+⚡️  [log] - FFTOUR {"name":"shop","W":874,"H":402,"kind":"gsheet gmore in gshop2","centred":true,"R":[62,10,812,382],"out":[]}
+⚡️  [log] - FFTOUR {"name":"shop2","W":874,"H":402,"kind":"gsheet gshop2 in","centred":true,"R":[62,10,812,382],"out":[]}
+⚡️  [log] - FFTOUR {"name":"shop3","W":874,"H":402,"kind":"gsheet gshop2 in gmore","centred":true,"R":[62,10,812,382],"out":[]}
+⚡️  [log] - FFTOUR {"name":"wheat","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,277],"out":[]}
+⚡️  [log] - FFTOUR {"name":"garden","W":874,"H":402,"kind":"gsheet in gmore","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"treat","W":874,"H":402,"kind":"gsheet gmore in","centred":true,"R":[227,60,647,390],"out":[]}
+⚡️  [log] - FFTOUR {"name":"decor","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,330],"out":[]}
+⚡️  [log] - FFTOUR {"name":"dock","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,232],"out":[]}
+⚡️  [log] - FFTOUR {"name":"fish","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,361],"out":[]}
+⚡️  [log] - FFTOUR {"name":"fox","W":874,"H":402,"kind":"gsheet in gcenter","centred":true,"R":[217,113,657,329],"out":[]}
+⚡️  [log] - FFTOUR {"name":"rare","W":874,"H":402,"kind":"gsheet gcenter in","centred":true,"R":[217,68,657,375],"out":[]}
+⚡️  [log] - FFTOUR {"name":"congrats","W":874,"H":402,"kind":"gsheet gcenter gcongrats in","centred":true,"R":[217,34,657,359],"out":[]}
+⚡️  [log] - FFTOUR {"name":"away","W":874,"H":402,"kind":"gsheet gcenter in gmore","centred":true,"R":[217,56,657,386],"out":[]}
+⚡️  [log] - FFTOUR {"name":"away1","W":874,"H":402,"kind":"gsheet gcenter in","centred":true,"R":[217,112,657,331],"out":[]}
+⚡️  [log] - FFTOUR {"name":"coins","W":874,"H":402,"kind":"gsheet in","centred":true,"R":[227,60,647,201],"out":[]}
+⚡️  [log] - FFTOUR {"name":"acctask","W":874,"H":402,"kind":"gsheet in gcenter gmore","centred":true,"R":[217,56,657,386],"out":[]}
+⚡️  To Native ->  LocalNotifications getPending 5680205
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - FFTOUR {"name":"notesask","W":874,"H":402,"kind":"gsheet gcenter in","centred":true,"R":[217,78,657,365],"out":[]}
+⚡️  [log] - FFTOUR {"name":"twofarms","W":874,"H":402,"kind":"gsheet gcenter modal in gmore","centred":true,"R":[217,56,657,386],"out":[]}
+⚡️  [log] - FFTOUR {"name":"paydemo","W":874,"H":402,"kind":"
