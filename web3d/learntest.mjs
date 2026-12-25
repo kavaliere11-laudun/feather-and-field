@@ -2,7 +2,7 @@
 // learn how to do things(cuddle etc) so do more of that"; "Create the how to play please"). ./withserver.sh node learntest.mjs [OUT]
 // (LANG=fr; W, H). A farm of level 6 with nothing learnt: harvest, a village order, fishing, a run, a show, the door at night: each
 // one's card and arrow, in its cards too, its coins once; one done without the card: never shown; Skip; a reload; a farm from before:
-// none; a save changed outside. How to play from Settings: eight things, each picture there, its steps, Show me; nothing cut off.
+// none; a save changed outside. How to play from Settings: nine things, each picture there, its steps, Show me; nothing cut off.
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs'; import fs from 'fs';
 const OUT = process.argv[2], fr = process.env.LANG === 'fr', W = +(process.env.W || 874), H = +(process.env.H || 402);
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -47,9 +47,9 @@ await only(['door']); await p.goto(URL('20:30'), { waitUntil: 'domcontentloaded'
 ok('evening: the arrow over the coop\'s little door', g.L.k === 'door' && !!g.arrow, g); await shot('5_door'); await p.evaluate(() => { const f = window.__farm; f.doorTap(f.plots ? f.plots().find(q => q.gc) : f.coopPlot(0)); }).catch(async () => { const D = await p.evaluate(() => { const f = window.__farm, T = f.deco.guide.target(); return f.screenOf(T.world[0], T.world[2], T.world[1] - 0.15); }); await p.touchscreen.tap(D.x, D.y); }); await run(0.6); g = await G(); ok('shut (or for the night, once they\'re in): learnt', g.learn.includes('door'), g);
 // How to play
 await shut(); await click('.ggear'); await run(0.3); await click('[data-howto]'); await p.waitForTimeout(600);
-const seen = []; for (const k of ['feed', 'wheat', 'eggs', 'love', 'chicks', 'new', 'fox', 'more']) { await click(`.ghow-tabs [data-tab=${k}]`); await p.waitForFunction(() => { const i = document.querySelector('.ghow-pic'); return i && i.complete; }); await p.waitForTimeout(150);
+const seen = []; for (const k of ['feed', 'wheat', 'eggs', 'love', 'chicks', 'new', 'run', 'fox', 'more']) { await click(`.ghow-tabs [data-tab=${k}]`); await p.waitForFunction(() => { const i = document.querySelector('.ghow-pic'); return i && i.complete; }); await p.waitForTimeout(150);
   seen.push(await p.evaluate(k => { const s = document.querySelector('.gsheet:not([hidden])'), m = s.querySelector('.ghow'), r = s.getBoundingClientRect(), w = s.querySelector('.ghow-way').getBoundingClientRect(), i = s.querySelector('.ghow-pic'); return { k, pic: i.naturalWidth > 0, steps: s.querySelectorAll('.gwway-s').length, seen: w.bottom <= Math.min(r.bottom, innerHeight) + 1, cut: m.scrollWidth > m.clientWidth + 1 || [...s.querySelectorAll('.gwway-t')].some(x => x.scrollWidth > x.clientWidth + 1), show: !!s.querySelector('[data-how]') }; }, k)); await shot('how_' + k); }
-ok('How to play from Settings: eight things, each picture there, its steps all in sight', seen.every(x => x.pic && x.steps >= 3 && x.seen && !x.cut) && seen.filter(x => x.show).length === 5, seen.filter(x => !(x.pic && x.seen && !x.cut)).concat(seen.length));
+ok('How to play from Settings: nine things, each picture there, its steps all in sight', seen.every(x => x.pic && x.steps >= 3 && x.seen && !x.cut) && seen.filter(x => x.show).length === 6, seen.filter(x => !(x.pic && x.seen && !x.cut)).concat(seen.length));
 await click('.ghow-tabs [data-tab=feed]'); await click('[data-how=feed]'); await run(2); g = await G(); ok('Show me: back on the farm, the arrow over the feeder, "Got it"', g.L.go === 'feed' && !g.kind && !!g.arrow, g); await shot('how_show'); await click('.gguide-skip'); await run(0.3); g = await G(); ok('Got it: gone', !g.L.go && !g.card, g);
 // a reload; a farm from before; a save changed outside
 await only(['run']); await p.reload({ waitUntil: 'domcontentloaded' }); await load(); g = await G(); const ed = await p.evaluate(() => window.__farm.game().edited); ok('a reload: the same, nothing flagged', g.learn.length === 5 && !ed, { l: g.learn, ed });

@@ -101,6 +101,7 @@ const s1 = await st();
 ok('a visitor came, looked at the birds, went to the box, and went', seen.has('walk') && seen.has('look') && seen.has('box') && s1.vis === null && stopsMax >= 3, { seen: [...seen], stopsMax, start });
 ok('the birds turned to them', sawLook > 0, sawLook);
 ok('the box’s coins over it after (2 a bird, and 1 more for every two of her stars)', s1.held === 0 && s1.box >= 4 && boxBub && boxBub.includes(String(s1.box)), { boxBub, box: s1.box, held: s1.held });
+ok('… the gold coin, the bar\'s, not the phone\'s silver one (25 Dec 2026)', await p.evaluate(() => !!document.querySelector('.gbarnbub .gcoin')));
 await shot('box');
 // a tap on the box: the coins and XP
 const c0 = await p.evaluate(() => window.__farm.game().data.coins), x0 = await p.evaluate(() => window.__farm.game().data.xp);

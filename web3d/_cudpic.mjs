@@ -1,0 +1,10 @@
+// Everyone cuddled: when again, on the farmer's card (25 Dec 2026). ./withserver.sh node _cudpic.mjs OUT
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs'; import fs from 'fs';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+for (const [lang, W, H, t] of [['en', 874, 402, '15:00'], ['de', 667, 375, '15:00'], ['fr', 667, 375, '19:00'], ['es', 667, 375, '15:00'], ['it', 667, 375, '19:00'], ['pt', 667, 375, '19:00']]) {
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, locale: lang, timezoneId: 'Europe/London', deviceScaleFactor: 1 }); ctx.setDefaultTimeout(240000); const farm = JSON.parse(JSON.parse(fs.readFileSync('../app/test/farm30.json')).ls['ff3d.farm']); farm.d.lang = lang; await ctx.addInitScript(f => { if (!localStorage.getItem('ff3d.farm')) localStorage.setItem('ff3d.farm', f); }, JSON.stringify(farm));
+  await ctx.addInitScript(h => { window.__T = Date.UTC(2026, 11, 28, h); Date.now = () => window.__T; }, +t.slice(0, 2)); const p = await ctx.newPage(); await p.goto(`http://localhost:${process.env.PORT}/play.html?q=0&time=${t}`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null); await p.waitForTimeout(1500);
+  await p.evaluate(() => { const f = window.__farm; f.pause(true); const u = f.gameUI(); while (u.isOpen) u.close(); for (let i = 0; i < 60; i++) { window.__T += 33; f.step(1 / 30, 1); f.gameTick(window.__T, false); } f.draw(); while (u.isOpen) u.close(); const g = f.game(); for (const x of g.data.birds) x.happy = Date.now() + 4.2 * 3600e3; f.farmerCard ? f.farmerCard() : f.farmerSheet(); }); await p.waitForTimeout(700);
+  console.log(lang, await p.evaluate(() => { const t = document.querySelector('.gsheet [data-job=cuddle]'), l = [...t.querySelectorAll('.gfj-l')]; return JSON.stringify(l.map(x => [x.textContent, x.scrollWidth > x.clientWidth + 1])); })); await p.screenshot({ path: `${process.argv[2]}/cud_${lang}.png` }); await ctx.close();
+}
+await b.close();

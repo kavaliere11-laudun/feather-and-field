@@ -83,7 +83,7 @@ const s2 = await st(), h = await p.evaluate(() => document.getElementById('hint'
 ok('…tapped: every bird on the farm cuddled at once, said', s2.due === 0 && new RegExp(String(s.due)).test(h) && /♥/.test(h), { due: s2.due, h });
 await run(3);
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3); c = await card();
-ok('…the tile then: everyone has had a cuddle, no button', !tile(c, 'cuddle').btn && (fr ? /Tous câlinés/ : /All cuddled/).test(tile(c, 'cuddle').line), tile(c, 'cuddle'));
+ok('…the tile then: everyone has had a cuddle, when again on its picture (25 Dec 2026), no button', /♥ (in|dans) |Demain matin|In the morning/.test(tile(c, 'cuddle').line) && !tile(c, 'cuddle').btn && await p.evaluate(fr => (fr ? /Tous câlinés/ : /All cuddled/).test(document.querySelector('.gsheet:not([hidden]) [data-job="cuddle"]').textContent), fr), tile(c, 'cuddle'));
 await close();
 // the feeders
 await p.evaluate(() => { const g = window.__farm.game(); for (const c of g.data.coops) { c.feed = 0; c.fedAt = Date.now(); } g.data.grain = 0; g.save(); }); await run(0.2);

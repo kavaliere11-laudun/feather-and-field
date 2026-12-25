@@ -10441,12 +10441,18 @@ function showOffOutfit(bought) {
   if (bought && !game.data.outfitTip) setTimeout(() => { if (gameUI.isOpen) return; game.data.outfitTip = true; game.save(); gameUI.outfitTipCard(); }, 5600);
   wake(6000);
 }
+// everyone cuddled: when the first bird would like another (25 Dec 2026, Audrey: "If I click on cuddle everyone there, is should let me
+// know when I can do it again"): how long, or in the night by then: in the morning
+function cuddleAgain() {
+  let ms = Infinity; for (const c of game.data.coops) for (const b of game.birdsIn(c.id)) ms = Math.min(ms, game.happyLeft(b)); if (!(ms > 0 && ms < Infinity)) return '';
+  const h = (DAY.hour + ms / 3600e3) % 24; return h >= 21.8 || h < 6.3 ? '💤 ' + game.t('fj_night') : game.t('cuddle_in', { when: game.howLong(ms) });
+}
 // tapping the farmer: his outfits (Wear: on him, shown off; one not bought: bought there)
 function farmerCard() {
   holdBird(null); henOff();
   // (2 Dec 2026, Audrey's farmer card: "Jobs first, wardrobe tab"): what he can do for the whole farm, and with Biscuit and the geese
   const night = farmerAsleep() || DAY.hour >= 21.8 || DAY.hour < 6.3, D = farmDog, T = game.geeseTrust ? game.geeseTrust() : null;
-  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, feed: game.feedAllQuote(), treat: game.gardenOpen() ? game.treatAllQuote() : null, worms: game.wormsAllQuote(),
+  const jobs = { open: game.farmJobsOpen(), need: FARM_JOBS.coops, have: game.data.coops.length, night, due: game.cuddleDue().length, again: cuddleAgain(), feed: game.feedAllQuote(), treat: game.gardenOpen() ? game.treatAllQuote() : null, worms: game.wormsAllQuote(),
     dog: game.animalOwned('dog') && D ? { name: dogName, asleep: !!(D.asleep || D.bedtime) } : null, dogLv: ANIMALS.dog.level, dogPrice: ANIMALS.dog.price, dogShop: () => gameUI.shopSheet(shopHands(), 'animals'),
     geese: game.animalOwned('geese') && geeseFlock && T ? { level: T.level, happy: T.happy > 0, today: !!T.today, happyFor: T.happy, lost: T.lost, fadeIn: T.fadeIn } : null, geeseLv: ANIMALS.geese.level, geesePrice: ANIMALS.geese.price, geeseShop: () => gameUI.shopSheet(shopHands(), 'animals'),      // (not yet bought: their price and the shop, as the dog's; 21 Dec 2026)
     cuddleAll: () => cuddleCoops(game.data.coops.map(c => c.id), true), feedAll: () => fillAll(), treatAll: () => treatAll(), wormsAll: () => wormsAll(),
@@ -10586,7 +10592,7 @@ function putDecor() {
     DMOVE.spot = { ok: false, why: 'dec_bad_way', clear: [] }; DMOVE.foot.material.color.set(FOOT_NO); gameUI.moveStatus(game.t('dec_bad_way'), false);
     return false;
   }
-  let said, dogCame = false;
+  let said, dogCame = false; const bought = !!DMOVE.buy;
   if (DMOVE.buy) {
     const r = id === 'kennel' ? game.buyAnimal('dog', Date.now(), at, [...ids]) : game.buyDecor(id, at, [...ids]);
     if (!r) { [V.trees, V.bushes, V.rocks] = keep; endDecor(false); return false; }
@@ -10600,6 +10606,7 @@ function putDecor() {
   for (const o of clear) clearAway(o);
   endDecor(true);
   hint(said);
+  if (id === 'training_ground' && bought && !GUIDE_OFF) groundCame();
   if (id === 'kennel') dogHome(dogCame);
   return true;
 }
@@ -11337,6 +11344,8 @@ function lessonDid(k) {
   if (r && r.coins) { gameUI.refresh(); gameUI.bumpCoins(); hintNext(game.t('guide_did', { c: r.coins, x: r.xp })); }
 }
 function lessonShow(k) { gameUI.close(); LESSON.k = ''; LESSON.go = k; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; const T = guideTarget('go_' + k); if (T && T.world) focusOn(T.world.x, T.world.z, Math.min(view.size, sideways() ? 2.4 : 3)); }
+// (the training ground just put down: its explanation at once, 25 Dec 2026: the assisted task, or, on a farm from before them, the arrow)
+function groundCame() { LESSON.go = ''; if (!game.learnt('run') && lessonCan.run()) { LESSON.k = 'run'; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; } else if (game.learnt('run') && !game.data.birds.some(b => b.sk || b.skd)) { LESSON.k = ''; LESSON.go = 'run'; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; } }
 function tickLesson(dt) {
   if (GUIDE_OFF || !game.data || game.guideStep() || GUIDE_UI.intro) return;
   const B = document.body.classList, busy = gameUI.isOpen || SHOWDAY || inside.open || MOVE.plot || DMOVE.id || (replay && replay.on) || B.contains('fishing') || B.contains('grooming');
@@ -11359,13 +11368,15 @@ function lessonTarget(k) {
   if (k === 'order') { if (open === 'orders') return inS('[data-ord=deliver]', 'le_order2', { b: game.t('ord_deliver') }); return { el: document.querySelector('.gordbtn'), say: 'le_order' }; }
   if (k === 'show') { if (open === 'shows') return inS('.gsh-go:not(:disabled)', 'le_show2'); return { el: document.querySelector('.gbar .gshows'), say: 'le_show' }; }
   if (k === 'fish') { if (open === 'dock') return inS('[data-fish=go]', 'le_fish2', { b: game.t('fish_go') }); const D = dockInfo(); return D ? { world: v.set(D.end[0], D.deck + 0.35, D.end[1]), say: 'le_fish' } : null; }
-  if (k === 'run') { if (open === 'trainpick') return inS('[data-train]', 'le_run2'); if (open === 'runpick') return inS('button[data-run]', 'le_run3'); return { world: deco('training_ground', 0.6), say: 'le_run' }; }
+  if (k === 'run') { if (open === 'trainpick') return document.querySelector('.gsheet .gtg-way') ? { ...inS('[data-train]', 'le_run2'), inside: false } : inS('[data-train]', 'le_run2');      // (its own four pictures say it: no words over them)
+  if (open === 'runpick') return inS('button[data-run]', 'le_run3'); return { world: deco('training_ground', 0.6), say: 'le_run' }; }
   if (k === 'door') { const p = nightCoop(); if (!p) return null; const G = nestOf(p); v.set(G.pop[0], G.house + POP_H * (G.scale || 1) + 0.12, (G.wall ?? D2) + 0.1); p.frame.localToWorld(v); return { world: v, say: 'le_door' }; }
   if (!plot) return null;
   const end = () => { LESSON.go = ''; return null; };
   if (k === 'go_feed') { if (open === 'feeder') return end(); const F = penOf(plot).feeder; return F ? { world: plot.frame.localToWorld(v.set(F[0], 0.6, F[2])), say: k } : end(); }
   if (k === 'go_wheat') { if (open === 'wheat') return end(); const w = deco('wheat', 0.5, 1.0); return w ? { world: w, say: k } : end(); }
   if (k === 'go_eggs') { const G = nestOf(plot); return { world: plot.frame.localToWorld(v.set(G.win[0], G.win[2] + 0.1, 0.52)), say: k }; }
+  if (k === 'go_run') { if (open === 'trainpick' || !DEC.items.training_ground) return end(); return { world: deco('training_ground', 0.6), say: k }; }
   if (k === 'go_love') { if (open === 'bird') return end(); const hen = plot.birds.find(b => b.kind === 'hen' && b.root.visible && !b.asleep); if (!hen) return end(); hen.root.getWorldPosition(v); v.y += hen.hitY + 0.35; return { world: v, say: k }; }
   return null;
 }
@@ -12980,7 +12991,7 @@ function barnBubble() {
   bubV.copy(barnAt(0.15, -3.55)).setY(0.95).project(camera);
   const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight;
   if (bubV.z > 1 || sx < 0 || sx > canvas.clientWidth || sy < 30 || sy > canvas.clientHeight) { B.hidden = true; return; }
-  const T = '🪙 ' + n.toLocaleString(game.locale()); if (B.textContent !== T) { B.textContent = T; B.setAttribute('aria-label', game.t('barn_box', { c: n })); }
+  const T = '🪙 ' + n.toLocaleString(game.locale()); if (B.textContent !== T) { coinText(B, T); B.setAttribute('aria-label', game.t('barn_box', { c: n })); }
   bubAt(B, sx, sy);
 }
 function barnTake() {

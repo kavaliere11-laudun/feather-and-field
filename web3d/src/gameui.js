@@ -1680,10 +1680,16 @@ export class GameUI {
     // (4 Dec 2026, Audrey: "Add simple filters there": All, the dash still to do today, the course still to do today, rested (half
     // her energy or more); the one picked kept while the game's open)
     // (7 Dec 2026: every run counts now, so no "to do today": all, or the rested)
+    // (how it works, in four pictures, till a first run is done; then a line's tap to How to play: 25 Dec 2026, Audrey: "Est-ce que tu
+    // peux t'assurer que le terrain d'entraînement vienne avec une explication")
+    if (!g.data.birds.some(x => x.sk || x.skd)) {
+      const way = el('div', 'gwway gtg-way'); this.t('tg_s').split('|').forEach((w, i) => { const s = el('div', 'gwway-s'); s.append(el('span', 'gwway-e', ['🐔', '🏁', '⚡', '🏅'][i]), el('span', 'gwway-t', w)); if (i) way.append(el('span', 'gwway-a', '›')); way.append(s); });
+      top.querySelector('.gfete-sub').textContent = '💛 ' + this.t('tg_love'); b.insertBefore(way, top);
+    } else { const how = el('button', 'gbtn galt gsmallbtn gtg-move', '💡'); how.type = 'button'; how.dataset.tghow = '1'; how.setAttribute('aria-label', this.t('tg_how')); how.addEventListener('click', () => this.howTo('run', () => this.trainPickSheet(h))); top.append(how); }
     const F = { all: () => true, e: bd => g.energy(bd) >= FETE.skill.tired }, pick = F[this.tgPick] ? this.tgPick : 'all';
     const row = el('div', 'gchips ghens-pills gtg-pills');
     for (const k of Object.keys(F)) { const c = el('button', 'gchip' + (pick === k ? ' on' : ''), k === 'all' ? this.t('hens_all') : this.t('tg_f_' + k)); c.type = 'button'; c.dataset.tgf = k; c.addEventListener('click', () => { if (this.tgPick !== k) { this.tgPick = k; this.trainPickSheet(h); } }); row.append(c); }
-    b.append(row);
+    if (g.data.birds.some(x => x.sk || x.skd)) b.append(row);      // (nothing to sort before a first run)
     const shown = list.filter(F[pick]);
     if (!shown.length) b.append(el('p', 'gnote gtg-none', this.t('tg_f_none')));
     const tiles = el('div', 'gtg-hens');
@@ -2464,7 +2470,7 @@ export class GameUI {
     // cuddle everyone
     if (!J.open) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, lock, true);
     else if (J.night) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, night);
-    else if (!J.due) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), null, '✓ ' + this.t('fj_cuddle_none'));
+    else if (!J.due) tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), J.again || null, '✓ ' + this.t('fj_cuddle_none'));
     else tile('cuddle', 'jobs/cuddle.webp', this.t('fj_cuddle'), '♥ ' + this.t('fj_b_cuddle', { n: J.due }), go('♥ ' + this.t('fj_cuddle_go'), J.cuddleAll));
     // fill every feeder: its coins (the coin and the price), or the wheat field's grain alone, or as far as the coins go
     const F = J.feed;
@@ -3175,11 +3181,11 @@ export class GameUI {
   // privacy, licences, thanks, the version). Everything is still there, in one scroll, so nothing is ever a tab away.)
   // ---- How to play (24 Dec 2026, Audrey: "Create the how to play please"; "simple and visual"): from Settings, any time: eight
   // things down the left; each a picture, its steps in little pictures, one line, and "Show me" (the arrow on the farm itself)
-  howTo(k = 'feed') {
-    const g = this.g, body = this.open('howto', '💡 ' + this.t('how_t')); this.bird = null; this.backTo(() => this.settings());
-    const T = { feed: ['🌾', 'howto/feed.webp', '👆 🌾 🐔 🥚', 1], wheat: ['🌱', 'howto/wheat.webp', '🌱 ⏳ 🌾 🐔', 1], eggs: ['🥚', 'howto/eggs.webp', '👆 🧺 🏡 C', 1], love: ['❤️', 'jobs/cuddle.webp', '👆 ❤️ 🤝 ⭐', 1], chicks: ['🐥', 'intro/2.webp', '🐔 ⏳ 🐥 C', 0], new: ['🎁', 'intro/3' + (g.lang === 'en' ? '' : '-' + g.lang) + '.webp', '✨ ⬆️ 🏞️ 🎁', 1], fox: ['🦊', 'intro/5.webp', '🌙 🚪 🦊', 0], more: ['🏆', 'intro/4.webp', '🎣 🏃 🏆 🎪', 0] };
+  howTo(k = 'feed', back = null) {
+    const g = this.g, body = this.open('howto', '💡 ' + this.t('how_t')); this.bird = null; this.backTo(back || (() => this.settings()));
+    const T = { feed: ['🌾', 'howto/feed.webp', '👆 🌾 🐔 🥚', 1], wheat: ['🌱', 'howto/wheat.webp', '🌱 ⏳ 🌾 🐔', 1], eggs: ['🥚', 'howto/eggs.webp', '👆 🧺 🏡 C', 1], love: ['❤️', 'jobs/cuddle.webp', '👆 ❤️ 🤝 ⭐', 1], chicks: ['🐥', 'intro/2.webp', '🐔 ⏳ 🐥 C', 0], new: ['🎁', 'intro/3' + (g.lang === 'en' ? '' : '-' + g.lang) + '.webp', '✨ ⬆️ 🏞️ 🎁', 1], run: ['🏁', 'runs/hurdles.webp', '👆 🐔 ⚡ 🏅', !!(g.data.decor || []).some(d => d.id === 'training_ground')], fox: ['🦊', 'intro/5.webp', '🌙 🚪 🦊', 0], more: ['🏆', 'intro/4.webp', '🎣 🧺 🏆 🎪', 0] };
     const wrap = el('div', 'gshop-wrap ghow-wrap'), rail = el('div', 'gshop-rail'), tabs = el('div', 'gchips gshop-tabs ghow-tabs'), main = el('div', 'gshop-main ghow');
-    for (const x of Object.keys(T)) { const c = el('button', 'gchip' + (x === k ? ' on' : ''), T[x][0] + ' ' + this.t('hw_' + x)); c.type = 'button'; c.dataset.tab = x; c.addEventListener('click', () => { if (x !== k) this.howTo(x); }); tabs.append(c); }
+    for (const x of Object.keys(T)) { const c = el('button', 'gchip' + (x === k ? ' on' : ''), T[x][0] + ' ' + this.t('hw_' + x)); c.type = 'button'; c.dataset.tab = x; c.addEventListener('click', () => { if (x !== k) this.howTo(x, back); }); tabs.append(c); }
     const [, pic, icons, show] = T[k], top = el('div', 'ghow-top'), im = el('img', 'ghow-pic'), side = el('div', 'ghow-side'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || '');
     side.append(el('p', 'gtext ghow-n', this.t('hn_' + k)));
     if (show && this.o.howShow) { const go = el('button', 'gbtn gsmallbtn', '👉 ' + this.t('guide_show')); go.type = 'button'; go.dataset.how = k; go.addEventListener('click', () => this.o.howShow(k)); side.append(go); }

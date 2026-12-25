@@ -521,6 +521,7 @@
      tile itself the button */
   .gtg-hens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 122px), 1fr)); gap: 6px; margin-top: 4px; }
   .gchips.ghens-pills.gtg-pills { margin: 6px 0 2px; flex-wrap: wrap; row-gap: 6px; }      /* (wrapped, not scrolled sideways: on a small phone in French the last one was out of sight, the screens test, 4 Dec 2026) */ .gtg-none { margin: 8px 0; }      /* (the training picker's filters, 4 Dec 2026) */
+  .gtg-way { margin: 2px 0 8px; } .gtg-way .gwway-e { font-size: 24px; } .gtg-way .gwway-t { font-size: 13px; color: var(--ink); }
   .gtg-top { display: flex; align-items: center; gap: 10px; } .gtg-top .gfete-sub { flex: 1; min-width: 0; margin: 0; } .gtg-top .gtg-move { margin: 0; flex: none; padding: 6px 16px; }
   .gtg-hen { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 5px; padding: 3px 6px 3px 3px; border-radius: 14px;
     background: #fffaf0; border: 2px solid #efe4c8; text-align: left; font: inherit; color: inherit; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1134,6 +1135,8 @@
   .gwway-e.gcoin { width: 25px; height: 25px; margin: 2px 0; } .ghow-btn { align-self: stretch; }
   @media (max-height: 430px) { .ghow-tabs .gchip { padding: 5px 10px; font-size: 13.5px; } .ghow-tabs { gap: 5px; } .ghow-pic { max-height: 178px; } .ghow { gap: 10px; } .ghow-top { gap: 14px; } }
   @media (max-height: 390px) { .ghow-pic { max-height: 150px; } }
+  @media (max-height: 430px) and (min-width: 560px) { .ghow-tabs { gap: 4px; } .ghow-tabs .gchip { padding: 4px 9px; font-size: 13px; white-space: nowrap; min-height: 0; line-height: 1.35; } .gsheet.gshop2 .ghow-wrap .gshop-rail { flex: 0 0 158px; width: 158px; } }
+  @media (max-height: 390px) and (min-width: 560px) { .ghow-tabs { gap: 3px; } .ghow-tabs .gchip { padding: 3px 9px; } }
   /* (the steps: big enough to read at a glance; bigger still on a tablet) */
   .ghow-way .gwway-e { font-size: 32px; } .ghow-way .gwway-e.gcoin { width: 31px; height: 31px; margin: 3px 0; } .ghow-way .gwway-t { font-size: 14px; } .ghow-way .gwway-a { line-height: 38px; }
   @media (max-width: 700px) { .ghow-way .gwway-t { font-size: 13px; } }
