@@ -6187,3 +6187,4 @@ Audrey (her sister, a new player): "Est ce que tu peux t'assurer que le terrain 
 - **Levels** (her "Ralentir un peu"): a fish's first catch 3 XP (`firstXp`, 10 before: a first fishing trip took a farm from level 3 to 5), an assisted task 2 XP (`LEARN_XP`, 5 before). `_tenmin.mjs` plays the first ten minutes by the rules: level 4 (5 to 6 before). No farm loses a level.
 - The Show barn's box: the game's gold coin (`coinText`). The farmer's Cuddle everyone: when again, on its picture (`cuddleAgain`; "In the morning" when it falls at night).
 - Tests: `groundtest.mjs` (new, in the suite), `_cudpic.mjs`; traintest, farmjobstest, showbarntest, learntest brought up to date.
+- **Published 25 Dec 2026, 22:45 (Paris), on her yes** (main ed21d77; TestFlight 1.5 build 377, in the Family group, IN_BETA_TESTING). Then the three test players on it: `guidance-review.md`.
