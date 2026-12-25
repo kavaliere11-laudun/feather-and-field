@@ -6188,3 +6188,11 @@ Audrey (her sister, a new player): "Est ce que tu peux t'assurer que le terrain 
 - The Show barn's box: the game's gold coin (`coinText`). The farmer's Cuddle everyone: when again, on its picture (`cuddleAgain`; "In the morning" when it falls at night).
 - Tests: `groundtest.mjs` (new, in the suite), `_cudpic.mjs`; traintest, farmjobstest, showbarntest, learntest brought up to date.
 - **Published 25 Dec 2026, 22:45 (Paris), on her yes** (main ed21d77; TestFlight 1.5 build 377, in the Family group, IN_BETA_TESTING). Then the three test players on it: `guidance-review.md`.
+
+## 26 Dec 2026: guidance for new players, all eight points of guidance-review.md (Audrey: "Yes crack on")
+- **The guide no longer gets stuck** (game.js `guideDid`: a step done before its turn kept in `guide.early`, checked in the save, passed with its coins at its turn; "Cuddle everyone" counts; over by itself after 40 hours, `tickGuide`).
+- **The new level card** (gameui.js `levelUpCard`, `.glv`): the level on the left, each new thing a picture and a line on the right, the buttons under both; levels 2 to 14 all in sight in six languages at 874x402, 667x375 and a tablet (`_levelcards.mjs`; every one scrolled before). The training ground is on level 3's.
+- **Rusty waits** on a new farm till shutting the doors has been shown, four days at most (`foxHeld`).
+- **Assisted tasks**, six more (`LEARN`): sell, garden, pick, treat, mile, fete; "Bedtime" is Goodnight now (from 18:00, every door at once). Things done already on a farm from before (`knows`) are not shown. The fete's card the first time: three pictures, the special prizes left for after.
+- The arrow points at the side buttons from beside them (`.garrow.froml/.fromr`). Words: "You'll find it in the Shop", "tap Shows", "Tap Shop".
+- Test player Claire again, four days: the guide over on day 0, Goodnight shown on day 1, no eggs lost. `moretasktest.mjs` (in the suite).

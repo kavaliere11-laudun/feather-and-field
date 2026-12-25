@@ -275,7 +275,7 @@ export class GameUI {
     this.sheet.classList.toggle('gwt', kind === 'wthanks');
     this.sheet.classList.toggle('gtres', kind === 'trainres');      // (a run's result, sideways: wider and from the top, all of it in sight, no scrolling: 9 Dec 2026, Audrey's screenshot on her Mac)      // (the whole winter collection bought: wide, every coop's tile in view)
     this.sheet.classList.toggle('gtgp', kind === 'barn' || kind === 'barnpick' || kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
-    this.sheet.classList.toggle('gbk', kind === 'basket');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
+    this.sheet.classList.toggle('gbk', kind === 'basket'); this.sheet.classList.toggle('glvc', kind === 'levelup'); if (kind !== 'levelup') this.sheet.classList.remove('glv2');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'howto' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
     return this.body;
@@ -817,6 +817,7 @@ export class GameUI {
       if (this.o.shelf) { const go = el('button', 'gbtn galt gsmallbtn', this.t('shelf_see')); go.type = 'button'; go.dataset.shelfsee = sn[0]; go.addEventListener('click', () => { this.close(); this.o.shelf(); }); c.append(go); }
       body.append(c);
     }
+    if (since(DECOR.training_ground.level) && !this.g.decorOwned('training_ground')) { const c = el('div', 'gcard gordnew gtgnew'), hd = el('div', 'gcard-h'), ic = el('img', 'gdec-i'); ic.alt = ''; ic.src = 'runs/hurdles.webp' + (this.o.bust || ''); hd.append(ic, el('span', 'gcard-t', this.t('tg_new_t'))); c.append(hd, el('p', 'gnote', this.t('tg_new_b'))); body.append(c); }      // (25 Dec 2026: it came without a word)
     const decs = Object.keys(DECOR).filter(id => !DECOR[id].keep && since(DECOR[id].level));      // (a decoration to buy now: the shop, the coins at the top)
     if (decs.length) { const c = el('div', 'gcard gdecnew'), hd = el('div', 'gcard-h'), ic = el('img', 'gdec-i'); ic.alt = ''; ic.src = 'decor/' + decs[0] + '.webp' + (this.o.bust || ''); hd.append(ic, el('span', 'gcard-t', this.t('dec_new', { names: decs.map(id => this.g.decorName(id)).join(', ') }))); c.append(hd, el('p', 'gnote', this.t('dec_new_where'))); body.append(c); }
     for (const id of Object.keys(ANIMALS).filter(k => since(ANIMALS[k].level) && !this.g.animalOwned(k))) {      // (an animal to buy now: the shop's Animals shelf)
@@ -864,6 +865,16 @@ export class GameUI {
     } else {
       const ok = el('button', 'gbtn', this.t('congrats_ok')); ok.type = 'button'; ok.addEventListener('click', () => this.close()); body.append(ok);
     }
+    // (sideways: the level small on the left, what's new on the right, all in sight, the buttons under both: 25 Dec 2026, the test
+    // players: only "Level 3!" and the coins were in sight, the new breed under the fold)
+    const lv = el('div', 'glv'), side = el('div', 'glv-l'), news = el('div', 'glv-r'), foot = [];
+    for (const x of [...body.children]) { if (x.matches('.gsub, .glevelbig, .glvgift, .groad50')) side.append(x); else if (x.matches('.gstick, .gbtn, .gnote')) { if (x.matches('.gnote')) x.classList.add('glv-note'); foot.push(x); } else news.append(x); }
+    for (const c of news.querySelectorAll('.gcard')) {      // (a picture, then its name and its words beside it)
+      const h = c.querySelector('.gcard-h'), t = h.querySelector('.gcard-t'), pics = [...h.children].filter(x => x !== t), tx = el('div', 'glv-tx'), more = [...c.children].filter(x => x !== h);
+      if (t.textContent === this.t('level_new')) { const x = more.find(q => q.matches('.gtext')); if (x) { t.textContent = x.textContent; more.splice(more.indexOf(x), 1); } }      // (a field to restore: just that)
+      tx.append(t, ...more); c.replaceChildren(...pics.slice(0, 1), tx);
+    }
+    lv.append(side, news); body.append(lv, ...foot); this.sheet.classList.toggle('glv2', news.children.length > 2);
   }
   // ---- a field for sale: buy it (onBuy), or not enough coins yet
   landCard(n, onBuy) {
@@ -1568,7 +1579,10 @@ export class GameUI {
       if (h.bis) { const go = el('button', 'gbtn gsmallbtn', this.t('fd_bis_go', { name: best.name })); go.type = 'button'; go.dataset.fdbis = best.id; go.addEventListener('click', () => h.bis(best.id)); t2.append(go); }
     } else t2.append(el('p', 'gnote gbk-tb', this.t('fd_bis_late')));
     tiles2.append(t2);
-    b.append(tiles, bon);
+    // (never played: how it goes in three pictures, the special prizes left for later: 25 Dec 2026)
+    const newTo = !g.learnt('fete');
+    if (newTo) { const way = el('div', 'gwway gtg-way gfd-way'); this.t('fd_s').split('|').forEach((w, i) => { const s = el('div', 'gwway-s'); s.append(el('span', 'gwway-e', ['🐔', '🎮', '🏅'][i]), el('span', 'gwway-t', w)); if (i) way.append(el('span', 'gwway-a', '›')); way.append(s); }); b.querySelector('.gsg-sub').replaceWith(way); }
+    b.append(tiles); if (!newTo) b.append(bon);
     // (with her hens in the games, each tile taller: the pictures shorter, then the buttons onto them, till nothing scrolls)
     requestAnimationFrame(() => { const sc = this.body; if (!tiles.isConnected) return; for (const k of ['gsg-tight', 'gsg-tighter']) if (sc.scrollHeight > sc.clientHeight + 1) tiles.classList.add(k); });
     // (14 Dec 2026, the iPhone's sides kept clear: "Recorrido de obstáculos" cut on its one line. The names of the games with no

@@ -10,3 +10,5 @@ Audrey: "Once done, start our personas to identify more touch points that needs 
 6. **The Sunday fête**: three games, three classes, Form, Triple crown at once, no first-time help.
 7. **Selling eggs from the Pantry**: no assisted task (the first eggs go there; nobody shows where coins come from).
 8. Smaller: a hen's levels ("35 to level 2"); wording out of date ("the rosette at the top", "tap your coins at the top": there are Shows and Shop buttons now).
+
+**All eight built 26 Dec 2026** (web3d.md, same date).

@@ -5743,7 +5743,7 @@ function cuddleCoops(ids, all) {
   const per = ids.map(id => [id, game.birdsIn(id).filter(b => !(game.happyLeft(b) > 0))]).filter(x => x[1].length), due = per.flatMap(x => x[1]);
   gameUI.close();
   if (!due.length) { hint(game.t(all ? 'fj_cuddle_none_h' : 'cuddle_all_none')); return 0; }
-  const done = []; let xp = 0, ups = [];
+  const done = []; let xp = 0, ups = []; setTimeout(() => guideDid('cuddle'), 0);
   for (const gb of due) { const r = game.cuddle(gb.id); if (!r || r.happy) continue; xp += r.xp || 0; if (r.up) ups.push([gb, r]); if (r.done) done.push(...[].concat(r.done)); }
   const t = view.target, plotOf = id => gamePlots().find(q => q.gc && q.gc.id === id);
   const order = per.map(x => [plotOf(x[0]), x[1]]).filter(x => x[0]).sort((a, b) => Math.hypot(a[0].centre.x - t.x, a[0].centre.z - t.z) - Math.hypot(b[0].centre.x - t.x, b[0].centre.z - t.z));
@@ -9377,7 +9377,7 @@ function feteDaySheet() { holdBird(null); henOff(); gameUI.feteDayCard({ enter: 
 // the Sunday games (30 Nov 2026, Audrey's plan "Yes, as drawn"): who's going (gameui sunEnterSheet); her fee paid as she goes in
 // (game.sunGo; back if it doesn't go ahead or she's skipped: sunBack); the game in its Sunday way (the race on the show field, the
 // obstacle course of her class on the show field, the track dash at her class's level); her score and its card (game.sunDone)
-function sunEnter(gm) { gameUI.sunEnterSheet(gm, { go: (id, cls) => { gameUI.close(); sunStart(id, gm, cls); }, back: () => feteDaySheet() }); }
+function sunEnter(gm) { gameUI.sunEnterSheet(gm, { go: (id, cls) => { gameUI.close(); sunStart(id, gm, cls); setTimeout(() => lessonDid('fete'), 0); }, back: () => feteDaySheet() }); }
 function sunStart(id, gm, cls) {
   if (SHOWDAY) return;
   if (gm === 'race' && !game.data.raceHelp) { gameUI.raceHelpCard({ go: () => { game.data.raceHelp = true; game.save(); gameUI.close(); sunStart(id, gm, cls); } }); return; }      // (her first race: how it works first)
@@ -9667,7 +9667,7 @@ function pantrySheet(note, shelf = null) {      // (shelf: brought into view, it
   holdBird(null); henOff();
   if (shelf) requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector(`.gsheet:not([hidden]) [data-sell=${shelf}]`); const row = b && (b.closest('.gcard') || b.parentElement); if (row) row.scrollIntoView({ block: 'center' }); }));
   gameUI.pantrySheet({ note, bigCoins: () => { if (!game.buyShelves()) return; hint(game.t('pantry_big_on')); gameUI.refresh(); gameUI.bumpCoins(); pantrySheet(); }, sell: (k, all, n) => {
-    const r = game.sellShelf(k, all, n); if (!r) return;
+    const r = game.sellShelf(k, all, n); if (!r) return; setTimeout(() => lessonDid('sell'), 0);
     hint(game.t('pantry_sold', { n: r.n.toLocaleString(game.locale()), c: r.coins.toLocaleString(game.locale()) })); gameUI.refresh(); gameUI.bumpCoins(); pantrySheet();
   } });
 }
@@ -9675,7 +9675,7 @@ function bookSheet(fromButton = false) {
   holdBird(null); henOff();
   if (fromButton && (game.waitingCoops().length || game.rareWaiting().length)) gameUI.bookTab = 'birds';      // (something waiting there: the breeds first)
   gameUI.bookSheet({ egg: Object.fromEntries(Object.entries(EGG_LOOK).map(([k, v]) => [k, v.c])), place: b => { gameUI.close(); startPlace(b); }, coops: () => coopsSheet(), shelf: b => shelfBuy(b), got: b => shelfGot(b, null), mile: id => {      // (a milestone's step collected: its coins, XP, and at the last its keepsake)
-    const r = game.claimMile(id); if (!r) return;
+    const r = game.claimMile(id); if (!r) return; setTimeout(() => lessonDid('mile'), 0);
     hint(game.t(r.keepsake ? 'mile_keep' : 'mile_got', { name: game.t('mile_' + id), c: r.coins.toLocaleString(game.locale()), xp: r.xp }));
     gameUI.refresh(); gameUI.bumpCoins(); bookSheet();
   } });
@@ -11061,7 +11061,7 @@ function vegBits(hand, crop) { bitsAt(hand, 4, CROP_COLOUR[crop] || '#ef8a2c', {
 function sowBed(i, crop) {
   if (GARDEN_UI.work) GARDEN_UI.work.seq.finish();      // (still at the garden's last job: that one done now)
   const r = game.sowBed(i, crop); if (!r) return false;
-  if (r.broke) { hint(game.t('garden_broke')); return false; }
+  if (r.broke) { hint(game.t('garden_broke')); return false; } setTimeout(() => lessonDid('garden'), 0);
   gameUI.close(); gameUI.refresh(); gameUI.bumpCoins();
   // (20 Nov 2026, Audrey: "When I click on the 1st bed, it waits for the farmer… the other beds are not waiting so it seems
   // that the 1st one is slow. Let's do the same as the field, instant harvest": sown and picked at once, a little burst
@@ -11073,7 +11073,7 @@ function sowBed(i, crop) {
 }
 function pickBed(i) {
   if (GARDEN_UI.work) GARDEN_UI.work.seq.finish();
-  const was = game.data.garden.beds[i].crop, r = game.pickBed(i); if (!r) return false;
+  const was = game.data.garden.beds[i].crop, r = game.pickBed(i); if (!r) return false; if (!r.kept) setTimeout(() => lessonDid('pick'), 0);
   if (r.kept) { pantrySheet(game.t('garden_full', { crop: game.t('crop_l_' + r.crop) }), r.crop); return true; }      // (no room on that shelf: the pantry, to sell some or keep them; Audrey 10 Nov 2026: "I should be offered to keep it sell")
   gameUI.close(); gameUI.refresh();
   const C = CROPS[r.crop];
@@ -11088,7 +11088,7 @@ function treatCard(coopId) {
   gameUI.treatSheet(coopId, { give: k => giveTreat(coopId, k) });
 }
 function giveTreat(coopId, crop) {
-  const plot = gamePlots().find(p => p.gc && p.gc.id === coopId), r = game.giveTreat(coopId, crop); if (!r) return null;
+  const plot = gamePlots().find(p => p.gc && p.gc.id === coopId), r = game.giveTreat(coopId, crop); if (!r) return null; setTimeout(() => lessonDid('treat'), 0);
   gameUI.close(); gameUI.refresh();
   const said = game.t(r.exp ? 'treat_given_x' : 'treat_given', { farmer: farmerName() });
   const strew = () => { if (!plot) return; const P2 = penSpec(plot, true); if (P2) { const v = new THREE.Vector3(); P2.plot.frame.updateMatrixWorld(true); for (let k = 0; k < 3; k++) { v.set(P2.throwAt[0], 0.5, P2.throwAt[1]); P2.scatter(v, 8, crop); } } wake(1000); };
@@ -11100,7 +11100,7 @@ function giveTreat(coopId, crop) {
 // treats for everyone (13 Dec 2026, the farmer's Jobs): a treat for each coop without one today, from the pantry (game.js
 // treatAllQuote), scattered in each pen at once, the birds rushing over; the farmer goes in to the nearest if he's free
 function treatAll() {
-  const done = game.treatAll(); gameUI.close(); gameUI.refresh(); if (!done.length) return null;
+  const done = game.treatAll(); gameUI.close(); gameUI.refresh(); if (!done.length) return null; setTimeout(() => lessonDid('treat'), 0);
   const v = new THREE.Vector3(), plotOf = id => gamePlots().find(p => p.gc && p.gc.id === id);
   const strew = q => { const plot = plotOf(q.id), P2 = plot && penSpec(plot, true); if (!P2) return; P2.plot.frame.updateMatrixWorld(true); for (let k = 0; k < 3; k++) { v.set(P2.throwAt[0], 0.5, P2.throwAt[1]); P2.scatter(v, 8, q.crop); } wake(1000); };
   const first = done.find(q => plotOf(q.id));      // (he brings the first coop's: now, or as soon as he can, 17 Dec 2026)
@@ -11280,7 +11280,7 @@ function guideEls() {
   G.n = mk('div', 'gguide-n'); G.text = mk('p', 'gguide-t');
   const row = mk('div', 'gguide-row'); G.show = mk('button', 'gguide-show'); G.show.type = 'button';
   const skip = mk('button', 'gguide-skip'); skip.type = 'button';
-  G.show.addEventListener('click', () => { const T = guideTarget(game.guideStep() || (LESSON.go ? 'go_' + LESSON.go : LESSON.k)); if (T && T.world) focusOn(T.world.x, T.world.z, Math.min(view.size, sideways() ? 2.6 : 3.2)); });
+  G.show.addEventListener('click', () => { const T = guideTarget(game.guideStep() || (LESSON.go ? 'go_' + LESSON.go : LESSON.k)); if (T && T.world) focusOn(T.world.x, T.world.z, T.size || Math.min(view.size, sideways() ? 2.6 : 3.2)); });
   skip.addEventListener('click', () => {
     if (!game.guideStep()) { if (LESSON.go) LESSON.go = ''; else if (LESSON.k) { game.learnDid(LESSON.k); LESSON.k = ''; LESSON.quiet = 45; } G.card.hidden = true; G.arrow.hidden = true; return; }
     hintNext(game.t('how_hint')); LESSON.quiet = 60;
@@ -11305,6 +11305,7 @@ function guideTarget(k) {
   }
   if (k === 'cuddle') {
     if (gameUI.kind === 'bird') { const e = sheetEl('.gcuddle'); return { el: e, say: 'guide_cuddle_card', inSheet: true }; }
+    if (!gameUI.isOpen && !game.cuddleDue().length) { guideDid('cuddle'); return null; }      // (everyone cuddled already)
     const hen = plot && plot.birds.find(b => b.kind === 'hen' && b.root.visible && !b.asleep);
     if (hen) { hen.root.getWorldPosition(v); v.y += hen.hitY + 0.35; }
     return { world: hen ? v : null, say: 'guide_cuddle' };
@@ -11322,7 +11323,7 @@ function guideTarget(k) {
     return { el: FIELD.f[0].bub && !FIELD.f[0].bub.hidden ? FIELD.f[0].bub : null, world: W ? v : null, say: 'guide_sow' };
   }
   if (k === 'jobs') return { el: document.querySelector('.gbar .gjobs'), say: 'guide_jobs' };
-  if (k === 'shop') return { el: document.querySelector('.gbar .gpill:not(.glvl)'), say: 'guide_shop' };
+  if (k === 'shop') return { el: document.querySelector('.gbar .gshopbtn'), say: 'guide_shop' };
   return null;
 }
 // ---- the assisted tasks after the first day (game.js LEARN): when one can be done for the first time, a few quiet seconds after
@@ -11330,13 +11331,20 @@ function guideTarget(k) {
 // or for good with Skip. And from "How to play", "Show me" (LESSON.go): the same arrow to the feeder, the field, the nest, a hen
 const LESSON = { k: '', go: '', quiet: 12, t: 0, shut: new Set() };
 const lessonCan = {
+  door: () => game.level >= 4 && game.nightOpen(Date.now(), clockHour()) && !!HOUSE_HIT,      // (Goodnight, from 18:00: every door at once, 25 Dec 2026; one coop's own door before)
+  fete: () => game.feteDayOn() && game.sunHens().length > 0 && game.sunCanAny('race') && !game.moment(),
   harvest: () => game.wheatStage() === 'ripe',
-  door: () => game.level >= 4 && evening() && !!nightCoop(),
+  sell: () => game.pantry().some(r => r.k === 'eggs' && r.n - r.kept >= 2),
+  pick: () => game.gardenOpen() && !!DEC.items.garden && game.bedsRipe() > 0,
+  garden: () => game.gardenOpen() && !!DEC.items.garden && DAY.hour > 7 && DAY.hour < 21 && game.garden().beds.some((_, i) => game.bedStage(i) === 'empty') && game.data.coins >= 5,
+  treat: () => DAY.hour > 7 && DAY.hour < 20 && !!treatPlot(),
   order: () => game.ordersReady() > 0,
   fish: () => game.fishOpen('pond') && game.worms() > 0 && !!dockInfo() && !farmerAsleep() && DAY.hour > 7 && DAY.hour < 20,
   run: () => !!DEC.items.training_ground && DAY.hour > 7 && DAY.hour < 20 && game.data.birds.some(b => game.canTrain(b)),
   show: () => DAY.hour > 7 && DAY.hour < 20 && game.showToTry(),
+  mile: () => game.milesReady() > 0,
 };
+const treatPlot = () => game.gardenOpen() ? gamePlots().find(p => p.gc && CROP_IDS.some(k => game.treatCan(p.gc, k))) : null;
 const nightCoop = () => gamePlots().find(p => p.kind === 'coop' && p.gc && p.door && p.door.goal === 1 && !game.autoDoor(p.gc) && !game.doorBooked(p.gc));
 function lessonDid(k) {
   if (GUIDE_OFF || !game.data) return;
@@ -11370,6 +11378,15 @@ function lessonTarget(k) {
   if (k === 'fish') { if (open === 'dock') return inS('[data-fish=go]', 'le_fish2', { b: game.t('fish_go') }); const D = dockInfo(); return D ? { world: v.set(D.end[0], D.deck + 0.35, D.end[1]), say: 'le_fish' } : null; }
   if (k === 'run') { if (open === 'trainpick') return document.querySelector('.gsheet .gtg-way') ? { ...inS('[data-train]', 'le_run2'), inside: false } : inS('[data-train]', 'le_run2');      // (its own four pictures say it: no words over them)
   if (open === 'runpick') return inS('button[data-run]', 'le_run3'); return { world: deco('training_ground', 0.6), say: 'le_run' }; }
+  if (k === 'sell') { if (open === 'pantry') return inS('[data-sell="eggs"]', 'le_sell2'); return { el: document.querySelector('.gbar .gpanbtn'), say: 'le_sell' }; }
+  if (k === 'garden' || k === 'pick') { if (open === 'garden') return inS(k === 'pick' ? '[data-pick]' : '[data-sow="carrot"]', 'le_' + k + '2'); return { world: deco('garden', 0.7), say: 'le_' + k }; }
+  if (k === 'treat') {
+    if (open === 'bird') return inS('[data-treat="open"]', 'le_treat2'); if (open === 'treat') return inS('[data-give]:not(:disabled)', 'le_treat3');
+    const p = treatPlot(), hen = p && p.birds.find(b => b.kind === 'hen' && b.root.visible && !b.asleep); if (!hen) return null; hen.root.getWorldPosition(v); v.y += hen.hitY + 0.35; return { world: v, say: 'le_treat' };
+  }
+  if (k === 'mile') { if (open === 'book') return gameUI.bookTab === 'miles' ? inS('.gmile-ready [data-collect]', 'le_mile3') : inS('.gbooktabs [data-tab="miles"]', 'le_mile2', { b: game.t('mile_tab') }); return { el: document.querySelector('.gbar .gbookbtn'), say: 'le_mile' }; }
+  if (k === 'fete') { if (open === 'feteday') return { ...inS('[data-sgenter="race"]', 'le_fete2'), inside: false }; if (open === 'sunenter') return { ...inS('[data-sggo]:not(:disabled)', 'le_fete3'), inside: false }; const m = document.querySelector('.gbar .gmom, .gmom'); return m && !m.hidden ? { el: m, say: 'le_fete' } : null; }
+  if (k === 'door' && HOUSE_HIT && game.nightOpen(Date.now(), clockHour())) { const B = nightBubble(); HOUSE_HIT.box.getCenter(v); v.y = HOUSE_HIT.box.max.y + 0.1; v.applyMatrix4(HOUSE_HIT.m); return { el: B.hidden ? null : B, world: v, say: 'le_night', size: 5 }; }      // (the button's on the roof: from further back)
   if (k === 'door') { const p = nightCoop(); if (!p) return null; const G = nestOf(p); v.set(G.pop[0], G.house + POP_H * (G.scale || 1) + 0.12, (G.wall ?? D2) + 0.1); p.frame.localToWorld(v); return { world: v, say: 'le_door' }; }
   if (!plot) return null;
   const end = () => { LESSON.go = ''; return null; };
@@ -11383,6 +11400,7 @@ function lessonTarget(k) {
 // each frame: the card and the arrow
 function tickGuide() {
   if (!GAME_MODE || !game.data) return;
+  if (game.guideStep() && game.data.made && Date.now() - game.data.made > 40 * 3600e3) game.guideSkip();      // (the first day long gone: the guide over, the other help comes)
   const step = game.guideStep(), LK = step ? '' : LESSON.go ? 'go_' + LESSON.go : LESSON.k, G = guideEls(), k = step || LK;
   const off = () => { G.card.hidden = true; G.arrow.hidden = true; };
   if (!k || !G.on || inside.open || MOVE.plot || DMOVE.id || SHOWDAY || gameUI.kind === 'intro' || (replay && replay.on)) { off(); return; }
@@ -11391,8 +11409,8 @@ function tickGuide() {
   const sheetOpen = gameUI.isOpen;
   if (sheetOpen && !T.inSheet) { off(); return; }
   // the card: its words, Show me when the place is off screen
-  let sx = 0, sy = 0, onScreen = false, up = false;
-  if (T.el) { const r = T.el.getBoundingClientRect(); sx = r.left + r.width / 2; sy = r.top; onScreen = r.width > 0 && r.bottom > 0 && r.top < innerHeight; if (r.top < 70) { up = true; sy = r.bottom; } }      // (at the top: the arrow under it, pointing up)
+  let sx = 0, sy = 0, onScreen = false, up = false, from = '';      // (from: a button at the screen's side, pointed at from beside it, not over the one above: 25 Dec 2026)
+  if (T.el) { const r = T.el.getBoundingClientRect(); sx = r.left + r.width / 2; sy = r.top; onScreen = r.width > 0 && r.bottom > 0 && r.top < innerHeight; if (r.top < 70) { up = true; sy = r.bottom; } else if (sideways() && T.el.closest('.gbar') && T.el.matches('.gicon')) { from = sx > innerWidth / 2 ? 'l' : 'r'; sx = from === 'l' ? r.left : r.right; sy = r.top + r.height / 2; } }      // (at the top: the arrow under it, pointing up)
   else if (T.world) { bubV.copy(T.world).project(camera); sx = (bubV.x + 1) / 2 * canvas.clientWidth; sy = (1 - bubV.y) / 2 * canvas.clientHeight; onScreen = bubV.z < 1 && sx > 20 && sx < canvas.clientWidth - 20 && sy > 60 && sy < canvas.clientHeight - 20; }
   const nTxt = LK ? (LESSON.go ? '💡 ' + game.t('how_t') : game.t('learn_n', { what: game.t('ln_' + LK) })) : game.t('guide_n', { n: GUIDE.indexOf(k) + 1, of: GUIDE.length }), txt = game.t(T.say, T.vars || {});
   if (G.k !== k + T.say) { G.k = k + T.say; G.n.textContent = nTxt; G.text.textContent = txt; G.show.textContent = game.t('guide_show'); G.skipEl.textContent = game.t(LESSON.go && LK ? 'tip_ok' : 'guide_skip'); }
@@ -11404,7 +11422,7 @@ function tickGuide() {
     if (LK && sc) { const r = T.el.getBoundingClientRect(), R = sc.getBoundingClientRect(); if (r.bottom > R.bottom - 14) { e.classList.add('stay'); sc.scrollTop += r.bottom - R.bottom + 40; } } } }
   G.show.hidden = onScreen || !T.world;
   // the arrow: over the place to tap, bouncing
-  if (onScreen && !T.none) { G.arrow.hidden = false; G.arrow.classList.toggle('up', up); G.arrow.style.left = sx.toFixed(1) + 'px'; G.arrow.style.top = (up ? sy + 2 : sy - 2).toFixed(1) + 'px'; }
+  if (onScreen && !T.none) { G.arrow.hidden = false; G.arrow.classList.toggle('up', up); G.arrow.classList.toggle('froml', from === 'l'); G.arrow.classList.toggle('fromr', from === 'r'); G.arrow.style.left = sx.toFixed(1) + 'px'; G.arrow.style.top = (up ? sy + 2 : from ? sy : sy - 2).toFixed(1) + 'px'; }
   else G.arrow.hidden = true;
 }
 // a step done (k): its coins, the word after what was said; the last: the bonus
@@ -13344,7 +13362,7 @@ function nightBubble() {
   document.body.append(b); return b;
 }
 function goodnightRound() {
-  const r = game.goodnight(Date.now(), clockHour()); if (!r) return null;
+  const r = game.goodnight(Date.now(), clockHour()); if (!r) return null; setTimeout(() => lessonDid('door'), 0);
   for (const p of gamePlots()) p.gc = game.coop(p.gc.id) || p.gc;
   hint(game.t('gn_done', { c: r.coins, xp: r.xp })); gameUI.refresh(); gameUI.bumpCoins(); nightBubble().hidden = true; wake(1500);
   if (!farmLife || farmLife.home || farmLife.running || farmerJob()) return r;

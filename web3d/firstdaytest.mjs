@@ -119,7 +119,7 @@ const lvUp = await p.evaluate(() => window.__farm.game().level);      // (level 
 ok('the first day\'s XP: level 2 or more by now', lvUp >= 2, lvUp);
 for (let i = 0; i < 3 && (await kind()) === 'levelup'; i++) { await p.evaluate(() => window.__farm.gameUI().close()); await run(2.0); }
 g = await G();
-ok('the card closed: the arrow over the coins', !!g.arrow && (fr ? /Touchez vos pièces/ : /Tap your coins/).test(g.card), g);
+ok('the card closed: the arrow beside the Shop', !!g.arrow && (fr ? /Touchez Boutique/ : /Tap Shop/).test(g.card), g);
 await shot('7_shop');
 c0 = await coins();
 await click('.gbar .gpill:not(.glvl)'); await run(0.3);

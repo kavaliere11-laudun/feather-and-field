@@ -144,13 +144,13 @@ export const TEXT = {
     show_entered: '{name} is entered in the {show}!', show_card_in: 'In the {show}: results at 7:00, in {when}',
     results_title: 'Show results', res_place: '{name} came {place} in the {show}!', res_none: '{name} didn’t place in the {show} this time ({place} of {of}). Time on the farm and cuddles will help.',
     res_champ: '{name} is a champion now!', res_in: 'The show results are in!',
-    rosettes: 'Rosettes', ros_none: 'No rosettes yet: enter a show (the rosette at the top).', tier_v: 'Village', tier_c: 'County', tier_n: 'National',
+    rosettes: 'Rosettes', ros_none: 'No rosettes yet: tap Shows to enter one.', tier_v: 'Village', tier_c: 'County', tier_n: 'National',
     shop_title: 'The farm shop', shop_coins: 'Coins come from your eggs, your grown chicks, shows and jobs. Spend them on your farm:',
     dec_flowers: 'Cottage flower bed', dec_birdbath: 'Bird bath', dec_beehives: 'Beehives', dec_duckhouse: 'Duck house', dec_greenhouse: 'Greenhouse', dec_windmill: 'Windmill', dec_bandstand: 'Bandstand', dec_statue: 'Golden cockerel', dec_fountain: 'Golden Egg Fountain', dec_rose_arbour: 'Rose Arbour', dec_dovecote: 'Dovecote', dec_tractor: 'Red Tractor', dec_orchard: 'Little Orchard', dec_tree_house: 'Tree House', dec_hot_air_balloon: 'Hot-Air Balloon', dec_clock_tower: 'Clock Tower', dec_topiary_garden: 'Topiary Garden',
     decl_flowers: 'Butterflies come to it.', decl_birdbath: 'Little birds drop in for a bath.', decl_beehives: 'Bees busy over the lavender, and honey to sell: a jar every 8 hours.', decl_duckhouse: 'The ducks sleep in it, on the pond.', decl_greenhouse: 'Tomatoes under glass: one ripens every 90 minutes, for your pantry.', decl_windmill: 'Its sails turn in the wind.', decl_bandstand: '{farmer} comes to play the fiddle here of an evening, and the village band on Sunday afternoons.', band_play: '🎻 A tune, please', band_late: 'It’s night: ask {farmer} for a tune in the morning.', band_here: '🎺 The village band has come to play at the bandstand!', band_hi: 'Afternoon, {farmer}!', band_bye: 'See you next Sunday!', decl_statue: 'He catches the sun.', decl_fountain: 'Water falls and sparkles, and little birds come to drink.', decl_rose_arbour: 'Petals drift down, butterflies visit, and its lantern glows at night.', decl_dovecote: 'White doves fly round it now and then and land on its ledges.', decl_tractor: 'Now and then its engine putters: a little shake and puffs of smoke.', decl_orchard: 'Apples drop into the grass and a blackbird comes to peck. Watch out for your Glutton hens!', decl_tree_house: 'A rope swing that sways in the breeze, a red squirrel scampering up and down, and its window glows at night.', decl_hot_air_balloon: 'It bobs gently on its ropes, its pennant flutters, and now and then its burner puffs a flame that glows at night.', decl_clock_tower: 'Its four clocks keep your farm’s time, its bell swings on the hour, and its lamp glows at night.', decl_topiary_garden: 'A big green hen clipped from box, her comb of red roses, with butterflies and little birds on the hedge.',
     dec_buy: 'Buy and place · {c}', dec_buy_pond: 'Buy · {c}', dec_level: 'Comes at level {n}', dec_broke: 'Not enough coins yet', dec_owned: 'On your farm', dec_move: 'Move', dec_xp: '+{xp} XP',
     dec_place_hint: 'Drag it, or tap where it should go.', dec_ok: 'A good spot!', dec_ok_clear: 'A good spot! What’s in the way will be cleared.', dec_bad_land: 'Only on your own land.', dec_bad_lane: 'Not on a lane or in the water.', dec_bad_steps: 'Its steps need open ground in front, away from the water.', dec_bad_room: 'Not enough room here.', dec_bad_grow: 'This ground is kept for a coop to grow into.', dec_bad_way: 'It would block the way to a coop.',
-    dec_placed: 'New on the farm: {name}! +{xp} XP', dec_moved: '{name}: moved!', dec_hop: '{name}: hopped aside to make room', dec_new: 'New to buy: {names}', dec_card_body: 'Move it anywhere on your land.', dec_new_where: 'In the shop: tap your coins at the top.', dec_no_room: 'No room for it on your land just now: restore the next field, or move things about.', dec_pond_hint: 'Your duck house is on the pond! The ducks will sleep in it tonight.',
+    dec_placed: 'New on the farm: {name}! +{xp} XP', dec_moved: '{name}: moved!', dec_hop: '{name}: hopped aside to make room', dec_new: 'New to buy: {names}', dec_card_body: 'Move it anywhere on your land.', dec_new_where: 'You’ll find it in the Shop.', dec_no_room: 'No room for it on your land just now: restore the next field, or move things about.', dec_pond_hint: 'Your duck house is on the pond! The ducks will sleep in it tonight.',
     shop_decor: 'Decorations', shop_outfits: 'Outfits', outfits_note: 'New clothes for {farmer}. Each one gives XP when you buy it.',
     shop_seasons: 'Seasons', seasons_note: 'Dresses for your coops: each on sale in its season, then yours in every season.',
     dress_xmas: 'Christmas dress', dressl_xmas: 'A garland with coloured lights along the fence, wreaths at the gate, fairy lights on the roof, a gold star and a little tree with presents.',
@@ -206,7 +206,7 @@ export const TEXT = {
     settings_story: '📜 The farm’s story',
     guide_n: 'First day · {n} of {of}', guide_feed: 'Your hens are hungry: tap 🌾 over their feeder.', guide_feed_card: 'Grandma left you a sack of grain: tap “{b}”. Fed hens lay eggs!', guide_next: '🎁 At level {n}, a new breed joins you for free: {breed}', wl_sow: 'Sow', wl_wait: '4 hours', wl_cut: 'Harvest', wl_feed: 'Feeds your hens', come_t: 'Coming to your farm', come_l: '🎁 Free: three new birds and their coop, each at its level.', come_lv: '🎁 Level {n}', 
     learn_n: 'New · {what}', ln_harvest: 'Harvest', ln_order: 'Village orders', ln_fish: 'Fishing',
-    ln_run: 'Races', ln_show: 'Shows', ln_door: 'Bedtime', le_harvest: 'Your wheat is golden: tap it to harvest!',
+    ln_run: 'Races', ln_show: 'Shows', ln_door: 'Bedtime', ln_sell: 'The Pantry', ln_garden: 'Your garden', ln_pick: 'Ripe vegetables', ln_treat: 'Treats', ln_mile: 'Milestones', ln_fete: 'The Sunday fête', le_night: 'Rusty the fox may come at night: tap Goodnight and every coop door is shut.', le_sell: 'Your eggs are in the Pantry: tap it to sell them.', le_sell2: 'Tap Sell: eggs turn into coins!', le_garden: 'Grow treats for your hens: tap your vegetable garden.', le_garden2: 'Carrots are the quickest: tap them to sow.', le_pick: 'Your vegetables are ripe: tap them to pick.', le_pick2: 'Tap Pick: they go into your basket.', le_treat: 'You have a treat to give: tap a hen.', le_treat2: 'Tap Treat: it’s for her whole coop.', le_treat3: 'Tap Give it: more eggs to come!', le_mile: 'You’ve reached a milestone: tap your Book.', le_mile2: 'Tap Milestones.', le_mile3: 'Tap Collect: coins for you!', le_fete: 'It’s fête day! Tap here to play.', le_fete2: 'Start with the hen race: enter a hen.', le_fete3: 'The Village race is free: off she goes!', fd_s: 'Enter a hen|Play her race|Win coins and medals', tg_new_t: 'New: the training ground', tg_new_b: 'Free! Put it down from the Shop, under Decorations.', le_harvest: 'Your wheat is golden: tap it to harvest!',
     le_order: 'A villager’s basket is ready: tap Orders.', le_order2: 'Everything’s in it: tap “{b}”.', le_fish: 'Fancy a catch? Tap the wooden dock on the pond.', le_fish2: 'Tap “{b}”, then tap the water to cast.',
     le_run: 'Your hens love to run: tap the training ground.', le_run2: 'Pick the hen who’ll run.', le_run3: 'Choose a run: you’ll tap in time to help her.', le_show: 'There’s a show today: tap Shows.',
     le_show2: 'Enter your hen: the results come tomorrow morning.', le_door: 'Night is falling: tap the coop’s little door to shut it.', how_t: 'How to play', how_hint: '❓ How to play is always in Settings ⚙️',
@@ -221,7 +221,7 @@ export const TEXT = {
     guide_eggs: 'Collect your first egg: tap the egg over the Red Barn.', guide_eggs_wait: 'Your first egg is on its way: a hen will go in to lay in a moment.',
     guide_cuddle: 'Give a hen a cuddle: tap a hen, then ♥ Cuddle.', guide_cuddle_card: 'Now tap ♥ Cuddle.',
     guide_sow: 'Grain for your hens grows in your wheat field: tap its sign.', guide_sow_card: 'Tap Sow: your wheat becomes grain for the feeders.',
-    guide_jobs: 'Today’s jobs: tap the clipboard on the right.', guide_shop: 'Tap your coins: the shop, and the chickens you’ll get next.',
+    guide_jobs: 'Today’s jobs: tap the clipboard on the right.', guide_shop: 'Tap Shop: see the chickens you’ll get next.',
     guide_did: 'Well done! +{c} coins, +{x} XP', guide_done: 'Your first day is done! +{c} coins, +{x} XP',
     jobs_title: 'Today’s jobs', jobs_aria: 'Today’s jobs', jobs_new: 'new jobs today', jobs_ready: '{n} to collect',
     job_eggs: 'Collect {n} eggs', job_eggs1: 'Collect an egg', job_cuddle: 'Give {n} cuddles', job_cuddle1: 'Give a cuddle', job_feed: 'Fill a feeder', job_show: 'Enter a bird in a show',
@@ -594,13 +594,13 @@ export const TEXT = {
     show_entered: '{name} est inscrit au {show} !', show_card_in: 'Au {show} : résultats à 7 h, dans {when}',
     results_title: 'Résultats des concours', res_place: '{name} prend la {place} place au {show} !', res_none: '{name} n’est pas classé au {show} cette fois ({place} sur {of}). Le temps à la ferme et les câlins l’aideront.',
     res_champ: '{name} est champion maintenant !', res_in: 'Les résultats des concours sont arrivés !',
-    rosettes: 'Cocardes', ros_none: 'Pas encore de cocarde : inscrivez-le à un concours (la cocarde en haut).', tier_v: 'Village', tier_c: 'Régional', tier_n: 'National',
+    rosettes: 'Cocardes', ros_none: 'Pas encore de cocarde : touchez Concours pour l’inscrire.', tier_v: 'Village', tier_c: 'Régional', tier_n: 'National',
     shop_title: 'La boutique de la ferme', shop_coins: 'Les pièces viennent de vos œufs, de vos poussins devenus grands, des concours et des tâches. Dépensez-les pour votre ferme :',
     dec_flowers: 'Massif de fleurs', dec_birdbath: 'Bain d’oiseaux', dec_beehives: 'Ruches', dec_duckhouse: 'Maison des canards', dec_greenhouse: 'Serre', dec_windmill: 'Moulin à vent', dec_bandstand: 'Kiosque à musique', dec_statue: 'Coq d’or', dec_fountain: 'Fontaine à l’œuf d’or', dec_rose_arbour: 'Tonnelle de roses', dec_dovecote: 'Pigeonnier', dec_tractor: 'Tracteur rouge', dec_orchard: 'Petit verger', dec_tree_house: 'Cabane dans l’arbre', dec_hot_air_balloon: 'Montgolfière', dec_clock_tower: 'Tour de l’horloge', dec_topiary_garden: 'Jardin de topiaires',
     decl_flowers: 'Les papillons y viennent.', decl_birdbath: 'Les petits oiseaux viennent s’y baigner.', decl_beehives: 'Des abeilles affairées sur la lavande, et du miel à vendre : un pot toutes les 8 heures.', decl_duckhouse: 'Les canards y dorment, sur l’étang.', decl_greenhouse: 'Des tomates sous verre\u00a0: une mûrit toutes les 90 minutes, pour votre garde-manger.', decl_windmill: 'Ses ailes tournent au vent.', decl_bandstand: '{farmer} vient y jouer du violon le soir, et la fanfare du village le dimanche après-midi.', band_play: '🎻 Un air, s’il vous plaît', band_late: 'C’est la nuit : demandez un air à {farmer} demain matin.', band_here: '🎺 La fanfare du village est venue jouer au kiosque !', band_hi: 'Bonjour, {farmer} !', band_bye: 'À dimanche prochain !', decl_statue: 'Il attrape le soleil.', decl_fountain: 'L’eau coule et scintille, et les petits oiseaux viennent y boire.', decl_rose_arbour: 'Des pétales tombent doucement, les papillons viennent, et sa lanterne brille la nuit.', decl_dovecote: 'De temps en temps, des colombes blanches volent autour et se posent sur ses rebords.', decl_tractor: 'De temps en temps son moteur pétarade : il tremble un peu et crache des petits nuages de fumée.', decl_orchard: 'Des pommes tombent dans l’herbe et un merle vient les picorer. Gare à vos poules gourmandes !', decl_tree_house: 'Une balançoire qui se balance au vent, un écureuil roux qui monte et descend, et sa fenêtre s’allume la nuit.', decl_hot_air_balloon: 'Elle se balance doucement au bout de ses cordes, son fanion flotte, et de temps en temps son brûleur lance une flamme qui brille la nuit.', decl_clock_tower: 'Ses quatre horloges donnent l’heure de votre ferme, sa cloche se balance à chaque heure et sa lanterne brille la nuit.', decl_topiary_garden: 'Une grande poule verte taillée dans le buis, sa crête en roses rouges, avec des papillons et des petits oiseaux sur la haie.',
     dec_buy: 'Acheter et placer · {c}', dec_buy_pond: 'Acheter · {c}', dec_level: 'Arrive au niveau {n}', dec_broke: 'Pas encore assez de pièces', dec_owned: 'Dans votre ferme', dec_move: 'Déplacer', dec_xp: '+{xp} XP',
     dec_place_hint: 'Faites-le glisser, ou touchez l’endroit voulu.', dec_ok: 'Bel emplacement !', dec_ok_clear: 'Bel emplacement ! Ce qui gêne sera dégagé.', dec_bad_land: 'Seulement sur votre terrain.', dec_bad_lane: 'Pas sur un chemin ni dans l’eau.', dec_bad_steps: 'Il faut un terrain dégagé devant ses marches, loin de l’eau.', dec_bad_room: 'Pas assez de place ici.', dec_bad_grow: 'Cet endroit est gardé pour qu’un poulailler puisse s’agrandir.', dec_bad_way: 'Cela bloquerait le chemin d’un poulailler.',
-    dec_placed: 'Nouveau dans la ferme : {name} ! +{xp} XP', dec_moved: '{name} : c’est déplacé !', dec_hop: '{name} : un peu plus loin, pour faire de la place', dec_new: 'Nouveau à acheter : {names}', dec_card_body: 'Déplacez-le où vous voulez sur votre terrain.', dec_new_where: 'Dans la boutique : touchez vos pièces en haut.', dec_no_room: 'Pas de place sur votre terrain pour l’instant : remettez en état le prochain terrain, ou déplacez des choses.', dec_pond_hint: 'Votre maison des canards est sur l’étang ! Les canards y dormiront ce soir.',
+    dec_placed: 'Nouveau dans la ferme : {name} ! +{xp} XP', dec_moved: '{name} : c’est déplacé !', dec_hop: '{name} : un peu plus loin, pour faire de la place', dec_new: 'Nouveau à acheter : {names}', dec_card_body: 'Déplacez-le où vous voulez sur votre terrain.', dec_new_where: 'À retrouver dans la Boutique.', dec_no_room: 'Pas de place sur votre terrain pour l’instant : remettez en état le prochain terrain, ou déplacez des choses.', dec_pond_hint: 'Votre maison des canards est sur l’étang ! Les canards y dormiront ce soir.',
     shop_decor: 'Décorations', shop_outfits: 'Tenues', outfits_note: 'De nouveaux habits pour {farmer}. Chacun rapporte de l’XP à l’achat.',
     shop_seasons: 'Saisons', seasons_note: 'Des parures pour vos poulaillers : chacune en vente pendant sa saison, puis à vous en toute saison.',
     dress_xmas: 'parure de Noël', dressl_xmas: 'Une guirlande de lumières de couleur le long de la clôture, des couronnes au portail, des guirlandes lumineuses sur le toit, une étoile dorée et un petit sapin avec des cadeaux.',
@@ -656,7 +656,7 @@ export const TEXT = {
     settings_story: '📜 L’histoire de la ferme',
     guide_n: 'Premier jour · {n} sur {of}', guide_feed: 'Vos poules ont faim : touchez 🌾 au-dessus de leur mangeoire.', guide_feed_card: 'Mamie vous a laissé un sac de grain : touchez « {b} ». Une poule bien nourrie pond !', guide_next: '🎁 Au niveau {n}, une nouvelle race vous rejoint gratuitement : {breed}', wl_sow: 'Semez', wl_wait: '4 heures', wl_cut: 'Récoltez', wl_feed: 'Nourrit vos poules', come_t: 'Bientôt dans votre ferme', come_l: '🎁 Gratuit : trois nouvelles volailles et leur poulailler, chacune à son niveau.', come_lv: '🎁 Niveau {n}', 
     learn_n: 'Nouveau · {what}', ln_harvest: 'La récolte', ln_order: 'Les commandes', ln_fish: 'La pêche',
-    ln_run: 'Les courses', ln_show: 'Les concours', ln_door: 'Au lit !', le_harvest: 'Votre blé est doré : touchez-le pour le récolter !',
+    ln_run: 'Les courses', ln_show: 'Les concours', ln_door: 'Au lit !', ln_sell: 'Le garde-manger', ln_garden: 'Votre potager', ln_pick: 'Les légumes mûrs', ln_treat: 'Les friandises', ln_mile: 'Les étapes', ln_fete: 'La fête du dimanche', le_night: 'Rusty le renard peut venir la nuit : touchez Bonne nuit et tous les poulaillers sont fermés.', le_sell: 'Vos œufs sont au garde-manger : touchez-le pour les vendre.', le_sell2: 'Touchez Vendre : les œufs deviennent des pièces !', le_garden: 'Faites pousser des friandises pour vos poules : touchez votre potager.', le_garden2: 'Les carottes sont les plus rapides : touchez-les pour semer.', le_pick: 'Vos légumes sont mûrs : touchez-les pour les cueillir.', le_pick2: 'Touchez Cueillir : ils vont dans votre panier.', le_treat: 'Vous avez une friandise à offrir : touchez une poule.', le_treat2: 'Touchez Friandise : c’est pour tout son poulailler.', le_treat3: 'Touchez L’offrir : des œufs en plus bientôt !', le_mile: 'Vous avez franchi une étape : touchez votre Livre.', le_mile2: 'Touchez {b}.', le_mile3: 'Touchez Récupérer : des pièces pour vous !', le_fete: 'C’est la fête ! Touchez ici pour jouer.', le_fete2: 'Commencez par la course de poules : inscrivez une poule.', le_fete3: 'La course du village est gratuite : c’est parti !', fd_s: 'Inscrivez une poule|Jouez sa course|Gagnez pièces et médailles', tg_new_t: 'Nouveau : le terrain d’entraînement', tg_new_b: 'Gratuit ! Installez-le depuis la Boutique, dans Décorations.', le_harvest: 'Votre blé est doré : touchez-le pour le récolter !',
     le_order: 'Le panier d’un villageois est prêt : touchez Commandes.', le_order2: 'Tout y est : touchez « {b} ».', le_fish: 'Envie de pêcher ? Touchez le ponton en bois de l’étang.', le_fish2: 'Touchez « {b} », puis touchez l’eau pour lancer.',
     le_run: 'Vos poules adorent courir : touchez le terrain d’entraînement.', le_run2: 'Choisissez la poule qui va courir.', le_run3: 'Choisissez une course : vous toucherez au bon moment pour l’aider.', le_show: 'Il y a un concours aujourd’hui : touchez Concours.',
     le_show2: 'Inscrivez votre poule : les résultats arrivent demain matin.', le_door: 'La nuit tombe : touchez la petite porte du poulailler pour la fermer.', how_t: 'Comment jouer', how_hint: '❓ « Comment jouer » est toujours dans les Réglages ⚙️',
@@ -671,7 +671,7 @@ export const TEXT = {
     guide_eggs: 'Ramassez votre premier œuf : touchez l’œuf au-dessus de la Grange rouge.', guide_eggs_wait: 'Votre premier œuf arrive : une poule va aller pondre dans un instant.',
     guide_cuddle: 'Faites un câlin à une poule : touchez une poule, puis ♥ Faire un câlin.', guide_cuddle_card: 'Touchez maintenant ♥ Faire un câlin.',
     guide_sow: 'Le grain de vos poules pousse dans votre champ de blé : touchez son panneau.', guide_sow_card: 'Touchez Semer : votre blé devient du grain pour les mangeoires.',
-    guide_jobs: 'Les tâches du jour : touchez le presse-papiers à droite.', guide_shop: 'Touchez vos pièces : la boutique, et vos prochaines poules.',
+    guide_jobs: 'Les tâches du jour : touchez le presse-papiers à droite.', guide_shop: 'Touchez Boutique : voyez vos prochaines poules.',
     guide_did: 'Bravo ! +{c} pièces, +{x} XP', guide_done: 'Votre premier jour est terminé ! +{c} pièces, +{x} XP',
     jobs_title: 'Les tâches du jour', jobs_aria: 'Les tâches du jour', jobs_new: 'nouvelles tâches aujourd’hui', jobs_ready: '{n} à récupérer',
     job_eggs: 'Ramasser {n} œufs', job_eggs1: 'Ramasser un œuf', job_cuddle: 'Faire {n} câlins', job_cuddle1: 'Faire un câlin', job_feed: 'Remplir une mangeoire', job_show: 'Inscrire une volaille à un concours',
@@ -944,7 +944,7 @@ export const TEXT_F = { en: { exp_chicks: 'The more stars, the better her chicks
     exp_chicks: 'Plus elle a d’étoiles, meilleurs sont ses poussins.', exp_ducklings: 'Plus elle a d’étoiles, meilleurs sont ses canetons.', exp_peachicks: 'Plus elle a d’étoiles, meilleurs sont ses paonneaux.',
     show_in: '{name} est inscrite : résultats à 7 h, dans {when}', show_entered: '{name} est inscrite au {show} !',
     res_none: '{name} n’est pas classée au {show} cette fois ({place} sur {of}). Le temps à la ferme et les câlins l’aideront.',
-    res_champ: '{name} est championne maintenant !', ros_none: 'Pas encore de cocarde : inscrivez-la à un concours (la cocarde en haut).',
+    res_champ: '{name} est championne maintenant !', ros_none: 'Pas encore de cocarde : touchez Concours pour l’inscrire.',
     champ_c: 'Championne régionale', champ_n: 'Championne nationale',
     fox_farmer: 'Rusty le renard est venu pour les œufs du poulailler {dehen}, mais {farmer} est sortie avec sa lampe et l’a renvoyé chez lui !',
     geese_b0: 'Ils n’aiment pas encore {farmer} : ils sifflent et la chassent de leur pré.', geese_b1: 'Ils tolèrent {farmer} maintenant, de loin, et mangent le grain quand elle s’éloigne.',
@@ -1711,7 +1711,7 @@ export const GUIDE = ['eggs', 'feed', 'sow', 'cuddle', 'jobs', 'shop'];
 // ---- the assisted tasks after the first day (24 Dec 2026, Audrey: "Positive feedback on the first assisted tasks to learn how to
 // do things(cuddle etc) so do more of that"): each new thing, the first time it can be done: a little card and the arrow, as
 // the first day's guide; its coins and XP when it's done with them. `learn`: those done, or skipped; a farm from before: all
-export const LEARN = ['harvest', 'order', 'fish', 'run', 'show', 'door'];
+export const LEARN = ['harvest', 'order', 'fish', 'run', 'show', 'door', 'sell', 'garden', 'pick', 'treat', 'mile', 'fete'];      // (sell to fete: 25 Dec 2026, what the three test players were never shown: guidance-review.md)
 export const GUIDE_FEED = 0.2, GUIDE_GRAIN = 8;      // (a new farm with the guide: the feeder low, 14 hours' worth, and Grandma's sack of grain, enough to fill it for nothing)
 export const GUIDE_COINS = 10, GUIDE_BONUS = 30, GUIDE_XP = 5, GUIDE_XP_BONUS = 10, LEARN_XP = 2;      // (XP since 7 Nov 2026: level 2 during it, 3 by its end)
 // ---- seasonal dresses for the coops (release 4; Audrey, 27 Oct: seasonal coops, "The next one will be Christmas and should
@@ -2182,6 +2182,7 @@ export function checkFarm(d, now = Date.now()) {
   // the first day's guide: the step reached, done or not (a farm from before it: done)
   const gd = d.guide && typeof d.guide === 'object' ? d.guide : null;
   out.guide = gd ? { step: int(gd.step, 0, GUIDE.length, 0), done: gd.done === true || int(gd.step, 0, GUIDE.length, 0) >= GUIDE.length } : { step: GUIDE.length, done: true };
+  if (gd && !out.guide.done && Array.isArray(gd.early)) { const e = GUIDE.filter((k, i) => i > out.guide.step && gd.early.includes(k)); if (e.length) out.guide.early = e; }
   if (Array.isArray(d.learn)) out.learn = LEARN.filter(k => d.learn.includes(k));      // (the assisted tasks done; none: a farm from before them)
   // the day's jobs: a day not ahead of today, set at a level the farm has had, the jobs that day's numbers give, each
   // done at most as far as its target and paid only once done
@@ -2860,11 +2861,13 @@ export class Game {
     if (k) c.shut = k; else delete c.shut;
     this.save();
   }
+  // (he waits, on a new farm, till shutting the doors has been shown, four days at most: 25 Dec 2026, a test player lost two eggs first)
+  foxHeld(t) { const d = this.data; return Array.isArray(d.learn) && !d.learn.includes('door') && Number.isFinite(d.made) && t < d.made + 4 * DAY_MS; }
   // tonight's visit, if there's one to come: when, the coop he'll go for (as the doors are now), the night
   foxTonight(now = Date.now()) {
     const k = nightKey(now), F = this.fox();
     if (this.level < FOX.level || k <= F.seen || !foxComes(this.data.coops, k)) return null;
-    const t = foxAt(k), c = this.foxCoop(k, t);
+    const t = foxAt(k), c = this.foxHeld(t) ? null : this.foxCoop(k, t);
     return c ? { key: k, t, coop: c.id, open: !shutFor(c, k) } : null;
   }
   foxCoop(k, t) {
@@ -2902,7 +2905,7 @@ export class Game {
       const t = foxAt(k);
       if (t > now || k === live) break;
       if (this.level >= FOX.level && now - t < FORM.nights * DAY_MS) this.nightLog(k, t);      // (her safe nights, for her form)
-      if (this.level >= FOX.level && foxComes(this.data.coops, k) && now - t < CATCH_UP) out = this.foxResolve(k) || out;
+      if (this.level >= FOX.level && !this.foxHeld(t) && foxComes(this.data.coops, k) && now - t < CATCH_UP) out = this.foxResolve(k) || out;
       if (k > F.seen) { F.seen = k; this.save(); }
     }
     return out;
@@ -3575,9 +3578,17 @@ export class Game {
     return { n: T.n, price: T.price, worms: f.worms };
   }
   // ---- the assisted tasks: learnt already (or a farm from before them); one done, k, with the card up (helped): its reward, once
-  learnt(k) { const L = this.data.learn; return !Array.isArray(L) || L.includes(k); }
+  learnt(k) { const L = this.data.learn; return !Array.isArray(L) || L.includes(k) || this.knows(k); }
+  // done already on a farm from before that task was there (the six of 25 Dec 2026): nothing to show
+  knows(k) {
+    const d = this.data, T = d.tally || {}, B = d.garden && d.garden.beds || [];
+    if (k === 'sell') return this.level >= 9; if (k === 'garden') return (T.veg || 0) > 0 || B.some(b => b.crop); if (k === 'pick') return (T.veg || 0) > 0;
+    if (k === 'treat') return (d.coops || []).some(c => c.treat); if (k === 'mile') return Object.keys(d.mile || {}).length > 0;
+    if (k === 'fete') return !!(d.fd && d.fd.sg && Object.values(d.fd.sg).some(x => Array.isArray(x) && x.length));
+    return false;
+  }
   learnDid(k, helped = false) {
-    if (!LEARN.includes(k) || this.learnt(k)) return null;
+    if (!LEARN.includes(k) || !Array.isArray(this.data.learn) || this.data.learn.includes(k)) return null;
     this.data.learn = LEARN.filter(x => x === k || this.data.learn.includes(x)); const r = helped ? { coins: GUIDE_COINS, xp: LEARN_XP } : { coins: 0, xp: 0 };
     this.data.coins += r.coins; this.data.xp += r.xp; this.save(); return r;
   }
@@ -3587,9 +3598,14 @@ export class Game {
   // the one now): its coins, the next; skipped: done, no more coins
   guideStep() { const G = this.data.guide; return G && !G.done && G.step < GUIDE.length ? GUIDE[G.step] : null; }
   guideDid(k) {
-    const G = this.data.guide; if (!G || G.done || GUIDE[G.step] !== k) return null;
-    G.step++; let coins = GUIDE_COINS, xp = GUIDE_XP;
-    if (G.step >= GUIDE.length) { G.done = true; coins += GUIDE_BONUS; xp += GUIDE_XP_BONUS; }
+    const G = this.data.guide; if (!G || G.done) return null;
+    // (25 Dec 2026, the test players: a step done before its turn was forgotten; every hen cuddled already, the guide waited six hours
+    // for a cuddle, and all the other help with it: kept now (`early`), and passed when its turn comes)
+    if (GUIDE[G.step] !== k) { if (GUIDE.indexOf(k) > G.step && !(G.early || []).includes(k)) { G.early = GUIDE.filter(x => x === k || (G.early || []).includes(x)); this.save(); } return null; }
+    let n = 0; do { G.step++; n++; } while (G.step < GUIDE.length && (G.early || []).includes(GUIDE[G.step]));
+    if (G.early) { G.early = G.early.filter(x => GUIDE.indexOf(x) > G.step); if (!G.early.length) delete G.early; }      // (as the save check keeps them)
+    let coins = GUIDE_COINS * n, xp = GUIDE_XP * n;
+    if (G.step >= GUIDE.length) { G.done = true; delete G.early; coins += GUIDE_BONUS; xp += GUIDE_XP_BONUS; }
     this.data.coins += coins; this.data.xp += xp; this.save();
     return { coins, xp, done: G.done, next: G.done ? null : GUIDE[G.step], n: G.step };
   }
@@ -4328,7 +4344,7 @@ export class Game {
       if (id === 'apple') { const c = (d.coops || []).find(x => x.ap && x.ap.side), h = c && this.gluttons(c)[0]; if (h) return { id, v: { name: h.name } }; }
       if (id === 'honey' && d.honey) return { id };
       if (id === 'jobs' && this.farmJobsOpen()) return { id, v: { farmer: this.farmerName() } };
-      if (id === 'mile' && this.milesReady() > 0) return { id };
+      if (id === 'mile' && !Array.isArray(d.learn) && this.milesReady() > 0) return { id };      // (a farm with the assisted tasks: shown there)
     }
     return null;
   }
