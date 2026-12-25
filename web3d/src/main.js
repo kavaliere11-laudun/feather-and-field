@@ -11345,7 +11345,7 @@ function lessonDid(k) {
 }
 function lessonShow(k) { gameUI.close(); LESSON.k = ''; LESSON.go = k; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; const T = guideTarget('go_' + k); if (T && T.world) focusOn(T.world.x, T.world.z, Math.min(view.size, sideways() ? 2.4 : 3)); }
 // (the training ground just put down: its explanation at once, 25 Dec 2026: the assisted task, or, on a farm from before them, the arrow)
-function groundCame() { LESSON.go = ''; if (!game.learnt('run') && lessonCan.run()) { LESSON.k = 'run'; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; } else if (game.learnt('run') && !game.data.birds.some(b => b.sk || b.skd)) { LESSON.k = ''; LESSON.go = 'run'; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; } }
+function groundCame() { LESSON.go = ''; if (!game.learnt('run') && lessonCan.run()) { LESSON.k = 'run'; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; } else if (!game.data.birds.some(b => b.sk || b.skd)) { LESSON.k = ''; LESSON.go = 'run'; LESSON.t = 0; GUIDE_UI.on = true; GUIDE_UI.k = ''; } }
 function tickLesson(dt) {
   if (GUIDE_OFF || !game.data || game.guideStep() || GUIDE_UI.intro) return;
   const B = document.body.classList, busy = gameUI.isOpen || SHOWDAY || inside.open || MOVE.plot || DMOVE.id || (replay && replay.on) || B.contains('fishing') || B.contains('grooming');

@@ -1683,8 +1683,9 @@ export class GameUI {
     // (how it works, in four pictures, till a first run is done; then a line's tap to How to play: 25 Dec 2026, Audrey: "Est-ce que tu
     // peux t'assurer que le terrain d'entraînement vienne avec une explication")
     if (!g.data.birds.some(x => x.sk || x.skd)) {
-      const way = el('div', 'gwway gtg-way'); this.t('tg_s').split('|').forEach((w, i) => { const s = el('div', 'gwway-s'); s.append(el('span', 'gwway-e', ['🐔', '🏁', '⚡', '🏅'][i]), el('span', 'gwway-t', w)); if (i) way.append(el('span', 'gwway-a', '›')); way.append(s); });
-      top.querySelector('.gfete-sub').textContent = '💛 ' + this.t('tg_love'); b.insertBefore(way, top);
+      const none = !list.some(x => g.canTrain(x)), way = el('div', 'gwway gtg-way'); this.t(none ? 'tg_s0' : 'tg_s').split('|')      // (none Friendly yet: the cuddles first)
+       .forEach((w, i) => { const s = el('div', 'gwway-s'); s.append(el('span', 'gwway-e', [none ? '❤️' : '🐔', '🏁', '⚡', '🏅'][i]), el('span', 'gwway-t', w)); if (i) way.append(el('span', 'gwway-a', '›')); way.append(s); });
+      top.querySelector('.gfete-sub').textContent = '💛 ' + this.t(none ? 'tg_shy' : 'tg_love'); b.insertBefore(way, top);
     } else { const how = el('button', 'gbtn galt gsmallbtn gtg-move', '💡'); how.type = 'button'; how.dataset.tghow = '1'; how.setAttribute('aria-label', this.t('tg_how')); how.addEventListener('click', () => this.howTo('run', () => this.trainPickSheet(h))); top.append(how); }
     const F = { all: () => true, e: bd => g.energy(bd) >= FETE.skill.tired }, pick = F[this.tgPick] ? this.tgPick : 'all';
     const row = el('div', 'gchips ghens-pills gtg-pills');
@@ -1698,7 +1699,7 @@ export class GameUI {
       const info = el('span', 'gtg-i'), e = g.energy(bd), sk = el('span', 'gtg-sk'), en = el('span', 'gtg-en' + (e < FETE.skill.tired ? ' low' : '')), ei = el('i');      // (her two levels and her energy: 3 Dec 2026)
       sk.append('🏃 ' + g.skillLv(bd, 'd') + '  🚧 ' + g.skillLv(bd, 'c'));
       const eb = el('span', 'gtg-enb'); ei.style.setProperty('--w', Math.max(3, e) + '%'); eb.append(ei); en.append('🔋', eb);
-      info.append(el('span', 'gtg-n', bd.name), can ? sk : el('span', 'gtg-why', '🔒 ' + this.t('trust_lv' + FETE.train.trust)));
+      info.append(el('span', 'gtg-n', bd.name), can ? sk : el('span', 'gtg-why', '❤️ ' + Math.min(TRUST_AT[1], bd.trust || 0) + ' / ' + TRUST_AT[1]));
       if (can) info.append(en);      // (🕹️: the arcade run still, for practice)
       t.append(this.henPic(bd.breed), info);
       if (can) { t.type = 'button'; t.dataset.train = bd.id; t.setAttribute('aria-label', this.t('tr_btn') + ' · ' + bd.name + ' · 🔋 ' + e + '%'); t.addEventListener('click', () => h.train && h.train(bd.id)); }

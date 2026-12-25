@@ -1,7 +1,7 @@
 // The hen race's training ground (29 Nov 2026, Audrey: "make it harder. Chickens needs to train … They also need to love
 // the farmer … a training playground … the gamer has to play the chicken to jump"; her choices: on the show field, tap as
 // she reaches a hurdle, 3 laps a day each, Friendly to race; the picture "Yes, as drawn"): node traintest.mjs [OUT] (LANG=fr;
-// W, H). (25 Dec 2026: any hen may train and race, Shy ones too.) Before: a hen not Friendly had no Train ("No hen is Friendly enough" when none
+// W, H). A hen not Friendly yet: her card says so, no Train; not among the runners ("No hen is Friendly enough" when none
 // is). (3 Dec 2026: her two levels and energy in place of fitness.) Friendly: her card's Race training (her levels, Train her); her first session: How
 // training works, then the circuit on the show field ("Get ready…", "Tap as the ring turns green!"), a ring closing round
 // each hurdle ahead, green at the right moment; taps on green: clean jumps (high), early: scrambled (lower); her three laps;
@@ -34,11 +34,11 @@ for (let i = 0; i < 8; i++) { await run(2); await close(); }
 const hen = await p.evaluate(() => { const g = window.__farm.game(), h = g.data.birds.find(b => b.sex === 'h'); return { id: h.id, name: h.name }; });
 const card = async () => { await p.evaluate(id => window.__farm.gameUI().birdCard(window.__farm.game().bird(id)), hen.id); await run(0.1); return p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) .gtrain'); return c ? { t: c.innerText.replace(/\s+/g, ' '), btn: !!c.querySelector('[data-train]'), bolts: c.querySelectorAll('.gbolt.on').length } : null; }); };
 let c = await card();
-ok('a Shy hen: Race training on her card, with Train (any hen since 25 Dec 2026)', c && c.btn, c);
+ok('a hen not Friendly yet: Race training on her card, "Friendly hens can train and race", no Train', c && !c.btn && (fr ? /amicales/ : /Friendly hens can train/).test(c.t), c);
 await close();
 await p.evaluate(() => window.__farm.runners()); await run(0.1);
 let s = await sheet();
-ok('Shy hens: in the runner picker too', s && s.kind === 'runner' && await p.evaluate(() => !!document.querySelector('[data-runner]')), s);
+ok('none Friendly: the runner picker says so, no runners', s && s.kind === 'runner' && (fr ? /Aucune poule/ : /No hen is Friendly/).test(s.t) && !(await p.evaluate(() => document.querySelector('[data-runner]'))), s);
 await close();
 await p.evaluate(id => { const g = window.__farm.game(); g.bird(id).trust = 3; g.save(); }, hen.id);      // (Friendly)
 c = await card();
