@@ -413,7 +413,7 @@ export const TEXT = {
     busy_wait_fish: 'Ask for another job and the rod is put down for it.',
     next_list: 'Next: {list}.', next_added: 'Added to {farmer}’s list ({n}): {job}.', next_full: '{farmer}’s list is full: {n} jobs waiting.', next_already: 'Already on {farmer}’s list.',
     visit_soon: '{farmer} will be there as soon as possible', next_hugall: 'a cuddle for everyone', next_cuddle: 'a cuddle for {name}', next_worms: '{name}’s worms', next_fill: 'a feeder', next_treat: 'a treat', next_fish: 'fishing', next_geese: 'the geese',
-    gate_shut: '{farmer} can’t get to {coop}: its gate is shut in. Move the coop a little.',
+    gate_shut: '{coop}’s gate is shut in: move the coop a little.',
     next_dog: 'a game with {name}', busy_dog: '{farmer} is playing with {name}.', next_band: 'a tune', busy_band: '{farmer} is playing a tune.',
     next_sow: 'sowing the wheat', next_harvest: 'the wheat harvest', next_honey: 'the honey', next_garden: 'the garden', next_order: 'a basket for the stall',
     // (9 Nov 2026) fishing: what to do now, on its panel; how to fish, its card
@@ -861,7 +861,7 @@ export const TEXT = {
     busy_fox: '{farmer} chasse Rusty.', busy_work: '{farmer} est occupé.', busy_wait: 'Demandez autre chose\u00a0: ce sera fait ensuite (3 tâches au plus).',
     busy_wait_fish: 'Demandez une autre tâche et la canne sera posée pour la faire.',
     next_list: 'Ensuite\u00a0: {list}.', next_added: 'Ajouté à la liste de {farmer} ({n})\u00a0: {job}.', next_full: 'La liste de {farmer} est pleine\u00a0: {n} tâches en attente.', next_already: 'Déjà sur la liste de {farmer}.',
-    gate_shut: '{farmer} ne peut pas entrer ici ({coop})\u00a0: la porte est bloquée. Déplacez un peu le poulailler.',
+    gate_shut: '{coop}\u00a0: porte bloquée. Déplacez un peu le poulailler.',
     next_dog: 'un jeu avec {name}', busy_dog: '{farmer} joue avec {name}.', next_band: 'un air de violon', busy_band: '{farmer} joue un air de violon.',
     visit_soon: '{farmer} sera là dès que possible', next_hugall: 'un câlin pour tout le monde', next_cuddle: 'un câlin pour {name}', next_worms: 'les vers de {name}', next_fill: 'une mangeoire', next_treat: 'une friandise', next_fish: 'la pêche', next_geese: 'les oies',
     next_sow: 'semer le blé', next_harvest: 'la moisson', next_honey: 'le miel', next_garden: 'le potager', next_order: 'un panier pour l’étal',
