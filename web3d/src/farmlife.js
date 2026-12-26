@@ -52,6 +52,9 @@ export const FARMER_TEXT = register('say', {
   role: { m: ['farmer', 'fermier'], f: ['farmer', 'fermière'] },
 });
 const OUT_AT = 6.4, IN_AT = 22.6, TORCH_AT = 21.2;       // (out of the house, in for the night, the torch lit: hours)
+// what he's at that nothing else takes the place of: coming out, going in, a job (named 'pen'), or what he was asked himself (mine: the
+// dog's game, a tune): what's asked meanwhile waits for it (26 Dec 2026: he used to leave Biscuit in the middle of the game)
+const held = t => !!t && (/^(out|home|pen)$/.test(t.name) || !!t.mine);
 const SPEED = { walk: 1.0, hurry: 1.45, run: 2.15, dash: 3.2, sprint: 4.6, lead: 0.36, stroll: 0.46 };      // (stroll: Follow me out on the farm, a hen on his heels, 28 Nov 2026)      // (lead: slowly round the yard, a hen following him: tricks, 28 Nov 2026)      // (dash: to a job he's been asked for)
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -332,7 +335,7 @@ export class FarmLife {
   playBand(B, secs = 70, now = false) {
     if (this.home || this.running || !B) return null;
     let wait = null;
-    const stage = on => ({ name: 'stage', run: L => { L.onStage = on; return true; } });
+    const stage = on => ({ name: 'stage', run: L => { L.onStage = on; if (on) seq.reached = true; return true; } });
     const L = [TK.path(B.foot[0], B.foot[1], now ? 'hurry' : 'walk'), stage(true), TK.walk(B.up), TK.face(B.face), TK.say('tune'), TK.act('ready', 0.8, W => { W.pose = 'fiddle'; W.props.fiddle = true; W.face = 'happy'; }),
       () => { wait = this.o.bandListen ? this.o.bandListen(this, B) : null; return null; },
       TK.act('fiddle', secs, STAND.fiddle), TK.act('bow', 1.4, W => { W.pose = 'fiddle'; W.props.fiddle = true; W.face = 'happy'; W.head = [0, 18, 0]; W.low = 0.8; }),
@@ -354,7 +357,7 @@ export class FarmLife {
       TK.walk(B.down.slice(1)), stage(false)];
     const seq = TK.seq('band', L);
     this.bandDay = Math.floor(Date.now() / 864e5);
-    if (now) { if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; }
+    if (now) this.askOwn(seq, 'band');
     return seq;
   }
   // ---- into a pen (main.js penSpec: P): a cuddle for `hen`, her worms (n of them), or filling the feeder and scattering
@@ -365,7 +368,7 @@ export class FarmLife {
     const trick = kind === 'follow' || kind === 'hop' || kind === 'come';
     const t = this.penTask(P, kind, hen, n); t.job = { kind: trick ? 'trick' : kind, hen, plot: P.plot };
     if ((kind === 'cuddle' || kind === 'worms' || trick) && P.reserve) P.reserve(hen);
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = t; else this.task = t; this.asked = t; t.reached = !!t.reached;      // (asked, reached: the last thing he was sent to, and that he got there: main.js tickSent, 26 Dec 2026)
+    if (held(this.task)) this.pending = t; else this.task = t; this.asked = t; t.reached = !!t.reached;      // (asked, reached: the last thing he was sent to, and that he got there: main.js tickSent, 26 Dec 2026)
    
     return true;
   }
@@ -547,7 +550,7 @@ export class FarmLife {
     } };
     const seq = TK.seq('pen', [TK.path(at[0], at[1], 'hurry'), there, TK.face(face), () => { ready(); return null; }, TK.say('farewell'), cheer, TK.act('about', 1.5, STAND.about)]);
     const run = seq.run.bind(seq); seq.run = (Lf, dt) => seq.aborted || run(Lf, dt); seq.job = { kind: 'cheer' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (held(this.task)) this.pending = seq; else this.task = seq;
     return true;
   }
   // ---- a hen out (main.js farm moments, 20 Nov 2026: "Find her and tap her", the farmer carries her home): he hurries over
@@ -589,7 +592,7 @@ export class FarmLife {
       return r;
     };
     seq.job = { kind: 'stray', hen: o.hen }; seq.drop = put;
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
+    if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // ---- a trick out on the farm (main.js trickTask, 28 Nov 2026: "the tricks need to be done outside the coop for space
@@ -679,7 +682,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq), self = this;
     seq.run = (Lf, dt) => { const r = seq.aborted ? true : run(Lf, dt); if (r && self.hat) self.hatOn(); return r; };      // (never left without his hat)
     seq.job = { kind: 'trick', hen: o.hen }; seq.drop = () => { if (self.hat) self.hatOn(); return end(); };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
+    if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // ---- a pat for the dog wherever he is (his card's Pat him, 29 Nov 2026): over to a spot a metre from him on the player's
@@ -696,10 +699,12 @@ export class FarmLife {
       const meet = { name: 'meet', t: 0, run(L, dt) { this.t += dt; L.turnTo(Math.atan2(d.pos.x - L.pos.x, d.pos.z - L.pos.z), dt, 3); L.want.face = 'happy'; return wait.ready && this.t > 0.4 || this.t > 8; } };
       return TK.seq('patting', [meet, TK.say('dog'), TK.act('pat', 3.2, (W, u) => { STAND.pat(W, u); if (u > h && heart) { h += 1.1; heart(); } }), () => { if (D.tapped) D.tapped(d); return null; }, TK.act('about', 1.5, STAND.about)]);
     };
-    const seq = TK.seq('pat', [TK.path(at[0], at[1], 'hurry'), greet]);
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    const seq = TK.seq('pat', [TK.path(at[0], at[1], 'hurry'), () => { seq.reached = true; return null; }, greet]);
+    this.askOwn(seq, 'dog');
     return seq;
   }
+  // asked of him by the player (the dog's game, a pat, a tune): his job till it's done, as a visit is (26 Dec 2026)
+  askOwn(seq, kind) { seq.mine = true; seq.job = { kind }; if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false; }
   // ---- fetch with the dog (29 Nov 2026, Audrey: "Farmer and dog should interact"): he goes over near him (o.at), calls
   // "Fetch!", and the dog brings his ball (dog.js playWith); each time it's at his feet: down for it, up, and a throw out
   // over the grass (o.throwTo: a clear way); after the last, a crouch and a pat, his hello, hearts. o: { at, dog (FarmDog),
@@ -718,7 +723,7 @@ export class FarmLife {
       TK.act('throw', 0.8, (W, u, Lf) => { W.pose = 'feed'; W.face = 'happy'; W.scatter = u; if (B.state === 'hand' && !B.aim && D.windUp) { if (T && typeof T === 'object') D.windUp(Lf.pos.x, Lf.pos.z, h ?? Lf.heading, T.fwd, T.up); else D.windUp(Lf.pos.x, Lf.pos.z, h ?? Lf.heading); }
         if (u > 0.42 && B.state === 'hand') { if (T && typeof T === 'object') D.throwBall(Lf.handTip(), h ?? Lf.heading, T.fwd, T.up); else D.throwBall(Lf.handTip(), h ?? Lf.heading); thrown.k++; } }),
       TK.act('watch', 1.0, W => { W.pose = 'hips'; W.face = 'happy'; W.look = [0, 0]; })]; };
-    const L = [TK.path(o.at[0], o.at[1], 'hurry'), () => TK.face(toDog(this)), TK.say('fetch'), () => { if (!o.start || !o.start()) { st.fail = true; st.over = true; } return null; }, TK.act('call', 1.0, STAND.wave)];
+    const L = [TK.path(o.at[0], o.at[1], 'hurry'), () => TK.face(toDog(this)), TK.say('fetch'), () => { if (!o.start || !o.start()) { st.fail = true; st.over = true; } else seq.reached = true; return null; }, TK.act('call', 1.0, STAND.wave)];
     for (let i = 0; i < (o.throws || 3); i++) L.push(waitBall(25), () => st.given && !st.over ? TK.seq('fetch1', [pick, ...toss()]) : null);
     let heart = 0.2;
     L.push(waitBall(25), () => st.fail ? null : TK.seq('patdog', [() => TK.face(toDog(this)), TK.act('crouch', 0.6, W => { W.pose = 'pet'; W.face = 'happy'; }), end,
@@ -727,7 +732,7 @@ export class FarmLife {
     const seq = TK.seq('dogplay', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => { const done = run(Lf, dt); if (done) end(); return done; };
     seq.drop = end;
-    if (now) { if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; }
+    if (now) { this.askOwn(seq, 'dog'); }
     return seq;
   }
   // ---- work about the farm (main.js: sowing and harvesting the wheat, the honey): he hurries to `at` ([x, z]), turns to
@@ -749,7 +754,7 @@ export class FarmLife {
       return r;
     };
     seq.finish = finish; seq.job = o.job || { kind: 'work' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
+    if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // ---- a visit to the geese (main.js geeseVisit: V, with the geese's own part in geese.js): to their gate, in, and as far
@@ -828,7 +833,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => { const r = seq.aborted || run(Lf, dt); if (r && self.hat) self.hatOn(); return r; };      // (never left without his hat)
     seq.visit = V; seq.job = { kind: 'geese' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
+    if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return true;
   }
   // ---- playing chase with the geese (2 Dec 2026, Audrey: "clicking on the farmer should offer to go and play with the dog
@@ -909,7 +914,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => { const r = seq.aborted || run(Lf, dt); if (r) { self.lift = 0; if (self.hat) self.hatOn(); } return r; };      // (never left up there, nor without his hat)
     seq.visit = V; seq.job = { kind: 'geese' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
+    if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return true;
   }
   // ---- fishing (release 5; main.js startFishing, fishing.js): he hurries to F.start (outside the dock's gate while its
@@ -936,14 +941,14 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => seq.aborted || run(Lf, dt);
     seq.fishing = F; seq.job = { kind: 'fish' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
+    if (held(this.task)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // what he's at that was asked of him (a job: a pen visit, the geese, fishing, work about the farm, seeing youngsters
   // off; or chasing Rusty), or is to do straight after: { kind, hen? }, or null (9 Nov 2026: one job at a time, main.js)
   busyWith() {
     if (this.running) return { kind: 'fox' };
-    const t = this.task && this.task.name === 'pen' && !this.task.free ? this.task : null, q = this.pending;      // (free: done, only on his way out of the pond's field)
+    const t = this.task && (this.task.name === 'pen' || this.task.mine) && !this.task.free ? this.task : null, q = this.pending;      // (free: done, only on his way out of the pond's field)
     return (t && (t.job || { kind: 'work' })) || (q && (q.job || { kind: 'work' })) || null;
   }
   // his hat knocked off (the geese chasing him out): up off his head and down at `to` ([x, z]), tumbling; back on (hatHome
@@ -977,15 +982,17 @@ export class FarmLife {
   // a new outfit on (29 Nov 2026, Audrey: "When I buy an outfit I should have a zoom in on the farmer celebrating"): to the
   // player, a twirl, arms up for joy, "How do I look?", a wave
   showOff() {
-    if (this.home || this.running || this.pen) return false;
+    if (this.home || this.running) return false;
     let h0 = null;
-    this.task = TK.seq('showoff', [TK.face('camera'), TK.act('twirl', 1.3, (W, u, Lf) => { if (h0 === null) h0 = Lf.heading; const k = u / 1.3, e = k * k * (3 - 2 * k); Lf.heading = h0 + Math.PI * 2 * e; W.pose = 'turn'; W.face = 'happy'; }),
+    const seq = TK.seq('showoff', [TK.face('camera'), TK.act('twirl', 1.3, (W, u, Lf) => { if (h0 === null) h0 = Lf.heading; const k = u / 1.3, e = k * k * (3 - 2 * k); Lf.heading = h0 + Math.PI * 2 * e; W.pose = 'turn'; W.face = 'happy'; }),
       TK.act('joy', 1.6, (W, u) => { W.pose = 'stretch'; W.face = 'happy'; }), TK.say('outfit'), TK.act('wave', 2.2, STAND.wave)]);
+    seq.mine = true;
+    if (held(this.task)) { if (!this.pending) this.pending = seq; } else this.task = seq;      // (at a job: his twirl after it; it used to take its place, 26 Dec 2026)
     return true;
   }
   // tapped: a wave and "Hello!" (not indoors, nor while chasing Rusty off)
   tapped() {
-    if (this.home || this.running || this.pen || (this.task && /^(out|home|pen)$/.test(this.task.name))) return false;
+    if (this.home || this.running || this.pen || (held(this.task))) return false;
     this.task = TK.seq('tapped', [TK.face('camera'), TK.say('hello'), TK.act('wave', 2.4, STAND.wave)]);
     return true;
   }
@@ -1019,7 +1026,7 @@ export class FarmLife {
       const night = this.night(hour);
       if (this.home) { if (!night && !this.task) this.task = this.comeOut(hour); }
       else if (night && !this.task && this.pending && this.pending.job) { this.task = this.pending; this.pending = null; }      // (asked before dark: done first, 26 Dec 2026)
-      else if (night && (!this.task || !/^(home|out|pen)$/.test(this.task.name))) { this.task = this.goHome(); this.pending = null; }
+      else if (night && !held(this.task)) { this.task = this.goHome(); this.pending = null; }
       else if (!this.task) { this.task = this.pending && !night ? this.pending : this.next(hour); this.pending = null; }
       if (this.task && this.task.run(this, dt)) this.task = null;
       this.torchOn = !this.home && (hour >= TORCH_AT || hour < OUT_AT + 0.3);
