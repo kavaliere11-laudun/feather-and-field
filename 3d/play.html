@@ -75,8 +75,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1798234768") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1798234768") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1798293171") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1798293171") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -127,7 +127,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1798234768") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1798293171") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -343,6 +343,26 @@
   @media (orientation: landscape) and (min-aspect-ratio: 5/4) { .gsheet .glevelbig { width: 64px; height: 64px; font-size: 30px; } }
   @media (prefers-reduced-motion: reduce) { .glevelbig { animation: none; } }
   /* the new level's gift of coins (7 Nov 2026) */
+  /* (a new level's card: each new thing a picture and a line or two; sideways the level on the left, what's new on the right, the
+     buttons under both, all of it in sight: 25 Dec 2026, the test players saw only "Level 3!" and the coins) */
+  .glv { display: flex; flex-direction: column; gap: 9px; } .glv-l, .glv-r { display: flex; flex-direction: column; gap: 9px; }
+  .glv-r .gcard { flex-direction: row; align-items: center; gap: 10px; text-align: left; } .glv-r .gcard > img, .glv-r .gcard > .gemoji, .glv-r .gcard > .gros-i { flex: none; width: 46px; height: 46px; object-fit: contain; margin: 0; }
+  .glv-r .gcard > .gemoji { font-size: 32px; line-height: 46px; text-align: center; } .glv-tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; } .glv-tx p { margin: 0; }
+  .glv-r .gcard.gtgnew > img { object-fit: cover; border-radius: 10px; }
+  .glv-r .gcard-t { font-size: 17px; line-height: 1.15; } .glv-tx .gbtn { margin: 4px 0 0; padding: 5px 14px; font-size: 14px; width: auto; align-self: flex-start; }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+    .gsheet.gcenter.glvc:not(.gintro) { width: min(640px, 78vw); } .gsheet.gcenter.glvc.glv2:not(.gintro) { width: min(760px, 84vw); } .gsheet.glvc .gsheet-head { padding-top: 16px; }
+    .glv { flex-direction: row; gap: 14px; align-items: stretch; } .glv-l { flex: 0 0 136px; justify-content: center; align-items: center; text-align: center; } .glv-l .gsub { margin: 0; font-size: 14px; } .glv-l .glvgift { font-size: 14px; padding: 7px 10px; border-radius: 16px; margin: 0; }
+    .glv-r { flex: 1 1 0; min-width: 0; justify-content: center; } .glv-r > * { margin: 0; }
+    .glv2 .glv-r { display: grid; grid-template-columns: 1fr 1fr; align-content: center; } .glv2 .glv-r > .gcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 600px) { .gsheet.gcenter.glvc.glv2:not(.gintro) { width: min(860px, 88vw); } }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 500px) {
+    .gsheet.gcenter.glvc:not(.gintro) { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); max-height: none; } .gsheet.glvc .gsheet-head { padding: 12px 16px 2px; } .gsheet.glvc .gsheet-head h2 { font-size: 23px; }
+    .glv-r { gap: 6px; } .glv-r .gcard { padding: 7px 10px; gap: 8px; border-radius: 14px; } .glv-r .gcard-t { font-size: 15px; } .glv-tx .gnote, .glv-tx .gtext { font-size: 12.5px; line-height: 1.25; } .glv-r .gcard > img, .glv-r .gcard > .gemoji, .glv-r .gcard > .gros-i { width: 38px; height: 38px; } .glv-r .gcard > .gemoji { font-size: 27px; line-height: 38px; }
+    .glv-tx .gbtn { padding: 3px 12px; font-size: 13px; min-height: 0; } .glv-note, .glv-l .gsub { display: none; } .gsheet.glvc .gbtn { margin-top: 0; }
+  }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 390px) { .glv-l { flex-basis: 112px; } .glv-l .glvgift { font-size: 13px; } .glv-r .gcard-t { font-size: 14px; } .glv-tx .gnote, .glv-tx .gtext { font-size: 12px; } }
   .glvgift { align-self: center; margin: 2px 0 4px; padding: 6px 14px; border-radius: 999px; background: #fff3c4; color: #6b4300; font-size: 15px; font-weight: 700; text-align: center; }
   .gbub.gsale { background: #fff1c2; } .gbub.gsale::after { border-top-color: #fff1c2; }
   /* (20 Nov 2026, farm moments: a hen out: her name over her, and "🐔 A hen is out!" beside the coins, a gentle pulse) */
@@ -1153,6 +1173,8 @@
   .garrow[hidden] { display: none; }
   @keyframes garrowb { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
   .garrow.up { margin: 6px 0 0 -17px; rotate: 180deg; animation-name: garrowu; }      /* (under something at the top, pointing up at it) */
+  .garrow.froml { margin: -20px 0 0 -44px; rotate: -90deg; animation-name: garrowl; } .garrow.fromr { margin: -20px 0 0 10px; rotate: 90deg; animation-name: garrowr; }
+  @keyframes garrowl { 0%, 100% { translate: 0 0; } 50% { translate: -9px 0; } } @keyframes garrowr { 0%, 100% { translate: 0 0; } 50% { translate: 9px 0; } }
   @keyframes garrowu { 0%, 100% { translate: 0 0; } 50% { translate: 0 9px; } }
   /* My account (release 7: account.js) */
   .gacct .gsmallbtn { align-self: flex-start; margin: 4px 0 2px; }
@@ -1517,6 +1539,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1798234768"></script>
+<script src="app.js?v=1798293171"></script>
 </body>
 </html>
