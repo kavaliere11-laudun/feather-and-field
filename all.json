@@ -1,0 +1,4170 @@
+{
+ "at": "2026-12-26T17:12:03.829Z",
+ "commit": "e11fd6d1a37ba1e023be5b1c1c744fb2658427b7",
+ "results": [
+  {
+   "test": "toytest",
+   "area": "Coops: building, moving, looks",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 23,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a Deluxe garden's play things: the swing, the dust bath, the treat on a string, the xylophone"
+    },
+    {
+     "ok": true,
+     "name": "a tap on the swing: its card, what it is, who'll have a go"
+    },
+    {
+     "ok": true,
+     "name": "a bird who trusts the farmer: her tile; one who doesn't yet: greyed with 🔒"
+    },
+    {
+     "ok": true,
+     "name": "a tap on the xylo: its card, what it is, who'll have a go"
+    },
+    {
+     "ok": true,
+     "name": "a tap on the dust: its card, what it is, who'll have a go"
+    },
+    {
+     "ok": true,
+     "name": "a tap on her: the card closes, the farmer on his way to cheer her on"
+    },
+    {
+     "ok": true,
+     "name": "he gets there, waves and calls; she goes and plays on the swing"
+    },
+    {
+     "ok": true,
+     "name": "one not Trusting yet: she won't (\"isn't sure yet\"), nobody sent to the xylophone"
+    },
+    {
+     "ok": true,
+     "name": "by day a tap on the house: the coop's card"
+    },
+    {
+     "ok": true,
+     "name": "by day a tap on its door: the coop's card, not a word about the door"
+    },
+    {
+     "ok": true,
+     "name": "at night: the swing's card says they're asleep, nobody to pick"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "dogplaytest",
+   "area": "Ducks, peafowl, geese and the dog",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 563,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a tap on him: \"🎾 Play with …\" (no Rename), and he turns to look at the player"
+    },
+    {
+     "ok": true,
+     "name": "…the button: the farmer off for a game of fetch"
+    },
+    {
+     "ok": true,
+     "name": "kennel: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge1a: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge1b: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge2a: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge2b: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bank2: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge3a: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge3b: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bank3: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "dogplaytest",
+   "area": "Ducks, peafowl, geese and the dog",
+   "lang": "fr",
+   "status": "fail",
+   "code": 1,
+   "secs": 920,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a tap on him: \"🎾 Play with …\" (no Rename), and he turns to look at the player"
+    },
+    {
+     "ok": true,
+     "name": "…the button: the farmer off for a game of fetch"
+    },
+    {
+     "ok": true,
+     "name": "kennel: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge1a: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge1b: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge2a: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": false,
+     "name": "bridge2b: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it",
+     "info": "{\"at\":[1.47,-9.5],\"started\":true,\"over\":true,\"t\":7,\"mouths\":0,\"circle\":null,\"last\":{\"x\":1.18,\"z\":-10.33,\"doing\":\"ball\",\"task\":\"seq\",\"ball\":\"ground\",\"bx\":-24.15,\"bz\":-13.55,\"bfree\":true,\"lost\":true,\"asleep\":false,\"farmer\":\"porch\",\"pending\":null,\"fx\":1.33,\"fz\":-18.84}}"
+    },
+    {
+     "ok": true,
+     "name": "bank2: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge3a: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bridge3b: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "bank3: the game of fetch over within 100 s, three fetches, no going round in circles, the ball where he can get it"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "geesefadetest",
+   "area": "Ducks, peafowl, geese and the dog",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 28,
+   "checks": [
+    {
+     "ok": true,
+     "name": "the geese bought"
+    },
+    {
+     "ok": true,
+     "name": "new geese: Cross, nothing to lose, no warning"
+    },
+    {
+     "ok": true,
+     "name": "a week of visits: Friends (the day after the last), nothing faded"
+    },
+    {
+     "ok": true,
+     "name": "their card says how love fades: \"3 days without a visit: −1 ♥\", no warning yet"
+    },
+    {
+     "ok": true,
+     "name": "a day missed: still Friends, two days left"
+    },
+    {
+     "ok": true,
+     "name": "two missed: still Friends; their card: \"come today, or a heart fades tomorrow\""
+    },
+    {
+     "ok": true,
+     "name": "the farmer's geese tile: 💔 Visit today"
+    },
+    {
+     "ok": true,
+     "name": "three whole days missed: a heart gone, Curious; said on their card"
+    },
+    {
+     "ok": true,
+     "name": "the tile: 💔 and two hearts"
+    },
+    {
+     "ok": true,
+     "name": "six missed: Wary, \"2 hearts\""
+    },
+    {
+     "ok": true,
+     "name": "nine missed: Cross"
+    },
+    {
+     "ok": true,
+     "name": "a month away: Cross still, no lower"
+    },
+    {
+     "ok": true,
+     "name": "a reload while away: Cross still, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "a visit: counted from Cross (1 of 3 to Wary), nothing faded now"
+    },
+    {
+     "ok": true,
+     "name": "their card: no warning once he's been"
+    },
+    {
+     "ok": true,
+     "name": "friends again"
+    },
+    {
+     "ok": true,
+     "name": "a cuddle every other day for ten days: Friends, nothing lost"
+    },
+    {
+     "ok": true,
+     "name": "a game of chase or a cuddle: the day he came kept"
+    },
+    {
+     "ok": true,
+     "name": "save checks: the day kept; in the future, junk, before his last counted visit, or none: today"
+    },
+    {
+     "ok": true,
+     "name": "a farm from before the fading: not flagged, today kept as the day he came, Friends still"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "rivertest",
+   "area": "Farm moments, pond and nature",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 188,
+   "checks": [
+    {
+     "ok": true,
+     "name": "level 8: the footbridge's card: the river's fish, it opens at level 9 (the road of 50 levels), no button"
+    },
+    {
+     "ok": true,
+     "name": "level 8: no rod or bucket on the footbridge yet"
+    },
+    {
+     "ok": true,
+     "name": "level 9: its card: fishing in the river, tap its jetty, a look at it"
+    },
+    {
+     "ok": true,
+     "name": "\"Show me the river\": the view over to the footbridge"
+    },
+    {
+     "ok": true,
+     "name": "level 9: his rod lying on the jetty and his bucket by it (up on its boards)"
+    },
+    {
+     "ok": true,
+     "name": "level 9: the river's ten fish (none caught), 6 worms, Go fishing"
+    },
+    {
+     "ok": true,
+     "name": "Go: the farmer off to the river's jetty"
+    },
+    {
+     "ok": true,
+     "name": "out on the footbridge's middle, up on its deck, facing down the stream, the rod picked up; the worms and Stop at the bottom"
+    },
+    {
+     "ok": true,
+     "name": "a tap up the stream, behind the bridge: no cast"
+    },
+    {
+     "ok": true,
+     "name": "a tap on the water downstream: cast"
+    },
+    {
+     "ok": true,
+     "name": "a worm used, the float out on the stream downstream (in its banks, 0.9 to 3.6 m down)"
+    },
+    {
+     "ok": true,
+     "name": "carried off down the stream as it waits"
+    },
+    {
+     "ok": true,
+     "name": "then the bite"
+    },
+    {
+     "ok": true,
+     "name": "reeled in: landed"
+    },
+    {
+     "ok": true,
+     "name": "a river fish, its card: into the keep net, Keep fishing"
+    },
+    {
+     "ok": true,
+     "name": "Keep fishing: into the bucket, the rod picked up again, ready"
+    },
+    {
+     "ok": true,
+     "name": "Old Snapjaw, reeled in"
+    },
+    {
+     "ok": true,
+     "name": "his card: his photo for the book, back into the river, 400 coins; the last worm: only Stop"
+    },
+    {
+     "ok": true,
+     "name": "let go from the bridge: he crouches and he drops back into the river"
+    },
+    {
+     "ok": true,
+     "name": "then back off the footbridge, his rod left lying on it, the bar gone"
+    },
+    {
+     "ok": true,
+     "name": "a reload: the catches kept, unflagged; his rod on the footbridge"
+    },
+    {
+     "ok": true,
+     "name": "the footbridge's card: the fish caught in colour now"
+    },
+    {
+     "ok": true,
+     "name": "the Breed Book: Breeds, Eggs, Shelf, Fish and Milestones; the fish pages: 2 of 20 caught, the pond's and the river's, the caught ones in colour with their count and size, the others dark"
+    },
+    {
+     "ok": true,
+     "name": "… and back to the breeds"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "visitortest",
+   "area": "Farm moments, pond and nature",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 266,
+   "checks": [
+    {
+     "ok": true,
+     "name": "as the farm opens, her first visit for sure: saved, counted"
+    },
+    {
+     "ok": true,
+     "name": "\"🧁 Mrs Potts is here!\" beside the coins"
+    },
+    {
+     "ok": true,
+     "name": "her model loads and she's on her way up the lane, her basket on her arm"
+    },
+    {
+     "ok": true,
+     "name": "walking along it (fading in as she comes onto the farm)"
+    },
+    {
+     "ok": true,
+     "name": "she gets to the farm stall and waits beside it: \"Yoo-hoo! Anyone home?\" over her"
+    },
+    {
+     "ok": true,
+     "name": "over her, what she'd like (\"🧁 3 …\")"
+    },
+    {
+     "ok": true,
+     "name": "a tap on her: her card, what she'd like"
+    },
+    {
+     "ok": true,
+     "name": "not enough: how many more, and no Give button"
+    },
+    {
+     "ok": true,
+     "name": "enough now: Give her them"
+    },
+    {
+     "ok": true,
+     "name": "given: paid double at once, the moment over, the card shut, said"
+    },
+    {
+     "ok": true,
+     "name": "the eggs taken from the pantry"
+    },
+    {
+     "ok": true,
+     "name": "the farmer on his way with it"
+    },
+    {
+     "ok": true,
+     "name": "he gives it her (\"Here you are!\"): \"Thank you, dear!\""
+    },
+    {
+     "ok": true,
+     "name": "off she goes, down the lane and away"
+    },
+    {
+     "ok": true,
+     "name": "a reload while she waits: back beside the stall"
+    },
+    {
+     "ok": true,
+     "name": "not today: \"another day\", \"Never mind, dear\", off she goes"
+    },
+    {
+     "ok": true,
+     "name": "her ten minutes up: she can't wait, said, off she goes"
+    },
+    {
+     "ok": true,
+     "name": "a save changed outside the game (a visit of an hour): dropped, flagged"
+    },
+    {
+     "ok": true,
+     "name": "…someone who isn't a villager: dropped, flagged"
+    },
+    {
+     "ok": true,
+     "name": "…something she never asks for: dropped, flagged"
+    },
+    {
+     "ok": true,
+     "name": "…999 eggs: dropped, flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "birdtabstest",
+   "area": "Hens: eggs, chicks, cuddles, breeds",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 44,
+   "checks": [
+    {
+     "ok": true,
+     "name": "fr: five tabs, Care first and open to begin with"
+    },
+    {
+     "ok": true,
+     "name": "fr: Care has her cuddle, worms, treat and trust; nothing of it, nor the trick buttons, on the card's front"
+    },
+    {
+     "ok": true,
+     "name": "fr 874x402 care: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 874x402 tricks: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 874x402 train: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 874x402 shows: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 874x402 about: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 667x375 care: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 667x375 tricks: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 667x375 train: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 667x375 shows: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "fr 667x375 about: open, its name whole, every tab on one row, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "grandtest",
+   "area": "Orders, jobs and decorations",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 135,
+   "checks": [
+    {
+     "ok": true,
+     "name": "fountain, level 40: on the decorations shelf, its picture, \"level 41\", no button"
+    },
+    {
+     "ok": true,
+     "name": "fountain, level 41: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "fountain: its page in 3D (its water moving, the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "fountain: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "fountain: Put it here: 40000 coins and +800 XP, on the farm with its water, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "fountain: by day its water moving, little birds drinking at its rim, drops where the water falls in"
+    },
+    {
+     "ok": true,
+     "name": "rose_arbour, level 41: on the decorations shelf, its picture, \"level 42\", no button"
+    },
+    {
+     "ok": true,
+     "name": "rose_arbour, level 42: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "rose_arbour: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "rose_arbour: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "rose_arbour: Put it here: 45000 coins and +900 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "rose_arbour: by day butterflies on its roses, petals drifting down"
+    },
+    {
+     "ok": true,
+     "name": "dovecote, level 42: on the decorations shelf, its picture, \"level 43\", no button"
+    },
+    {
+     "ok": true,
+     "name": "dovecote, level 43: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "dovecote: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "dovecote: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "dovecote: Put it here: 52000 coins and +1040 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "dovecote: by day its doves off round it"
+    },
+    {
+     "ok": true,
+     "name": "tractor, level 43: on the decorations shelf, its picture, \"level 44\", no button"
+    },
+    {
+     "ok": true,
+     "name": "tractor, level 44: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "tractor: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "tractor: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "tractor: Put it here: 60000 coins and +1200 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "tractor: by day its engine puttering, puffs of smoke"
+    },
+    {
+     "ok": true,
+     "name": "orchard, level 44: on the decorations shelf, its picture, \"level 45\", no button"
+    },
+    {
+     "ok": true,
+     "name": "orchard, level 45: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "orchard: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "orchard: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "orchard: Put it here: 70000 coins and +1400 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "orchard: by day apples dropping, the blackbird about"
+    },
+    {
+     "ok": true,
+     "name": "the orchard's apple thief: a Glutton hen in the orchard under an apple tree, \"🍎 Apple thief!\" beside the coins, \"🍎 her name\" over her"
+    },
+    {
+     "ok": true,
+     "name": "…pecking at the fallen apples, leaping up at the low ones"
+    },
+    {
+     "ok": true,
+     "name": "tapped: off she runs out of its gate (or over its fence where he can get to her), the farmer running after her; paid"
+    },
+    {
+     "ok": true,
+     "name": "…he runs up to her, she darts off again (\"Come back here!\"), he catches her and carries her home"
+    },
+    {
+     "ok": true,
+     "name": "tree_house, level 45: on the decorations shelf, its picture, \"level 46\", no button"
+    },
+    {
+     "ok": true,
+     "name": "tree_house, level 46: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "tree_house: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "tree_house: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "tree_house: Put it here: 80000 coins and +1600 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "tree_house: by day its squirrel out, its swing swaying"
+    },
+    {
+     "ok": true,
+     "name": "hot_air_balloon, level 46: on the decorations shelf, its picture, \"level 47\", no button"
+    },
+    {
+     "ok": true,
+     "name": "hot_air_balloon, level 47: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "hot_air_balloon: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "hot_air_balloon: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "hot_air_balloon: Put it here: 92000 coins and +1840 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "hot_air_balloon: by day bobbing on its ropes, its pennant fluttering, its burner puffing a flame"
+    },
+    {
+     "ok": true,
+     "name": "clock_tower, level 47: on the decorations shelf, its picture, \"level 48\", no button"
+    },
+    {
+     "ok": true,
+     "name": "clock_tower, level 48: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "clock_tower: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "clock_tower: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "clock_tower: Put it here: 105000 coins and +2100 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "clock_tower: by day its hands at the farm's time, its bell swinging on the hour"
+    },
+    {
+     "ok": true,
+     "name": "topiary_garden, level 48: on the decorations shelf, its picture, \"level 49\", no button"
+    },
+    {
+     "ok": true,
+     "name": "topiary_garden, level 49: its price and its button"
+    },
+    {
+     "ok": true,
+     "name": "topiary_garden: its page in 3D (the view still), its name, its words, its button"
+    },
+    {
+     "ok": true,
+     "name": "topiary_garden: Buy and place: near the view to put down, nothing paid yet"
+    },
+    {
+     "ok": true,
+     "name": "topiary_garden: Put it here: 120000 coins and +2400 XP, on the farm, in everyone's way"
+    },
+    {
+     "ok": true,
+     "name": "topiary_garden: by day butterflies about it, a little bird on its hedge"
+    },
+    {
+     "ok": true,
+     "name": "a reload: each where it was (the fountain with its water), nothing flagged"
+    },
+    {
+     "ok": true,
+     "name": "a save changed outside to have them before their level: checked and flagged, not kept"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "nighttorchtest",
+   "area": "Orders, jobs and decorations",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 92,
+   "checks": [
+    {
+     "ok": true,
+     "name": "21:21, about the farm: his torch in his hand, its light on the ground"
+    },
+    {
+     "ok": true,
+     "name": "fishing at night: on the dock, his torch laid down on it, none in his hand, no torch light (the dock's lantern)"
+    },
+    {
+     "ok": true,
+     "name": "the line out to the float: never under the water, its hang easing (no jumps) to slack on the water by the float (taut again if a fish bites)"
+    },
+    {
+     "ok": true,
+     "name": "…still no torch in his hand nor its light while the float's out"
+    },
+    {
+     "ok": true,
+     "name": "Stop: the rod laid down, his torch picked up again (none left on the dock), its light back once he's up"
+    },
+    {
+     "ok": true,
+     "name": "at the bandstand: his fiddle, no torch in his hand, no torch light"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "staytest",
+   "area": "Orders, jobs and decorations",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 16,
+   "checks": [
+    {
+     "ok": true,
+     "name": "several orders ready, more than the card shows at once"
+    },
+    {
+     "ok": true,
+     "name": "the last one delivered: gone, the card where it was"
+    },
+    {
+     "ok": true,
+     "name": "one turned down: the same"
+    },
+    {
+     "ok": true,
+     "name": "opened again from the farm: from the top"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "celetest",
+   "area": "Other",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 37,
+   "checks": [
+    {
+     "ok": true,
+     "name": "level: the rosette shows with the old number first"
+    },
+    {
+     "ok": true,
+     "name": "level: no card yet under it"
+    },
+    {
+     "ok": true,
+     "name": "level: number turned to 12, words shown"
+    },
+    {
+     "ok": true,
+     "name": "level: only one celebration at a time"
+    },
+    {
+     "ok": true,
+     "name": "level: a tap ends it (or it had ended by itself)"
+    },
+    {
+     "ok": true,
+     "name": "level: then the level card"
+    },
+    {
+     "ok": true,
+     "name": "level: no second celebration or card for the same level"
+    },
+    {
+     "ok": true,
+     "name": "level: gift paid once"
+    },
+    {
+     "ok": true,
+     "name": "egg: the heart egg drops in with its name"
+    },
+    {
+     "ok": true,
+     "name": "egg: its line names the hen, no sparkle sign"
+    },
+    {
+     "ok": true,
+     "name": "egg: ends by itself"
+    },
+    {
+     "ok": true,
+     "name": "automated checks: no celebration, the card at once"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "sunftest",
+   "area": "Other",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 27,
+   "checks": [
+    {
+     "ok": true,
+     "name": "level 10: the sunflower bed gone wild (its padlock sign), nothing saved for it"
+    },
+    {
+     "ok": true,
+     "name": "a tap: \"Sunflower field"
+    },
+    {
+     "ok": true,
+     "name": "level 24: raked soil, ready to sow"
+    },
+    {
+     "ok": true,
+     "name": "a tap: its card, \"Raked and ready to sow\", its seeds in the pantry, \"Sow"
+    },
+    {
+     "ok": true,
+     "name": "sown: 40 coins, said, the card closed"
+    },
+    {
+     "ok": true,
+     "name": "an hour on: the shoots"
+    },
+    {
+     "ok": true,
+     "name": "its card while it grows: how far, a bar, \"In flower in …\", no button"
+    },
+    {
+     "ok": true,
+     "name": "three hours on: leafy stems, the buds still green"
+    },
+    {
+     "ok": true,
+     "name": "six hours: in flower, gold stars over it"
+    },
+    {
+     "ok": true,
+     "name": "a tap cuts them at once: 10 heads' seeds to the pantry, +14 XP, back to soil, no stars"
+    },
+    {
+     "ok": true,
+     "name": "pantry full: they wait on the plants; the pantry opens, its line saying so, the seeds there to sell (as the garden's vegetables: 14 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "some sold: then cut"
+    },
+    {
+     "ok": true,
+     "name": "the beds: sunflowers no longer sown in one; one already growing them ripens and is picked"
+    },
+    {
+     "ok": true,
+     "name": "a bed's card: its vegetables to sow, no sunflowers among them"
+    },
+    {
+     "ok": true,
+     "name": "save checks: the field kept; never further ahead than six hours; junk: not sown; none before level 24"
+    },
+    {
+     "ok": true,
+     "name": "a reload: sown still, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "screenstest",
+   "area": "Screens and controls",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 229,
+   "checks": [
+    {
+     "ok": true,
+     "name": "874x402 a coop's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 a coop's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 a coop's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the farmer's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the farmer's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the farmer's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shows: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shows: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shows: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "874x402 who's training: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 who's training: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 who's training: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the jobs: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the jobs: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the jobs: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the Book: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the Book: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the Book: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the pantry: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the pantry: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the pantry: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 Settings: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 Settings: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 Settings: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: coins: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: coins: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: coins: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: hens: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: hens: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: hens: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: coops: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: coops: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: coops: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: decor: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: decor: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: decor: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: seasons: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: seasons: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: seasons: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: outfits: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: outfits: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "874x402 the shop: outfits: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 a coop's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 a coop's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 a coop's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the farmer's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the farmer's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the farmer's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shows: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shows: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shows: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "667x375 who's training: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 who's training: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 who's training: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the jobs: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the jobs: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the jobs: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the Book: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the Book: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the Book: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the pantry: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the pantry: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the pantry: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 Settings: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 Settings: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 Settings: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: coins: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: coins: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: coins: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: hens: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: hens: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: hens: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: coops: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: coops: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: coops: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: decor: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: decor: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: decor: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: seasons: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: seasons: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: seasons: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: outfits: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: outfits: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "667x375 the shop: outfits: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 a coop's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 a coop's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 a coop's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the farmer's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the farmer's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the farmer's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shows: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shows: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shows: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 who's training: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 who's training: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 who's training: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the jobs: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the jobs: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the jobs: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the Book: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the Book: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the Book: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the pantry: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the pantry: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the pantry: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 Settings: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 Settings: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 Settings: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: coins: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: coins: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: coins: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: hens: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: hens: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: hens: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: coops: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: coops: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: coops: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: decor: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: decor: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: decor: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: seasons: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: seasons: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: seasons: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: outfits: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: outfits: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1180x820 the shop: outfits: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 a coop's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 a coop's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 a coop's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the farmer's card: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the farmer's card: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the farmer's card: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shows: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shows: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shows: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 who's training: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 who's training: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 who's training: nothing wider than the card, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the jobs: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the jobs: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the jobs: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the Book: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the Book: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the Book: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the pantry: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the pantry: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the pantry: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 Settings: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 Settings: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 Settings: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: coins: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: coins: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: coins: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: hens: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: hens: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: hens: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: coops: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: coops: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: coops: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: decor: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: decor: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: decor: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: seasons: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: seasons: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: seasons: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: outfits: every button whole on the screen and in its card, its words not cut"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: outfits: every button looks like a button"
+    },
+    {
+     "ok": true,
+     "name": "1288x592 the shop: outfits: nothing wider than the card"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "icetest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 257,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a Silkie coop put down where its Deluxe garden will fit"
+    },
+    {
+     "ok": true,
+     "name": "its card offers the Ice Palace for 15,000 coins"
+    },
+    {
+     "ok": true,
+     "name": "bought: the palace, a Deluxe coop while worn, its own winter garden drawn"
+    },
+    {
+     "ok": true,
+     "name": "its own toys: the ice slide, a snowflake where the cabbage hung; no igloo, puddle, roundabout or gumdrop"
+    },
+    {
+     "ok": true,
+     "name": "a hen climbs the steps, slides down the chute and lands in the snow, a shake; the slide free again"
+    },
+    {
+     "ok": true,
+     "name": "footprints in its snow"
+    },
+    {
+     "ok": true,
+     "name": "a reload: kept, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "obstest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 202,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a Lavender Araucana coop (from the shelf) put down where its Deluxe garden will fit"
+    },
+    {
+     "ok": true,
+     "name": "its card offers the Star Observatory for 15,000 coins"
+    },
+    {
+     "ok": true,
+     "name": "bought: the observatory, a Deluxe coop while worn, its own winter garden drawn"
+    },
+    {
+     "ok": true,
+     "name": "its own toys: the planet roundabout, a star cookie where the cabbage hung; no slide, den or puddle"
+    },
+    {
+     "ok": true,
+     "name": "a hen hops on the planet roundabout, rides round, slows and hops off; free again"
+    },
+    {
+     "ok": true,
+     "name": "footprints in its snow"
+    },
+    {
+     "ok": true,
+     "name": "a reload: kept, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "pavtest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 160,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a Partridge Cochin coop (from the shelf) put down where its Deluxe garden will fit"
+    },
+    {
+     "ok": true,
+     "name": "its card offers the Lantern Pavilion for 15,000 coins"
+    },
+    {
+     "ok": true,
+     "name": "bought: the pavilion, a Deluxe coop while worn, its own winter garden drawn"
+    },
+    {
+     "ok": true,
+     "name": "its own toys: the festival drum, a red lantern where the cabbage hung; no slide, den, roundabout or puddle"
+    },
+    {
+     "ok": true,
+     "name": "a hen flutters up onto the drum and bounces, then hops off; free again"
+    },
+    {
+     "ok": true,
+     "name": "footprints in its snow"
+    },
+    {
+     "ok": true,
+     "name": "a reload: kept, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "snowchecktest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "en",
+   "status": "fail",
+   "code": 1,
+   "secs": 636,
+   "checks": [
+    {
+     "ok": true,
+     "name": "the farm in deep winter: white as it opens (6 December)"
+    },
+    {
+     "ok": true,
+     "name": "speed: the snow lying adds next to nothing to draw (draw calls 3% more at most, +2: each yard's footprints; triangles +1%; one shader at most, the footprints')"
+    },
+    {
+     "ok": true,
+     "name": "speed: a flurry adds one thing to draw (its flakes), no new shaders"
+    },
+    {
+     "ok": true,
+     "name": "speed: the snow lying takes no longer to draw (within the test browser's unevenness: a quarter, +2 ms)"
+    },
+    {
+     "ok": true,
+     "name": "speed: the game's own work with the snow lying, and with a flurry, as without (+1 ms at most)"
+    },
+    {
+     "ok": false,
+     "name": "the snow lying, nothing moving: the farm rests (fewer frames, on purpose)",
+     "info": "{\"fps\":3.5,\"rest\":false,\"q\":0,\"awake\":false}"
+    },
+    {
+     "ok": true,
+     "name": "flakes falling: the farm asks to draw every frame (smooth flakes, not at its resting pace)"
+    },
+    {
+     "ok": true,
+     "name": "hidden: every thing measured (on the screen in its own view)"
+    },
+    {
+     "ok": true,
+     "name": "hidden: nothing lost in the snow (each thing stands out from what's round it: 12 or more, or 0.6 of before)"
+    },
+    {
+     "ok": true,
+     "name": "hidden: what you look for or tap (the golden egg, a hen out, ready and free beds and their vegetables, ripe wheat and tomatoes) clearly seen in the snow (20 or more)"
+    },
+    {
+     "ok": true,
+     "name": "a hen out in the snow: the snow round her stays snow (bluer, no green grass, no brown earth)"
+    },
+    {
+     "ok": true,
+     "name": "a flurry on the farm: the flakes falling"
+    },
+    {
+     "ok": true,
+     "name": "rain on the snow: the flurry stops while it rains"
+    },
+    {
+     "ok": true,
+     "name": "rain on the snow: a worm stands out on the white"
+    },
+    {
+     "ok": true,
+     "name": "inside a coop at night: no flakes in there"
+    },
+    {
+     "ok": true,
+     "name": "the arcade in a flurry: no flakes over its track"
+    },
+    {
+     "ok": true,
+     "name": "the arcade skipped: back on the farm"
+    },
+    {
+     "ok": true,
+     "name": "the obstacle course in the snow: it runs, the flakes over the farm as before"
+    },
+    {
+     "ok": true,
+     "name": "the hen race on the show field in the snow: it runs"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "snowchecktest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "fr",
+   "status": "fail",
+   "code": 1,
+   "secs": 886,
+   "checks": [
+    {
+     "ok": true,
+     "name": "the farm in deep winter: white as it opens (6 December)"
+    },
+    {
+     "ok": true,
+     "name": "speed: the snow lying adds next to nothing to draw (draw calls 3% more at most, +2: each yard's footprints; triangles +1%; one shader at most, the footprints')"
+    },
+    {
+     "ok": true,
+     "name": "speed: a flurry adds one thing to draw (its flakes), no new shaders"
+    },
+    {
+     "ok": false,
+     "name": "speed: the snow lying takes no longer to draw (within the test browser's unevenness: a quarter, +2 ms)",
+     "info": "{\"none\":{\"js\":3.2,\"gpu\":16.7,\"calls\":291,\"tris\":548705,\"progs\":94},\"lying\":{\"js\":3.6,\"gpu\":660.1,\"calls\":297,\"tris\":550550,\"progs\":95},\"flurry\":{\"js\":3.1,\"gpu\":220.9,\"calls\":298,\"tris\":550330,\"progs\":95}}"
+    },
+    {
+     "ok": true,
+     "name": "speed: the game's own work with the snow lying, and with a flurry, as without (+1 ms at most)"
+    },
+    {
+     "ok": false,
+     "name": "the snow lying, nothing moving: the farm rests (fewer frames, on purpose)",
+     "info": "{\"fps\":3.1,\"rest\":false,\"q\":0,\"awake\":false}"
+    },
+    {
+     "ok": true,
+     "name": "flakes falling: the farm asks to draw every frame (smooth flakes, not at its resting pace)"
+    },
+    {
+     "ok": true,
+     "name": "hidden: every thing measured (on the screen in its own view)"
+    },
+    {
+     "ok": true,
+     "name": "hidden: nothing lost in the snow (each thing stands out from what's round it: 12 or more, or 0.6 of before)"
+    },
+    {
+     "ok": true,
+     "name": "hidden: what you look for or tap (the golden egg, a hen out, ready and free beds and their vegetables, ripe wheat and tomatoes) clearly seen in the snow (20 or more)"
+    },
+    {
+     "ok": true,
+     "name": "a hen out in the snow: the snow round her stays snow (bluer, no green grass, no brown earth)"
+    },
+    {
+     "ok": true,
+     "name": "a flurry on the farm: the flakes falling"
+    },
+    {
+     "ok": true,
+     "name": "rain on the snow: the flurry stops while it rains"
+    },
+    {
+     "ok": true,
+     "name": "rain on the snow: a worm stands out on the white"
+    },
+    {
+     "ok": true,
+     "name": "inside a coop at night: no flakes in there"
+    },
+    {
+     "ok": true,
+     "name": "the arcade in a flurry: no flakes over its track"
+    },
+    {
+     "ok": true,
+     "name": "the arcade skipped: back on the farm"
+    },
+    {
+     "ok": true,
+     "name": "the obstacle course in the snow: it runs, the flakes over the farm as before"
+    },
+    {
+     "ok": true,
+     "name": "the hen race on the show field in the snow: it runs"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "themetest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 228,
+   "checks": [
+    {
+     "ok": true,
+     "name": "December: the coop's card offers the Snow Chalet for 15,000 coins; with 3,000: not to be tapped"
+    },
+    {
+     "ok": true,
+     "name": "with the coins: the button's there"
+    },
+    {
+     "ok": true,
+     "name": "bought: 15,000 paid, owned, the coop is the chalet at once, said"
+    },
+    {
+     "ok": true,
+     "name": "…and a Deluxe coop while they live in it (the look it had reached kept aside): the Deluxe pen and fence, snowed"
+    },
+    {
+     "ok": true,
+     "name": "its play things, the frozen puddle in the yard, the igloo, a seed ball where the cabbage hung"
+    },
+    {
+     "ok": true,
+     "name": "its card names the chalet, and its own coop's look"
+    },
+    {
+     "ok": true,
+     "name": "the birds leave footprints in the snow"
+    },
+    {
+     "ok": true,
+     "name": "a hen sets off for the frozen puddle"
+    },
+    {
+     "ok": true,
+     "name": "…she slides right across it, then a shake; the puddle free again after"
+    },
+    {
+     "ok": true,
+     "name": "a hen goes into the igloo (out of sight inside), peeks out of its door, comes out with a shake; everyone in sight after"
+    },
+    {
+     "ok": true,
+     "name": "a hen lays in the chalet's nest"
+    },
+    {
+     "ok": true,
+     "name": "its card: \"Back to its own coop\""
+    },
+    {
+     "ok": true,
+     "name": "…its own coop again in the look it had reached, nothing paid, still owned, no snow, no puddle"
+    },
+    {
+     "ok": true,
+     "name": "\"Move into the Snow Chalet\": free"
+    },
+    {
+     "ok": true,
+     "name": "…the chalet again, Deluxe again"
+    },
+    {
+     "ok": true,
+     "name": "a reload: owned, worn, Deluxe, its own look kept, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "footprints again after the reload; with nobody walking, the snow closes over them"
+    },
+    {
+     "ok": true,
+     "name": "July, not owned: not for sale, \"In the shop in winter\""
+    },
+    {
+     "ok": true,
+     "name": "July, owned: it can still be moved into"
+    },
+    {
+     "ok": true,
+     "name": "themes that don't exist dropped, a theme worn without owning it taken off (the coop back to its own look), flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "wintertest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 93,
+   "checks": [
+    {
+     "ok": true,
+     "name": "its coop put down where its Deluxe garden will fit"
+    },
+    {
+     "ok": true,
+     "name": "its card offers its winter building for 15,000 coins"
+    },
+    {
+     "ok": true,
+     "name": "bought: the building drawn, a Deluxe coop while worn"
+    },
+    {
+     "ok": true,
+     "name": "its own winter garden and treat"
+    },
+    {
+     "ok": true,
+     "name": "a hen rolls the snowball along its run, it grows and bursts, she jumps; the globe has its glass and snow"
+    },
+    {
+     "ok": true,
+     "name": "footprints in its snow"
+    },
+    {
+     "ok": true,
+     "name": "a reload: kept, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "xmastest",
+   "area": "Seasonal buildings and dresses",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 138,
+   "checks": [
+    {
+     "ok": true,
+     "name": "14 December: the stocking on the farmhouse porch, full (not the flat one), its pill beside the coins"
+    },
+    {
+     "ok": true,
+     "name": "…seen on the screen when the view is on the farmhouse"
+    },
+    {
+     "ok": true,
+     "name": "a tap on it: its card, day 1 of 24, today's gift on its button"
+    },
+    {
+     "ok": true,
+     "name": "taken: its coins, the card closed, the stocking now hanging flat, its word"
+    },
+    {
+     "ok": true,
+     "name": "tapped again: no card, \"opened today\""
+    },
+    {
+     "ok": true,
+     "name": "a reload: kept, unflagged, still flat"
+    },
+    {
+     "ok": true,
+     "name": "the next day: full again"
+    },
+    {
+     "ok": true,
+     "name": "…its card: day 2 of 24, day 1 ticked"
+    },
+    {
+     "ok": true,
+     "name": "a save with the stocking opened 20 times by 15 December: checked and flagged, not kept"
+    },
+    {
+     "ok": true,
+     "name": "Christmas morning: no stocking, the present by the farmhouse door, its pill"
+    },
+    {
+     "ok": true,
+     "name": "a tap on it: its card, the snowman, the coins and an egg more from every hen"
+    },
+    {
+     "ok": true,
+     "name": "opened: +500 coins, the present gone, its card now with the snowman to put down"
+    },
+    {
+     "ok": true,
+     "name": "every hen's extra egg on its way (within four hours)"
+    },
+    {
+     "ok": true,
+     "name": "\"Put the snowman down\": placing him"
+    },
+    {
+     "ok": true,
+     "name": "put down: his, and there while the snow lies"
+    },
+    {
+     "ok": true,
+     "name": "a reload: unflagged, no present, the snowman kept"
+    },
+    {
+     "ok": true,
+     "name": "the Decorations shelf: the snowman, \"Yours to keep, from Christmas\""
+    },
+    {
+     "ok": true,
+     "name": "a save with the snowman but no Christmas present opened: checked and flagged, no snowman"
+    },
+    {
+     "ok": true,
+     "name": "15 March: no stocking, no present, the snowman away till next winter (still his)"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "arctest",
+   "area": "Shows, training and games",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 735,
+   "checks": [
+    {
+     "ok": true,
+     "name": "level 2: no training ground on the Decorations shelf"
+    },
+    {
+     "ok": true,
+     "name": "from level 3: on the shelf, free, \"Put it down\""
+    },
+    {
+     "ok": true,
+     "name": "put down on her land, free"
+    },
+    {
+     "ok": true,
+     "name": "which run: two entries, the arcade run first (her Dash level 1, \"🔋 40% a run\"), then the obstacle course; both open; a back button; no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "its How it works the first time (tap, hold, swipe down; 10 levels out of 100; bumps never hurt)"
+    },
+    {
+     "ok": true,
+     "name": "then which level: ten tiles, level 1 open, the rest locked \"at her level n\", no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "under way: the controls at the top, then the time, corn and score"
+    },
+    {
+     "ok": true,
+     "name": "a tap: a hop; held: a bigger jump"
+    },
+    {
+     "ok": true,
+     "name": "a swipe down: she ducks (not a hop)"
+    },
+    {
+     "ok": true,
+     "name": "a short swipe (18 px) is a duck, never a hop; held down she stays low (past the duck's own time); finger up, she runs on"
+    },
+    {
+     "ok": true,
+     "name": "level 1 played through: most cleared, a score out of 100 and what made it (🚧 jumps, 🌽 corn, 🥚 golden eggs), +6 XP; her Dash level up by her score (5 from 2: \"Level 1 → 2!\"), how far to level 3, her energy 100 → 60, her best kept"
+    },
+    {
+     "ok": true,
+     "name": "the result fits, nothing to scroll: her score and the farm's best beside it, her level and energy, the buttons in full"
+    },
+    {
+     "ok": true,
+     "name": "level 2 opened: \"▶ Level 2\" beside \"Back to the farm\", in full, the main colour"
+    },
+    {
+     "ok": true,
+     "name": "closed: the view straight back on the farm, no glide across from the track"
+    },
+    {
+     "ok": true,
+     "name": "closed: back on the farm"
+    },
+    {
+     "ok": true,
+     "name": "again the same day: every run counts (🏃 2 on her tile, no tick), both runs open, the Dash \"🔋 37% a run\" at her level 2"
+    },
+    {
+     "ok": true,
+     "name": "which level: 1 and 2 open now (1 with her best out of 100), her level and how far to the next said, the rest locked"
+    },
+    {
+     "ok": true,
+     "name": "level 2 under way: \"Lv 2"
+    },
+    {
+     "ok": true,
+     "name": "no finger at all: she bumps (stumbles, slows, never hurt), few cleared; still counted (7 Dec 2026: every run): her points up by what the card says, level 3 still shut"
+    },
+    {
+     "ok": true,
+     "name": "level 3 still shut: \"↻ Level 2\" to try again"
+    },
+    {
+     "ok": true,
+     "name": "↻ Level 2: the card closed, level 2 again straight away, still on the track"
+    },
+    {
+     "ok": true,
+     "name": "then Skip: back on the farm, the view where it was before the runs"
+    },
+    {
+     "ok": true,
+     "name": "her Dash level 6: 1 to 6 open (her best out of 100), 7 to 10 locked \"at her level n\", no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "a level above her Dash level is not hers"
+    },
+    {
+     "ok": true,
+     "name": "another hen, never in the arcade: only level 1 hers (—), level 2 \"at her level 2\"; the farm's best and whose on 1 to 6; no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "her own levels: 1 open, 2 not"
+    },
+    {
+     "ok": true,
+     "name": "Skip: back on the farm, nothing counted, no energy used, her day's run still to count"
+    },
+    {
+     "ok": true,
+     "name": "20% left: both runs still open, each \"Not enough energy for a whole run\""
+    },
+    {
+     "ok": true,
+     "name": "the level and coins away while she runs (nothing under her line at the top: 9 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "her energy going down as she runs (10 → 0), worn out part way: 😵 at the top, a stumble or two on her own"
+    },
+    {
+     "ok": true,
+     "name": "run out on the way: barely any points (10 × 80% × 0.15 → 1), a cuddle less (3 → 2), said as \"upset\""
+    },
+    {
+     "ok": true,
+     "name": "a best friend: more for her love (level 2 at 80: 12 × 0.8 × 1.3 → 12, of which 2 her love's)"
+    },
+    {
+     "ok": true,
+     "name": "no energy left: no run (she rests till tomorrow)"
+    },
+    {
+     "ok": true,
+     "name": "said why: worn out, resting till tomorrow"
+    },
+    {
+     "ok": true,
+     "name": "a save from before: 160 old points (level 6, a third through) and 45 (level 2, half) on the new levels: still 6 and 2, as far through"
+    },
+    {
+     "ok": true,
+     "name": "save checks: the levels' bests kept (whole numbers up to each level's most), else dropped"
+    },
+    {
+     "ok": true,
+     "name": "save checks: each hen's own bests kept by the same rules (a hen's only), the farm's best never below hers, who got it a hen with that very score; a farm from before: its bests the hen's who ran the arcade"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "arctest",
+   "area": "Shows, training and games",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 1018,
+   "checks": [
+    {
+     "ok": true,
+     "name": "level 2: no training ground on the Decorations shelf"
+    },
+    {
+     "ok": true,
+     "name": "from level 3: on the shelf, free, \"Put it down\""
+    },
+    {
+     "ok": true,
+     "name": "put down on her land, free"
+    },
+    {
+     "ok": true,
+     "name": "which run: two entries, the arcade run first (her Dash level 1, \"🔋 40% a run\"), then the obstacle course; both open; a back button; no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "its How it works the first time (tap, hold, swipe down; 10 levels out of 100; bumps never hurt)"
+    },
+    {
+     "ok": true,
+     "name": "then which level: ten tiles, level 1 open, the rest locked \"at her level n\", no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "under way: the controls at the top, then the time, corn and score"
+    },
+    {
+     "ok": true,
+     "name": "a tap: a hop; held: a bigger jump"
+    },
+    {
+     "ok": true,
+     "name": "a swipe down: she ducks (not a hop)"
+    },
+    {
+     "ok": true,
+     "name": "a short swipe (18 px) is a duck, never a hop; held down she stays low (past the duck's own time); finger up, she runs on"
+    },
+    {
+     "ok": true,
+     "name": "level 1 played through: most cleared, a score out of 100 and what made it (🚧 jumps, 🌽 corn, 🥚 golden eggs), +6 XP; her Dash level up by her score (5 from 2: \"Level 1 → 2!\"), how far to level 3, her energy 100 → 60, her best kept"
+    },
+    {
+     "ok": true,
+     "name": "the result fits, nothing to scroll: her score and the farm's best beside it, her level and energy, the buttons in full"
+    },
+    {
+     "ok": true,
+     "name": "level 2 opened: \"▶ Level 2\" beside \"Back to the farm\", in full, the main colour"
+    },
+    {
+     "ok": true,
+     "name": "closed: the view straight back on the farm, no glide across from the track"
+    },
+    {
+     "ok": true,
+     "name": "closed: back on the farm"
+    },
+    {
+     "ok": true,
+     "name": "again the same day: every run counts (🏃 2 on her tile, no tick), both runs open, the Dash \"🔋 37% a run\" at her level 2"
+    },
+    {
+     "ok": true,
+     "name": "which level: 1 and 2 open now (1 with her best out of 100), her level and how far to the next said, the rest locked"
+    },
+    {
+     "ok": true,
+     "name": "level 2 under way: \"Lv 2"
+    },
+    {
+     "ok": true,
+     "name": "no finger at all: she bumps (stumbles, slows, never hurt), few cleared; still counted (7 Dec 2026: every run): her points up by what the card says, level 3 still shut"
+    },
+    {
+     "ok": true,
+     "name": "level 3 still shut: \"↻ Level 2\" to try again"
+    },
+    {
+     "ok": true,
+     "name": "↻ Level 2: the card closed, level 2 again straight away, still on the track"
+    },
+    {
+     "ok": true,
+     "name": "then Skip: back on the farm, the view where it was before the runs"
+    },
+    {
+     "ok": true,
+     "name": "her Dash level 6: 1 to 6 open (her best out of 100), 7 to 10 locked \"at her level n\", no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "a level above her Dash level is not hers"
+    },
+    {
+     "ok": true,
+     "name": "another hen, never in the arcade: only level 1 hers (—), level 2 \"at her level 2\"; the farm's best and whose on 1 to 6; no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "her own levels: 1 open, 2 not"
+    },
+    {
+     "ok": true,
+     "name": "Skip: back on the farm, nothing counted, no energy used, her day's run still to count"
+    },
+    {
+     "ok": true,
+     "name": "20% left: both runs still open, each \"Not enough energy for a whole run\""
+    },
+    {
+     "ok": true,
+     "name": "the level and coins away while she runs (nothing under her line at the top: 9 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "her energy going down as she runs (10 → 0), worn out part way: 😵 at the top, a stumble or two on her own"
+    },
+    {
+     "ok": true,
+     "name": "run out on the way: barely any points (10 × 80% × 0.15 → 1), a cuddle less (3 → 2), said as \"upset\""
+    },
+    {
+     "ok": true,
+     "name": "a best friend: more for her love (level 2 at 80: 12 × 0.8 × 1.3 → 12, of which 2 her love's)"
+    },
+    {
+     "ok": true,
+     "name": "no energy left: no run (she rests till tomorrow)"
+    },
+    {
+     "ok": true,
+     "name": "said why: worn out, resting till tomorrow"
+    },
+    {
+     "ok": true,
+     "name": "a save from before: 160 old points (level 6, a third through) and 45 (level 2, half) on the new levels: still 6 and 2, as far through"
+    },
+    {
+     "ok": true,
+     "name": "save checks: the levels' bests kept (whole numbers up to each level's most), else dropped"
+    },
+    {
+     "ok": true,
+     "name": "save checks: each hen's own bests kept by the same rules (a hen's only), the farm's best never below hers, who got it a hen with that very score; a farm from before: its bests the hen's who ran the arcade"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "groomtest",
+   "area": "Shows, training and games",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 755,
+   "checks": [
+    {
+     "ok": true,
+     "name": "her picture is made: a square with her in it"
+    },
+    {
+     "ok": true,
+     "name": "\"Enter\": the grooming game opens with her alone, nothing paid, not entered yet"
+    },
+    {
+     "ok": true,
+     "name": "she is drawn alive, where her picture was (its own little drawing over it), the picture hidden under her"
+    },
+    {
+     "ok": true,
+     "name": "in eight seconds of her own: she looks about (her head turning and cocking) and blinks"
+    },
+    {
+     "ok": true,
+     "name": "her picture: she fills a fair part of it, the rest see-through"
+    },
+    {
+     "ok": true,
+     "name": "washing: a sponge in hand, five muddy patches on her, the bar empty"
+    },
+    {
+     "ok": true,
+     "name": "rubbing where there is no mud does nothing"
+    },
+    {
+     "ok": true,
+     "name": "the sponge held by her back: she turns her head round to it; let go, she's free to look about"
+    },
+    {
+     "ok": true,
+     "name": "a patch rubbed: it fades, the bar moves on"
+    },
+    {
+     "ok": true,
+     "name": "washed: every patch gone, on to the brush"
+    },
+    {
+     "ok": true,
+     "name": "brushing: a little brush in hand, five ruffled places"
+    },
+    {
+     "ok": true,
+     "name": "brushed the wrong way: she ruffles her feathers"
+    },
+    {
+     "ok": true,
+     "name": "brushed: against the feathers counts for nothing, from head to tail does; on to the shine"
+    },
+    {
+     "ok": true,
+     "name": "shining: a cloth in hand, five dull spots"
+    },
+    {
+     "ok": true,
+     "name": "none of the marks on her head or neck, in any of the three parts"
+    },
+    {
+     "ok": true,
+     "name": "shone: every spot polished; all three done, her score and her better chance shown"
+    },
+    {
+     "ok": true,
+     "name": "the card: show-ready, her chance going up"
+    },
+    {
+     "ok": true,
+     "name": "all ready: a little hop, and she stands proud"
+    },
+    {
+     "ok": true,
+     "name": "gone with the game: her drawing put away"
+    },
+    {
+     "ok": true,
+     "name": "\"Off to the show\": the fee paid, she is entered, how well she was groomed kept"
+    },
+    {
+     "ok": true,
+     "name": "her chance of a rosette: a little better for it (two points at the most in the judge's eyes)"
+    },
+    {
+     "ok": true,
+     "name": "a reload: entered, groomed as she was, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "a save changed outside (groomed 500 in 100): put right, flagged"
+    },
+    {
+     "ok": true,
+     "name": "closed with its cross: nothing entered, nothing paid, the shows' card back"
+    },
+    {
+     "ok": true,
+     "name": "\"Enter without grooming\": entered as before, the fee paid"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "groomtest",
+   "area": "Shows, training and games",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 891,
+   "checks": [
+    {
+     "ok": true,
+     "name": "her picture is made: a square with her in it"
+    },
+    {
+     "ok": true,
+     "name": "\"Enter\": the grooming game opens with her alone, nothing paid, not entered yet"
+    },
+    {
+     "ok": true,
+     "name": "she is drawn alive, where her picture was (its own little drawing over it), the picture hidden under her"
+    },
+    {
+     "ok": true,
+     "name": "in eight seconds of her own: she looks about (her head turning and cocking) and blinks"
+    },
+    {
+     "ok": true,
+     "name": "her picture: she fills a fair part of it, the rest see-through"
+    },
+    {
+     "ok": true,
+     "name": "washing: a sponge in hand, five muddy patches on her, the bar empty"
+    },
+    {
+     "ok": true,
+     "name": "rubbing where there is no mud does nothing"
+    },
+    {
+     "ok": true,
+     "name": "the sponge held by her back: she turns her head round to it; let go, she's free to look about"
+    },
+    {
+     "ok": true,
+     "name": "a patch rubbed: it fades, the bar moves on"
+    },
+    {
+     "ok": true,
+     "name": "washed: every patch gone, on to the brush"
+    },
+    {
+     "ok": true,
+     "name": "brushing: a little brush in hand, five ruffled places"
+    },
+    {
+     "ok": true,
+     "name": "brushed the wrong way: she ruffles her feathers"
+    },
+    {
+     "ok": true,
+     "name": "brushed: against the feathers counts for nothing, from head to tail does; on to the shine"
+    },
+    {
+     "ok": true,
+     "name": "shining: a cloth in hand, five dull spots"
+    },
+    {
+     "ok": true,
+     "name": "none of the marks on her head or neck, in any of the three parts"
+    },
+    {
+     "ok": true,
+     "name": "shone: every spot polished; all three done, her score and her better chance shown"
+    },
+    {
+     "ok": true,
+     "name": "the card: show-ready, her chance going up"
+    },
+    {
+     "ok": true,
+     "name": "all ready: a little hop, and she stands proud"
+    },
+    {
+     "ok": true,
+     "name": "gone with the game: her drawing put away"
+    },
+    {
+     "ok": true,
+     "name": "\"Off to the show\": the fee paid, she is entered, how well she was groomed kept"
+    },
+    {
+     "ok": true,
+     "name": "her chance of a rosette: a little better for it (two points at the most in the judge's eyes)"
+    },
+    {
+     "ok": true,
+     "name": "a reload: entered, groomed as she was, not flagged"
+    },
+    {
+     "ok": true,
+     "name": "a save changed outside (groomed 500 in 100): put right, flagged"
+    },
+    {
+     "ok": true,
+     "name": "closed with its cross: nothing entered, nothing paid, the shows' card back"
+    },
+    {
+     "ok": true,
+     "name": "\"Enter without grooming\": entered as before, the fee paid"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "lvuptest",
+   "area": "Shows, training and games",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 47,
+   "checks": [
+    {
+     "ok": true,
+     "name": "874x402 arcade dash, a level up: her bar from 70% to the end, then from nothing to 22%; a burst of 10 stars; \"6\" popping in after \"Level 5 →\""
+    },
+    {
+     "ok": true,
+     "name": "874x402 arcade dash: all of the card in sight, nothing to scroll, both buttons on the screen"
+    },
+    {
+     "ok": true,
+     "name": "874x402 arcade dash: no chime at once"
+    },
+    {
+     "ok": true,
+     "name": "874x402 arcade dash: the chime once, as \"6\" pops in"
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course, a level up: her bar from 70% to the end, then from nothing to 22%; a burst of 10 stars; \"6\" popping in after \"Level 5 →\""
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course: all of the card in sight, nothing to scroll, both buttons on the screen"
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course: no chime at once"
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course: the chime once, as \"6\" pops in"
+    },
+    {
+     "ok": true,
+     "name": "874x402 arcade dash, no new level: her bar starts where she was (70%), grows, ends where she is (93%) in the bar's own green"
+    },
+    {
+     "ok": true,
+     "name": "874x402 arcade dash, no new level: \"+0\" counts up to \"+23\""
+    },
+    {
+     "ok": true,
+     "name": "874x402 arcade dash, no new level: her level said, no stars, no chime, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course, no new level: her bar starts where she was (70%), grows, ends where she is (93%) in the bar's own green"
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course, no new level: \"+0\" counts up to \"+23\""
+    },
+    {
+     "ok": true,
+     "name": "874x402 obstacle course, no new level: her level said, no stars, no chime, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "874x402, nothing won: her bar still, \"+0\""
+    },
+    {
+     "ok": true,
+     "name": "874x402: closed straight away, no chime after"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash, a level up: her bar from 70% to the end, then from nothing to 22%; a burst of 10 stars; \"6\" popping in after \"Level 5 →\""
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash: all of the card in sight, nothing to scroll, both buttons on the screen"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash: no chime at once"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash: the chime once, as \"6\" pops in"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course, a level up: her bar from 70% to the end, then from nothing to 22%; a burst of 10 stars; \"6\" popping in after \"Level 5 →\""
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course: all of the card in sight, nothing to scroll, both buttons on the screen"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course: no chime at once"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course: the chime once, as \"6\" pops in"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash, no new level: her bar starts where she was (70%), grows, ends where she is (93%) in the bar's own green"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash, no new level: \"+0\" counts up to \"+23\""
+    },
+    {
+     "ok": true,
+     "name": "1280x720 arcade dash, no new level: her level said, no stars, no chime, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course, no new level: her bar starts where she was (70%), grows, ends where she is (93%) in the bar's own green"
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course, no new level: \"+0\" counts up to \"+23\""
+    },
+    {
+     "ok": true,
+     "name": "1280x720 obstacle course, no new level: her level said, no stars, no chime, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "1280x720, nothing won: her bar still, \"+0\""
+    },
+    {
+     "ok": true,
+     "name": "1280x720: closed straight away, no chime after"
+    },
+    {
+     "ok": true,
+     "name": "the game: a run that takes her up a level says where she was before it (nearly at the end) and where she is now"
+    },
+    {
+     "ok": true,
+     "name": "…one that doesn't: before it, less than after it, the same level; nothing new saved"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "tgtest",
+   "area": "Shows, training and games",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 593,
+   "checks": [
+    {
+     "ok": true,
+     "name": "level 2: no training ground on the Decorations shelf"
+    },
+    {
+     "ok": true,
+     "name": "from level 3: on the shelf, free, \"Put it down\""
+    },
+    {
+     "ok": true,
+     "name": "put down on her land, free"
+    },
+    {
+     "ok": true,
+     "name": "a tap on it: \"Who's training?\", her two hens with Train her, Move, no scrolling"
+    },
+    {
+     "ok": true,
+     "name": "her first session: How training works"
+    },
+    {
+     "ok": true,
+     "name": "her laps right there on the farm: the training ground's own circuit (four hurdles), the view on it"
+    },
+    {
+     "ok": true,
+     "name": "the farmer outside the oval, at its far end or its far side as you look at it: never between you and her"
+    },
+    {
+     "ok": true,
+     "name": "every ring tapped green: 8 clean jumps of 8 (two laps at level 1 since 4 Dec 2026), the result, her Course level +10 (counted today), her energy 60"
+    },
+    {
+     "ok": true,
+     "name": "the first ring comes up a moment after \"Go!\" (0.6 s or more), so it grows the whole way"
+    },
+    {
+     "ok": true,
+     "name": "after her last obstacle: no ring (none for the next lap's first), none at the end"
+    },
+    {
+     "ok": true,
+     "name": "closed: back to the farm, the training ground still there"
+    },
+    {
+     "ok": true,
+     "name": "the picker after: both still tapped; hers her course level (🚧 1, no tick: every run counts since 7 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "each tile: her own hen's picture (one hen)"
+    },
+    {
+     "ok": true,
+     "name": "under way: which lap of two, at the top"
+    },
+    {
+     "ok": true,
+     "name": "…the level and coins away while it runs (nothing under the line at the top: 9 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "…and back on the farm after"
+    },
+    {
+     "ok": true,
+     "name": "Skip: back on the farm, nothing counted (no level, no XP, no energy used), said"
+    },
+    {
+     "ok": true,
+     "name": "no tap at all: round every hurdle (out to its end, never in the air), 0 clean jumps of 8, 0 / 100: her day counted with nothing gained, energy used"
+    },
+    {
+     "ok": true,
+     "name": "save checks: kept from level 3; before it, dropped"
+    },
+    {
+     "ok": true,
+     "name": "a reload: the training ground still on her land"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "traintest",
+   "area": "Shows, training and games",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 267,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a hen not Friendly yet: Race training on her card, \"Friendly hens can train and race\", no Train"
+    },
+    {
+     "ok": true,
+     "name": "none Friendly: the runner picker says so, no runners"
+    },
+    {
+     "ok": true,
+     "name": "Friendly: her two levels (1 and 1), her energy 100%, \"every run counts\", Train her"
+    },
+    {
+     "ok": true,
+     "name": "her first session: \"How training works\" first (three lines), then Let's train!"
+    },
+    {
+     "ok": true,
+     "name": "on the show field, the circuit: \"Get ready…\" at the top"
+    },
+    {
+     "ok": true,
+     "name": "a ring round each hurdle as she comes up to it, green at the right moment; \"Tap as the ring turns green!\""
+    },
+    {
+     "ok": true,
+     "name": "her two laps: 6 clean jumps of 8 (the last two early: scrambled), 81 / 100, her Course level up (counted today), her energy 100 → 60"
+    },
+    {
+     "ok": true,
+     "name": "closed: back to the farm"
+    },
+    {
+     "ok": true,
+     "name": "her card: her levels (no tick: every run counts), her energy 60%, Train her still"
+    },
+    {
+     "ok": true,
+     "name": "the next day: her first run counts again, her energy full again; her level kept (never fades)"
+    },
+    {
+     "ok": true,
+     "name": "the race: higher levels, quicker; a Best friend's cheers burst bigger than a Friendly hen's"
+    },
+    {
+     "ok": true,
+     "name": "save checks: kept as it is; a level too high: capped (no more than she could have earned); dated ahead: dropped; energy no more than 100; a rooster's: dropped; her old fitness into both levels (50, no more than 40 a day since she came: 40 × 1.2 = 48 old points, level 2 and 60% through it: 59 on the new levels)"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "accounttest",
+   "area": "Start, story and settings",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 259,
+   "checks": [
+    {
+     "ok": true,
+     "name": "A: Settings has My account, signed out: Sign in with Google, ready"
+    },
+    {
+     "ok": true,
+     "name": "A: signed in, the farm goes online (save 1)"
+    },
+    {
+     "ok": true,
+     "name": "A: the card: whose account, saved online, Sign out, Delete my account"
+    },
+    {
+     "ok": true,
+     "name": "A: a change goes up (save 2)"
+    },
+    {
+     "ok": true,
+     "name": "B (new phone): the welcome's sign in brings A's farm, \"Farm loaded\""
+    },
+    {
+     "ok": true,
+     "name": "B: its change goes up"
+    },
+    {
+     "ok": true,
+     "name": "A comes back (nothing new there since): it takes B's farm"
+    },
+    {
+     "ok": true,
+     "name": "B comes back after A played (B's game saved by itself as it came back): B takes A's farm, not asked"
+    },
+    {
+     "ok": true,
+     "name": "A: a save that went up, its answer lost"
+    },
+    {
+     "ok": true,
+     "name": "A opens again and plays: not asked, its farm goes up"
+    },
+    {
+     "ok": true,
+     "name": "A: no answer at all: not waited on (offline, tried again)"
+    },
+    {
+     "ok": true,
+     "name": "A plays on, the app closed and opened again: not asked, its farm goes up"
+    },
+    {
+     "ok": true,
+     "name": "B comes back: takes A's farm, not asked"
+    },
+    {
+     "ok": true,
+     "name": "A offline: not saved online, says so"
+    },
+    {
+     "ok": true,
+     "name": "A: the card says not saved online just now"
+    },
+    {
+     "ok": true,
+     "name": "B: its change goes up meanwhile"
+    },
+    {
+     "ok": true,
+     "name": "A: both changed, the same farm: not asked; B's kept (as far along, more coins), A takes it"
+    },
+    {
+     "ok": true,
+     "name": "A: both changed again, A further along (more XP, fewer coins): not asked, A's goes up"
+    },
+    {
+     "ok": true,
+     "name": "B comes back: takes A's farm, not asked"
+    },
+    {
+     "ok": true,
+     "name": "A: no page errors"
+    },
+    {
+     "ok": true,
+     "name": "B: no page errors"
+    },
+    {
+     "ok": true,
+     "name": "C (its own farm): signing in asks which to keep"
+    },
+    {
+     "ok": true,
+     "name": "C: \"Saved online\" chosen: the online farm comes"
+    },
+    {
+     "ok": true,
+     "name": "the online farm spoilt: never taken, this phone's goes up in its place"
+    },
+    {
+     "ok": true,
+     "name": "C: Sign out: signed out, the farm stays"
+    },
+    {
+     "ok": true,
+     "name": "C: Google's window closed: still signed out"
+    },
+    {
+     "ok": true,
+     "name": "C: Delete my account (two taps): the farm online gone, signed out, the farm stays here"
+    },
+    {
+     "ok": true,
+     "name": "C: Start a new farm, signed in: \"here and online\""
+    },
+    {
+     "ok": true,
+     "name": "C: the new farm replaces the one online"
+    },
+    {
+     "ok": true,
+     "name": "D: a farm 4 days old, signed out, never asked: the suggestion due"
+    },
+    {
+     "ok": true,
+     "name": "D: the suggestion shows once the farm is open"
+    },
+    {
+     "ok": true,
+     "name": "D: not again after a reload"
+    },
+    {
+     "ok": true,
+     "name": "a save with acctAsk anything but 1: dropped by the checks (and flagged)"
+    },
+    {
+     "ok": true,
+     "name": "C: no page errors"
+    },
+    {
+     "ok": true,
+     "name": "D: no page errors"
+    }
+   ]
+  },
+  {
+   "test": "agetest",
+   "area": "Start, story and settings",
+   "lang": "en",
+   "status": "error",
+   "code": 1,
+   "secs": 334,
+   "checks": [
+    {
+     "ok": true,
+     "name": "1: nothing known: the year asked first, none picked, OK off, no sign-in buttons"
+    },
+    {
+     "ok": true,
+     "name": "1: the question in words"
+    },
+    {
+     "ok": true,
+     "name": "2: under 13: the line, no buttons"
+    },
+    {
+     "ok": true,
+     "name": "2: kept as the age group only (no year)"
+    },
+    {
+     "ok": true,
+     "name": "2: a reload: not asked again, still the line"
+    },
+    {
+     "ok": true,
+     "name": "2: no suggestion a few days in"
+    },
+    {
+     "ok": true,
+     "name": "2: a new farm on the same phone: the welcome has no \"Sign in\", not asked again"
+    },
+    {
+     "ok": true,
+     "name": "2: no page errors"
+    },
+    {
+     "ok": true,
+     "name": "3: an adult: Google's button straight away; kept as adult"
+    },
+    {
+     "ok": true,
+     "name": "4: the years on the edge go to the younger side (14 years ago: maybe 13, its own group for Canada since 13 Dec)"
+    },
+    {
+     "ok": true,
+     "name": "4: not believed, asked again: {\"b\":\"grown\",\"by\":\"asked\"}"
+    },
+    {
+     "ok": true,
+     "name": "4: not believed, asked again: {\"b\":\"adult\",\"by\":\"me\"}"
+    },
+    {
+     "ok": true,
+     "name": "4: not believed, asked again: adult"
+    },
+    {
+     "ok": true,
+     "name": "4: not believed, asked again: {\"b\":[\"adult\"],\"by\":\"asked\"}"
+    },
+    {
+     "ok": true,
+     "name": "4: no page errors"
+    }
+   ],
+   "tail": "    ^\n\npage.waitForFunction: Timeout 180000ms exceeded.\n    at farmOpen (/home/runner/work/feather-and-field/feather-and-field/web3d/agetest.mjs:51:25)\n    at newFarm (/home/runner/work/feather-and-field/feather-and-field/web3d/agetest.mjs:55:9)\n    at async file:///home/runner/work/feather-and-field/feather-and-field/web3d/agetest.mjs:120:1 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v22.24.0\n"
+  },
+  {
+   "test": "learntest",
+   "area": "Start, story and settings",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 221,
+   "checks": [
+    {
+     "ok": true,
+     "name": "the wheat ripe for the first time: \"New"
+    },
+    {
+     "ok": true,
+     "name": "… Show me: the arrow over it"
+    },
+    {
+     "ok": true,
+     "name": "harvested: +10 coins, learnt, the card gone"
+    },
+    {
+     "ok": true,
+     "name": "a basket ready: the arrow over Orders"
+    },
+    {
+     "ok": true,
+     "name": "its card: what to do said there, the arrow over Deliver"
+    },
+    {
+     "ok": true,
+     "name": "delivered: learnt"
+    },
+    {
+     "ok": true,
+     "name": "worms in the bag: the arrow over the dock"
+    },
+    {
+     "ok": true,
+     "name": "the dock tapped: its card says what to do, the arrow over Go fishing"
+    },
+    {
+     "ok": true,
+     "name": "Skip: gone, not asked again, no coins"
+    },
+    {
+     "ok": true,
+     "name": "a show open: the arrow over Shows"
+    },
+    {
+     "ok": true,
+     "name": "… its card: the arrow over Enter"
+    },
+    {
+     "ok": true,
+     "name": "a run: not offered without the training ground put down"
+    },
+    {
+     "ok": true,
+     "name": "the training ground there: the arrow over it"
+    },
+    {
+     "ok": true,
+     "name": "done by herself before the card came: learnt, no card"
+    },
+    {
+     "ok": true,
+     "name": "evening: the arrow over Goodnight"
+    },
+    {
+     "ok": true,
+     "name": "… its button there"
+    },
+    {
+     "ok": true,
+     "name": "tapped: every door for the night, learnt"
+    },
+    {
+     "ok": true,
+     "name": "How to play from Settings: nine things, each picture there, its steps all in sight"
+    },
+    {
+     "ok": true,
+     "name": "Show me: back on the farm, the arrow over the feeder, \"Got it\""
+    },
+    {
+     "ok": true,
+     "name": "Got it: gone"
+    },
+    {
+     "ok": true,
+     "name": "a reload: the same, nothing flagged"
+    },
+    {
+     "ok": true,
+     "name": "a save changed outside: only what's real kept, flagged"
+    },
+    {
+     "ok": true,
+     "name": "a farm from before the tasks: none offered"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "notetest",
+   "area": "Start, story and settings",
+   "lang": "en",
+   "status": "fail",
+   "code": 1,
+   "secs": 147,
+   "checks": [
+    {
+     "ok": true,
+     "name": "a new farm: not asked yet (the guide first)"
+    },
+    {
+     "ok": true,
+     "name": "the first day's guide done: \"Reminders?\" asked"
+    },
+    {
+     "ok": true,
+     "name": "its words in the game's language"
+    },
+    {
+     "ok": true,
+     "name": "a show entered (for its note)"
+    },
+    {
+     "ok": true,
+     "name": "Yes: the phone asked once, reminders on"
+    },
+    {
+     "ok": true,
+     "name": "the plan put on the phone"
+    },
+    {
+     "ok": true,
+     "name": "never at night (8:00 to 21:00)"
+    },
+    {
+     "ok": true,
+     "name": "two a day at most"
+    },
+    {
+     "ok": true,
+     "name": "nothing within 5 minutes"
+    },
+    {
+     "ok": true,
+     "name": "ids unique"
+    },
+    {
+     "ok": true,
+     "name": "the wheat: when it's ripe (or 8:00)"
+    },
+    {
+     "ok": true,
+     "name": "the show: its results at 8:00 the morning after"
+    },
+    {
+     "ok": true,
+     "name": "the farm missing you: 18:00 three days on"
+    },
+    {
+     "ok": true,
+     "name": "the notes in the game's language"
+    },
+    {
+     "ok": true,
+     "name": "planned at 20:50: nothing at night"
+    },
+    {
+     "ok": false,
+     "name": "the eggs waiting (one or two days): from the hens' own laying",
+     "info": "[]"
+    },
+    {
+     "ok": true,
+     "name": "a hen sitting: \"chicks have hatched\" when they do, with her name"
+    },
+    {
+     "ok": true,
+     "name": "Settings: Reminders On"
+    },
+    {
+     "ok": true,
+     "name": "Off: everything taken off the phone"
+    },
+    {
+     "ok": true,
+     "name": "On again: back on the phone"
+    },
+    {
+     "ok": true,
+     "name": "Settings: the four kinds, all chosen"
+    },
+    {
+     "ok": true,
+     "name": "eggs only: kept"
+    },
+    {
+     "ok": true,
+     "name": "eggs only: just the eggs, and the \"miss you\""
+    },
+    {
+     "ok": true,
+     "name": "eggs only: on the phone too"
+    },
+    {
+     "ok": true,
+     "name": "wheat and honey only"
+    },
+    {
+     "ok": true,
+     "name": "none left: Off, nothing on the phone (not even the \"miss you\")"
+    },
+    {
+     "ok": true,
+     "name": "On again: all four"
+    },
+    {
+     "ok": true,
+     "name": "a choice changed outside the game: only known kinds, once"
+    },
+    {
+     "ok": true,
+     "name": "the phone saying no: Off, and where to turn them on"
+    },
+    {
+     "ok": true,
+     "name": "after a reload: not asked again"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    },
+    {
+     "ok": true,
+     "name": "the website: never asked"
+    },
+    {
+     "ok": true,
+     "name": "the website: no Reminders in Settings"
+    },
+    {
+     "ok": true,
+     "name": "website: no page errors"
+    }
+   ]
+  },
+  {
+   "test": "soundtest",
+   "area": "Start, story and settings",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 252,
+   "checks": [
+    {
+     "ok": true,
+     "name": "before any tap: no sound at all"
+    },
+    {
+     "ok": true,
+     "name": "the first tap: the sound wakes (the page's audio running)"
+    },
+    {
+     "ok": true,
+     "name": "the music is played as decoded sound: no media player made (12 Nov 2026: no \"Feather & Field\" player on the lock screen)"
+    },
+    {
+     "ok": true,
+     "name": "a few seconds later: one of the two tracks starts"
+    },
+    {
+     "ok": true,
+     "name": "fading in to its volume, and really sounding"
+    },
+    {
+     "ok": true,
+     "name": "the track over: a quiet spell of 2½ to 5 minutes before the next"
+    },
+    {
+     "ok": true,
+     "name": "quiet meanwhile (the music)"
+    },
+    {
+     "ok": true,
+     "name": "then the other track"
+    },
+    {
+     "ok": true,
+     "name": "of an evening: softer"
+    },
+    {
+     "ok": true,
+     "name": "at night: the music stays, softest"
+    },
+    {
+     "ok": true,
+     "name": "morning: full again"
+    },
+    {
+     "ok": true,
+     "name": "put away: paused, the sound asleep"
+    },
+    {
+     "ok": true,
+     "name": "back: it carries on"
+    },
+    {
+     "ok": true,
+     "name": "close to the coop: her hens chatting, all seven moments loaded, near and clear"
+    },
+    {
+     "ok": true,
+     "name": "really sounding"
+    },
+    {
+     "ok": true,
+     "name": "zoomed out and away: much softer"
+    },
+    {
+     "ok": true,
+     "name": "one moment after another, not the same one again and again"
+    },
+    {
+     "ok": true,
+     "name": "the birds in bed: no chatting"
+    },
+    {
+     "ok": true,
+     "name": "the farm's sounds all loaded (fourteen kinds, five beds)"
+    },
+    {
+     "ok": true,
+     "name": "by day: its own bed, the others silent"
+    },
+    {
+     "ok": true,
+     "name": "at dawn: its own bed, the others silent"
+    },
+    {
+     "ok": true,
+     "name": "of an evening: its own bed, the others silent"
+    },
+    {
+     "ok": true,
+     "name": "near the pond: its frogs"
+    },
+    {
+     "ok": true,
+     "name": "far from the pond: hardly"
+    },
+    {
+     "ok": true,
+     "name": "the rooster crows: heard"
+    },
+    {
+     "ok": true,
+     "name": "a hen sings over her egg: her personality's song (mum)"
+    },
+    {
+     "ok": true,
+     "name": "a woof, a quack, a flurry, a goose's honk, a bee, the peacock's call from where they happen"
+    },
+    {
+     "ok": true,
+     "name": "Settings: the music row and the sounds row, both on"
+    },
+    {
+     "ok": true,
+     "name": "Off: faded away at once"
+    },
+    {
+     "ok": true,
+     "name": "Off: kept in the farm"
+    },
+    {
+     "ok": true,
+     "name": "Off: no track comes"
+    },
+    {
+     "ok": true,
+     "name": "after a reload: still off, even after a tap"
+    },
+    {
+     "ok": true,
+     "name": "Settings after the reload: Off chosen"
+    },
+    {
+     "ok": true,
+     "name": "On: a track within seconds"
+    },
+    {
+     "ok": true,
+     "name": "On: the farm keeps no \"off\""
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: the hens stop"
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: no more, and the music carries on"
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: the beds silent, and no one-shot"
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: kept in the farm"
+    },
+    {
+     "ok": true,
+     "name": "Sounds On: the hens again"
+    },
+    {
+     "ok": true,
+     "name": "Sounds On: the farm keeps no \"off\""
+    },
+    {
+     "ok": true,
+     "name": "a save with the music and the sounds typed in wrong: checked (both on)"
+    },
+    {
+     "ok": true,
+     "name": "at night: no birdsong at all (only the music, and the pond by the pond)"
+    },
+    {
+     "ok": true,
+     "name": "…no crow, no hens chatting; Biscuit's bark still heard (Rusty's visit)"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "soundtest",
+   "area": "Start, story and settings",
+   "lang": "fr",
+   "status": "pass",
+   "code": 0,
+   "secs": 219,
+   "checks": [
+    {
+     "ok": true,
+     "name": "before any tap: no sound at all"
+    },
+    {
+     "ok": true,
+     "name": "the first tap: the sound wakes (the page's audio running)"
+    },
+    {
+     "ok": true,
+     "name": "the music is played as decoded sound: no media player made (12 Nov 2026: no \"Feather & Field\" player on the lock screen)"
+    },
+    {
+     "ok": true,
+     "name": "a few seconds later: one of the two tracks starts"
+    },
+    {
+     "ok": true,
+     "name": "fading in to its volume, and really sounding"
+    },
+    {
+     "ok": true,
+     "name": "the track over: a quiet spell of 2½ to 5 minutes before the next"
+    },
+    {
+     "ok": true,
+     "name": "quiet meanwhile (the music)"
+    },
+    {
+     "ok": true,
+     "name": "then the other track"
+    },
+    {
+     "ok": true,
+     "name": "of an evening: softer"
+    },
+    {
+     "ok": true,
+     "name": "at night: the music stays, softest"
+    },
+    {
+     "ok": true,
+     "name": "morning: full again"
+    },
+    {
+     "ok": true,
+     "name": "put away: paused, the sound asleep"
+    },
+    {
+     "ok": true,
+     "name": "back: it carries on"
+    },
+    {
+     "ok": true,
+     "name": "close to the coop: her hens chatting, all seven moments loaded, near and clear"
+    },
+    {
+     "ok": true,
+     "name": "really sounding"
+    },
+    {
+     "ok": true,
+     "name": "zoomed out and away: much softer"
+    },
+    {
+     "ok": true,
+     "name": "one moment after another, not the same one again and again"
+    },
+    {
+     "ok": true,
+     "name": "the birds in bed: no chatting"
+    },
+    {
+     "ok": true,
+     "name": "the farm's sounds all loaded (fourteen kinds, five beds)"
+    },
+    {
+     "ok": true,
+     "name": "by day: its own bed, the others silent"
+    },
+    {
+     "ok": true,
+     "name": "at dawn: its own bed, the others silent"
+    },
+    {
+     "ok": true,
+     "name": "of an evening: its own bed, the others silent"
+    },
+    {
+     "ok": true,
+     "name": "near the pond: its frogs"
+    },
+    {
+     "ok": true,
+     "name": "far from the pond: hardly"
+    },
+    {
+     "ok": true,
+     "name": "the rooster crows: heard"
+    },
+    {
+     "ok": true,
+     "name": "a hen sings over her egg: her personality's song (mum)"
+    },
+    {
+     "ok": true,
+     "name": "a woof, a quack, a flurry, a goose's honk, a bee, the peacock's call from where they happen"
+    },
+    {
+     "ok": true,
+     "name": "Settings: the music row and the sounds row, both on"
+    },
+    {
+     "ok": true,
+     "name": "Off: faded away at once"
+    },
+    {
+     "ok": true,
+     "name": "Off: kept in the farm"
+    },
+    {
+     "ok": true,
+     "name": "Off: no track comes"
+    },
+    {
+     "ok": true,
+     "name": "after a reload: still off, even after a tap"
+    },
+    {
+     "ok": true,
+     "name": "Settings after the reload: Off chosen"
+    },
+    {
+     "ok": true,
+     "name": "On: a track within seconds"
+    },
+    {
+     "ok": true,
+     "name": "On: the farm keeps no \"off\""
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: the hens stop"
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: no more, and the music carries on"
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: the beds silent, and no one-shot"
+    },
+    {
+     "ok": true,
+     "name": "Sounds Off: kept in the farm"
+    },
+    {
+     "ok": true,
+     "name": "Sounds On: the hens again"
+    },
+    {
+     "ok": true,
+     "name": "Sounds On: the farm keeps no \"off\""
+    },
+    {
+     "ok": true,
+     "name": "a save with the music and the sounds typed in wrong: checked (both on)"
+    },
+    {
+     "ok": true,
+     "name": "at night: no birdsong at all (only the music, and the pond by the pond)"
+    },
+    {
+     "ok": true,
+     "name": "…no crow, no hens chatting; Biscuit's bark still heard (Rusty's visit)"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "busytest",
+   "area": "The farmer",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 94,
+   "checks": [
+    {
+     "ok": true,
+     "name": "two hens to ask for"
+    },
+    {
+     "ok": true,
+     "name": "in sight, 14 m off: he sprints to the job (4.6 m/s while far), all the way (no skip)"
+    },
+    {
+     "ok": true,
+     "name": "free again"
+    },
+    {
+     "ok": true,
+     "name": "out of sight, 14 m off: put on his way just off the screen, running in, there in a few seconds"
+    },
+    {
+     "ok": true,
+     "name": "meanwhile Henrietta's card: Cuddle live, no note about a list"
+    },
+    {
+     "ok": true,
+     "name": "asked: her cuddle given at once (happy, the card shut, said with her name, \"comes as soon as possible\"), his visit on his list"
+    },
+    {
+     "ok": true,
+     "name": "a feeder filled meanwhile: full at once, his walk with the feed on his list (26 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "her friend's worms asked meanwhile: given at once, his visit on his list"
+    },
+    {
+     "ok": true,
+     "name": "fishing asked while he works: on his list after them, said so, the card shut"
+    },
+    {
+     "ok": true,
+     "name": "…and he does them in turn: her cuddle, the worms, then fishing: out on the dock ready to cast, the list empty"
+    },
+    {
+     "ok": true,
+     "name": "free at the end, the list empty"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  },
+  {
+   "test": "farmjobstest",
+   "area": "The farmer",
+   "lang": "en",
+   "status": "pass",
+   "code": 0,
+   "secs": 157,
+   "checks": [
+    {
+     "ok": true,
+     "name": "the corner button: his card (not the view moving); \"📍 Find …\" in the tabs' row, whole, clear of the tabs"
+    },
+    {
+     "ok": true,
+     "name": "Find him: the card closed, the view on him"
+    },
+    {
+     "ok": true,
+     "name": "the farmer tapped: his card, the Jobs tab first, an Outfits tab beside it"
+    },
+    {
+     "ok": true,
+     "name": "six tiles: cuddle everyone, fill every feeder, treat everyone, worms from everyone (13 Dec 2026), the dog, the geese; each whole on the screen, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "every tile ends in a button or a label of the very same size, all on one line (14 Dec 2026, Audrey: \"CTa need to be all the same size\")"
+    },
+    {
+     "ok": true,
+     "name": "the pictures no smaller than before: at least a third as tall as wide (14 Dec 2026: \"the images are too small now\")"
+    },
+    {
+     "ok": true,
+     "name": "two coops: Cuddle everyone, Fill every feeder and Worms from everyone locked, \"from 3 coops\", no button"
+    },
+    {
+     "ok": true,
+     "name": "the dog and the geese not on the farm yet: the dog locked with his level; the geese (their level reached) with their price and the shop, not \"Comes at level 5\" (21 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "Outfits: his outfits there as before"
+    },
+    {
+     "ok": true,
+     "name": "five coops: \"n waiting\" on the picture and its button"
+    },
+    {
+     "ok": true,
+     "name": "level 12, no dog yet: \"🪙 2,500\" on his picture (not \"Comes at level 10\") and Shop (13 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "…tapped: the shop on its Animals"
+    },
+    {
+     "ok": true,
+     "name": "…tapped: every bird on the farm cuddled at once, said"
+    },
+    {
+     "ok": true,
+     "name": "…the tile then: everyone has had a cuddle, when again on its picture (25 Dec 2026), no button"
+    },
+    {
+     "ok": true,
+     "name": "feeders empty: \"n to fill\", the coin and what it costs on its button"
+    },
+    {
+     "ok": true,
+     "name": "…tapped: every feeder full, exactly that many coins taken, said"
+    },
+    {
+     "ok": true,
+     "name": "treats, nothing in the pantry: \"Garden first\", no button"
+    },
+    {
+     "ok": true,
+     "name": "treats: 15 vegetables, enough for 5 coops: \"5 coops\" and its button"
+    },
+    {
+     "ok": true,
+     "name": "…tapped: a treat for every coop, 15 vegetables used, said"
+    },
+    {
+     "ok": true,
+     "name": "…the tile then: all had their treat today, no button"
+    },
+    {
+     "ok": true,
+     "name": "worms: \"n worms\" (as many as the tin has room for) and Collect"
+    },
+    {
+     "ok": true,
+     "name": "…tapped: the worms in the tin (up to its 30), every bird asked, said"
+    },
+    {
+     "ok": true,
+     "name": "…the tile then: all collected today, no button"
+    },
+    {
+     "ok": true,
+     "name": "the tin full: \"Tin full\", no button"
+    },
+    {
+     "ok": true,
+     "name": "the dog on the farm: \"Play with Biscuit\", a game of fetch, Play"
+    },
+    {
+     "ok": true,
+     "name": "the geese: their trust and Visit"
+    },
+    {
+     "ok": true,
+     "name": "…still six tiles whole, nothing to scroll"
+    },
+    {
+     "ok": true,
+     "name": "Play: the farmer off for a game of fetch (now, or straight after what he is doing)"
+    },
+    {
+     "ok": true,
+     "name": "Visit: the farmer off to the geese"
+    },
+    {
+     "ok": true,
+     "name": "no label runs out of its chip (22 Dec 2026)"
+    },
+    {
+     "ok": true,
+     "name": "friends with the geese: \"Play with the geese\", Play"
+    },
+    {
+     "ok": true,
+     "name": "Play: off he goes to play chase with them, said"
+    },
+    {
+     "ok": true,
+     "name": "…they run off, turn round and chase him back, then make up with a stroke"
+    },
+    {
+     "ok": true,
+     "name": "…over: back on the ground, his hat on, the visit done"
+    },
+    {
+     "ok": true,
+     "name": "at night: \"In the morning\" on the jobs, no buttons"
+    },
+    {
+     "ok": true,
+     "name": "no page errors"
+    }
+   ]
+  }
+ ],
+ "apart": [
+  {
+   "test": "decortest",
+   "why": "the old test village's decorations, no longer placed there: the game's own, bought, are in dectest and grandtest (5 Dec)"
+  },
+  {
+   "test": "emutest",
+   "why": "needs the Firebase emulators"
+  },
+  {
+   "test": "rulestest",
+   "why": "needs the Firebase emulators"
+  },
+  {
+   "test": "switchtest",
+   "why": "needs the old and the new site"
+  }
+ ]
+}

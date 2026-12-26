@@ -1,0 +1,16 @@
+PASS a hen not Friendly yet: Race training on her card, "Friendly hens can train and race", no Train · {"t":"🏃Farm track dashLevel 1🚧Obstacle courseLevel 1🔋Energy100%Form 40♥⚡🌾🥕🛡️♥ Cuddle her to raise her form.Friendly hens can train and race: cuddle her more.","btn":false,"bolts":0}
+PASS none Friendly: the runner picker says so, no runners · {"kind":"runner","t":"🏁 Pick a runner No hen is Friendly enough to race yet: cuddle them! 🏁 Train them to make them faster: tap your training ground on the farm, or Training on her card."}
+PASS Friendly: her two levels (1 and 1), her energy 100%, "every run counts", Train her · {"t":"🏃Farm track dashLevel 1🚧Obstacle courseLevel 1🔋Energy100%Form 50♥⚡🌾🥕🛡️⚡ Train her to raise her form.Every run counts; her energy is the limit.Train her","btn":true,"bolts":0}
+PASS her first session: "How training works" first (three lines), then Let's train! · {"kind":"trainhelp","t":"🏁 How training works 🐔 Round the circuit, four hurdles a lap: about a minute. 🟢 A ring closes round each hurdle: tap as it turns green and she jumps it. No tap, no jump: she goes round it. ⚡ Her first run of the day raises her level. Every run uses energy: a tired hen slips more. Let’s train!"}
+PASS on the show field, the circuit: "Get ready…" at the top · "Get ready…"
+PASS a ring round each hurdle as she comes up to it, green at the right moment; "Tap as the ring turns green!" · {"ring":118,"green":23,"shotAir":true,"tip":"🔋 95% · Lap 1 of 2 · 👆 Tap as the ring turns green!"}
+taps [] jumps ["c","c","c","c","c","c","s","s"]
+PASS her two laps: 6 clean jumps of 8 (the last two early: scrambled), 81 / 100, her Course level up (counted today), her energy 100 → 60 · {"s":{"kind":"trainres","t":"🚧 Obstacle course Juniper: 6 clean jumps of 8 Level 1 · Hurdle dash 81 / 100 Best: 81 🥈 Silver · +6 XP 🚧 Level 1 +8 27 to level 2 🔋 60% Back to the farm ↻ Level 1"},"after":{"pts":8,"today":true,"en":60,"best":81}}
+(picture skipped: page.screenshot: Timeout 120000ms exceeded.)
+PASS closed: back to the farm
+PASS her card: her levels (no tick: every run counts), her energy 60%, Train her still · {"t":"🏃Farm track dashLevel 1🚧Obstacle courseLevel 1🔋Energy60%Form 50♥⚡🌾🥕🛡️⚡ Train her to raise her form.Every run counts; her energy is the limit.Train her","btn":true,"bolts":0}
+PASS the next day: her first run counts again, her energy full again; her level kept (never fades) · {"today":false,"en":100,"pts":8}
+PASS the race: higher levels, quicker; a Best friend's cheers burst bigger than a Friendly hen's · {"s0":0.41000000000000003,"s1":0.6325000000000001,"c1":{"spurt":0.18,"cap":0.245},"c3":{"spurt":0.28,"cap":0.375}}
+PASS save checks: kept as it is; a level too high: capped (no more than she could have earned); dated ahead: dropped; energy no more than 100; a rooster's: dropped; her old fitness into both levels (50, no more than 40 a day since she came: 40 × 1.2 = 48 old points, level 2 and 60% through it: 59 on the new levels) · {"good":{"sk":{"c":8},"skd":{"c":"20261202"},"en":60,"end":"20261202","crs":[81,0,0,0,0,0,0,0,0,0]},"big":{"sk":{"c":360},"skd":{"c":"20261202"},"en":60,"end":"20261202","crs":[81,0,0,0,0,0,0,0,0,0]},"ahead":{"sk":{"c":8},"crs":[81,0,0,0,0,0,0,0,0,0]},"en":{"sk":{"c":8},"skd":{"c":"20261202"},"en":100,"end":"20261202","crs":[81,0,0,0,0,0,0,0,0,0]},"old":{"sk
+PASS no page errors · []
+ALL PASS

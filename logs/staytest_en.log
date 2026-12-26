@@ -1,0 +1,5 @@
+PASS several orders ready, more than the card shows at once · {"n":5,"s0":{"y":0,"max":1430,"n":5}}
+PASS the last one delivered: gone, the card where it was · {"s0":{"y":1430,"max":1430,"n":5},"s1":{"y":1072,"max":1072,"n":4}}
+PASS one turned down: the same · {"a0":{"y":30,"max":1072,"n":4},"s1":{"y":30,"max":744,"n":3}}
+PASS opened again from the farm: from the top · {"y":0,"max":744,"n":3}
+PASS no page errors · []

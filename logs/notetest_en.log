@@ -1,0 +1,35 @@
+PASS a new farm: not asked yet (the guide first)
+PASS the first day's guide done: "Reminders?" asked
+PASS its words in the game's language · ["🔔 Reminders?",""]
+PASS a show entered (for its note) · {"lv":11,"S":"v20261226","why":["done","done","done"],"in":1,"r":true}
+PASS Yes: the phone asked once, reminders on
+PASS the plan put on the phone · 3
+PASS never at night (8:00 to 21:00) · [["Show results 🏆","Sun Dec 27 2026 08:00"],["The wheat is ripe 🌾","Sun Dec 27 2026 08:02"],["Your farm misses you","Tue Dec 29 2026 18:00"]]
+PASS two a day at most · {"Sun Dec 27 2026":2,"Tue Dec 29 2026":1}
+PASS nothing within 5 minutes
+PASS ids unique
+PASS the wheat: when it's ripe (or 8:00) · "Sun Dec 27 2026 08:00"
+PASS the show: its results at 8:00 the morning after · "Sun Dec 27 2026 08:00"
+PASS the farm missing you: 18:00 three days on · ["Chester and Hazel miss you! Come and say hello."]
+PASS the notes in the game's language · "Show results 🏆 The judge has been! Come and see where Chester was placed. | The wheat is ripe 🌾 Your wheat is golden and ready to harvest. | Your farm misses you Chester and Hazel miss you! Come and say hello."
+PASS planned at 20:50: nothing at night · [{"k":"show","h":8,"at":40200000},{"k":"wheat","h":8,"at":40320000},{"k":"miss","h":18,"at":249000000}]
+FAIL the eggs waiting (one or two days): from the hens' own laying · []
+PASS a hen sitting: "chicks have hatched" when they do, with her name · {"now":1798304943965,"name":"Hazel","L":[["3 chicks have hatched! Hazel is a mum.",1798315743965]]}
+PASS Settings: Reminders On
+PASS Off: everything taken off the phone
+PASS On again: back on the phone
+PASS Settings: the four kinds, all chosen
+PASS eggs only: kept
+PASS eggs only: just the eggs, and the "miss you" · ["miss"]
+PASS eggs only: on the phone too · ["Your farm misses you"]
+PASS wheat and honey only · ["wheat","miss"]
+PASS none left: Off, nothing on the phone (not even the "miss you")
+PASS On again: all four
+PASS a choice changed outside the game: only known kinds, once
+PASS the phone saying no: Off, and where to turn them on · "Notifications are turned off for Feather & Field on your phone: Settings > Notifications."
+PASS after a reload: not asked again
+PASS no page errors · []
+PASS the website: never asked
+PASS the website: no Reminders in Settings
+PASS website: no page errors · []
+1 FAILED
