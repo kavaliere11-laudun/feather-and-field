@@ -5600,7 +5600,7 @@ function farmerBusyText(j = farmerJob()) {
   if (!j) return '';
   const gb = j.hen && j.hen.gid ? game.bird(j.hen.gid) : null, kind = (j.kind === 'cuddle' || j.kind === 'worms') && !gb ? 'work' : j.kind;
   const f = !!(game.data.farmer && game.data.farmer.look === 'f');
-  return game.t('busy_' + (BUSY.kinds.includes(kind) ? kind : 'work'), { farmer: farmerName(), name: gb ? gb.name : '' }, f) + ' ' + (JOBQ.length ? game.t('next_list', { list: JOBQ.map(q => q.label).join(', ') }) : game.t(kind === 'fish' ? 'busy_wait_fish' : 'busy_wait'));
+  return game.t('busy_' + (BUSY.kinds.includes(kind) ? kind : 'work'), { farmer: farmerName(), name: gb ? gb.name : '' }, f) + ' ' + (JOBQ.length ? game.t('next_list', { list: JOBQ.slice(0, 3).map(q => q.label).join(', ') + (JOBQ.length > 3 ? ' +' + (JOBQ.length - 3) : '') }) : game.t(kind === 'fish' ? 'busy_wait_fish' : 'busy_wait'));
 }
 // ---- the jobs to do next (9 Nov 2026 evening, Audrey: "it's frustrating that the farmer can only do 1 thing at the time
 // and you cannot schedule the next action", her choice "Line up to 3 jobs"; then, 10 Nov, of the wheat's card saying
@@ -5612,14 +5612,14 @@ function farmerBusyText(j = farmerJob()) {
 //   the geese, fishing; he does them in order as he's free (tickBusy). Asked while he's fishing and only waiting to cast:
 //   he puts his rod down for it. At night: forgotten. Never saved (a list for this visit).
 // jobGate: true if the job was put on the list (or couldn't be): not to do now
-const JOBQ = [];
+const JOBQ = [], JOBQ_MAX = 12;
 function jobLabel(kind, name) { return game.t('next_' + kind, { name: name || '' }); }
 function jobGate(kind, key, name, run, gone) {
   if (JOBQ.running) return false;                        // (his list's own next job: now)
   const j = farmerJob(); if (!j && !JOBQ.length) return false;
   if (!kind) { hint(farmerBusyText(j) || game.t('busy_work', { farmer: farmerName() })); return true; }
   if (JOBQ.some(q => q.key === key)) { hint(game.t('next_already', { farmer: farmerName() })); return true; }
-  if (JOBQ.length >= 3) { hint(game.t('next_full', { farmer: farmerName() })); return true; }
+  if (JOBQ.length >= JOBQ_MAX) { hint(game.t('next_full', { farmer: farmerName(), n: JOBQ.length })); return true; }
   const label = jobLabel(kind, name); JOBQ.push({ key, kind, label, run, gone });
   hint(game.t('next_added', { farmer: farmerName(), n: JOBQ.length, job: label })); wake(500);
   return true;
@@ -5633,31 +5633,45 @@ function jobGate(kind, key, name, run, gone) {
 // (not today); gone(): let go without him
 function visitLater(kind, key, name, go, gone) {
   if (JOBQ.some(q => q.key === key)) return true;
-  if (JOBQ.length >= 3) return false;
+  if (JOBQ.length >= JOBQ_MAX && kind !== 'geese') return false;      // (26 Dec 2026, Audrey: "it said visit done but the farmer never went and just skipped it. Should not be skipped": the list held three; a fourth, the geese after his other jobs, was counted, said, and dropped. A dozen now, the geese always)
   JOBQ.push({ key, kind, label: jobLabel(kind, name), run: go, gone }); wake(500); return true;
+}
+// what he's been sent to do, watched till he gets there (seq.reached: farmlife.js): called away on the way (Rusty, a way he
+// couldn't find, another thing in its place): back first on his list, a few times at most (26 Dec 2026)
+const SENT = [];
+function sentOff(q) { const L = farmLife, s = L && L.asked; if (s && (L.task === s || L.pending === s) && s.reached !== undefined) SENT.push({ q, s }); }
+function tickSent() {
+  for (let i = SENT.length - 1; i >= 0; i--) { const { q, s } = SENT[i], on = farmLife && (farmLife.task === s || farmLife.pending === s);
+    if (s.reached) { SENT.splice(i, 1); continue; } if (on) continue;
+    SENT.splice(i, 1); q.tries = (q.tries || 0) + 1; q.until = 0;
+    if (q.tries < 6 && !JOBQ.some(x => x.key === q.key)) { JOBQ.unshift(q); JOBQ.after = performance.now() + 1200; } else if (q.gone) q.gone(); }
 }
 // now if he can; else on his list ('later'); 'go', 'later', or 'drop' (not today, or his list full: gone() then)
 function visitNowOrLater(kind, key, name, go, gone) {
   const g = farmerJob() || JOBQ.length ? 'wait' : go();
   if (g === 'wait') { if (visitLater(kind, key, name, go, gone)) return 'later'; if (gone) gone(); return 'drop'; }
   if (g === 'drop' && gone) gone();
+  if (g === 'go') sentOff({ key, kind, label: jobLabel(kind, name), run: go, gone });
   return g;
 }
 const soonText = () => ' · ' + game.t('visit_soon', { farmer: farmerName() });      // (said with it when he'll come later)
 function tickJobs() {
   if (CATCH_DUE || (game.data && game.data.fish && game.data.fish.net && !FSEQ && !(FISHING && FISHING.on))) { CATCH_DUE = false; stowCatch(); }      // (a trip over: the catch to the pantry, said; no card, 12 Nov 2026)
+  tickSent();
+  if (GVISIT && farmLife && ![farmLife.task, farmLife.pending].some(s => s && s.visit === GVISIT)) GVISIT.done(false);      // (called away from the geese: their visit over, or none could begin again: 26 Dec 2026)
   if (!JOBQ.length) return;
-  if (farmerAsleep()) { for (const q of JOBQ.splice(0)) if (q.gone) q.gone(); return; }
+  if (farmerAsleep()) { const wait = JOBQ.filter(q => q.kind === 'geese'); for (const q of JOBQ.splice(0)) if (q.kind !== 'geese' && q.gone) q.gone(); JOBQ.push(...wait); return; }      // (the geese's: in the morning)
   const j = farmerJob();
   if (j && j.kind === 'fish' && FISHING && FISHING.on && FISHING.state === 'ready' && !gameUI.isOpen) { FISHING.stop(); return; }      // (his rod down for it)
   if (j || performance.now() < (JOBQ.after || 0)) return;
   const q = JOBQ.shift(), now = performance.now(); JOBQ.running = true; JOBQ.after = now + 400;
   let res; try { res = q.run(); } catch (e) { console.error(e); } finally { JOBQ.running = false; }
   if (res === 'wait') {      // (he can't get to it this moment: it stays first on his list, tried again shortly; three minutes at most: 17 Dec 2026)
-    q.until = q.until || now + 180000;
+    q.until = q.until || now + (q.kind === 'geese' ? 3600000 : 180000);
     if (now < q.until) { JOBQ.unshift(q); JOBQ.after = now + 1500; } else if (q.gone) q.gone();
   }
-  else if (res === 'drop' && q.gone) q.gone();
+  else if (res === 'drop') { if (q.gone) q.gone(); }
+  else if (res === 'go') sentOff(q);
 }
 const BUSY = { text: '', kinds: ['trick', 'cuddle', 'worms', 'fill', 'treat', 'fish', 'geese', 'sow', 'harvest', 'honey', 'garden', 'order', 'cheer', 'fox', 'work', 'stray', 'toy'] };
 // the cards with a job's buttons, opened again when he's busy or free (their buttons waiting, or back)
@@ -6920,8 +6934,8 @@ function showNews() {
   else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }
   else if (!FETE_SHOWN && game.feteOpen() && !game.fete().seen) { FETE_SHOWN = true; feteSheet(); }      // (a new week's goals: once, as the farm opens)
   else if (FD_AUTO && game.feteDayOn() && fdHere.get() !== game.fd().d) { fdHere.set(game.fd().d); game.fd().seen = true; game.save(); feteDaySheet(); }      // (Sunday: the fête's card as the game opens, once on this phone or tablet)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
-  else if (account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
-  else if (notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
+  else if (!gamePlots().some(p => p.fw) && account && account.nudgeDue()) { holdBird(null); account.nudged(); gameUI.accountNudge(); }      // (a few days in: My account suggested, once)
+  else if (!gamePlots().some(p => p.fw) && notes && notes.askDue()) { holdBird(null); gameUI.notesAsk(); }      // (the store app, the first day's guide done: reminders? once)
 }
 // ---- levels and land (release 1 step 5; game.js landForSale, buyLand; the fields: fields.py, models/fields.json). The
 // farm is split into fields along its lanes and the stream. Your land is the mown farm you know; the rest is wild meadow
@@ -7112,7 +7126,7 @@ function geeseVisit() {
   const farmer = farmerName(), hearts = () => { if (geeseFlock) for (const q of geeseFlock.geese) spawnHeart(new THREE.Vector3(q.pos.x, 0.5, q.pos.z)); };
   // (his visit: now, or as soon as he can, 17 Dec 2026, Audrey: "Same issue when clicking on visiting the geese after the farmer
   // is already busy doing another task, the task doesn't happen but I receive the validation that it does")
-  const g = r.happy ? 'none' : visitNowOrLater('geese', 'geese', '', () => farmerAsleep() || !geeseFlock || !geeseFlock.geese.length ? 'drop' : startGeeseVisit(r.level) ? 'go' : 'wait', hearts);
+  const g = r.happy ? 'none' : visitNowOrLater('geese', 'geese', '', () => !geeseFlock || !geeseFlock.geese.length ? 'drop' : !farmerAsleep() && startGeeseVisit(r.level) ? 'go' : 'wait', hearts);
   const soon = g === 'later' ? soonText() : '';
   if (r.cuddle) hint(r.happy ? game.t('geese_happy', { when: game.howLong(r.left) }) : game.t('geese_cuddled', { farmer, xp: r.xp }) + soon);
   else hint((r.up ? game.t('geese_up' + r.up, { farmer, xp: r.xp }) : game.t(r.counted ? 'geese_visited' : 'geese_again', { farmer, xp: r.xp })) + soon);
@@ -7127,11 +7141,9 @@ function geesePlay() {
   const T = game.geeseTrust(); if (!T || T.level < 3) return geeseVisit();
   gameUI.close();
   if (farmerAsleep()) { hint(game.t('fj_night_cuddle', { farmer: farmerName() })); return null; }
-  const busyNow = !!farmerJob() || JOBQ.length > 0;
-  if (busyNow || !farmLife || farmLife.home || farmLife.running) { hint(game.t('up_busy', { farmer: farmerName() })); return null; }
-  const r = game.visitGeese();
-  if (!startGeeseVisit(3, true)) { hint(game.t('up_busy', { farmer: farmerName() })); return r; }
-  hint(game.t('fj_geese_play_h', { farmer: farmerName() }) + (r && r.xp ? ' +' + r.xp + ' XP' : ''));
+  // (now, or on his list as a visit: 26 Dec 2026; before, refused while he was busy, or counted and not played)
+  const r = game.visitGeese(), g = visitNowOrLater('geese', 'geese', '', () => !geeseFlock || !geeseFlock.geese.length ? 'drop' : !farmerAsleep() && startGeeseVisit(3, true) ? 'go' : 'wait');
+  hint(game.t('fj_geese_play_h', { farmer: farmerName() }) + (r && r.xp ? ' +' + r.xp + ' XP' : '') + (g === 'later' ? soonText() : ''));
   if (r && r.xp) { gameUI.refresh(); gameUI.bumpCoins(); }
   if (r && r.done) jobsDone(r.done);
   if (geeseFlock && geeseFlock.geese[0]) { const p = geeseFlock.geese[0].pos; focusOn(p.x, p.z, Math.min(view.max, sideways() ? 3.4 : 4.0)); }
@@ -7204,14 +7216,15 @@ function pondBench(G, F, sp) {
 function openSpots(G) {
   const nav = navGrid(), R = farmReach(), fp = farmLife.pos;
   let best = null;
-  for (let k = 0; k < 16; k++) {
-    const a = k / 16 * Math.PI * 2, o = [G.pos.x + Math.sin(a) * 3.4, G.pos.z + Math.cos(a) * 3.4];
+  // (3.4 m from them; none there, they're out on the water: from the shore, further off, and they come over: 26 Dec 2026)
+  for (const rad of [3.4, 4.6, 6, 7.5, 9.5, 12]) { if (best) break; for (let k = 0; k < 16; k++) {
+    const a = k / 16 * Math.PI * 2, o = [G.pos.x + Math.sin(a) * rad, G.pos.z + Math.cos(a) * rad];
     if (!nav.freeAt(o[0], o[1]) || !R[nav.iz(o[1]) * nav.nx + nav.ix(o[0])] || geeseFlock.pondAt(o[0], o[1])[0] < 1.3) continue;
-    const dir = [(G.pos.x - o[0]) / 3.4, (G.pos.z - o[1]) / 3.4], flee = [o[0] - dir[0] * 2.4, o[1] - dir[1] * 2.4], meet = [o[0] + dir[0] * 1.0, o[1] + dir[1] * 1.0], front = [o[0] + dir[0] * 1.65, o[1] + dir[1] * 1.65];
+    const dir = [(G.pos.x - o[0]) / rad, (G.pos.z - o[1]) / rad], flee = [o[0] - dir[0] * 2.4, o[1] - dir[1] * 2.4], meet = [o[0] + dir[0] * 1.0, o[1] + dir[1] * 1.0], front = [o[0] + dir[0] * 1.65, o[1] + dir[1] * 1.65];
     if (!nav.freeAt(flee[0], flee[1]) || !nav.clearLine(o[0], o[1], front[0], front[1], 0.2) || !nav.clearLine(o[0], o[1], flee[0], flee[1], 0.2)) continue;
     const d = Math.hypot(o[0] - fp.x, o[1] - fp.z);
     if (!best || d < best.d) best = { d, out: o, gin: o, meet, front, flee, hatAt: [o[0] - dir[0] * 1.3 + dir[1] * 0.4, o[1] - dir[1] * 1.3 - dir[0] * 0.4], hatFrom: [-dir[0], -dir[1]], toIn: Math.atan2(dir[0], dir[1]), dir, noGate: true };
-  }
+  } }
   return best;
 }
 // friends: now and then the farmer stops by their gate (the one on their side) to say hello, and they come over to it
@@ -12162,7 +12175,7 @@ function strayTap() {
 function strayFetch() {
   const b = STRAY.bird; if (!b || b.stray.fade) return;
   if (!JOBQ.running && (farmerJob() || JOBQ.length)) {      // (he's busy: on his list, next)
-    if (JOBQ.length < 3 && !JOBQ.some(q => q.key === 'stray')) JOBQ.push({ key: 'stray', kind: 'stray', label: jobLabel('stray', b.name), run: () => strayFetch() }); else strayFade();
+    if (JOBQ.length < JOBQ_MAX && !JOBQ.some(q => q.key === 'stray')) JOBQ.push({ key: 'stray', kind: 'stray', label: jobLabel('stray', b.name), run: () => strayFetch() }); else strayFade();
     return;
   }
   const home = b.stray.chick ? b.lostFrom : strayHome(game.bird(b.gid)), P = home && plots.includes(home) && farmLife && !farmLife.home && !farmLife.running ? penSpec(home) : null;

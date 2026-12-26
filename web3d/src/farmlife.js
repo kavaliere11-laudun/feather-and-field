@@ -365,13 +365,14 @@ export class FarmLife {
     const trick = kind === 'follow' || kind === 'hop' || kind === 'come';
     const t = this.penTask(P, kind, hen, n); t.job = { kind: trick ? 'trick' : kind, hen, plot: P.plot };
     if ((kind === 'cuddle' || kind === 'worms' || trick) && P.reserve) P.reserve(hen);
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = t; else this.task = t;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = t; else this.task = t; this.asked = t; t.reached = !!t.reached;      // (asked, reached: the last thing he was sent to, and that he got there: main.js tickSent, 26 Dec 2026)
+   
     return true;
   }
   penTask(P, kind, hen, n) {
     const self = this, pen = on => () => { if (on) { self.pen = P; P.enter(); } else { P.leave(); self.pen = null; } return null; };
     // (never got to the gate after all: no visit)
-    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - P.out[0], Lf.pos.z - P.out[1]) > 0.7) { seq.aborted = true; if (P.letGo) P.letGo(hen); } return true; } };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - P.out[0], Lf.pos.z - P.out[1]) > 0.7) { seq.aborted = true; if (P.letGo) P.letGo(hen); } else seq.reached = true; return true; } };
     const L = [TK.path(P.out[0], P.out[1], 'hurry'), there, TK.face(P.toGate), pen(true), TK.walk(P.in)];
     if (kind === 'fill') {
       // the pail into the feeder, then corn for everyone, four handfuls ("Dinner time!"), and a moment watching them peck
@@ -563,7 +564,7 @@ export class FarmLife {
     const put = () => { if (!down) { down = true; held = false; o.down(); } return null; };
     const pen = on => () => { if (on) { self.pen = P; P.enter(); } else { P.leave(); self.pen = null; } return null; };
     const AT = () => (o.atNow ? o.atNow() : o.at);      // (where to pick her up: the apple thief's moves after her dodge)
-    const there = { name: 'check', run(Lf) { const a = AT(); if (Math.hypot(Lf.pos.x - a[0], Lf.pos.z - a[1]) > 0.8) { seq.aborted = true; put(); } return true; } };
+    const there = { name: 'check', run(Lf) { const a = AT(); if (Math.hypot(Lf.pos.x - a[0], Lf.pos.z - a[1]) > 0.8) { seq.aborted = true; put(); } else seq.reached = true; return true; } };
     // (the apple thief: he runs up to her, she darts off with a squawk ("Come back here!", his grab at thin air), then he
     // runs after her and catches her)
     const chase = o.chase ? [TK.path(o.chase[0], o.chase[1], o.pace || 'hurry'), () => { if (o.dodge) o.dodge(); return null; }, TK.say('chase'),
@@ -588,7 +589,7 @@ export class FarmLife {
       return r;
     };
     seq.job = { kind: 'stray', hen: o.hen }; seq.drop = put;
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // ---- a trick out on the farm (main.js trickTask, 28 Nov 2026: "the tricks need to be done outside the coop for space
@@ -605,7 +606,7 @@ export class FarmLife {
     let ready = null, call = null, heart = 0.3, ended = false;
     const end = () => { if (!ended) { ended = true; o.end(); } return null; };
     const pet = W => { W.pose = 'pet'; W.face = 'happy'; };
-    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - o.at[0], Lf.pos.z - o.at[1]) > 0.8) { seq.aborted = true; end(); } return true; } };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - o.at[0], Lf.pos.z - o.at[1]) > 0.8) { seq.aborted = true; end(); } else seq.reached = true; return true; } };
     const wait = (pose, max) => ({ name: 'wait', t: 0, again: 0, run(Lf, dt) { this.t += dt; const W = Lf.want; W.pose = pose; W.face = 'happy'; W.look = [0, -0.4];
       if (!ready && call && this.t < 6) { if ((this.again -= dt) <= 0) { this.again = 0.5; ready = call(); } return false; }
       return !ready || ready() || this.t > max; } });
@@ -678,7 +679,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq), self = this;
     seq.run = (Lf, dt) => { const r = seq.aborted ? true : run(Lf, dt); if (r && self.hat) self.hatOn(); return r; };      // (never left without his hat)
     seq.job = { kind: 'trick', hen: o.hen }; seq.drop = () => { if (self.hat) self.hatOn(); return end(); };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // ---- a pat for the dog wherever he is (his card's Pat him, 29 Nov 2026): over to a spot a metre from him on the player's
@@ -736,7 +737,7 @@ export class FarmLife {
   workAt(at, face, acts, done, o = {}) {
     if (this.home || this.running) return false;
     let fin = false; const finish = () => { if (!fin) { fin = true; if (done) done(); } return null; };
-    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - at[0], Lf.pos.z - at[1]) > 0.8) { seq.aborted = true; finish(); } return true; } };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - at[0], Lf.pos.z - at[1]) > 0.8) { seq.aborted = true; finish(); } else seq.reached = true; return true; } };
     const L = [TK.path(at[0], at[1], 'hurry'), there, TK.face(face), ...(o.say ? [TK.say(o.say)] : []), ...acts.map(a => a === 'done' ? finish : a === 'camera' ? TK.face('camera') : TK.act(a[0], a[1], a[2])), finish, TK.act('about', 1.4, STAND.about)];
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => {
@@ -748,7 +749,7 @@ export class FarmLife {
       return r;
     };
     seq.finish = finish; seq.job = o.job || { kind: 'work' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // ---- a visit to the geese (main.js geeseVisit: V, with the geese's own part in geese.js): to their gate, in, and as far
@@ -761,7 +762,7 @@ export class FarmLife {
   visitGeese(V) {
     if (this.home || this.running) return false;
     const self = this, R = this.r;
-    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - V.out[0], Lf.pos.z - V.out[1]) > 0.8) { seq.aborted = true; V.done(false); } return true; } };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - V.out[0], Lf.pos.z - V.out[1]) > 0.8) { seq.aborted = true; V.done(false); } else seq.reached = true; return true; } };
     const gate = on => () => { if (on) { self.pen = V; V.enter(); } else if (self.pen === V) { V.leave(); self.pen = null; } return null; };
     const wait = (test, tmax, set) => ({ name: 'wait', t: 0, run(Lf, dt) { this.t += dt; set(Lf.want, this.t, Lf, dt); return test(Lf) || this.t > tmax; } });
     const watch = (W, u, Lf, dt) => { const g = V.lead(); if (g) Lf.turnTo(Math.atan2(g.x - Lf.pos.x, g.z - Lf.pos.z), dt, 2.5); };
@@ -827,7 +828,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => { const r = seq.aborted || run(Lf, dt); if (r && self.hat) self.hatOn(); return r; };      // (never left without his hat)
     seq.visit = V; seq.job = { kind: 'geese' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return true;
   }
   // ---- playing chase with the geese (2 Dec 2026, Audrey: "clicking on the farmer should offer to go and play with the dog
@@ -842,7 +843,7 @@ export class FarmLife {
   playGeese(V) {
     if (this.home || this.running) return false;
     const self = this, B = V.bench;
-    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - V.out[0], Lf.pos.z - V.out[1]) > 0.8) { seq.aborted = true; V.done(false); } return true; } };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - V.out[0], Lf.pos.z - V.out[1]) > 0.8) { seq.aborted = true; V.done(false); } else seq.reached = true; return true; } };
     const gate = on => () => { if (on) { self.pen = V; V.enter(); } else if (self.pen === V) { V.leave(); self.pen = null; } return null; };
     const wait = (test, tmax, set) => ({ name: 'wait', t: 0, run(Lf, dt) { this.t += dt; set(Lf.want, this.t, Lf, dt); return test(Lf) || this.t > tmax; } });
     const watch = (W, u, Lf, dt) => { const g = V.lead(); if (g) Lf.turnTo(Math.atan2(g.x - Lf.pos.x, g.z - Lf.pos.z), dt, 2.5); };
@@ -908,7 +909,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => { const r = seq.aborted || run(Lf, dt); if (r) { self.lift = 0; if (self.hat) self.hatOn(); } return r; };      // (never left up there, nor without his hat)
     seq.visit = V; seq.job = { kind: 'geese' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return true;
   }
   // ---- fishing (release 5; main.js startFishing, fishing.js): he hurries to F.start (outside the dock's gate while its
@@ -920,7 +921,7 @@ export class FarmLife {
   fishAt(F) {
     if (this.home || this.running) return false;
     const self = this;
-    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - F.start[0], Lf.pos.z - F.start[1]) > 0.8) { seq.aborted = true; F.done(false); } return true; } };
+    const there = { name: 'check', run(Lf) { if (Math.hypot(Lf.pos.x - F.start[0], Lf.pos.z - F.start[1]) > 0.8) { seq.aborted = true; F.done(false); } else seq.reached = true; return true; } };
     const gate = on => () => { if (on) { self.pen = F; F.enter(); } else if (self.pen === F) { F.leave(); self.pen = null; } return null; };
     const L = [TK.path(F.start[0], F.start[1], 'hurry'), there, TK.face(F.toIn), gate(true)];
     if (F.gate) L.push(TK.act('open', 0.3, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.2]; }));
@@ -935,7 +936,7 @@ export class FarmLife {
     const seq = TK.seq('pen', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => seq.aborted || run(Lf, dt);
     seq.fishing = F; seq.job = { kind: 'fish' };
-    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq;
+    if (this.task && /^(out|home|pen)$/.test(this.task.name)) this.pending = seq; else this.task = seq; this.asked = seq; seq.reached = false;
     return seq;
   }
   // what he's at that was asked of him (a job: a pen visit, the geese, fishing, work about the farm, seeing youngsters
@@ -1017,6 +1018,7 @@ export class FarmLife {
       if (this.running) { this.running = false; this.task = null; if (V) V.torch.glowAt = null; }
       const night = this.night(hour);
       if (this.home) { if (!night && !this.task) this.task = this.comeOut(hour); }
+      else if (night && !this.task && this.pending && this.pending.job) { this.task = this.pending; this.pending = null; }      // (asked before dark: done first, 26 Dec 2026)
       else if (night && (!this.task || !/^(home|out|pen)$/.test(this.task.name))) { this.task = this.goHome(); this.pending = null; }
       else if (!this.task) { this.task = this.pending && !night ? this.pending : this.next(hour); this.pending = null; }
       if (this.task && this.task.run(this, dt)) this.task = null;

@@ -6196,3 +6196,10 @@ Audrey (her sister, a new player): "Est ce que tu peux t'assurer que le terrain 
 - **Assisted tasks**, six more (`LEARN`): sell, garden, pick, treat, mile, fete; "Bedtime" is Goodnight now (from 18:00, every door at once). Things done already on a farm from before (`knows`) are not shown. The fete's card the first time: three pictures, the special prizes left for after.
 - The arrow points at the side buttons from beside them (`.garrow.froml/.fromr`). Words: "You'll find it in the Shop", "tap Shows", "Tap Shop".
 - Test player Claire again, four days: the guide over on day 0, Goodnight shown on day 1, no eggs lost. `moretasktest.mjs` (in the suite).
+
+## 26 Dec 2026, afternoon: what he's asked is never skipped
+Audrey: "Visiting the geese while the farmer is already doing another task bugged again, it said visit done but the farmer never went and just skipped it. Should not be skipped".
+- Cause: his list held three jobs; a fourth (the geese after Cuddle everyone, Fill, Treat, Worms) was counted, said, and dropped. Now a dozen (`JOBQ_MAX`), the geese's visit always; the cards name the first three and "+n".
+- Also: called away on the way (Rusty, no way found, nightfall), he goes again (`tickSent`, `seq.reached` in farmlife.js, six tries); `GVISIT` left behind by an interrupted visit no longer stops every later one; asked before dark, done before he goes in; geese out on the water: met from the shore (`openSpots`); at night the geese's visit waits for the morning. Playing with friendly geese joins the list too (refused while he was busy before).
+- The account and notifications cards wait for a chicks' farewell to end.
+- `geesevisittest.mjs` (in the suite; ALL=1 every task, FARM=big, TRUST=3): before, 4 of 44 visits lost, every one with the list full; after, none of 42.
