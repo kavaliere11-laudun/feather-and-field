@@ -31,7 +31,7 @@ await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
 await p.tap('.gsheet .gbtn');
 await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
 await p.evaluate(() => { const f = window.__farm; f.pause(true); f.step(1 / 30, 30); f.gameTick(window.__T); f.draw(); });
-await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.coops[0].tier = 2; g.save(); f.retier(0); });      // (a Snug coop: two eggs a day, as before the looks; release 4)
+await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.coops[0].tier = 2; if (g.data.guide) g.data.guide.done = true; g.save(); f.retier(0); });      // (the first day's guide done: left for two days it fills the feeder once, 26 Dec 2026)      // (a Snug coop: two eggs a day, as before the looks; release 4)
 let s = await state();
 ok('a new farm: no eggs yet, the feeder full, a first egg on its way', s.eggs === 0 && s.feed === 1 && s.meshOn && !!s.first && s.eggBub === null, s);
 // the first egg, 75 s in: the good mum walks in and lays it

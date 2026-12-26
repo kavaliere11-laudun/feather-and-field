@@ -151,6 +151,7 @@ ok('Play: the farmer off for a game of fetch (now, or straight after what he is 
 await run(40);
 await p.evaluate(() => window.__farm.farmerCard()); await run(0.3);
 await p.evaluate(() => document.querySelector('.gsheet:not([hidden]) [data-job="geese"] button').click()); await run(0.5);
+for (let i = 0; i < 12 && await p.evaluate(() => !window.__farm.geeseTrust.V() && window.__farm.jobList().some(j => j.kind === 'geese')); i++) await run(8);      // (the dog's game finished first: 26 Dec 2026)
 const gv = await p.evaluate(() => !!window.__farm.geeseTrust.V());
 ok('Visit: the farmer off to the geese', gv, gv);
 await run(30);

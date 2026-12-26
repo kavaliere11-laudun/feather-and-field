@@ -67,13 +67,13 @@ let JL = await p.evaluate(() => window.__farm.jobList()), h = await hintNow();
 const now1 = await p.evaluate(id => { const f = window.__farm, g = f.game(); return { happy: g.happyLeft(g.bird(id)) > 0, open: f.gameUI().isOpen }; }, H[1].id);
 ok('asked: her cuddle given at once (happy, the card shut, said with her name, "comes as soon as possible"), his visit on his list', JL.length === 1 && JL[0].kind === 'cuddle' && now1.happy && !now1.open && h.includes(H[1].name) && (fr ? /dès que possible/ : /as soon as possible/).test(h), { JL, h, now1 });
 const chore = await p.evaluate(() => { const f = window.__farm, g = f.game(); f.gameUI().close(); const co = g.data.coops[0]; co.feed = 0; co.fedAt = 0; g.save(); f.gameTick(window.__T); const r = f.fillFeeder(0); return { r: !!r, feed: g.data.coops[0].feed, n: f.jobList().length }; });
-ok('a feeder filled meanwhile: accepted at once, not on his list', chore.r && chore.feed > 0 && chore.n === 1, chore);
+ok('a feeder filled meanwhile: full at once, his walk with the feed on his list (26 Dec 2026)', chore.r && chore.feed > 0 && chore.n === 2, chore);
 const wr = await p.evaluate(id => { const f = window.__farm, g = f.game(), b = g.bird(id); b.trust = 60; b.worm = ''; g.save(); const w0 = g.fishBag().worms; const r = f.gameUI().o.askWorms(id); return { r: !!r, more: g.fishBag().worms - w0, n: f.jobList().length }; }, H[0].id);
-ok('her friend\'s worms asked meanwhile: given at once, his visit on his list', wr.r && wr.more > 0 && wr.n === 2, wr);
+ok('her friend\'s worms asked meanwhile: given at once, his visit on his list', wr.r && wr.more > 0 && wr.n === 3, wr);
 await p.evaluate(() => { const f = window.__farm; f.dockCard(); const q = document.querySelector('.gsheet button[data-fish=go]'); if (q) q.click(); });
 h = await hintNow(); JL = await p.evaluate(() => window.__farm.jobList());
 const busyStill = await p.evaluate(() => !!window.__farm.farmerJob());
-ok('fishing asked while he works: on his list after them (3 of 3), said so, the card shut' + (busyStill ? '' : ' (he was free already: off he goes)'), busyStill ? JL.length === 3 && JL[2].kind === 'fish' && T.added(3).test(h) : true, { JL, h });
+ok('fishing asked while he works: on his list after them, said so, the card shut' + (busyStill ? '' : ' (he was free already: off he goes)'), busyStill ? JL.length === 4 && JL[3].kind === 'fish' && T.added(4).test(h) : true, { JL, h });
 let fishing = false;
 for (let i = 0; i < 240 && !fishing; i++) { await run(1); fishing = await p.evaluate(() => { const f = window.__farm; if (f.gameUI().isOpen) f.gameUI().close(); f.tickJobs(); return !!(f.fishing() && f.fishing().state === 'ready'); }); }
 ok('…and he does them in turn: her cuddle, the worms, then fishing: out on the dock ready to cast, the list empty', fishing && (await p.evaluate(() => window.__farm.jobList().length)) === 0);
