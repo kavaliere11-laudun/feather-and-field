@@ -39,7 +39,7 @@ export const FARMER_TEXT = register('say', {
   tomorrow: ['Maybe tomorrow…', 'Demain, peut-être…'],
   corn: ['Some corn for you!', 'Du grain pour vous !'],
   treat: ['A treat for you!', 'Une friandise pour vous !'],              // (from the vegetable garden, 7 Nov 2026)
-  there: ['There you are!', 'Vous voilà !'],
+  there: ['There you are!', 'Vous voilà !'], care: ['Nice and warm!', 'Bien au chaud\u00a0!'],      // (care: fresh straw for a hen on her eggs, 27 Dec 2026)
   wormsH: ['Thank you, my lovely!', 'Merci, ma belle !'], wormsR: ['Thanks, old chap!', 'Merci, mon brave !'],      // (worms from a hen or a rooster)
   found: ['There you are!', 'Te voilà, toi !'], homego: ['Home you go!', 'Allez, à la maison !'],      // (a hen out, brought home: main.js farm moments)
   caught: ['Caught you, little thief!', 'Je te tiens, petite voleuse !'], chase: ['Come back here!', 'Reviens ici !'],      // (the orchard's apple thief, chased and caught: 24 Nov 2026)
@@ -399,6 +399,18 @@ export class FarmLife {
         }),
         TK.act('watch', 4.6, (W, u) => { W.pose = 'turn'; W.face = 'happy'; W.look = [0.35 * Math.sin(u * 0.9), -0.35]; W.head = [0, 8, 14 * Math.sin(u * 0.9)];
           if (u > 1.2 + hearted * 1.3 && hearted < 3) { hearted++; if (P.treatHearts) P.treatHearts(); } }));
+    } else if (kind === 'care') {
+      // a hen on her eggs looked after (27 Dec 2026, Audrey: "an action in place from the farmer to take care of the hen"): up to her
+      // nest window, fresh straw in round her ("Nice and warm!"), a stroke, hearts, a last look at her
+      // (his arms full of straw: P.strawAt, 0 in his arms .. 1 in at the window)
+      let heart = 0.4;
+      const sm = u => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
+      L.push(() => TK.walk(P.around ? P.around([P.careAt]) : [P.careAt]), TK.face(P.toNest),
+        TK.act('armful', 1.0, (W, u, Lf) => { W.pose = 'cuddle'; W.face = 'happy'; W.look = [0, -0.2]; P.strawAt(0, Lf, sm(u / 0.5)); }),
+        TK.act('straw', 1.7, (W, u, Lf) => { W.pose = 'grab'; W.face = 'happy'; W.look = [0, -0.15]; P.strawAt(sm((u - 0.25) / 1.1), Lf, 1); }),
+        () => { P.strawIn(); return null; }, TK.say('care'),
+        TK.act('stroke', 3.6, (W, u) => { W.pose = 'grab'; W.face = 'cuddle'; W.look = [0, -0.1]; W.anim = P2 => { P2.shR = [P2.shR[0], P2.shR[1] + 7 * Math.sin(u * 4.2), P2.shR[2]]; P2.shL = [P2.shL[0], P2.shL[1] + 34, P2.shL[2]]; P2.head = [4 + 4 * Math.sin(u * 2.1), P2.head[1], 6 * Math.sin(u * 1.4)]; }; if (u > heart) { heart += 0.6; P.heart(hen); } }),
+        TK.act('look', 1.4, (W, u) => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.1]; W.head = [0, 0, 8 * Math.sin(u * 2.2)]; }));
     } else if (kind === 'worms') {
       // worms from her (Audrey, 28 Oct: "that would be cute if the chickens get them to the farmer ... if the chicken loves the
       // farmer and the farmer goes and asks for it"): a crouch, she hurries over and he holds his hand out low, palm up; for

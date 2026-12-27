@@ -488,6 +488,10 @@ export class GameUI {
       if (g.treatToday(coop)) pill('gfound gtreatgot', '🍓 ✓', this.t('treat_had'));
       else if (state !== 'night') { tb = el('button', 'gbtn gsmallbtn galt gtreat', '🍓 ' + this.t('treat_s')); tb.type = 'button'; tb.dataset.treat = 'open'; tb.setAttribute('aria-label', this.t('treat_btn')); tb.addEventListener('click', () => { if (this.o.treat) this.o.treat(coop.id); }); acts.append(tb); }
     }
+    // on her eggs (27 Dec 2026): looked after, in the place of a cuddle, or done; and when they hatch
+    { const br = coop && coop.brood; if (br && br.hen === b.id && !br.hatched) {
+      if (cb) { cb.remove(); cb = null; } else { const h0 = acts.querySelector('.ghappy, .gcuddlenight'); if (h0) h0.remove(); }
+      const e = br.care ? el('p', 'gbird-st gfound gcared', '💛 ' + this.t('care_ok')) : el('button', 'gbtn gsmallbtn gcare', '💛 ' + this.t('care_short')); if (!br.care) { e.type = 'button'; e.dataset.care = coop.id; e.addEventListener('click', () => { if (this.o.care) this.o.care(coop.id); }); } acts.prepend(e); this.sitLine = '🪺 ' + this.t('sitting', { n: br.n, when: g.howLong(Math.max(60e3, g.hatchAt(coop) - Date.now())) }); } else this.sitLine = ''; }
     if (g.barnIn(b.id)) { acts.replaceChildren(); pill('gfound gbarnaway', this.t('barn_at')); cb = wb = tb = null; }      // (at the Show barn today: her cuddle and worms when she's home: 18 Dec 2026)
     // (no busy note here since 10 Nov 2026: a cuddle or worms asked while he works are simply done at once)
     const TK = g.tricksOf(b), lv = g.trustLevel(b), trainOn = f && !g.kindOf(b.breed) && g.feteOpen();
@@ -509,7 +513,7 @@ export class GameUI {
     const trust = el('div', 'gcard-h gbird-trust'), hearts = el('span', 'ghearts'); for (let i = 1; i <= 3; i++) hearts.append(el('span', i <= lv ? 'on' : '', i <= lv ? '♥' : '♡'));
     trust.append(hearts, el('span', 'gcard-t', this.t('trust_lv' + lv)));
     if (lv < 3) { const need = TRUST_AT[lv + 1] - b.trust; trust.append(el('span', 'gnote gbird-need', this.t(need === 1 ? 'trust_next1' : 'trust_next', { n: need, level: this.t('trust_lv' + (lv + 1)) }))); }
-    P.care.append(acts, trust);
+    P.care.append(acts, trust); if (this.sitLine) P.care.prepend(el('p', 'gtext gbird-sit', this.sitLine));
     if (g.fishOpen('pond')) { const w = el('p', 'gnote gbird-wormshow', '🪱 ' + [1, 2, 3].map(l => this.t('trust_lv' + l) + ' ' + l).join(' · ')); w.setAttribute('aria-label', this.t('worms_how')); P.care.append(w); }      // (how many worms each trust finds, a day)
     // About: her personality, her eggs (or her brood), where and since when
     { const A = P.about, ph = el('div', 'gcard-h');
@@ -584,6 +588,27 @@ export class GameUI {
       if (ent) sc.append(el('p', 'gtext gfound', this.t('show_card_in', { show: g.showName(ent.id), when: g.howLong(Math.max(60e3, g.showJudgedAt(ent.id) - Date.now())) })));
       else if (!ros.some(n => n > 0) && !b.bis) sc.append(el('p', 'gnote', this.t('ros_none', {}, f))); }
   }
+  // ---- a brood (27 Dec 2026, Audrey: "Make it more obvious when the chicken is laying babies as my sister said one morning she had baby
+  // chicks and she had no clue where it came from"): a hen on her eggs: when they hatch, what comes next in four little pictures, and
+  // Look after her (h.care: her little ones born better); hatched: whose they are and where they came from
+  broodCard(coop, h) {
+    const g = this.g, br = coop.brood, mum = g.bird(br.hen), name = mum ? mum.name : '', born = br.hatched, kind = g.kindOf(coop.breed);
+    const b = this.open('brood', (born ? '🐣 ' : '🪺 ') + this.t(born ? 'born_t' : 'brood_t', { name, n: br.n }), true); this.bird = null; this.sheet.classList.add('gtip');
+    const row = el('div', 'gtip-row'), pic = el('div', 'gtip-pic gtip-brood'), side = el('div', 'gbrood-side');
+    if (kind) pic.append(el('span', 'gtip-emo', born ? '🐣' : '🪺')); else { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.src = 'tips/' + (born ? 'born' : 'sitting') + '.webp' + (this.o.bust || ''); pic.append(im); }
+    if (born) side.append(el('p', 'gtext', this.t('born_b', { n: br.n, name })), el('p', 'gtext gbrood-n' + (br.care ? ' on' : ''), (br.care ? '💛 ' : '💡 ') + this.t(br.care ? 'born_care' : 'born_tip')));
+    else {
+      const ms = Math.max(60e3, g.hatchAt(coop) - Date.now()), bar = el('div', 'gbar-xp gfeedbar'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(100 * Math.max(0.03, Math.min(1, 1 - ms / 86400e3))) + '%'; bar.append(fill);
+      side.append(el('p', 'gtext', this.t('brood_when', { when: g.howLong(ms) })), bar, el('p', 'gtext gbrood-n' + (br.care ? ' on' : ''), '💛 ' + this.t(br.care ? 'brood_done' : 'brood_gain')));
+    }
+    row.append(pic, side);
+    const way = el('div', 'gwway gbrood-way'), I = born ? ['🪺', '🐣', '🐔', 'C'] : ['🪺', '💛', '🐣', 'C']; this.t(born ? 'born_way' : 'brood_way').split('|').forEach((w, i) => { const s = el('div', 'gwway-s' + (!born && i === 1 && br.care ? ' done' : '')); s.append(I[i] === 'C' ? el('span', 'gwway-e gcoin') : el('span', 'gwway-e', I[i]), el('span', 'gwway-t', w)); if (i) way.append(el('span', 'gwway-a', '›')); way.append(s); });
+    const st = el('div', 'gstick'), btn = (cls, text, k, f) => { const e = el('button', 'gbtn' + cls, text); e.type = 'button'; e.dataset.brood = k; e.addEventListener('click', f); st.append(e); };
+    const care = !born && !br.care;
+    btn(' galt', this.t(born ? 'born_see' : 'brood_see'), 'see', () => h.see());
+    if (care) btn('', '💛 ' + this.t('brood_care', { name }), 'care', () => h.care()); else btn('', this.t('tip_ok'), 'ok', () => this.close());
+    b.append(row, way, st);
+  }
   // ---- a chick: whose she is, when she's grown and off to a new farm
   chickCard(name, coop, mum, ms, rare) {
     const g = this.g, body = this.open('chick', name);
@@ -626,7 +651,7 @@ export class GameUI {
       const e = k.wait && g.rareWaiting().find(x => x.id === k.wait);
       if (e && this.o.rare) list.append(this.rareChoice(e, () => this.congratsCard(n, away)));
     }
-    body.append(list, el('p', 'gtotal', this.t('congrats_total', { c: n.coins, xp: n.xp })));
+    body.append(list, el('p', 'gtotal', this.t('congrats_total', { c: n.coins, xp: n.xp }))); if (n.care) body.append(el('p', 'gtext gbrood-n on gcenter', '💛 ' + this.t('congrats_care', { c: n.care })));
     const dk = k => g.dk(k, g.kindOf(mum && mum.breed));
     if (mum) body.append(el('p', 'gnote', dad ? this.t(dk('congrats_exp'), { mum: mum.name, dad: dad.name }) : this.t(dk('congrats_exp1'), { mum: mum.name })));
     const ok = el('button', 'gbtn', this.t('congrats_ok')); ok.type = 'button';
@@ -2664,12 +2689,13 @@ export class GameUI {
     this.bird = null;
     b.append(el('p', 'gsub', this.t('away_for', { t: this.longDur(sum.away) })));
     if (sum.paused) b.append(el('p', 'gnote', this.t('away_paused')));
-    const IC = { eggs: '🥚', full: '🪺', hatched: '🐣', grown: '🎉', honey: '🍯', feathers: '🦚', apple_egg: '🍎', wheat: '🌾', wheat_grow: '🌱', garden: '🥕', feed: '🌾', feed_low: '🌾', show: '🎀', jobs: '📋', jobs_ready: '📋' };
+    const IC = { eggs: '🥚', full: '🪺', brood: '🪺', hatched: '🐣', grown: '🎉', honey: '🍯', feathers: '🦚', apple_egg: '🍎', wheat: '🌾', wheat_grow: '🌱', garden: '🥕', feed: '🌾', feed_low: '🌾', show: '🎀', jobs: '📋', jobs_ready: '📋' };
     const list = el('div', 'gcard gaway');
     for (const it of sum.items) {
       const one = it.n === 1 && ['eggs', 'full', 'honey', 'feathers', 'apple_egg', 'jobs_ready', 'garden'].includes(it.k), txt = this.t(this.g.dk('away_' + it.k + (one ? '1' : ''), it.duck), { n: it.n, name: it.name, coop: it.coop, t: it.ms ? this.dur(it.ms) : '' });
       const row = el('div', 'gaway-r' + (it.k === 'feed' || it.k === 'full' ? ' gwarn' : '')); row.dataset.k = it.k;
       row.append(el('span', 'gaway-i', IC[it.k] || '•'), el('span', 'gaway-t', txt)); list.append(row);
+      if (it.k === 'brood' && h.brood) { const go = el('button', 'gbtn gsmallbtn gaway-go', '💛'); go.type = 'button'; go.setAttribute('aria-label', this.t('care_short')); go.addEventListener('click', () => h.brood(it.id)); row.append(go); }
     }
     if (sum.items.length) b.append(list);
     const row = el('div', 'gstick gstick-wrap');      // (always in sight, the card scrolling under them)
@@ -3205,7 +3231,7 @@ export class GameUI {
   // things down the left; each a picture, its steps in little pictures, one line, and "Show me" (the arrow on the farm itself)
   howTo(k = 'feed', back = null) {
     const g = this.g, body = this.open('howto', '💡 ' + this.t('how_t')); this.bird = null; this.backTo(back || (() => this.settings()));
-    const T = { feed: ['🌾', 'howto/feed.webp', '👆 🌾 🐔 🥚', 1], wheat: ['🌱', 'howto/wheat.webp', '🌱 ⏳ 🌾 🐔', 1], eggs: ['🥚', 'howto/eggs.webp', '👆 🧺 🏡 C', 1], love: ['❤️', 'jobs/cuddle.webp', '👆 ❤️ 🤝 ⭐', 1], chicks: ['🐥', 'intro/2.webp', '🐔 ⏳ 🐥 C', 0], new: ['🎁', 'intro/3' + (g.lang === 'en' ? '' : '-' + g.lang) + '.webp', '✨ ⬆️ 🏞️ 🎁', 1], run: ['🏁', 'runs/hurdles.webp', '👆 🐔 ⚡ 🏅', !!(g.data.decor || []).some(d => d.id === 'training_ground')], fox: ['🦊', 'intro/5.webp', '🌙 🚪 🦊', 0], more: ['🏆', 'intro/4.webp', '🎣 🧺 🏆 🎪', 0] };
+    const T = { feed: ['🌾', 'howto/feed.webp', '👆 🌾 🐔 🥚', 1], wheat: ['🌱', 'howto/wheat.webp', '🌱 ⏳ 🌾 🐔', 1], eggs: ['🥚', 'howto/eggs.webp', '👆 🧺 🏡 C', 1], love: ['❤️', 'jobs/cuddle.webp', '👆 ❤️ 🤝 ⭐', 1], chicks: ['🐥', 'intro/2.webp', '🪺 💛 🐥 C', 0], new: ['🎁', 'intro/3' + (g.lang === 'en' ? '' : '-' + g.lang) + '.webp', '✨ ⬆️ 🏞️ 🎁', 1], run: ['🏁', 'runs/hurdles.webp', '👆 🐔 ⚡ 🏅', !!(g.data.decor || []).some(d => d.id === 'training_ground')], fox: ['🦊', 'intro/5.webp', '🌙 🚪 🦊', 0], more: ['🏆', 'intro/4.webp', '🎣 🧺 🏆 🎪', 0] };
     const wrap = el('div', 'gshop-wrap ghow-wrap'), rail = el('div', 'gshop-rail'), tabs = el('div', 'gchips gshop-tabs ghow-tabs'), main = el('div', 'gshop-main ghow');
     for (const x of Object.keys(T)) { const c = el('button', 'gchip' + (x === k ? ' on' : ''), T[x][0] + ' ' + this.t('hw_' + x)); c.type = 'button'; c.dataset.tab = x; c.addEventListener('click', () => { if (x !== k) this.howTo(x, back); }); tabs.append(c); }
     const [, pic, icons, show] = T[k], top = el('div', 'ghow-top'), im = el('img', 'ghow-pic'), side = el('div', 'ghow-side'); im.alt = ''; im.decoding = 'async'; im.src = pic + (this.o.bust || '');

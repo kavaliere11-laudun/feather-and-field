@@ -1,0 +1,15 @@
+// The brood card's two pictures (27 Dec 2026): a hen on her eggs at her nest window, and out with her chicks; a new farm in June. ./withserver.sh node _broodpics.mjs OUT
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs'; import fs from 'fs'; const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 768, height: 480 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'en-GB', timezoneId: 'Europe/London' }); ctx.setDefaultTimeout(240000);
+await ctx.addInitScript(() => { window.__T = Date.UTC(2026, 5, 18, 12, 30); Date.now = () => window.__T; });
+const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=${process.env.AT || '13:30'}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.gsheet:not([hidden])'); await p.tap('.gsheet .gbtn'); await p.waitForFunction(() => window.__farm && !document.getElementById('loading'));
+await p.addStyleTag({ content: 'body > *:not(canvas):not(script) { visibility: hidden !important } canvas { visibility: visible !important }' });
+const at = await p.evaluate(() => { const f = window.__farm, g = f.game(); f.pause(true); while (f.gameUI().isOpen) f.gameUI().close(); g.guideSkip(); const c = g.data.coops[0], h = g.data.birds.find(x => x.sex === 'h'); c.brood = { hen: h.id, start: Date.now() - 6 * 3600e3, n: 3, hatched: false }; f.gameTick(Date.now()); f.step(1 / 30, 300); return [c.x, c.z]; });
+const shot = async (k, x, z, D, n) => { await p.evaluate(([x, z, D, n]) => { const f = window.__farm; f.lookAt(x, z, D); f.step(1 / 30, n); f.draw(); }, [x, z, D, n]); await p.waitForTimeout(400); await p.evaluate(() => window.__farm.draw()); await p.screenshot({ path: `${OUT}/${k}.png` }); };
+for (const [i, az, el, dist] of [[0, 20, 16, 1.25], [1, 40, 18, 1.35]]) {
+  await p.evaluate(([az, el, dist]) => { const f = window.__farm, P = f.gamePlots()[0], b = P.birds.find(x => x.gid === P.gc.brood.hen); f.step(1 / 30, 45); b.A.lookYaw = 0; const v = b.root.getWorldPosition(b.root.position.clone()); f.closeShot({ at: [v.x, v.y + 0.13, v.z + 0.1], az, el, dist, fov: 24 }); }, [az, el, dist]); await p.screenshot({ path: `${OUT}/sit${i}.png` }); }
+await p.evaluate(() => { const f = window.__farm; window.__T += 20 * 3600e3; f.game().data.coops[0].feed = 9; f.gameTick(window.__T); f.step(1 / 30, 600); });
+if (!process.env.SIT) for (let i = 0; i < 5; i++) { const q = await p.evaluate(() => { const f = window.__farm; f.step(1 / 30, 60); const P = f.gamePlots()[0], m = P.birds.find(x => x.gid && P.gc.brood && x.gid === P.gc.brood.hen), v = m.root.getWorldPosition(m.root.position.clone()); return [v.x, v.z, P.birds.length]; }); if (!i) console.log(q); await shot('born' + i, q[0], q[1], i % 2 ? 0.5 : 0.62, 2); }
+await b.close();

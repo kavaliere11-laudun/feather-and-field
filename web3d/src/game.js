@@ -213,9 +213,9 @@ export const TEXT = {
     hw_feed: 'Feeding', hw_wheat: 'Wheat', hw_eggs: 'Eggs & coins', hw_love: 'Cuddles',
     hw_chicks: 'Chicks', hw_new: 'New breeds', hw_fox: 'Rusty the fox', hw_more: 'More to do', hw_run: 'Races', hn_run: 'Your hens must be Friendly to run: 3 cuddles each, a few hours apart.', hs_run: 'Tap the training ground|Pick a hen and a run|Tap at the right moment|She gets faster for Sunday’s race', go_run: 'Here’s the training ground: tap it.', tg_s: 'Pick a hen|Pick a run|Tap at the right moment|She gets faster for Sunday’s race', tg_love: 'The more a hen loves you, the faster she learns.', tg_how: 'How it works', tg_shy: 'First, 3 cuddles make a hen Friendly, a few hours apart. Then she can run!', tg_s0: '3 cuddles, a few hours apart|Pick a run|Tap at the right moment|She gets faster for Sunday’s race',
     hs_feed: 'Tap the feeder|Fill it|Three days of food|They lay eggs', hs_wheat: 'Tap the field to sow|Wait 4 hours|Harvest|Free food for your hens', hs_eggs: 'Tap the egg over the nest|It goes to your Pantry|Sell it, or fill an order|Coins!', hs_love: 'Tap a hen|Tap ♥ Cuddle|She trusts you more|She earns stars',
-    hs_chicks: 'A hen sits on her eggs|They hatch the next day|The chicks grow up|A new home: coins for you', hs_new: 'Everything earns XP|You reach a new level|A field to restore|A new breed, free!', hs_fox: 'From level 5, at night|Shut the coop doors|Rusty goes home hungry', hs_more: 'Fishing|Village orders|Shows|Sunday fête',
+    hs_chicks: 'A hen sits on her eggs|Look after her|Chicks the next day|Grown up: coins for you', hs_new: 'Everything earns XP|You reach a new level|A field to restore|A new breed, free!', hs_fox: 'From level 5, at night|Shut the coop doors|Rusty goes home hungry', hs_more: 'Fishing|Village orders|Shows|Sunday fête',
     hn_feed: 'Hungry hens stop laying, but they never come to harm.', hn_wheat: 'Your own grain is used first; without any, feed costs coins.', hn_eggs: 'Village orders open at level 3 and pay more.', hn_love: 'Cuddle each hen every day.',
-    hn_chicks: 'It happens by itself, now and then.', hn_new: 'See who’s next: Shop, then Chickens.', hn_fox: 'He only wants eggs. He never hurts a bird.', hn_more: 'They open one by one as you level up, and we’ll show you how.',
+    hn_chicks: 'Look for 🪺 over a coop: look after her, and her chicks are born better.', hn_new: 'See who’s next: Shop, then Chickens.', hn_fox: 'He only wants eggs. He never hurts a bird.', hn_more: 'They open one by one as you level up, and we’ll show you how.',
     go_feed: 'This is the feeder: tap it.', go_wheat: 'This is your wheat field: tap it.', go_eggs: 'Eggs appear here, over the nest: tap them.', go_love: 'Tap a hen.',
     guide_skip: 'Skip', guide_show: 'Show me',
     guide_eggs: 'Collect your first egg: tap the egg over the Red Barn.', guide_eggs_wait: 'Your first egg is on its way: a hen will go in to lay in a moment.',
@@ -413,6 +413,8 @@ export const TEXT = {
     busy_wait_fish: 'Ask for another job and the rod is put down for it.',
     next_list: 'Next: {list}.', next_added: 'Added to {farmer}’s list ({n}): {job}.', next_full: '{farmer}’s list is full: {n} jobs waiting.', next_already: 'Already on {farmer}’s list.',
     visit_soon: '{farmer} will be there as soon as possible', next_hugall: 'a cuddle for everyone', next_cuddle: 'a cuddle for {name}', next_worms: '{name}’s worms', next_fill: 'a feeder', next_treat: 'a treat', next_fish: 'fishing', next_geese: 'the geese',
+    // (a hen on her eggs, looked after; her chicks born: 27 Dec 2026)
+    brood_t: '{name} is sitting on {n} eggs!', brood_when: 'They hatch in about {when}.', brood_way: 'She sits for a day|Look after her|Little ones hatch|Grown up: coins', brood_care: 'Look after {name}', brood_gain: 'Look after her: her little ones will be born better, and sell for more.', brood_done: 'Well looked after! Her little ones will be born better, and sell for more.', brood_see: 'See her', born_t: '{name} is a mum!', born_b: '{n} little ones have hatched, from the eggs she was sitting on.', born_way: 'She sat on her eggs|They hatched|They grow up|New home: coins', born_care: 'You looked after her: they’re born better, and will sell for more.', born_tip: 'Next time, look after her while she sits: they’ll be born better.', born_see: 'See them', care_go: '{farmer} is off to look after {name} · +{xp} XP', care_got: '{name} is well looked after · +{xp} XP', care_short: 'Look after her', care_ok: 'Looked after', next_care: 'a visit to {name} on her eggs', busy_care: '{farmer} is looking after {name}.', away_brood: '{name} is sitting on {n} eggs: look after her', congrats_care: 'You looked after their mum: +{c} coins',
     gate_shut: '{coop}’s gate is shut in: move the coop a little.',
     next_dog: 'a game with {name}', busy_dog: '{farmer} is playing with {name}.', next_band: 'a tune', busy_band: '{farmer} is playing a tune.',
     next_sow: 'sowing the wheat', next_harvest: 'the wheat harvest', next_honey: 'the honey', next_garden: 'the garden', next_order: 'a basket for the stall',
@@ -665,9 +667,9 @@ export const TEXT = {
     hw_feed: 'Nourrir', hw_wheat: 'Le blé', hw_eggs: 'Œufs et pièces', hw_love: 'Les câlins',
     hw_chicks: 'Les poussins', hw_new: 'Nouvelles races', hw_fox: 'Rusty le renard', hw_more: 'Et aussi', hw_run: 'Les courses', hn_run: 'Pour courir, une poule doit être Sociable\u00a0: 3 câlins, à quelques heures d’écart.', hs_run: 'Touchez le terrain d’entraînement|Choisissez une poule et une course|Touchez au bon moment|Elle va plus vite pour la course du dimanche', go_run: 'Voici le terrain d’entraînement : touchez-le.', tg_s: 'Choisissez une poule|Choisissez une course|Touchez au bon moment|Elle va plus vite pour la course du dimanche', tg_love: 'Plus une poule vous aime, plus elle progresse vite.', tg_how: 'Comment ça marche', tg_shy: 'D’abord 3 câlins, à quelques heures d’écart, pour qu’une poule devienne Sociable. Ensuite, elle peut courir !', tg_s0: '3 câlins, à quelques heures d’écart|Choisissez une course|Touchez au bon moment|Elle va plus vite pour la course du dimanche',
     hs_feed: 'Touchez la mangeoire|Remplissez-la|Trois jours de repas|Elles pondent', hs_wheat: 'Touchez le champ pour semer|Attendez 4 heures|Récoltez|Du grain gratuit pour vos poules', hs_eggs: 'Touchez l’œuf au-dessus du nid|Il va au garde-manger|Vendez-le ou servez une commande|Des pièces !', hs_love: 'Touchez une poule|Touchez ♥ Faire un câlin|Elle vous fait confiance|Elle gagne des étoiles',
-    hs_chicks: 'Une poule couve ses œufs|Ils éclosent le lendemain|Les poussins grandissent|Une nouvelle maison : des pièces', hs_new: 'Tout rapporte des XP|Vous montez de niveau|Un champ à restaurer|Une nouvelle race, gratuite !', hs_fox: 'Dès le niveau 5, la nuit|Fermez les poulaillers|Rusty rentre bredouille', hs_more: 'La pêche|Les commandes du village|Les concours|La fête du dimanche',
+    hs_chicks: 'Une poule couve ses œufs|Occupez-vous d’elle|Des poussins le lendemain|Une fois grands\u00a0: des pièces', hs_new: 'Tout rapporte des XP|Vous montez de niveau|Un champ à restaurer|Une nouvelle race, gratuite !', hs_fox: 'Dès le niveau 5, la nuit|Fermez les poulaillers|Rusty rentre bredouille', hs_more: 'La pêche|Les commandes du village|Les concours|La fête du dimanche',
     hn_feed: 'Une poule qui a faim ne pond plus, mais il ne lui arrive jamais rien.', hn_wheat: 'Votre grain sert en premier ; sans grain, remplir coûte des pièces.', hn_eggs: 'Les commandes du village s’ouvrent au niveau 3 et rapportent plus.', hn_love: 'Un câlin par poule, chaque jour.',
-    hn_chicks: 'Cela arrive tout seul, de temps en temps.', hn_new: 'Pour voir les prochaines : Boutique, puis Poules.', hn_fox: 'Il ne veut que les œufs. Il ne fait jamais de mal aux poules.', hn_more: 'Tout s’ouvre petit à petit avec vos niveaux, et on vous montre comment faire.',
+    hn_chicks: 'Guettez 🪺 sur un poulailler\u00a0: occupez-vous d’elle et ses poussins naîtront plus beaux.', hn_new: 'Pour voir les prochaines : Boutique, puis Poules.', hn_fox: 'Il ne veut que les œufs. Il ne fait jamais de mal aux poules.', hn_more: 'Tout s’ouvre petit à petit avec vos niveaux, et on vous montre comment faire.',
     go_feed: 'Voici la mangeoire : touchez-la.', go_wheat: 'Voici votre champ de blé : touchez-le.', go_eggs: 'Les œufs apparaissent ici, au-dessus du nid : touchez-les.', go_love: 'Touchez une poule.',
     guide_skip: 'Passer', guide_show: 'Montrer',
     guide_eggs: 'Ramassez votre premier œuf : touchez l’œuf au-dessus de la Grange rouge.', guide_eggs_wait: 'Votre premier œuf arrive : une poule va aller pondre dans un instant.',
@@ -861,6 +863,8 @@ export const TEXT = {
     busy_fox: '{farmer} chasse Rusty.', busy_work: '{farmer} est occupé.', busy_wait: 'Demandez autre chose\u00a0: ce sera fait ensuite (3 tâches au plus).',
     busy_wait_fish: 'Demandez une autre tâche et la canne sera posée pour la faire.',
     next_list: 'Ensuite\u00a0: {list}.', next_added: 'Ajouté à la liste de {farmer} ({n})\u00a0: {job}.', next_full: 'La liste de {farmer} est pleine\u00a0: {n} tâches en attente.', next_already: 'Déjà sur la liste de {farmer}.',
+    // (a hen on her eggs, looked after; her chicks born: 27 Dec 2026)
+    brood_t: '{name} couve {n} œufs\u00a0!', brood_when: 'Ils éclosent dans environ {when}.', brood_way: 'Elle couve une journée|Occupez-vous d’elle|Les petits naissent|Puis des pièces', brood_care: 'S’occuper de {name}', brood_gain: 'Occupez-vous d’elle\u00a0: ses petits naîtront plus beaux et se vendront plus cher.', brood_done: 'Elle est bien chouchoutée\u00a0! Ses petits naîtront plus beaux et se vendront plus cher.', brood_see: 'La voir', born_t: '{name} est maman\u00a0!', born_b: '{n} petits sont nés, des œufs qu’elle couvait.', born_way: 'Elle a couvé ses œufs|Ils ont éclos|Ils grandissent|Puis des pièces', born_care: 'Vous avez pris soin d’elle\u00a0: ils sont nés plus beaux et se vendront plus cher.', born_tip: 'La prochaine fois, occupez-vous d’elle pendant qu’elle couve\u00a0: ils naîtront plus beaux.', born_see: 'Les voir', care_go: '{farmer} va s’occuper de {name} · +{xp} XP', care_got: '{name} est bien chouchoutée · +{xp} XP', care_short: 'S’occuper d’elle', care_ok: 'Chouchoutée', next_care: 'une visite à {name} sur ses œufs', busy_care: '{farmer} s’occupe de {name}.', away_brood: '{name} couve {n} œufs\u00a0: occupez-vous d’elle', congrats_care: 'Vous avez pris soin de leur maman\u00a0: +{c} pièces',
     gate_shut: '{coop}\u00a0: porte bloquée. Déplacez un peu le poulailler.',
     next_dog: 'un jeu avec {name}', busy_dog: '{farmer} joue avec {name}.', next_band: 'un air de violon', busy_band: '{farmer} joue un air de violon.',
     visit_soon: '{farmer} sera là dès que possible', next_hugall: 'un câlin pour tout le monde', next_cuddle: 'un câlin pour {name}', next_worms: 'les vers de {name}', next_fill: 'une mangeoire', next_treat: 'une friandise', next_fish: 'la pêche', next_geese: 'les oies',
@@ -1655,7 +1659,8 @@ export const treatEggAt = (t, henId, k) => Math.round(t + (GARDEN.eggAt[k] + GAR
 export const REVIEW = { days: 3, gap: 120 * 86400e3 };
 // the first-time tips (14 Dec 2026, Audrey: "When you start the game, are all the features guided?", her "First-time tip
 // cards", "Yes, put them in"): each shown once, at most one a visit (main.js), in this order of need; the ones shown kept
-export const TIP_IDS = ['barnnew', 'barn', 'goldegg', 'rarefish', 'tricks', 'apple', 'honey', 'jobs', 'mile'];      // (barnnew, barn: the Show barn's news for a farm past its level, and how it works once built: 18 Dec 2026)
+export const TIP_IDS = ['barnnew', 'barn', 'goldegg', 'rarefish', 'tricks', 'apple', 'honey', 'jobs', 'mile', 'sit1', 'sit2', 'born1', 'born2', 'born3'];
+export const BROOD_SHOW = { sit: ['sit1', 'sit2'], born: ['born1', 'born2', 'born3'] };      // (a hen on her eggs, her chicks: the card by itself these first times, 27 Dec 2026)      // (barnnew, barn: the Show barn's news for a farm past its level, and how it works once built: 18 Dec 2026)
 export const huntPay = streak => { const k = Math.min(HUNT.week, Math.max(1, streak)); return { coins: HUNT.coins + HUNT.coinsDay * k, xp: HUNT.xp + HUNT.xpDay * k }; };          // (the tin's worms, the sack's grain, half again in coins)
 // ---- the peacock's feathers (Audrey, 1 Nov: "His dropped feathers (Recommended)"): now and then (one every 12 hours) he
 // drops a feather from his train in his yard, three lying there at most; a tap on one: picked up and sold, a fine one
@@ -1901,6 +1906,7 @@ export const SIT_MS = 24 * 3600e3, GROW_MS = 52 * 3600e3;          // sitting on
 export const CHICK_PRICE = { rir: 22, orp: 26, sil: 30, leg: 28, bra: 26, pol: 30, aya: 28, call: 32, pea: 45, sus: 28, mar: 30, ara: 30, coc: 32 };   // coins for each grown chick
 export const YOUNG_MS = 24 * 3600e3;                                 // a day after hatching, the chicks are young hens and roosters
 export const EXP_MUM = 60, EXP_DAD = 30;                             // experience for raising a brood (100 a star)
+export const CARE_COINS = base => kidPrice(base, 3) - kidPrice(base, 2), CARE_XP = 2;      // (what a star more is worth: a hen looked after on her eggs, 27 Dec 2026)
 export const kidPrice = (base, stars) => Math.round(base * (0.375 + 0.425 * stars));    // 1 star: 0.8 of the price; 5 stars: 2.5 (1.6 before 13 Nov 2026)
 const BROODY_AT = 7, BROODY_P = { mum: 0.35, other: 0.12 };          // the morning check (hour), each hen's chance that day
 const nextCheck = t => { const d = new Date(t), c = new Date(d.getFullYear(), d.getMonth(), d.getDate(), BROODY_AT).getTime(); return c > t ? c : new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, BROODY_AT).getTime(); };
@@ -1985,8 +1991,9 @@ export function checkFarm(d, now = Date.now()) {
     out.coops.push({ id: c.id, breed: c.breed, tier: typeof c.theme === 'string' ? (THEMES[c.theme] && owns(c.theme + '_' + baseBreed(c.breed)) ? 4 : int(c.tier0, 0, 4, 0)) : int(c.tier, 0, 4, 0),      // (in a themed building: Deluxe; one it doesn't own: back to its own look)
       x: at.x, z: at.z, deg: at.deg, ...(Number.isInteger(c.plot) ? { plot: c.plot } : {}), name: cleanName(c.name, 24),
       eggs: int(c.eggs, 0, NEST_MAX, 0), bonus: 0, feed: Number.isFinite(c.feed) ? c.feed : null, fedAt: int(c.fedAt, 0, now, now),
-      brood: c.brood && typeof c.brood === 'object' ? { hen: String(c.brood.hen), start: int(c.brood.start, 0, now, now), n: int(c.brood.n, 1, 4, 2), hatched: c.brood.hatched === true,
-        kids: Array.isArray(c.brood.kids) ? c.brood.kids.slice(0, 4).map((k, i) => ({ sex: k && k.sex === 'r' ? 'r' : 'h', stars: int(k && k.stars, 1, 5, 1),
+      brood: c.brood && typeof c.brood === 'object' ? { hen: String(c.brood.hen), start: int(c.brood.start, 0, now, now), n: int(c.brood.n, 1, 4, 2), hatched: c.brood.hatched === true, ...(c.brood.care === true ? { care: true } : {}), ...(c.brood.said === 1 || c.brood.said === 2 ? { said: c.brood.said } : {}),      // (care: looked after while she sat; said: 1 her sitting shown, 2 her chicks: 27 Dec 2026)
+       
+        kids: Array.isArray(c.brood.kids) ? c.brood.kids.slice(0, 4).map((k, i) => ({ sex: k && k.sex === 'r' ? 'r' : 'h', stars: int(k && k.stars, 1, 5, 1), ...(k && k.top === true && c.brood.care === true && k.stars === 5 ? { top: true } : {}),
           ...(k && k.rare && ((rareFrom(c.breed, k.rare) && hash01(String(c.brood.hen) + '|' + c.brood.start + '|' + i + '|rare') < rareMost()) || (k.rare === c.breed && RARE_LINES.includes(c.breed))) ? { rare: k.rare } : {}) })) : null } : null,      // (a rare one: only its own colour's, only where the luck could have given it)
       lastBrood: int(c.lastBrood, 0, now, 0), checked: int(c.checked, 0, now, now),
       ...(typeof c.shut === 'string' && /^\d{8}$/.test(c.shut) && c.shut <= nightKey(now + TZ_SLACK) ? { shut: c.shut } : {}),      // (its pop door shut for that night)
@@ -2080,7 +2087,7 @@ export function checkFarm(d, now = Date.now()) {
     type: 'grown', coop: String(n.coop).slice(0, 8), hen: String(n.hen).slice(0, 8), dad: String(n.dad || '').slice(0, 8),
     kids: (Array.isArray(n.kids) ? n.kids : []).slice(0, 4).map(k => ({ sex: k && k.sex === 'r' ? 'r' : 'h', stars: int(k && k.stars, 1, 5, 1), coins: int(k && k.coins, 0, 1000, 0),
       ...(k && RARE_LINES.includes(k.rare) ? { rare: k.rare } : {}), ...(k && k.rare && typeof k.wait === 'string' && /^b\d{1,5}$/.test(k.wait) ? { wait: k.wait } : {}), ...(k && k.rare && k.full === true ? { full: true } : {}) })),
-    coins: int(n.coins, 0, 4000, 0), xp: int(n.xp, 0, 4000, 0), t: int(n.t, 0, now, now), seen: n.seen === true }));
+    coins: int(n.coins, 0, 4000, 0), xp: int(n.xp, 0, 4000, 0), t: int(n.t, 0, now, now), seen: n.seen === true, ...(Number.isInteger(n.care) && n.care > 0 && n.care <= 400 ? { care: n.care } : {}) }));
   // the shows: the birds entered (a show open when she was entered, of a tier the level allows, the breed it's for; one a
   // show, a show at a time for each bird) and the results waiting to be seen (each as the show's own numbers make it)
   const sh = d.shows && typeof d.shows === 'object' ? d.shows : {}, L = levelOf(out.xp);
@@ -3630,6 +3637,7 @@ export class Game {
     const eggs = d.coops.reduce((a, c) => a + (c.eggs || 0), 0), full = d.coops.filter(c => c.eggs >= NEST_MAX).length;
     if (eggs) items.push({ k: 'eggs', n: eggs });
     if (full) items.push({ k: 'full', n: full });
+    for (const c of d.coops) if (this.careDue(c, now)) items.push({ k: 'brood', name: name(c.brood.hen), n: c.brood.n, id: c.id });      // (on her eggs: look after her)
     for (const c of d.coops) { const br = c.brood; if (br && br.hatched && this.hatchAt(c) > from) items.push({ k: 'hatched', name: name(br.hen), n: br.n, duck: kindOf(c.breed) }); }
     for (const n of this.unseenNews()) if (n.type === 'grown' && n.t > from) items.push({ k: 'grown', name: name(n.hen), duck: kindOf((this.coop(n.coop) || {}).breed) }); 
     const h = this.honeyAt(now); if (h) items.push({ k: 'honey', n: h });
@@ -4160,6 +4168,7 @@ export class Game {
     return Array.from({ length: br.n }, (_, i) => {
       const key = br.hen + '|' + br.start + '|' + i;
       const k = { sex: hash01(key + '|sex') < 0.5 ? 'h' : 'r', stars: Math.max(1, Math.min(5, Math.round(base + hash01(key + '|q') * 1.5 - 0.5))) };
+      if (br.care) { if (k.stars >= 5) k.top = true; else k.stars++; }      // (looked after while she sat: a star more; at five already, worth what a sixth would be: 27 Dec 2026)
       if (own) k.rare = c.breed;                                      // (a rare pair's chicks: all their colour)
       else if (rl && hash01(key + '|rare') < chance) k.rare = rl;     // (a rare colour: the luck of the day, more likely with stars)
       return k;
@@ -4196,6 +4205,19 @@ export class Game {
   }
   unseenNews() { return (this.data.news || []).filter(n => !n.seen); }
   seenNews(n) { n.seen = true; this.save(); }
+  // ---- a hen on her eggs looked after (27 Dec 2026, Audrey: "when a chicken is broody we can put an action in place from the farmer to
+  // take care of the hen and if he does that the baby are born better and worth more money"): once for each brood, any time before they
+  // hatch; nothing lost by not doing it. careDue: the coop whose hen is waiting for it
+  careDue(c, now = Date.now()) { const br = c && c.brood; return !!(br && !br.hatched && !br.care && this.bird(br.hen) && now < this.hatchAt(c)); }
+  careFor(coopId, now = Date.now()) { const c = this.coop(coopId); if (!this.careDue(c, now)) return null; c.brood.care = true; if (!c.brood.said) c.brood.said = 1; this.data.xp += CARE_XP; this.save(); return { hen: c.brood.hen, xp: CARE_XP, n: c.brood.n }; }
+  // the card about a brood (sitting, then born) opened by itself the first times only (BROOD_SHOW), then from the little sign over the coop
+  broodNew(now = Date.now()) {
+    for (const c of this.data.coops) { const br = c.brood; if (!br || !this.bird(br.hen)) continue;
+      if (br.hatched && br.said !== 2 && now < this.youngAt(c) && BROOD_SHOW.born.some(k => !this.tipSeen(k))) return { coop: c, k: 'born' };
+      if (!br.hatched && !br.said && now < this.hatchAt(c) && BROOD_SHOW.sit.some(k => !this.tipSeen(k))) return { coop: c, k: 'sit' }; }
+    return null;
+  }
+  broodSaid(coopId) { const c = this.coop(coopId), br = c && c.brood; if (!br) return; const k = br.hatched ? 'born' : 'sit', was = br.said || 0, now = br.hatched ? 2 : 1; if (was >= now) return; br.said = now; const id = BROOD_SHOW[k].find(x => !this.tipSeen(x)); if (id) this.tipMark(id); else this.save(); }
   brooding(henId) { const b = this.bird(henId), c = b && this.coop(b.coop); return !!(c && c.brood && c.brood.hen === henId); }
   // what's happened since: a hen gone broody, chicks hatched, grown chicks gone to a new farm (their coins in), in order
   broodTick(now = Date.now()) {
@@ -4209,7 +4231,7 @@ export class Game {
           if (!br.hatched && hatch <= now) { br.hatched = true; br.kids = this.kidsOf(c, br); this.data.xp += XPV.hatch; out.push({ type: 'hatch', coop: c.id, hen: br.hen, n: br.n, t: hatch }); dirty = true; continue; }
           if (grown <= now) {
             const kids = (br.kids && br.kids.length === br.n ? br.kids : this.kidsOf(c, br)).map((k, i) => {
-              if (!k.rare) return { ...k, coins: kidPrice(this.chickPrice(c), k.stars) };
+              if (!k.rare) return { ...k, coins: kidPrice(this.chickPrice(c), k.stars + (k.top ? 1 : 0)) };
               if (this.rareRoom(k.rare, k.sex)) {                         // (a rare one: yours to keep or sell, when you next look)
                 const id = this.id('b');
                 (this.data.rare = this.data.rare || []).push({ id, line: k.rare, sex: k.sex, stars: k.stars, coop: c.id, i, mum: br.hen, t: grown });
@@ -4221,7 +4243,7 @@ export class Game {
             this.data.coins += coins; this.data.xp += xp; c.lastBrood = grown; c.brood = null; this.tallyAdd('chicks', kids.length, false);
             if (hen) { hen.laid = Math.max(hen.laid, grown); hen.exp = Math.min(1e7, hen.exp + EXP_MUM); }       // (her lays while she was busy don't come back)
             if (dad) dad.exp = Math.min(1e7, dad.exp + EXP_DAD);
-            const news = { type: 'grown', coop: c.id, hen: br.hen, dad: dad ? dad.id : '', kids, coins, xp, t: grown, seen: false };
+            const news = { type: 'grown', coop: c.id, hen: br.hen, dad: dad ? dad.id : '', kids: kids.map(({ top, ...k }) => k), coins, xp, t: grown, seen: false, ...(br.care ? { care: kids.filter(k => !k.rare).length * CARE_COINS(this.chickPrice(c)) } : {}) };
             this.data.news = [...(this.data.news || []), news].slice(-6);
             out.push({ type: 'sold', coop: c.id, hen: br.hen, n: br.n, coins, t: grown, news }); dirty = true; continue;
           }
