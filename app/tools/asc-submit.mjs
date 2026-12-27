@@ -9,7 +9,7 @@
 import crypto from 'node:crypto';
 const { ASC_KEY_ID: kid, ASC_ISSUER_ID: iss, ASC_KEY_P8: p8 } = process.env;
 if (!kid || !iss || !p8) { console.log('no key in this run'); process.exit(1); }
-const VERSION = process.env.VERSION || '1.4', BUILD = process.env.BUILD || '350', EVENT = process.env.EVENT || '';      // (1.2, 17 Dec 2026; no event: paused) // (1.3, 343: 20 Dec 2026, Audrey: "Yes, send it now (Recommended)")
+const VERSION = process.env.VERSION || '1.5', BUILD = process.env.BUILD || '384', EVENT = process.env.EVENT || '';      // (1.2, 17 Dec 2026; no event: paused) // (1.3, 343: 20 Dec 2026, Audrey: "Yes, send it now (Recommended)")
 const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 let token = '', tokenAt = 0;
 const auth = () => {
@@ -100,3 +100,4 @@ const v2 = (await api('GET', `/v1/appStoreVersions/${v.id}`)).data;
 console.log('now: submission', s2.attributes.state, '| version', v2.attributes.appVersionState || v2.attributes.appStoreState);
 if (ev) { const e2 = (await api('GET', `/v1/appEvents/${ev.id}`)).data; console.log('now: event', e2.attributes.eventState); }
 // (21 Dec 2026: 1.4 / 350, Audrey: "Sent all the latest changes to apple")
+// (27 Dec 2026: 1.5 / 384, Audrey: "Send it")
