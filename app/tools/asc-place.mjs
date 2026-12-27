@@ -20,3 +20,4 @@ for (const l of (await api('GET', `/v1/appStoreVersions/${v.id}/appStoreVersionL
   catch (e) { bad++; console.log(l.attributes.locale, 'not placed:', e.message.slice(0, 400)); }
 }
 console.log(bad ? bad + ' not placed' : 'all placed');
+// (27 Dec 2026: placed on 1.5, made today)
