@@ -76,8 +76,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1798311428") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1798311428") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1798356752") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1798356752") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -128,7 +128,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1798311428") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1798356752") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -572,7 +572,7 @@
   .gsk-bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #3f8f4e; border-radius: 4px; } .gsk-low .gsk-bar i, .low .gsk-bar i, .gtg-en.low i { background: #e0893a; }
   .gtrain-sk { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 2px; }
   .gsk-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: #f2eee1; font-size: 13.5px; min-width: 0; } .gsk-chip .gsk-bar { width: 64px; }
-  .gsk-chip.up { background: #e3f1d7; }
+  .gsk-chip.up { background: #e3f1d7; } .gsk-chip.gsk-farm { background: #fff1cf; } .gsk-farm .gsk-bar i { background: #e0a92e; } .gsk-farm .gsk-bar i.gsk-more { background: #f2c230; animation-name: gsk-more; animation-duration: 1.3s; animation-delay: 0.5s; } .gsk-farm .gsk-g { color: #8a5a12; font-weight: 700; white-space: nowrap; }      /* (the farm's XP from a run, the gold of the level's ring: 26 Dec 2026) */
   /* a level up (9 Dec 2026): the bar to the end (0.25–0.9 s), the chip's flash and a burst of stars, the new level popping in, the bar again from nothing */
   .gsk-chip.gsk-run .gsk-bar { width: 104px; height: 11px; border-radius: 6px; } .gsk-chip.gsk-run .gsk-bar i { border-radius: 6px; } .gsk-run .gsk-g { min-width: 2.1em; text-align: left; font-variant-numeric: tabular-nums; }
   .gsk-chip .gsk-bar i.gsk-more { left: calc(var(--w0) - 6px); width: calc(var(--w) + 6px); border-radius: 0 6px 6px 0; animation: gsk-more 1.3s cubic-bezier(.33,1,.68,1) 0.5s backwards, gsk-moreg 0.7s ease-out 2s both; }      /* (the points just won growing on: 23 Dec 2026) */
@@ -613,7 +613,7 @@
   .grun-m { white-space: normal; line-height: 1.25; }      /* (what opens a run, in words: 30 Nov, 23:37) */
   .grun-off { cursor: default; background: #f6f2e8; border-color: transparent; } .grun-off .grun-pic { filter: grayscale(0.7); opacity: 0.6; }
   .gtrain-medal { font: 700 16px/1.3 var(--display, Fredoka), sans-serif; color: #8a5a12; margin: 2px 0 4px; }
-  .garc-parts { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 4px; font-size: 13.5px; color: #5d6250; }
+  .garc-parts { font: 600 13.5px/1.3 inherit; font-family: inherit; font-size: 14px; color: #5d6250; }
   .gsk-chip.gsk-en { padding: 4px 12px; font-size: 15px; } .gsk-chip.gsk-en .gsk-l { font-size: 19px; } .gsk-chip.gsk-en .gsk-bar { width: 64px; height: 10px; border-radius: 6px; } .gsk-tired { font-size: 17px; }
   .gsk-chip.gsk-en.ok { background: #e3f1d7; } .gsk-chip.gsk-en.mid { background: #ffe8c4; } .gsk-chip.gsk-en.mid .gsk-bar i { background: #e0893a; }
   .gsk-next { font-size: 12px; color: #6b6656; white-space: nowrap; } .gsk-love { font-size: 12px; font-weight: 700; color: #c2456b; white-space: nowrap; } .gsk-chip:not(.gsk-en) { flex-wrap: wrap; row-gap: 3px; justify-content: center; }
@@ -1540,6 +1540,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1798311428"></script>
+<script src="app.js?v=1798356752"></script>
 </body>
 </html>
