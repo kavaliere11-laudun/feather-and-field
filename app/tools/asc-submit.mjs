@@ -100,4 +100,4 @@ const v2 = (await api('GET', `/v1/appStoreVersions/${v.id}`)).data;
 console.log('now: submission', s2.attributes.state, '| version', v2.attributes.appVersionState || v2.attributes.appStoreState);
 if (ev) { const e2 = (await api('GET', `/v1/appEvents/${ev.id}`)).data; console.log('now: event', e2.attributes.eventState); }
 // (21 Dec 2026: 1.4 / 350, Audrey: "Sent all the latest changes to apple")
-// (27 Dec 2026: 1.5 / 384, Audrey: "Send it")
+// (27 Dec 2026, 09:10: 1.5 / 384, Audrey: "Send it")
