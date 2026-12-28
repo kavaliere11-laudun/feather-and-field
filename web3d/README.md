@@ -6230,3 +6230,5 @@ Audrey: "Make it more obvious when the chicken is laying babies as my sister sai
 - Saved: `brood.care`, `brood.said`, the kids' `top`, the news' `care`; all checked in checkFarm (only as the game writes them).
 - `broodtest.mjs` (in the suite); `_caresweep.mjs`: he gets to her at every breed's coop, 14 of them; `_broodfilm.mjs`: the film.
 - Not in 1.5 (build 384, with Apple): for the version after.
+- Published 28 Dec 2026 (Audrey: "Yes"): website main 4c7e9d9, TestFlight **1.6** build 390, given to the Family group (waiting for Apple's beta check: the first build of a new version). The full suite before it: 5,065 passed, 5 failed (slow machines: snowchecktest "rests", runstest's count read at +0, agetest).
+- 28 Dec 2026: **1.5 (build 384) approved by Apple**, PENDING_DEVELOPER_RELEASE (Audrey's screenshot). Not released: it waits for her word ([asc-release]); aim: before 1 January 2027. The app's number is 1.6 in the project from now on (1.5 is closed to new builds).
