@@ -21,7 +21,7 @@ const FILMS = {
   ],
   hug: [['hug', 'scene', '', [1.0, 6.2, 7, 0], 270]],      // (the welcome scene 8, the camera moving in to the two of them)
   cloud: [      // (a ball of fluff from behind, then she turns round)
-    ['back', ['sil', 'hen', 'white', 3.5], 'const T = 4.15, u = Math.max(0, Math.min(1, (t - T) / 0.55)), e = u * u * (3 - 2 * u), y = 3.5 + (6.283 + 0.35 - 3.5) * e; b.heading = y; b.yaw = y; b.root.rotation.y = y; A.turn = u > 0 && u < 1 ? 1 : 0; A.wag = t < T ? Math.max(0, Math.sin(t * 4.5)) * 0.9 : 0; A.ruffle = t > T + 0.7 && t < T + 1.7 ? Math.sin((t - T - 0.7) * Math.PI) : 0; A.lookTilt = t > T + 0.5 ? 0.28 * Math.sin((t - T) * 2.6) : 0;', [0.33, 1.5, 7, 0], 126 + 84 + 63],
+    ['back', ['sil', 'hen', 'white', 3.5], 'const T = 4.15, u = Math.max(0, Math.min(1, (t - T) / 0.55)), e = u * u * (3 - 2 * u), y = 3.5 + (6.283 + 0.35 - 3.5) * e; b.heading = y; b.yaw = y; b.root.rotation.y = y; A.turn = u > 0 && u < 1 ? 1 : 0; A.wag = t < T ? Math.max(0, Math.sin(t * 4.5)) * 0.9 : 0; A.ruffle = t > T + 0.7 && t < T + 1.7 ? Math.sin((t - T - 0.7) * Math.PI) : 0; A.lookTilt = t > T + 0.5 ? 0.28 * Math.sin((t - T) * 2.6) : 0;', [0.42, 2.1, 7, 0], 126 + 84 + 63],
   ],
 };
 const MORE = [['coc', 'hen', null, -0.4, -0.2, 0.6], ['sil', 'hen', 'black', 0.02, 0.35, -0.3], ['mar', 'hen', null, 0.42, -0.2, -0.6]];      // (dark shapes in the cut: igcut.py)
