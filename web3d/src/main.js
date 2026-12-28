@@ -7202,7 +7202,7 @@ function cornThrow(from, to) {
   }
   wake(1200);
 }
-function cornLanded(at) { return CORN.list.some(c => c.landed && Math.hypot(c.p.x - at[0], c.p.z - at[1]) < 0.6); }
+function cornLanded(at) { return CORN.list.some(c => c.landed && !c.hand && Math.hypot(c.p.x - at[0], c.p.z - at[1]) < 0.6); }
 function tickCorn(dt) {
   if (!CORN.list.length && !(CORN.mesh && CORN.mesh.count)) return;
   for (const g of geeseFlock && !GVISIT ? geeseFlock.geese : []) if (g.act === 'graze') {             // (pecked up: the bill just ahead of her; on a visit, grain by grain instead: geese.js eatCorn)
@@ -7212,7 +7212,9 @@ function tickCorn(dt) {
   CORN.list = CORN.list.filter(c => (c.life -= dt) > 0);
   const M = cornMesh(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
   let flying = false;
+  const palm = farmLife && CORN.list.some(c => c.hand) ? farmLife.handTip() : null;      // (corn on the farmer's palm goes with his hand)
   CORN.list.forEach((c, i) => {
+    if (c.hand) { c.p.set(palm.x + c.hand[0], palm.y + c.hand[1], palm.z + c.hand[2]); flying = true; }
     if (!c.landed) { c.t += dt; c.p.addScaledVector(c.v, dt); c.v.y -= 9.8 * dt; if (c.t >= c.T || c.p.y <= c.gy) { c.landed = true; c.p.y = c.gy; } else flying = true; }
     M.setMatrixAt(i, m.compose(c.p, q.setFromAxisAngle(up, c.spin), one));
   });
@@ -7282,8 +7284,12 @@ function startGeeseVisit(stage, play = false) {
     react(k) { V.phase = k; if (F.visitV !== V) F.visit(V); wake(1500); },
     scatter(from) { cornThrow(from, V.cornAt); },
     corn: () => cornLanded(V.cornAt) ? V.cornAt : null,
-    grains: () => CORN.list.filter(c => c.landed && c.life > 0 && Math.hypot(c.p.x - V.cornAt[0], c.p.z - V.cornAt[1]) < 0.7),      // (the corn there, grain by grain: geese.js eatCorn, 3 Dec 2026)
+    grains: () => CORN.list.filter(c => c.landed && !c.hand && c.life > 0 && Math.hypot(c.p.x - V.cornAt[0], c.p.z - V.cornAt[1]) < 0.7),      // (the corn there, grain by grain: geese.js eatCorn, 3 Dec 2026)
     peck(c) { for (const q of CORN.list) if (q === c || (q.landed && Math.hypot(q.p.x - c.p.x, q.p.z - c.p.z) < 0.055)) q.life = 0; V.pecks = (V.pecks || 0) + 1; wake(300); },      // (a beakful: that grain and any right by it)
+    // (curious: a little corn on his palm, eaten out of his hand; feed(false): what's left gone with his hand)
+    hand: () => farmLife.handTip(),
+    feed(on = true) { if (!on) { for (const c of CORN.list) if (c.hand) c.life = 0; return; } const h = farmLife.handTip(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.011 * Math.sqrt(i); CORN.list.push({ p: h.clone(), v: new THREE.Vector3(), t: 0, T: 1, gy: 0, landed: true, hand: [Math.cos(a) * r, 0.02 + 0.004 * (i % 2), Math.sin(a) * r], life: 45, spin: a }); } wake(1200); },
+    nibble() { const L = CORN.list.filter(c => c.hand && c.life > 0); for (const c of L.slice(-2)) c.life = 0; V.bites = (V.bites || 0) + 1; wake(300); return L.length > 2; },
     heart() { const a = G.pos, b = farmLife.pos; spawnHeart(new THREE.Vector3(a.x * 0.6 + b.x * 0.4, 0.78, a.z * 0.6 + b.z * 0.4)); },
     done() { if (F.visitV === V) F.endVisit(); if (gate) gate.want = 0; if (GVISIT === V) GVISIT = null; } });
   if (play) {      // (playing chase, 2 Dec 2026: farmlife.js playGeese; the bench nearest them on their side to hop up on, his hat's landing, up or not)
@@ -14395,7 +14401,7 @@ window.__farm = {
   wheat: (stage) => setWheat(stage), field: () => wheatField, wind: (t) => { WIND.time.value = t; }, water: (t) => { WATER_T.value = t; },
   freeze: (on) => { frozen = on; },
   pause: (on) => { paused = on; },                         // tests: stop drawing (the test browser draws slowly) and draw once on demand
-  draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); drawFarmerShadows(renderer); renderFarm(); },
+  draw: () => { for (const p of plots) for (const b of p.birds) placeBlob(b); placeTag(0); placeBubbles(); tickFarmerSay(); drawFarmerShadows(renderer); renderFarm(); },
   step: (dt, n) => { for (let i = 0; i < n; i++) { tickFocus(dt); tickViewTurn(dt); tickLesson(dt); if (poster) tickPoster(dt); if (intro) intro.update(dt); for (const p of plots) if (p.birds.length) { for (const b of p.birds) b.update(dt); if (p.kind === 'coop') separate(p.birds, dt); for (const b of p.birds) placeBlob(b); } tickNotes(dt); tickPenFx(dt); tickDoors(dt); tickFoxes(dt); if (GAME_MODE) { tickChicks(dt); tickLand(dt); tickMove(dt); tickClearing(dt); tickUpgrade(dt); tickTheme(dt); tickDress(dt); tickHunt(dt); tickStray(dt); tickRain(dt); tickSnow(dt); tickXmas(); tickVisit(dt); tickBarn(dt); tickBand(dt); } } placeTag(dt * n); tickHint(dt * n); wake(300); },
   decor: () => decorList, props: () => V.props.map(q => { const pt = parts[q.model], bx = pt ? new THREE.Box3().setFromObject(pt) : null; return { model: q.model, pos: q.pos, deg: q.deg, s: q.s || 1, h: bx ? (bx.max.y - bx.min.y) * (q.s || 1) : 1, w: bx ? Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) * (q.s || 1) : 1 }; }), sails: () => sails, decorLife: () => decorLife, decorFree: (x, z) => decorFree && decorFree(x, z), coopPlots: () => plots.filter(p => p.kind === 'coop'), penOf, penVisit: (i, kind, j = 0) => { const p = plots.filter(q => q.kind === 'coop')[i]; henBird = p && p.birds[j]; return sendToPen(kind); }, penSpec, henTap: b => henTapped(b),
   inkPass: () => INK,

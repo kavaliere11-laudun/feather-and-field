@@ -123,6 +123,7 @@ await nextDay(); s0 = await st(); await p.evaluate(() => window.__farm.geeseTrus
 ok('day 5: Curious', s1.trust.level === 2 && T.up2.test(hintText), { trust: s1.trust, hintText });
 r = await watchVisit(110);
 await shot('after_curious');
+{ const h = await p.evaluate(() => ({ said: window.__farm.farmer().said.slice(-6) })); ok('curious: the last of the corn out of the farmer\u2019s hand, then "Nearly friends!", never the cuddle\u2019s own words (28 Dec 2026)', h.said.includes('nearly') && !h.said.includes('cuddle'), h.said); }
 ok('curious: corn at his feet eaten close by him (a step clear), a look up at him; never a hiss or a chase', r.done && r.ate > 0 && r.minD < 1.6 && r.minD > 0.45 && r.look && !r.charged && r.blocked === 0 && r.offField === 0, { done: r.done, ate: r.ate, minD: r.minD, minAt: r.minAt, look: r.look, charged: r.charged, blocked: r.blocked });
 // days 6, 7: Friends
 await nextDay(); await p.evaluate(() => window.__farm.geeseTrust.card()); await tapVisit(); await watchVisit(110);

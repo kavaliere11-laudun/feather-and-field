@@ -39,7 +39,8 @@ export const FARMER_TEXT = register('say', {
   tomorrow: ['Maybe tomorrow…', 'Demain, peut-être…'],
   corn: ['Some corn for you!', 'Du grain pour vous !'],
   treat: ['A treat for you!', 'Une friandise pour vous !'],              // (from the vegetable garden, 7 Nov 2026)
-  there: ['There you are!', 'Vous voilà !'], care: ['Nice and warm!', 'Bien au chaud\u00a0!'],      // (care: fresh straw for a hen on her eggs, 27 Dec 2026)
+  there: ['There you are!', 'Vous voilà !'], nearly: ['Nearly friends!', 'Bientôt amis\u00a0!'],      // (nearly: the geese eating out of his hand, 28 Dec 2026)
+  care: ['Nice and warm!', 'Bien au chaud\u00a0!'],      // (care: fresh straw for a hen on her eggs, 27 Dec 2026)
   wormsH: ['Thank you, my lovely!', 'Merci, ma belle !'], wormsR: ['Thanks, old chap!', 'Merci, mon brave !'],      // (worms from a hen or a rooster)
   found: ['There you are!', 'Te voilà, toi !'], homego: ['Home you go!', 'Allez, à la maison !'],      // (a hen out, brought home: main.js farm moments)
   caught: ['Caught you, little thief!', 'Je te tiens, petite voleuse !'], chase: ['Come back here!', 'Reviens ici !'],      // (the orchard's apple thief, chased and caught: 24 Nov 2026)
@@ -773,7 +774,7 @@ export class FarmLife {
   // as they trust the farmer (V.stage): 0 cross: "Hello, you two!", a wave; they come at him hissing, "Whoa!", and he runs
   // for the gate, his hat knocked off on the way out; it lands outside, he gets it back and puts it on ("Maybe
   // tomorrow…"). 1 wary: corn scattered towards them ("Some corn for you!"), then back by the gate watching them come for
-  // it. 2 curious: a handful of corn at his feet and a crouch while they come and eat by him ("There you are!"). 3
+  // it. 2 curious: a handful of corn at his feet and a crouch while they come and eat by him ("There you are!"), the last of it out of his hand. 3
   // friends: they come to meet him; a crouch, they come up to him and he strokes their necks ("There, there…"), hearts
   // floating up. Then out again, the gate shut behind him. Named 'pen' (he isn't called away meanwhile).
   visitGeese(V) {
@@ -814,11 +815,24 @@ export class FarmLife {
         wait(() => V.ate(), 40, (W, u, Lf, dt) => { STAND.hips(W, u); watch(W, u, Lf, dt); }),
         TK.act('about', 1.5, STAND.about));
     } else if (V.stage === 2) {
+      // (28 Dec 2026, Audrey: "the farmer acts like if the goose was coming for a hug but the goose just eats, doesn't hug": he
+      // stroked the air here. Now down quietly, hands on his knees, while they eat; then the last of the corn on his palm, and
+      // she eats out of his hand: the step before a cuddle. V.feed, V.hand, V.fed: main.js; geese.js phase 'hand')
+      const kneel = (W, u, Lf, dt) => { W.pose = 'crouch'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); };
+      let given = false, heart = false;
       L.push(TK.say('corn'), scatter(V, 1),
-        TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; }),
-        wait(() => V.close() < 1.3, 20, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); }),
+        TK.act('crouch', 0.8, W => { W.pose = 'crouch'; W.face = 'happy'; W.look = [0, -0.3]; }),
+        wait(() => V.close() < 1.3, 20, kneel),
         TK.say('there'),
-        wait(() => V.ate(), 24, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'cuddle'; W.look = [0, -0.35]; watch(W, u, Lf, dt); }),
+        wait(() => V.ate(), 24, kneel),
+        { name: 'offer', t: 0, run(Lf, dt) {
+          this.t += dt; const W = Lf.want; W.pose = 'offer'; W.face = 'happy'; W.look = [0, -0.3];
+          if (this.t < 0.9) watch(W, this.t, Lf, dt);
+          else if (!given) { given = true; V.feed(); V.react('hand'); }
+          if (V.fed && !heart) { heart = true; V.heart(); Lf.say('nearly'); this.end = this.t + 2.2; }
+          if (this.t > (this.end || 14)) { V.feed(false); return true; }
+          return false;
+        } },
         TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }));
     } else {
       let heart = 0.4;

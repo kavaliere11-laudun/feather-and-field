@@ -128,6 +128,8 @@ export const POSES = {
   pet: { root_z: -0.285, hipL: [10, -100, 0], hipR: [-10, -100, 0], kneeL: 150, kneeR: 150, ankleL: -50, ankleR: -50, chest: [0, 10, 0], head: [0, -4, 0], shR: [-10, -78, 0], elR: -14, wrR: [0, 6, 0], shL: [14, -30, 0], elL: -60, hand: ['relax', 'open'] },
   // (3D only) the peacock stroked (31 Oct, Audrey: "the farmer doesn't touch the peacock"): his back is higher than a hen's, so
   // a half crouch, the right hand out on it
+  crouch: { root_z: -0.285, hipL: [10, -100, 0], hipR: [-10, -100, 0], kneeL: 150, kneeR: 150, ankleL: -50, ankleR: -50, chest: [0, 8, 0], head: [0, -2, 0], shR: [6, -42, 24], elR: [0, -62, 0], shL: [-6, -42, -24], elL: [0, -62, 0], hand: ['relax', 'relax'] },      // (28 Dec 2026: watching the geese eat by him, not reaching for a cuddle)
+  offer: { root_z: -0.285, hipL: [10, -100, 0], hipR: [-10, -100, 0], kneeL: 150, kneeR: 150, ankleL: -50, ankleR: -50, chest: [0, 18, 0], head: [0, -8, 0], shR: [-6, -52, 0], elR: -10, wrR: [0, 0, 0], shL: [-6, -38, -24], elL: [0, -66, 0], hand: ['relax', 'open'] },      // (corn held out on his palm)
   petTall: { root_z: -0.22, hipL: [10, -84, 0], hipR: [-10, -84, 0], kneeL: 120, kneeR: 120, ankleL: -38, ankleR: -38, chest: [0, 10, 0], head: [0, -4, 0], shR: [-10, -78, 0], elR: -14, wrR: [0, 6, 0], shL: [14, -30, 0], elL: -60, hand: ['relax', 'open'] },
   // (3D only) worms from a hen (farmlife.js, Audrey's idea): crouched in front of her, his right hand held out low, palm up,
   // for her to drop them in; then up, his hand closed round them, to the pocket on his bib

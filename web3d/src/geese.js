@@ -1424,6 +1424,32 @@ export class GeeseFlock extends PondBirds {
           if (V.phase === 'curious' && !this.looked && this.eat > 3.5) { this.looked = true; to('look'); }
           return false;
         }
+        // (curious, the corn on the ground gone: the last of it out of his hand, a beakful at a time, her neck held out to it; then a
+        // look up at him, head on one side, a soft honk: 28 Dec 2026)
+        case 'hand': {
+          const h = V.hand(), A = g.A, ux = Math.sin(toF + Math.PI), uz = Math.cos(toF + Math.PI);
+          if (this.stage === 'go') {
+            if (!this.spot) { const q = [h.x + ux * 0.34, h.z + uz * 0.34]; this.spot = free(q) ? q : [g.pos.x, g.pos.z]; }
+            const sx = this.spot[0] - g.pos.x, sz = this.spot[1] - g.pos.z, sd = Math.hypot(sx, sz);      // (a step or two: straight there; the walk's way round is for further)
+            if (sd < 0.12 || this.st > (sd < 0.6 ? 2 : 6)) { to('nibble'); this.nb = 0.8; }
+            else if (sd < 0.6) { g.moveTo(this.spot[0], this.spot[1], dt, 'walk'); act('walk'); } else go(this.spot[0], this.spot[1], 'walk', 0.12);
+            return false;
+          }
+          const off = Math.atan2(h.x - g.pos.x, h.z - g.pos.z);
+          if (this.stage === 'nibble') {
+            g.turnTo(off, dt, 2.5); act('look');
+            const reach = Math.hypot(h.x - g.pos.x, h.z - g.pos.z) < 0.75;
+            if (!reach) { V.fed = true; return false; }      // (nowhere to stand by his hand: left at that)
+            const bob = 0.02 * Math.max(0, Math.sin(this.st * 9));
+            A.upGoal = 0; A.grazeGoal = 0.35; A.billAt = g.rig.mesh.worldToLocal((g.handAt = g.handAt || new THREE.Vector3()).set(h.x, h.y + 0.025 + bob, h.z)); A.billWGoal = 1; A.wagGoal = 0.5; A.jawGoal = Math.sin(this.st * 9) > 0.3 ? 0.45 : 0;
+            if (this.st > this.nb) { this.nb += 0.42; if (!V.nibble()) to('thanks'); }
+            return false;
+          }
+          g.turnTo(toF, dt, 2.2); act('look'); A.upGoal = 0.75; A.tiltGoal = 0.36; A.lookPitchGoal = 0.1; A.wagGoal = 1; A.billWGoal = 0;
+          if (this.st > 0.4 && this.st < 0.9) { A.honkGoal = 0.45; A.jawGoal = 0.6; }
+          if (this.st > 0.3) V.fed = true;
+          return false;
+        }
         // ---- playing chase with the farmer (2 Dec 2026, Audrey: "play with the geese (this one needs to be funny)", her
         // "Chase turned round"): off they run from him, honking, wings flapping, the way that's clear of him; then they turn
         // round (a great honk, wings flung wide) and come after him, round his feet, or round the bench he's hopped up on
@@ -1530,6 +1556,11 @@ export class GeeseFlock extends PondBirds {
       if (this.clearWalk(h.pos.x, h.pos.z, t[0], t[1])) { h.moveTo(t[0], t[1], dt, 'hurry'); act('walk'); return false; }
     }
     if (Gt.stage === 'eat' && h.wet < 0.3 && V.grains) { const r = this.eatCorn(h, V, dt, T, act, toF); if (r !== null) return false; }      // (the corn: her share of it, grain by grain, 3 Dec 2026)
+    const apart = Math.hypot(h.pos.x - G.pos.x, h.pos.z - G.pos.z);
+    if (V.phase === 'hand' && h.wet < 0.3 && apart > 0.4 && apart < 1.7) {      // (she's at the farmer's hand: he stays where he is and looks on, a soft honk when she's done)
+      h.turnTo(toF, dt, 2.2); act('look'); const A = h.A; A.upGoal = 0.55; A.tiltGoal = -0.25; A.wagGoal = 0.4;
+      return false;
+    }
     const moving = G.vs > 0.06 || /^(go|gate)$/.test(Gt.stage) || G.wet > 0.3;
     if (moving || Math.hypot(h.pos.x - G.pos.x, h.pos.z - G.pos.z) > 1.4) { T.side = null; this.follow(h, dt, this.hour); return false; }
     // beside her: on his side of her, a little back
