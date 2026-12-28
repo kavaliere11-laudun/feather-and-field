@@ -620,7 +620,7 @@ export const TEXT = {
     geese_sub: 'Oie d’Embden et jars de Toulouse · au bord de l’étang', geese_visit: 'Leur rendre visite',
     geese_lv0: 'Fâchés', geese_lv1: 'Méfiants', geese_lv2: 'Curieux', geese_lv3: 'Amis',
     geese_b0: 'Ils n’aiment pas encore {farmer} : ils sifflent et le chassent de leur pré.', geese_b1: 'Ils tolèrent {farmer} maintenant, de loin, et mangent le grain quand il s’éloigne.',
-    geese_b2: 'Ils mangent dans la main de {farmer}. Bientôt les câlins\u00a0!', geese_b3: 'Ils se laissent câliner par {farmer}, viennent dire bonjour à la clôture et chassent Rusty plus vite.',
+    geese_b2: 'Ils mangent dans sa main\u00a0!', geese_b3: 'Ils se laissent câliner par {farmer}, viennent dire bonjour à la clôture et chassent Rusty plus vite.',
     geese_next: 'Encore {n} jours de visites avant « {level} »', geese_next1: 'Encore 1 jour de visites avant « {level} »', geese_how: 'Une visite compte une fois par jour.',
     geese_today: 'La visite d’aujourd’hui a compté : revenez demain.', geese_lost1: '💔 {farmer} leur a manqué : un cœur en moins.', geese_lost: '💔 {farmer} leur a manqué : {n} cœurs en moins.', geese_fade_today: '💔 Venez aujourd’hui, sinon un cœur s’en va demain.', geese_fade_rule: '💔 3 jours sans visite : −1 ♥', geese_fade_s: 'À voir aujourd’hui', geese_night: 'Les visites, ce sera demain matin : {farmer} dort.',
     geese_visited: '{farmer} va voir Gertrude et Hector. +{xp} XP', geese_again: '{farmer} retourne voir Gertrude et Hector (la visite d’aujourd’hui a déjà compté).',
