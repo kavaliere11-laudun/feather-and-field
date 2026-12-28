@@ -47,7 +47,7 @@
   {
    "h": "Crianças",
    "p": [
-    "Qualquer pessoa pode jogar. Antes do primeiro login ou do primeiro vídeo, o jogo pergunta o ano em que você nasceu ou, no app para iPhone e iPad nos Estados Unidos, ou em outros lugares onde a lei exija, usa a faixa etária que sua Conta Apple compartilha. Do ano, só a faixa etária (menos de 13, 13, de 14 a 17 ou adulto) fica guardada, no seu celular; o ano em si não é guardado nem enviado a lugar nenhum. A faixa etária da Apple não fica guardada: o app pede de novo cada vez que é aberto.",
+    "Qualquer pessoa pode jogar. Antes do primeiro login ou do primeiro vídeo, o jogo pergunta o ano em que você nasceu ou, no app para iPhone e iPad nos Estados Unidos, ou em outros lugares onde a lei exija, usa a faixa etária que sua Conta Apple compartilha. Do ano, só a faixa etária (menos de 13, 13, de 14 a 17 ou adulto) fica guardada, no seu celular; o ano em si não é guardado nem enviado a lugar nenhum. A faixa etária da Apple não fica guardada: cada vez que é aberto, o app consulta a Apple, normalmente sem perguntar a você de novo.",
     "Jogadores com menos de 13 anos não podem fazer login, então nada sobre eles fica guardado online. Se escolherem assistir a um vídeo, o Google é avisado de que é para uma criança: o vídeo é adequado para crianças, nada sobre a criança é usado para escolhê-lo, e o Google usa os dados do aparelho só para mostrá-lo, contá-lo e protegê-lo contra fraudes.",
     "Se você acha que uma criança com menos de 13 anos fez login, escreva para nós e vamos apagar a conta."
    ]
