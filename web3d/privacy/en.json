@@ -47,7 +47,7 @@
   {
    "h": "Children",
    "p": [
-    "Anyone can play. Before a first sign-in or a first video, the game asks the year you were born, or, in the iPhone and iPad app where the law asks for it, uses the age range your Apple Account shares. Only the age group (under 13, 13, 14 to 17, or adult) is kept, on your phone; the year itself isn’t kept or sent anywhere.",
+    "Anyone can play. Before a first sign-in or a first video, the game asks the year you were born, or, in the iPhone and iPad app where the law asks for it, uses the age range your Apple Account shares. From the year, only the age group (under 13, 13, 14 to 17, or adult) is kept, on your phone; the year itself isn’t kept or sent anywhere. The age range from Apple isn’t kept: the app asks for it again each time it starts.",
     "Players under 13 can’t sign in, so nothing about them is kept online. If they choose to watch a video, Google is told it’s for a child: it’s suitable for children, nothing about the child is used to choose it, and Google uses the device’s data only to show it, count it and keep it safe from fraud.",
     "If you think a child under 13 has signed in, write to us and we’ll delete the account."
    ]
