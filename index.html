@@ -76,8 +76,8 @@
      wide sideways, placed just as the iPhone app's launch screen shows it (app/icons.py crops the same part), so the app
      opens on the picture and the name, the words and the bar come on over it; the farm fades in from it */
   body.game #loading { justify-content: flex-end; padding-bottom: calc(env(safe-area-inset-bottom) + 34px); box-sizing: border-box;
-                       background: #5d8fb6 url("welcome-tall.jpg?v=1798356752") 34% 50% / cover no-repeat; }
-  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1798356752") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
+                       background: #5d8fb6 url("welcome-tall.jpg?v=1798441859") 34% 50% / cover no-repeat; }
+  @media (orientation: landscape) { body.game #loading { background: #557230 url("welcome.jpg?v=1798441859") 50% 50% / cover no-repeat; padding-bottom: calc(env(safe-area-inset-bottom) + 18px); } }
   body.game #loading::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                                font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
   body.game #loading::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0;
@@ -128,7 +128,7 @@
   #sideways { display: none; }
   @media (orientation: portrait) and (pointer: coarse) {
     body.game:not(.gsideways-off) #sideways { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1798356752") 34% 50% / cover no-repeat; }
+      padding: 0 28px calc(env(safe-area-inset-bottom) + 56px); box-sizing: border-box; touch-action: none; background: #5d8fb6 url("welcome-tall.jpg?v=1798441859") 34% 50% / cover no-repeat; }
   }
   #sideways::before { z-index: 1; content: "Feather & Field"; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 14px); text-align: center;
                       font: 600 34px/1.05 var(--display); color: #fffdf7; text-shadow: 0 2px 0 rgba(120, 60, 20, 0.35), 0 3px 14px rgba(20, 40, 15, 0.55); }
@@ -1111,6 +1111,9 @@
   .gtip-pic svg { width: 62%; height: 62%; } .gtip-emo { font-size: 54px; line-height: 1; }
   .gtip-goldegg, .gtip-apple { background: radial-gradient(circle at 50% 60%, #fff6cf 0, #f3e3a6 100%); }
   .gtip-t { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .gtip-pic.gtip-brood { width: min(148px, 32vw); aspect-ratio: 4 / 3; } .gbrood-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 7px; } .gbrood-side > * { margin: 0; } .gbrood-n { font-weight: 700; color: var(--ink-2); } .gbrood-n.on { color: #8a5a12; } .gbrood-way { margin: 0 0 6px; } .gbrood-way .gwway-s { max-width: 124px; } .gwway-s.done .gwway-e { filter: drop-shadow(0 0 4px #f2c230); }
+  .gbub.gbrood { background: #fff1cf; font-weight: 800; } .gbub.gbrood::after { border-top-color: #fff1cf; } .gaway-go { margin-left: auto; flex: 0 0 auto; } .gbird-sit { margin: 0 0 8px; }      /* (a hen on her eggs, her chicks: 27 Dec 2026) */
+  @media (max-height: 390px) and (orientation: landscape) { .gtip-pic.gtip-brood { width: 112px; } .gbrood-side { gap: 4px; } .gbrood-side .gtext { font-size: 13.5px; line-height: 1.25; } .gtip .gtip-row { margin-bottom: 4px; } .gbrood-way { margin: 0 0 2px; } .gbrood-way .gwway-e { font-size: 19px; } .gbrood-way .gwway-e.gcoin { width: 19px; height: 19px; } .gbrood-way .gwway-t { font-size: 11.5px; } .gbrood-way .gwway-a { line-height: 22px; } }
   .gtip-pic.gtip-barnnew, .gtip-pic.gtip-barn { width: min(156px, 30vw); aspect-ratio: 4 / 3; }      /* (the Show barn: 18 Dec 2026) */
   .gtip-pic.gtip-rarefish { width: min(156px, 30vw); aspect-ratio: 3 / 2; } .gtip-rarefish img { object-fit: contain; padding: 6px 4px; box-sizing: border-box; }      /* (the whole fish, head to tail: 14 Dec 2026, Audrey: "the fish picture is cut") */
   .gsheet.gintro { max-height: 92%; }
@@ -1540,6 +1543,6 @@
 <button id="readout" class="pill" type="button" aria-label="How smooth the farm is (tap for details)">Starting…</button>
 <div id="loading"><div class="msg">Loading your farm…</div><div class="bar"><div class="fill"></div></div></div>
 <div id="sideways" role="alert"><div class="phone" aria-hidden="true"></div><div class="msg">Turn your phone sideways to play</div></div>
-<script src="app.js?v=1798356752"></script>
+<script src="app.js?v=1798441859"></script>
 </body>
 </html>
