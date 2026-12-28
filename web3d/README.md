@@ -6242,3 +6242,8 @@ Audrey (a screenshot): "Geese interacting, third heart, the farmer acts like if 
 - main.js V.hand, V.feed, V.nibble (corn grains with `hand` go with his palm). Nothing new saved.
 - geesetrust.mjs (en 874x402, fr 667x375) and geesevisittest.mjs (FARM=big TRUST=5: 5 beakfuls each of 5 visits; also asked while he's busy) pass; `_handfilm.mjs` films it, `_posepic.mjs` a pose close up, `_geesecard2.mjs` the card in six languages. A pose's name must be new in POSES: a second `kneel` silently lost to the first.
 - Source only: waits for her yes.
+
+## 28 Dec 2026: Instagram, the first pack
+Audrey: "I would like to create an instagram account for the game … start to create some content, images and small videos"; then TikTok. Made from the game: six posts (1080 x 1350) and three Reels (1080 x 1920, 30 fps, sound at -15 LUFS). Her guide with the captions: the doc "Feather & Field: Instagram starter pack". The account is hers to make; nothing posted by Claude.
+- `igpics.mjs` (intro.js scenes 7 and 8 through other cameras, 2160 x 2700 halved), `storescenes.mjs` ONLY=snow with SHOT={"view":[x,z,size]} (the game's own view: a perspective camera washes the snow out in a tall picture), `igreels.mjs` (the geese, day 1 and day 7: ONLY=a CAM az -66; on showfarm.mjs's MAXL=50 farm), `igbreeds.mjs`, `ighug.mjs`; `igwords.mjs`: the wooden sign on a picture or as a clear PNG. JPEG frames into ffmpeg: `scale=in_range=full:out_range=tv` first, or the words come out grey.
+- Music: the game's two CC0 tracks, so free on any account. Never real people's birds, no made-up reviews.

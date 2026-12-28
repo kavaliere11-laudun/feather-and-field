@@ -321,7 +321,7 @@ for (const name of ONLY) {
     { const L0 = f.farmLife && f.farmLife(); out.tried = window.__tried; out.task = L0 && L0.task ? L0.task.name : null; out.want = L0 && L0.want ? L0.want.pose : null; out.air = window.__air; if (window.__hid && L0) { const hb = f.allBirds.filter(x => x.gid === window.__hid).pop(); if (hb) { const w = hb.root.getWorldPosition(new f.THREE.Vector3()); out.pair = [+L0.pos.x.toFixed(2), +L0.pos.z.toFixed(2), +w.x.toFixed(2), +w.z.toFixed(2), +L0.heading.toFixed(2)]; } } }
     const L = f.farmLife && f.farmLife(); if (o && o.relF && L) { o = { ...o, at: [L.pos.x + o.relF[0], o.relF[1], L.pos.z + o.relF[2]] }; out.farmer = [+L.pos.x.toFixed(2), +L.pos.z.toFixed(2)]; }
     const sh = window.__sharp && f.sharp; if (sh) f.sharp(window.__sharp);      // (drawn at the screen's full sharpness, 3x: the game keeps to 2x)
-    const cam = o ? f.closeShot(o) : null; if (!o && (!window.__keepUI || sh)) f.draw();
+    if (o && o.view) { f.lookAt(o.view[0], o.view[1], o.view[2]); o = null; } const cam = o ? f.closeShot(o) : null; if (!o && (!window.__keepUI || sh)) f.draw();
     if (cam && o.say) {      // (his words over his head, the game's own bubble (.fsay), placed for this camera: 14 Dec 2026, the teaching picture)
       const L = f.farmLife(), c = document.querySelector('canvas'); let e = document.querySelector('.shotsay');
       if (!e) { e = document.createElement('div'); e.className = 'fsay shotsay'; document.body.append(e); const st = document.createElement('style'); st.textContent = '.fsay:not(.shotsay){display:none!important}'; document.head.append(st); }
