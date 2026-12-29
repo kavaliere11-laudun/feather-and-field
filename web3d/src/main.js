@@ -6554,7 +6554,7 @@ function tickApples(dt) {
       const S = coopSpot(spotOf(p.gc), p.gc), ids = new Set(S.clear.map(o => o.id));      // (the trees, bushes and rocks in its corner cleared, for good)
       for (const o of S.clear) { clearAway(o); if (!game.data.cleared.includes(o.id)) game.data.cleared.push(o.id); }
       if (ids.size) { V.trees = V.trees.filter(o => !ids.has(o.id)); V.bushes = V.bushes.filter(o => !ids.has(o.id)); V.rocks = V.rocks.filter(o => !ids.has(o.id)); game.save(); }
-      if (appleTree(p)) { if (first) { const gl = game.gluttons(p.gc)[0]; hintNext(game.t('apple_planted', { name: gl ? gl.name : '' })); } }
+      if (appleTree(p)) { if (first) { const gl = game.gluttons(p.gc)[0]; hintNext(game.t('apple_planted', { name: gl ? gl.name : '' }), null, false, true); } }
       rebuildNav(); buildNature(); buildGrass(); hidePebbles(); renderer.shadowMap.needsUpdate = true; wake(1500);
     }
   }
@@ -8969,7 +8969,7 @@ function placeCoop() {
   } else game.moveCoop(p.gc.id, at.x, at.z, at.deg, [...ids]);
   for (const o of clear) clearAway(o);
   endMove(true);
-  hint(said); if (after) hintNext(after);
+  hint(said); if (after) hintNext(after, null, false, true);
   if (rareDone && game.rareCoops().some(l => game.coopFree(l))) setTimeout(() => { if (!gameUI.isOpen && !MOVE.plot) arrivedNext(); }, 2500);      // (more bought trios waiting: the next one's card)
   return true;
 }

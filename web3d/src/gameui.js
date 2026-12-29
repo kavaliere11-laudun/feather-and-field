@@ -139,6 +139,7 @@ function countUp(e, n, wait, ms) {
   e.setAttribute('aria-label', '+' + n); e.textContent = '+0'; const t0 = performance.now() + wait;
   const go = () => { const u = Math.max(0, Math.min(1, (performance.now() - t0) / ms)), k = 1 - (1 - u) ** 3; e.textContent = '+' + (u >= 1 ? n : Math.round(n * k)); if (u < 1 && (e.isConnected || performance.now() < t0)) requestAnimationFrame(go); else e.textContent = '+' + n; };
   requestAnimationFrame(go);
+  setTimeout(() => { e.textContent = '+' + n; }, wait + ms + 400);      // (and there by then whatever the frames did: a busy device left it at "+0", 29 Dec 2026)
 }
 
 export class GameUI {
