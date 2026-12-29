@@ -45,8 +45,8 @@ const hit = () => p.evaluate(() => { const F = window.__farm.fishing(), G = F.fi
 const miss = () => p.evaluate(() => { const F = window.__farm.fishing(), G = F.fight(); const x = F.g0 > 0.5 ? F.g0 - 0.2 : F.g0 + G.green + 0.2; F.bt = x * G.sweep; F.press(true); });      // (and one well outside it)
 const reel = (how = 'good') => p.evaluate(async how => {
   const f = window.__farm, F = f.fishing();
-  for (let i = 0; i < 30 * 90 && F.state === 'reel'; i++) {
-    
+  for (let i = 0; i < 30 * 90 && (F.state === 'reel' || (F.state === 'bite' && F.second)); i++) {
+    if (F.state === 'bite') { const G = F.fight(); F.bt = (F.g0 + G.green / 2) * G.sweep; F.press(true); }      // (a strong one pulls away once: 29 Dec 2026)
     window.__T += 1000 / 30; f.step(1 / 30, 1); f.gameTick(window.__T, false);
   }
   F.press(false); sessionStorage.setItem('__T', window.__T); f.draw(); return F.state;

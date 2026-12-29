@@ -71,7 +71,7 @@ for (const [W, H] of [[874, 402], [1280, 720]]) {
   await p.goto(`http://localhost:${process.env.PORT || 8770}/play.html?q=0&time=11:00`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
   await p.evaluate(() => document.querySelector('.gsheet .gbtn').click()); await p.waitForFunction(() => window.__farm && document.getElementById('loading') === null, null, { timeout: 180000 });
   const r = await p.evaluate(() => { const f = window.__farm, g = f.game(); f.pause(true); g.data.xp = f.xpFor(6) + 5; const hens = g.data.birds.filter(x => x.sex === 'h'); for (const x of hens) x.trust = 3; const h = hens.find(x => g.canTrain(x));
-    if (!h) return { none: true, lv: g.level, open: g.feteOpen() }; h.sk = { d: g.skillPtsAt(2) - 3 }; const up = g.skillRun(h.id, 'd', 1, 100);
+    if (!h) return { none: true, lv: g.level, open: g.feteOpen() }; h.sk = { d: g.skillPtsAt(2) - 1 }; const up = g.skillRun(h.id, 'd', 1, 100);
     const h2 = hens.find(x => x !== h && g.canTrain(x)) || h; h2.sk = { d: g.skillPtsAt(2) + 1 }; const same = g.skillRun(h2.id, 'd', 1, 30);
     return { up: up && { lv0: up.lv0, lv: up.lv, to0: up.to0, to: up.to }, same: same && { lv0: same.lv0, lv: same.lv, to0: same.to0, to: same.to }, saved: JSON.stringify(g.data).includes('to0') }; });
   ok('the game: a run that takes her up a level says where she was before it (nearly at the end) and where she is now', r.up && r.up.lv === r.up.lv0 + 1 && r.up.to0 > 0.85 && r.up.to0 <= 1 && r.up.to < r.up.to0, r);

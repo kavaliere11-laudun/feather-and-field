@@ -232,7 +232,7 @@ const said0 = await p.evaluate(() => document.getElementById('hint').textContent
 ok('said why: worn out, resting till tomorrow', (fr ? /épuisée.*demain/ : /worn out.*tomorrow/).test(said0), said0);
 // an old save's points brought onto the new levels (7 Dec 2026): the same level, as far through it
 const mig = await p.evaluate(id => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)); delete d.skv; const b = d.birds.find(x => x.id === id); b.sk = { d: 160, c: 45 }; const o = f.check(d), ob = o.birds.find(x => x.id === id); return { sk: ob.sk, d: g.skillLv(ob, 'd'), c: g.skillLv(ob, 'c'), skv: o.skv }; }, hen);
-ok('a save from before: 160 old points (level 6, a third through) and 45 (level 2, half) on the new levels: still 6 and 2, as far through', mig.d === 6 && mig.c === 2 && mig.skv === 2 && mig.sk.d > 300 && mig.sk.d < 440 && mig.sk.c > 35 && mig.sk.c < 75, mig);
+ok('a save from before: 160 old points (level 6, a third through) and 45 (level 2, half) on the new levels: still 6 and 2, as far through', mig.d === 6 && mig.c === 2 && mig.skv === 2 && mig.sk.d > 205 && mig.sk.d < 345 && mig.sk.c > 18 && mig.sk.c < 40, mig);
 // save checks
 const chk = await p.evaluate(() => { const f = window.__farm, g = f.game(), d = JSON.parse(JSON.stringify(g.data)); for (const x of d.birds) delete x.arc; d.arcWho = {}; const c = x => f.check({ ...d, arcLv: x }).arcLv;
   return [c({ 1: 150, 2: 40 }), c({ 1: 99999 }), c({ 1: 30, 2: 100 }), c({ 1: 'x' }), c([150]), c({ 1: 150, 2: 140.5 })]; });

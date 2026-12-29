@@ -198,7 +198,7 @@ export class Fishing {
     const s = this.state;
     if (s === 'ready') this.words(this.o.game.worms() ? 'fish_cast' : 'fish_worms0');
     else if (s === 'wait' || s === 'cast') this.words('fish_watch');
-    else if (s === 'bite') this.words('fish_bite', 'bite');
+    else if (s === 'bite') this.words(this.second ? 'fish_pull' : 'fish_bite', 'bite');
   }
   // how to fish (its card: main.js); by itself the first time he's ready to cast, while no fish is in yet
   anyCaught() { const g = this.o.game.data && this.o.game.data.fish && this.o.game.data.fish.got; return !!g && Object.keys(g).length > 0; }
@@ -245,7 +245,7 @@ export class Fishing {
     }
     const bite = this.o.game.castWorm(this.o.water, undefined, undefined, this.o.hour ? this.o.hour() : undefined);      // (the game's own clock: who bites at this hour)
     if (!bite) { this.flash('fish_noworms'); return true; }
-    this.bite = bite; this.easy = !this.anyCaught(); this.refreshBar(); this.words('fish_casting');
+    this.bite = bite; this.easy = !this.anyCaught(); this.pull = !!bite.strong && !this.easy; this.second = false; this.refreshBar(); this.words('fish_casting');
     this.target = new THREE.Vector3(tx, this.o.waterY, tz); this.state = 'cast'; this.t = 0; this.glass.hidden = false;
     this.o.wake(3000);
     return true;
@@ -311,6 +311,10 @@ export class Fishing {
       }
       if (this.state === 'bite') {
         this.bt += dt; dip = Math.min(0.06, this.t * 0.4);
+        if (this.second && this.pullFrom) {      // (its shadow off back out, weaving there)
+          const u = sm(clamp(this.t / 0.7, 0, 1)), a = this.pullFrom.clone().lerp(this.target, u), w = 0.12 * Math.sin(this.t * 4); this.shadow.visible = true; this.shadow.position.set(a.x + w, W + 0.002, a.z);
+          this.shadow.rotation.y = u < 1 ? Math.atan2(this.target.x - this.pullFrom.x, this.target.z - this.pullFrom.z) : this.t * 1.6; if (Math.random() < dt * 3) this.rings.add(a.x, a.z, 0.2, 0.7); this.fishAt = a;
+        }
         this.bang.visible = true; this.bang.position.set(this.target.x, W + 0.25 + 0.03 * Math.sin(this.t * 18), this.target.z);
         const x = this.cursor(), F = this.fight(); this.needle.style.left = (x * 100) + '%'; this.needle.classList.toggle('ok', x >= this.g0 && x <= this.g0 + F.green);
         if (this.missT > 0 && (this.missT -= dt) <= 0) this.needle.classList.remove('hot');
@@ -334,6 +338,12 @@ export class Fishing {
       if (Math.random() < dt * 2) this.rings.add(at.x, at.z, 0.14, 0.7);
       this.float.visible = false;
       if (tip) this.lineTo(tip, new THREE.Vector3(at.x, W, at.z), 0.035 * (1.2 - this.T), camDir, dt, { rate: 5, buzz: 0.002 + 0.005 * this.T });      // (hooked: taut, humming harder as it pulls)
+      // (29 Dec 2026, Audrey's sister: "Je rendrais aussi la pêche un poil plus compliqué"; her pick "Only big and rare fish fight back": halfway
+      // in it pulls away, back to where it was hooked, and the bar asks once more, three tries again; the small ones as ever)
+      if (this.pull && !this.second && this.p >= 0.5) {
+        this.second = true; this.state = 'bite'; this.t = 0; this.bt = Math.random() * 2; this.tries = TRIES; this.missT = 0; this.pullFrom = at.clone();
+        this.rings.add(at.x, at.z, 0.45, 1.0); this.track.hidden = false; this.way.hidden = true; this.needle.classList.remove('hot'); this.placeGreen(); this.nowTip(); this.o.wake(1500); return;
+      }
       if (this.p >= 1) this.landed();
       this.o.wake(200);
     } else if (this.state === 'lift' || this.state === 'unhook') {

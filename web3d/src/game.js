@@ -401,7 +401,7 @@ export const TEXT = {
     vil_fete: 'The fête', vil_fete_s: 'the fête', vil_fete_r: 'the village committee', vil_fete_l: 'Prizes for the tombola, please!',
     fish_tin: 'A tin of {n} worms', fish_tin_buy: 'Buy · {c} coins', fish_tin_bought: '{n} worms in the tin · −{c} coins',
     fish_going: '{farmer} is off to the dock', fish_night: '{farmer} is asleep: fishing in the morning', fish_busy: '{farmer} is busy: try again in a moment',
-    fish_cast: 'Tap the water to cast', fish_wait: 'Watch the float…', fish_bite: 'Tap when the marker is in the green!', fish_soon: 'Not yet: wait for a bite',
+    fish_cast: 'Tap the water to cast', fish_wait: 'Watch the float…', fish_pull: '💪 A strong one! Tap in the green again', fish_bite: 'Tap when the marker is in the green!', fish_soon: 'Not yet: wait for a bite',
     fish_missed: 'It got away with the worm', fish_reel: 'Hold to reel in. Keep the line in the green',
     fish_snap: 'Too hard: the line snapped and it swam off', fish_slip: 'Left alone, it swam away', fish_stop: 'Stop fishing', fish_keep: 'Keep fishing', fish_stop1: 'Stop',
     // (9 Nov 2026) one job at a time: what the farmer's doing, over the buttons that wait for him
@@ -853,7 +853,7 @@ export const TEXT = {
     vil_fete: 'La fête', vil_fete_s: 'la fête', vil_fete_r: 'le comité du village', vil_fete_l: 'Des lots pour la tombola, s’il vous plaît !',
     fish_tin: 'Une boîte de {n} vers', fish_tin_buy: 'Acheter · {c} pièces', fish_tin_bought: '{n} vers dans la boîte · −{c} pièces',
     fish_going: '{farmer} part au ponton', fish_night: '{farmer} dort : la pêche, ce sera demain matin', fish_busy: '{farmer} est occupé : réessayez dans un instant',
-    fish_cast: 'Touchez l’eau pour lancer', fish_wait: 'Surveillez le bouchon…', fish_bite: 'Touchez quand le curseur est dans le vert\u00a0!', fish_soon: 'Pas encore\u00a0: attendez que ça morde',
+    fish_cast: 'Touchez l’eau pour lancer', fish_wait: 'Surveillez le bouchon…', fish_pull: '💪 Il est costaud\u00a0! Touchez encore dans le vert', fish_bite: 'Touchez quand le curseur est dans le vert\u00a0!', fish_soon: 'Pas encore\u00a0: attendez que ça morde',
     fish_missed: 'Il est parti avec le ver', fish_reel: 'Maintenez pour remonter. Gardez la ligne dans le vert',
     fish_snap: 'Trop fort : la ligne a cassé et il s’est sauvé', fish_slip: 'Laissé seul, il s’est sauvé', fish_stop: 'Arrêter de pêcher', fish_keep: 'Continuer', fish_stop1: 'Arrêter',
     busy_cuddle: '{farmer} fait un câlin à {name}.', busy_worms: '{farmer} ramasse les vers de {name}.', busy_fill: '{farmer} remplit une mangeoire.',
@@ -1293,7 +1293,9 @@ export const FETE = {
     // love (love: by her trust level, Friendly 1, Trusting 1.15, Best friend 1.3); run out of energy on the way: out of that, and a cuddle
     // less. need: the points from each level to the next, about two days each at her own level; day: the most a save may gain a day.
     // (per, gain, low: the old points (30 a level, a run's first of the day only): a save from before skv 2 is brought over by them)
-    need: [35, 40, 50, 80, 95, 140, 150, 210, 310], base: [10, 28], love: [1, 1, 1.15, 1.3], out: 0.15, day: 360 },
+    // (29 Dec 2026, Audrey's sister: "c'est un peu long pour passer les niveaux"; her pick "Quicker first levels": level 5 in about five days, were
+    // nine; from 6 on as they were. What a hen has stays hers: the same points, never a lower level; `was`: the old top, still allowed in a save)
+    need: [18, 22, 30, 55, 80, 140, 150, 210, 310], was: 1110, base: [10, 28], love: [1, 1, 1.15, 1.3], out: 0.15, day: 360 },
   // the obstacle course's ten levels (3 Dec 2026, "Yes, as drawn"): the four runs in steps, quicker and fussier as they go (laps; speed
   // round the oval; green: the ring's moment to tap, as a share of its closing)
   // (4 Dec 2026, Audrey: "The obstacle course should vary per level … Also level 1, 3 laps is too long let's do two": each level now
@@ -1690,7 +1692,7 @@ export const APPLES = { every: 3 * 3600e3, max: 4, first: 2, perEgg: 2, eggs: 3,
 // watch, ADS.coins once a video has played to the end (the ad company says so: ads.js), ADS.day a day (the save's `ads`
 // { d: the day, n: watched that day }, checked)
 export const ADS = { coins: 150, day: 5 };
-export const FISHING = { pond: 2, river: 9, byTrust: [0, 1, 2, 3], oldFree: 4, tin: { n: 10, price: 60 }, box: 12, net: 60, maxWorms: 30, firstXp: 3, gift: 10 };      // (firstXp 10 before 25 Dec 2026: six kinds in the pond took a new farm from level 3 to 5 in one trip; Audrey: "Ralentir un peu")      // (the pond at 2 since 7 Nov 2026, Audrey: "fishing should be quickly available", "Level 2"; gift: a tin of worms to start with, once)
+export const FISHING = { strong: 0.65, pond: 2, river: 9, byTrust: [0, 1, 2, 3], oldFree: 4, tin: { n: 10, price: 60 }, box: 12, net: 60, maxWorms: 30, firstXp: 3, gift: 10 };      // (firstXp 10 before 25 Dec 2026: six kinds in the pond took a new farm from level 3 to 5 in one trip; Audrey: "Ralentir un peu")      // (the pond at 2 since 7 Nov 2026, Audrey: "fishing should be quickly available", "Level 2"; gift: a tin of worms to start with, once)
 // (9 Nov 2026 night, Audrey: "It needs to take time to fish all the different species", "Introduce more fish species"; her
 // choices "Time of day + one tin a day", "Keep net, sell at the end"): twenty fish, ten a water: six common, three rare,
 // one legendary. when: the hours a rare one bites ([from, to), the game's clock: early morning or evening); a legendary one
@@ -2048,7 +2050,7 @@ export function checkFarm(d, now = Date.now()) {
       const old = nb.fit ? Math.round(Math.min(FETE.train.max, nb.fit) * S.mig) : 0, oldArc = nb.arc ? (() => { let n = 1; while (n < 10 && nb.arc[n] && arcRate(n, nb.arc[n]) >= FETE.arcade.pass) n++; return n; })() : 1;
       // (7 Dec 2026: her points on the new levels (skv 2), every run counting: no more than S.day a day since she came, and a hen from
       // before brought over from the old points (her old fitness and arcade levels, and a little over, as they were))
-      const room0 = days * S.gain + (nb.since < S.since ? Math.max(old, (oldArc - 1) * S.per) + S.per * 3 : 0), top = SKILL_AT[S.max - 1];
+      const room0 = days * S.gain + (nb.since < S.since ? Math.max(old, (oldArc - 1) * S.per) + S.per * 3 : 0), top = Math.max(S.was, SKILL_AT[S.max - 1]);
       const room = days * S.day + (oldSk ? skillFromOld(Math.min(top0, room0)) : 0);
       const sk = {};
       for (const k of ['d', 'c']) { let v = b.sk && b.sk[k]; if (Number.isFinite(v) && v > 0) { if (oldSk) v = skillFromOld(Math.min(top0, room0, v)); sk[k] = Math.min(top, room, Math.round(v)); } }
@@ -3570,8 +3572,9 @@ export class Game {
     for (const k of list) { x -= FISH_RULES[k].w; if (x < 0) { id = k; break; } }
     const R = FISH_RULES[id], cm = Math.round(R.cm[0] + (R.cm[1] - R.cm[0]) * Math.pow(r(), 1.6));
     this.bite = { id, cm, water, rare: R.rare };
+    const strong = R.rare > 0 || (cm - R.cm[0]) / Math.max(1, R.cm[1] - R.cm[0]) >= FISHING.strong;      // (a rare one, or big for its kind: it pulls away once: fishing.js)
     this.save();
-    return { ...this.bite };
+    return { ...this.bite, strong };
   }
   landFish() {
     const b = this.bite; if (!b) return null;
@@ -3836,7 +3839,7 @@ export class Game {
     rate = Math.max(0, Math.min(100, Math.round(+rate || 0)));
     const out = this.runOut(b, k, now) !== null;      // (her energy gave out on the way: 7 Dec 2026)
     const L0 = this.skillLv(b, k), p0 = this.skillPts(b, k), first = !this.skillToday(b, k, now), lv0 = this.trustLevel(b), [e0, e1] = this.useEnergy(b, k, now);
-    const full = this.skillGain(b, level, rate), gain = Math.min(SKILL_AT[S.max - 1] - p0, this.skillGain(b, level, rate, out)), bonus = out ? 0 : Math.max(0, full - this.skillGain({ trust: TRUST_AT[1] }, level, rate));
+    const full = this.skillGain(b, level, rate), gain = Math.max(0, Math.min(SKILL_AT[S.max - 1] - p0, this.skillGain(b, level, rate, out))), bonus = out ? 0 : Math.max(0, full - this.skillGain({ trust: TRUST_AT[1] }, level, rate));
     b.sk = { ...(b.sk || {}), [k]: p0 + gain };
     if (first) b.skd = { ...(b.skd || {}), [k]: dayKey(now) };
     const farm0 = this.farmTo(), xp = Math.round((S.xpRun[0] + (S.xpRun[1] - S.xpRun[0]) * (level - 1) / (S.max - 1) + (first ? S.xp : 0)) * rate / 100); this.data.xp += xp;      // (the farm's XP: every run, by her score: 26 Dec 2026)
