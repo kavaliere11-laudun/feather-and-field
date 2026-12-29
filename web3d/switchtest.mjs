@@ -60,7 +60,7 @@ await p.waitForTimeout(2000); await p.waitForLoadState('load'); await firstGame(
 await firstSettings(p);
 await tapText(p, '#sheet button', fr ? 'Changer' : 'Change'); await p.waitForTimeout(400);
 await p.fill('#fname', 'Audrey'); await p.evaluate(() => document.getElementById('fname').dispatchEvent(new Event('change')));
-await tapText(p, '#sheet button', fr ? 'C’est parti' : 'Let’s go'); await p.waitForTimeout(800);
+
 const before = { workers: await workers(p), caches: await cacheNames(p), save: await p.evaluate(() => localStorage.getItem('feather-field-save-v1')) };
 ok('the first game at the usual address: its offline worker there, its ff- cache, a farm saved', before.workers.includes('/feather-and-field/') && before.caches.some(k => /^ff-/.test(k)) && /Audrey/.test(before.save || ''), { workers: before.workers, caches: before.caches });
 

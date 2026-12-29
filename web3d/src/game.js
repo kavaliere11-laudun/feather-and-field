@@ -3631,7 +3631,9 @@ export class Game {
   }
   // the first day starts: the feeder low and Grandma's sack, for the feeding step; skipped before it's done: the feeder full, as
   // on a farm without the guide (nobody goes hungry for a step not taken)
-  guideStart() { const G = this.data.guide, c = this.data.coops[0]; if (!G || G.done || G.step > 0 || !c) return; c.feed = this.feedCap(c) * GUIDE_FEED; c.fedAt = Date.now(); this.data.grain = Math.max(this.data.grain || 0, GUIDE_GRAIN); this.save(); }
+  guideStart() { const G = this.data.guide, c = this.data.coops[0]; if (!G || G.done || G.step > 0 || !c) return; c.feed = this.feedCap(c) * GUIDE_FEED; c.fedAt = Date.now(); this.data.grain = Math.max(this.data.grain || 0, GUIDE_GRAIN);
+    const f = this.data.first, now = Date.now(); if (f) { const h = this.bird(f.hen); f.t = now; if (h && h.laid >= now) h.laid = now - 1; this.layEgg(f.hen, now); }      // (29 Dec 2026: the first egg in the nest already, day or night: it took two minutes to come, or till the morning for a farm begun in the evening)
+    this.save(); }
   guideSkip() { const G = this.data.guide, c = this.data.coops[0]; if (G && !G.done) { if (G.step <= GUIDE.indexOf('feed') && c) { c.feed = this.feedCap(c); c.fedAt = Date.now(); } G.done = true; this.save(); } }
   // every breed that comes free with a level, in their order: had, waiting for its coop, or to come (the shop's Chickens shelf)
   comingBreeds() { const wait = this.waitingCoops(); return Object.keys(BREED_LEVEL).sort((a, b) => BREED_LEVEL[a] - BREED_LEVEL[b]).map(b => ({ breed: b, level: BREED_LEVEL[b], placed: this.data.coops.some(c => c.breed === b), wait: wait.includes(b) })); }

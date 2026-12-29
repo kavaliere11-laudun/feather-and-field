@@ -42,27 +42,13 @@ const start = async () => {
   await p.tap('.gsheet .gbtn');
   await load();
 };
-const TT = fr ? ['Votre basse-cour pour toujours', 'Œufs et poussins', 'Terres et nouvelles races', 'Rusty le renard', 'Concours, miel et plus encore'] : ['Your forever flock', 'Eggs and chicks', 'Land and new breeds', 'Rusty the fox', 'Shows, honey and more'];
-const PIC = [1, 2, 3, 5, 4];      // (the fox's card, scene 5, fourth: 6 Nov 2026)
 await start();
-// the pictures
-const seen = [];
-for (let i = 0; i < 5; i++) {
-  await p.waitForFunction(() => { const i = document.querySelector('.gintro-pic img'); return i && i.complete; }, null, { timeout: 20000 }).catch(() => {});
-  seen.push([await title(), await p.evaluate(() => document.querySelectorAll('.gdots span').length), await p.evaluate(() => document.querySelector('.gstick .gbtn').textContent), await p.evaluate(() => { const i = document.querySelector('.gintro-pic img'); return i.naturalWidth > 0 ? i.src.split('/').pop().split('?')[0] : 'none'; })]);
-  if (i === 0) await shot('1_picture');
-  await click('.gstick .gbtn'); await run(0.2);
-}
-ok('a new farm: the five pictures (each shown), Next, then Let\'s go!', seen.every((x, i) => x[0] === TT[i] && x[1] === 5 && x[3] === PIC[i] + (fr && PIC[i] === 3 ? '-fr' : '') + '.webp') && (fr ? /C’est parti/ : /Let’s go/).test(seen[4][2]) && (await kind()) === null, seen);
+// straight to the farm (29 Dec 2026, Audrey: "Remove them, straight to the farm"): no pictures to go through first
+ok('a new farm: no cards to tap through, straight to the farm', (await kind()) === null && !(await p.evaluate(() => document.querySelector('.gintro-pic'))), await kind());
+await run(0.3);
 let g = await G();
-ok('then the guide: "First day · 1 of 6", the first egg on its way', g.on && g.step === 'eggs' && (fr ? /Premier jour · 1 sur 6/ : /First day · 1 of 6/).test(g.n) && (fr ? /premier œuf arrive/ : /first egg is on its way/).test(g.card), g);
+ok('the guide: "First day · 1 of 6", the first egg in the nest already, the arrow over its bubble', g.on && g.step === 'eggs' && (fr ? /Premier jour · 1 sur 6/ : /First day · 1 of 6/).test(g.n) && (fr ? /Ramassez votre premier œuf/ : /Collect your first egg/).test(g.card) && !!g.arrow, g);
 await shot('2_guide');
-// the first egg
-for (let i = 0; i < 50 && !(await p.evaluate(() => window.__farm.game().data.coops[0].eggs)); i++) await run(5);
-await run(1.5);
-g = await G();
-ok('the egg laid: the arrow over its bubble', g.step === 'eggs' && (fr ? /Ramassez votre premier œuf/ : /Collect your first egg/).test(g.card) && !!g.arrow, g);
-await shot('3_egg');
 let c0 = await coins();
 await click('.gbub.geggs'); await run(0.5);
 await p.waitForTimeout(900); await run(0.2);
@@ -128,8 +114,8 @@ ok('the shop opens on the chickens to come, each with its level, nothing for rea
 await p.evaluate(() => window.__farm.gameUI().close()); await run(1);
 for (let i = 0; i < 40 && !(fr ? /premier jour est terminé/ : /first day is done/).test(await p.evaluate(() => document.getElementById('hint').textContent)); i++) await run(1);
 g = await G();
-const w = await p.evaluate(() => document.getElementById('hint').textContent);
-ok('the shop: "Your first day is done!", +10 and the bonus +30, the guide gone', !g.step && !g.card && !g.arrow && (await coins()) === c0 + 40 && (fr ? /premier jour est terminé ! \+40 pièces/ : /first day is done! \+40 coins/).test(w), { g, w, c: await coins(), c0 });
+const c9 = await coins(); await p.evaluate(() => window.__farm.gameUI().close()); let w = ''; for (let i = 0; i < 60 && !/premier jour est|first day is done/.test(w); i++) { await run(0.5); w = await p.evaluate(() => document.getElementById('hint').textContent); }      // (said once the shop's card is closed: 29 Dec 2026)
+ok('the shop: "Your first day is done!", +10 and the bonus +30, the guide gone', !g.step && !g.card && !g.arrow && c9 === c0 + 40 && (fr ? /premier jour est terminé ! \+40 pièces/ : /first day is done! \+40 coins/).test(w), { g, w, c: await coins(), c0 });
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
 g = await G();
 ok('a reload: no guide', !g.step && !g.card && (await kind()) !== 'intro', g);
@@ -137,9 +123,9 @@ ok('a reload: no guide', !g.step && !g.card && (await kind()) !== 'intro', g);
 await p.context().close();
 p = await newPage();
 await start();
-await click('.gstick .gbtn.galt'); await run(0.3);
+await run(0.3);
 g = await G();
-ok('another new farm: Skip in the pictures: the guide', (await kind()) === null && g.step === 'eggs' && !!g.card, g);
+ok('another new farm: the guide', (await kind()) === null && g.step === 'eggs' && !!g.card, g);
 await click('.gguide-skip'); await run(0.3);
 g = await G();
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();

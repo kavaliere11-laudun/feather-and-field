@@ -11586,7 +11586,8 @@ function guideDid(k) {
   if (GUIDE_OFF) return;
   const r = game.guideDid(k); if (!r) return;
   gameUI.refresh(); gameUI.bumpCoins();
-  hintNext(game.t(r.done ? 'guide_done' : 'guide_did', { c: r.coins, x: r.xp }));
+  if (r.done) { HINT_NEXT.length = 0; hintNext(game.t('guide_done', { c: r.coins, x: r.xp })); if (HINT_NEXT.length > 1) HINT_NEXT.unshift(HINT_NEXT.pop()); }      // (before the smaller news waiting: 29 Dec 2026)
+  else hintNext(game.t('guide_did', { c: r.coins, x: r.xp }));
   const nx = r.done && game.nextBreed(); if (nx) hintNext(game.t('guide_next', { n: nx.level, breed: game.breedName(nx.breed) }));      // (and what to look forward to)
   if (r.done) { hintNext(game.t('how_hint')); LESSON.quiet = 20; }
   GUIDE_UI.k = '';
@@ -11594,8 +11595,8 @@ function guideDid(k) {
 // the first day starts: the pictures (a new farm), then the guide
 function startFirstDay(isNew) {
   if (!GAME_MODE || !game.data || !game.guideStep() || GUIDE_OFF) return;
-  if (isNew) { game.guideStart(); for (const q of gamePlots()) if (q.gc) { setFeed(q, game.feedLeft(q.gc)); bubbleText(Date.now(), q); } GUIDE_UI.intro = true; holdBird(null); gameUI.introCards(() => {}); }
-  else GUIDE_UI.on = true;
+  if (isNew) { game.guideStart(); for (const q of gamePlots()) if (q.gc) { setFeed(q, game.feedLeft(q.gc)); syncNest(q); bubbleText(Date.now(), q); } }
+  GUIDE_UI.on = true;      // (29 Dec 2026, Audrey: "Remove them, straight to the farm": the five cards of pictures, after the story's four and the welcome, told of things days away; each is said when it comes, and in How to play)
 }
 // ---- the daily egg hunt (7 Nov 2026, Audrey's choice: "Daily egg hunt: each day a hen hides a golden egg somewhere on the
 // farm for you to find"): today's golden egg, hidden on your land by one of your hens, tucked in by a bush, a tree or a
