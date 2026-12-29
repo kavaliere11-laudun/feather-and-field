@@ -69,3 +69,6 @@ export function ordinal(lang, n, sexF = false) {
   if (lang === 'pt' || lang === 'it') return n + (sexF ? 'ª' : 'º');
   return n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 }
+
+// (29 Dec 2026: French numbers are spaced with a very thin space the game's lettering doesn't have, "1217": an ordinary one, "1 217")
+{ const f = Number.prototype.toLocaleString; if (!f.ff) { const g = function (...a) { return f.apply(this, a).replace(/\u202f/g, '\u00a0'); }; g.ff = true; Object.defineProperty(Number.prototype, 'toLocaleString', { value: g, configurable: true, writable: true }); } }

@@ -87,7 +87,7 @@ function tipTick() {
   if (TIP_SHOWN || !GAME_MODE || !game || !game.data || !gameUI || (params.has('q') && !params.has('tips'))) return;
   if (performance.now() - TIP_T0 < (params.has('tips') ? 1500 : 20000)) return;
   const B = document.body.classList;
-  if (gameUI.isOpen || SHOWDAY || (typeof DMOVE !== 'undefined' && DMOVE.id) || GUIDE_UI.intro || game.guideStep() || LESSON.k || LESSON.go || B.contains('fishing') || B.contains('replaying') || B.contains('inside') || B.contains('showday') || B.contains('grooming')) return;
+  if (gameUI.isOpen || gameUI.celebrating || SHOWDAY || (typeof MOVE !== 'undefined' && MOVE.plot) || (typeof DMOVE !== 'undefined' && DMOVE.id) || GUIDE_UI.intro || game.guideStep() || LESSON.k || LESSON.go || B.contains('fishing') || B.contains('replaying') || B.contains('inside') || B.contains('showday') || B.contains('grooming')) return;
   const t = game.tipDue(); if (!t) return;
   TIP_SHOWN = true; game.tipMark(t.id); holdBird(null); gameUI.tipCard(t.id, t.v || {});
 }
@@ -837,7 +837,8 @@ async function start() {
   loading.classList.add('done');
   setTimeout(() => loading.remove(), 600);
   if (GAME_MODE) {
-    openedAt = Date.now(); newsFrom = performance.now() + 1500; gameUI.showBar(); if (!welcome) hint(game.t('hint_move'));
+    openedAt = Date.now(); newsFrom = performance.now() + 1500; gameUI.showBar(); if (!welcome && game.level < 4) hint(game.t('hint_move'));      // (how to look round: a new farm's, not said every time the farm opens: 29 Dec 2026)
+   
     STRAY.roll = !navigator.webdriver || params.has('moments');      // (farm moments: one may begin as the farm opens; the automated checks only with ?moments)
     startFirstDay(!!welcome);                              // (a new farm: the pictures, then the first day's guide)
     try { if (sessionStorage.getItem('ff3d.loaded')) { sessionStorage.removeItem('ff3d.loaded'); hint(game.t('code_loaded', { n: game.level })); } } catch (e) { /* */ }      // (a farm code just loaded, or the farm from online)
@@ -5685,7 +5686,8 @@ function visitNowOrLater(kind, key, name, go, gone, x) {      // (x: what's need
   if (g === 'go') sentOff({ key, kind, label: jobLabel(kind, name), run: go, gone, x });
   return g;
 }
-const soonText = () => ' · ' + game.t('visit_soon', { farmer: farmerName() });      // (said with it when he'll come later)
+let SOON_AT = -1e9;      // (said once as his list begins, not after every tap: 29 Dec 2026)
+const soonText = () => { const n = performance.now(); if (n - SOON_AT < 30000) { SOON_AT = n; return ''; } SOON_AT = n; return ' · ' + game.t('visit_soon', { farmer: farmerName() }); };      // (said with it when he'll come later)
 function tickJobs() {
   if (CATCH_DUE || (game.data && game.data.fish && game.data.fish.net && !FSEQ && !(FISHING && FISHING.on))) { CATCH_DUE = false; stowCatch(); }      // (a trip over: the catch to the pantry, said; no card, 12 Nov 2026)
   tickSent();
@@ -6053,9 +6055,9 @@ function gameTick(now = Date.now(), force = false) {
   if (game.foxTick(now, tonight)) { for (const p of gamePlots()) { p.gc = game.coop(p.gc.id) || p.gc; syncNest(p); } gameUI.refresh(); }      // (the nights gone by: what Rusty took)
   // (a milestone reached: said, with where to collect it: 12 Nov 2026, Audrey, of the secret one won silently: "receive no
   // notification nothing had to look for it"; the secret one has its own word, at the kiss)
-  { const mr = game.milesReady(); if (mr > MILES_NOTED && !gameUI.isOpen && !MOVE.plot && document.getElementById('loading') === null) { const first = MILES_NOTED < 0; MILES_NOTED = mr; if (!first || mr) { const id = MILE_IDS.find(k => game.mileReached(k) > game.mileClaimed(k)), P = id ? game.milePay(id, game.mileClaimed(id)) : null; hintNext(mr > 1 || !P ? game.t('mile_ready_n', { n: mr }) : game.t('mile_ready', { name: game.t('mile_' + id), c: P.coins.toLocaleString(game.locale()) })); } } else if (mr < MILES_NOTED) MILES_NOTED = mr; }
+  { const mr = game.milesReady(); if (mr > MILES_NOTED && !gameUI.isOpen && !MOVE.plot && document.getElementById('loading') === null && performance.now() - MILES_AT > MILES_GAP) { MILES_AT = performance.now(); const first = MILES_NOTED < 0; MILES_NOTED = mr; if (!first || mr) { const id = MILE_IDS.find(k => game.mileReached(k) > game.mileClaimed(k)), P = id ? game.milePay(id, game.mileClaimed(id)) : null; hintNext(mr > 1 || !P ? game.t('mile_ready_n', { n: mr }) : game.t('mile_ready', { name: game.t('mile_' + id), c: P.coins.toLocaleString(game.locale()) })); } } else if (mr < MILES_NOTED) MILES_NOTED = mr; }
   if (BIRD_BACK && gameUI.isOpen && gameUI.kind !== 'bird') BIRD_BACK = null;      // (on to another card from hers: the view stays)
-  { const wn = game.waitingCoops().length; if (wn > WAIT_NOTED && !gameUI.isOpen && !MOVE.plot && document.getElementById('loading') === null) { WAIT_NOTED = wn; hintNext(game.t('coop_waits'), () => game.waitingCoops().length > 0 && !MOVE.plot); } else if (wn < WAIT_NOTED) WAIT_NOTED = wn; }      // (a coop waiting in the Book: said when the farm opens and whenever another comes)
+  { const wn = game.waitingCoops().length; if (wn > WAIT_NOTED && !gameUI.isOpen && !MOVE.plot && document.getElementById('loading') === null) { WAIT_NOTED = wn; hintNext(game.t('coop_waits'), () => game.waitingCoops().length > 0 && !MOVE.plot, true); } else if (wn < WAIT_NOTED) WAIT_NOTED = wn; }      // (a coop waiting in the Book: said when the farm opens and whenever another comes)
   if (live) { const dw = game.dawnWorms(now); if (dw) hint(game.t('dawn_worms', { n: dw })); }      // (the morning's worms; said before the day's other news, which stays on top)
   const news = game.broodTick(now);
   if (news.length) broodNews(news, now);
@@ -7011,8 +7013,10 @@ function takeBasket() {
   const r = game.takeBasket(); gameUI.close();
   if (r) { hint(game.t('bk_got', { what: game.basketWords(r) })); gameUI.refresh(); if (FISHING && FISHING.on) FISHING.refreshBar(); }
 }
-let BORN_SHOWN = false;
+let BORN_SHOWN = false, MILES_AT = -1e9, NEWS_SHUT = 0; const MILES_GAP = params.has('q') && !params.has('tips') ? 0 : 600000;      // (milestones: said at most every ten minutes; the Book's number is there meanwhile)
+const QUIET_GAP = params.has('q') && !params.has('tips') ? 0 : 30000;      // (what can wait (Mrs Potts' basket, the week's goals, My account, the reminders): once the farm's been free half a minute, one at a time: 29 Dec 2026)
 function showNews() {
+  if (gameUI && gameUI.isOpen) NEWS_SHUT = performance.now();
   if (!GAME_MODE || !game.data || gameUI.isOpen || gameUI.celebrating || performance.now() < LV_HOLD || inside.open || MOVE.plot || DMOVE.id || SHOWDAY || GUIDE_UI.intro || performance.now() < newsFrom) return;
   if (AWAY) {
     const sum = game.awaySummary(AWAY.from); AWAY = null;
@@ -7050,6 +7054,7 @@ function showNews() {
   }
   else if (game.fishOpen('pond') && !(game.data.fish && game.data.fish.gift)) { const w = game.fishGift(); if (w) hint('🎣 ' + game.t('fish_new') + ' · 🪱 ' + game.t('fish_gift', { n: w })); }      // (a farm the pond's opened for without a new level, 7 Nov 2026: its tin of worms)
   else if (!ARRIVED_SHOWN && game.rareCoops().some(l => game.coopFree(l))) arrivedNext();      // (a bought rare trio still waiting for its Pagoda: offered as the farm opens)
+  else if (performance.now() - NEWS_SHUT < QUIET_GAP) return;
   else if (!BASKET_SHOWN && game.basketDue()) { BASKET_SHOWN = true; holdBird(null); henOff(); gameUI.basketCard({ take: takeBasket }); }
   else if (!FETE_SHOWN && game.feteOpen() && !game.fete().seen) { FETE_SHOWN = true; feteSheet(); }      // (a new week's goals: once, as the farm opens)
   else if (FD_AUTO && game.feteDayOn() && fdHere.get() !== game.fd().d) { fdHere.set(game.fd().d); game.fd().seen = true; game.save(); feteDaySheet(); }      // (Sunday: the fête's card as the game opens, once on this phone or tablet)      // (Mrs Potts' basket: once a day as the farm opens; closed, it waits for the next opening)
@@ -7287,10 +7292,10 @@ function startGeeseVisit(stage, play = false) {
   const V = Object.assign(sp, { stage, phase: null, inside: false, gate, eaten: false, settled: false, cornAt,
     farmer: () => farmLife.pos, lead: () => G.pos,
     close: () => Math.min(...F.geese.map(g => Math.hypot(g.pos.x - farmLife.pos.x, g.pos.z - farmLife.pos.z))),
-    ate: () => !!V.eaten, ready: () => !!V.settled,
+    dry: () => G.wet < 0.3, ate: () => !!V.eaten, ready: () => !!V.settled,
     // (a place by the lead goose on the farmer's side, within his hand's reach, that he can stand on: not in the water)
     nearSpot() { const g = G.pos, f = farmLife.pos, l = Math.hypot(f.x - g.x, f.z - g.z) || 1, ux = (f.x - g.x) / l, uz = (f.z - g.z) / l, nv = navGrid();
-      for (const r of [0.95, 1.15, 1.4]) for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) { const c = Math.cos(da), sn = Math.sin(da), x = g.x + (ux * c - uz * sn) * r, z = g.z + (ux * sn + uz * c) * r; if (nv.freeAt(x, z) && F.pondAt(x, z)[0] >= 0.5) return [x, z]; }
+      for (const r of [0.68, 0.85, 1.0]) for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) { const c = Math.cos(da), sn = Math.sin(da), x = g.x + (ux * c - uz * sn) * r, z = g.z + (ux * sn + uz * c) * r; if (nv.freeAt(x, z) && F.pondAt(x, z)[0] >= 0.5) return [x, z]; }
       return null; },
     enter() { V.inside = true; if (gate) gate.want = 1; wake(1000); }, leave() { V.inside = false; if (gate) gate.want = 0; wake(1000); },
     hens: () => [], at() {},
@@ -7303,8 +7308,9 @@ function startGeeseVisit(stage, play = false) {
     hand: () => farmLife.handTip(),
     feed(on = true) { if (!on) { for (const c of CORN.list) if (c.hand) c.life = 0; return; } const h = farmLife.handTip(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.011 * Math.sqrt(i); CORN.list.push({ p: h.clone(), v: new THREE.Vector3(), t: 0, T: 1, gy: 0, landed: true, hand: [Math.cos(a) * r, 0.02 + 0.004 * (i % 2), Math.sin(a) * r], life: 45, spin: a }); } wake(1200); },
     nibble() { const L = CORN.list.filter(c => c.hand && c.life > 0); for (const c of L.slice(-2)) c.life = 0; V.bites = (V.bites || 0) + 1; wake(300); return L.length > 2; },
-    heart() { const a = G.pos, b = farmLife.pos; spawnHeart(new THREE.Vector3(a.x * 0.6 + b.x * 0.4, 0.78, a.z * 0.6 + b.z * 0.4)); },
+    heart() { const a = G.pos, b = farmLife.pos; spawnHeart(new THREE.Vector3(a.x * 0.75 + b.x * 0.25, 1.0, a.z * 0.75 + b.z * 0.25)); },
     done() { if (F.visitV === V) F.endVisit(); if (gate) gate.want = 0; if (GVISIT === V) GVISIT = null; } });
+  V.play = play;
   if (play) {      // (playing chase, 2 Dec 2026: farmlife.js playGeese; the bench nearest them on their side to hop up on, his hat's landing, up or not)
     V.bench = pondBench(G, F, sp); V.up = () => (farmLife.lift || 0) > 0.2; V.ashore = () => F.geese.every(g => g.wet < 0.3);
     V.hatSpot = (Lf, a, r) => {
@@ -11648,7 +11654,7 @@ function tickHunt(dt) {
   egg.visible = true;
   HUNT_UI.t += dt; const k = (HUNT_UI.t % 3.6) / 3.6, tw = k < 0.18 ? Math.sin(k / 0.18 * Math.PI) : 0;      // (a twinkle every 3.6 seconds)
   HUNT_UI.glint.scale.setScalar(0.001 + 0.3 * tw); HUNT_UI.glint.material.opacity = tw; HUNT_UI.glint.material.rotation = HUNT_UI.t * 0.8;
-  if (HUNT_UI.said !== T.day && !gameUI.isOpen && !GUIDE_UI.on && !GUIDE_UI.intro && hintLeft <= 0 && performance.now() > newsFrom + 2500) { HUNT_UI.said = T.day; hint(game.t('hunt_hint', { hen: T.hen })); }      // (never over another word: after it)
+  if (HUNT_UI.said !== T.day && !gameUI.isOpen && !GUIDE_UI.on && !GUIDE_UI.intro && hintLeft <= 0 && performance.now() > newsFrom + 2500) { HUNT_UI.said = T.day; hintNext(game.t('hunt_hint', { hen: T.hen })); }      // (never over another word: after it)
 }
 // a tap on the screen near today's egg (within a thumb's width of it): found
 function huntTap(x, y) {
@@ -11782,7 +11788,7 @@ function startChickOut(coopId = null) {
     if (!game.chickOut(plot.gc.id, ch.kidI, at)) return null;
     chickMake(plot, ch, at);
     const mum = game.bird(game.coop(plot.gc.id).brood.hen);
-    hintNext(game.t('mom_chick_hint', { name: mum ? mum.name : '' }));
+    hintNext(game.t('mom_chick_hint', { name: mum ? mum.name : '' }), () => !!STRAY.bird);
     return game.moment();
   }
   return null;
@@ -11803,7 +11809,7 @@ function startHenOut(id = null) {
     if (!at) continue;
     if (!game.henOut(b.gid, at)) return null;
     const m = game.moment(); strayMake(m.b, m.at);
-    hintNext(game.t('mom_hen_hint', { name: b.name }));      // (after the word showing, if there is one)
+    hintNext(game.t('mom_hen_hint', { name: b.name }), () => !!STRAY.bird);      // (after the word showing, if there is one)
     return m;
   }
   return null;
@@ -11846,7 +11852,7 @@ function startOrchardThief(id = null) {
   const b = list[Math.floor(r() * list.length) % list.length], k = Math.floor(r() * ORCH_SPOTS.length) % ORCH_SPOTS.length, at = orchardAt(...ORCH_SPOTS[k]);
   if (!at || !game.henOut(b.gid, at, Date.now(), true)) return null;
   const m = game.moment(); strayMake(m.b, m.at);
-  hintNext(game.t('mom_orch_hint', { name: b.name, farmer: farmerName() }));
+  hintNext(game.t('mom_orch_hint', { name: b.name, farmer: farmerName() }), () => !!STRAY.bird);
   return m;
 }
 // ---- the farm's own apple trees (22 Dec 2026, Audrey, of the four on the field by the Show barn paddock: "can we get the
@@ -11887,7 +11893,7 @@ function startAppleThief(id = null) {
   const b = list[Math.floor(r() * list.length) % list.length], at = S[Math.floor(r() * S.length) % S.length];
   if (!game.henOut(b.gid, at, Date.now(), 'trees')) return null;
   const m = game.moment(); strayMake(m.b, m.at);
-  hintNext(game.t('mom_tree_hint', { name: b.name, farmer: farmerName() }));
+  hintNext(game.t('mom_tree_hint', { name: b.name, farmer: farmerName() }), () => !!STRAY.bird);
   return m;
 }
 // tapped: which way she runs, out from under the tree to clear ground he can get to
@@ -13428,7 +13434,7 @@ function deliverOrder(id) {
 function tickOrders() {
   if (!GAME_MODE || !game.data || !game.ordersOpen()) return;
   const before = new Set((game.data.orders ? game.data.orders.list : []).map(o => o.id)), n = game.orderTick();
-  if (n) { const fresh = game.data.orders.list.filter(o => !before.has(o.id)); if (fresh.length && !gameUI.isOpen) hintNext(fresh.length > 1 ? game.t('ord_new2', { n: fresh.length }) : game.t('ord_new', { name: game.villagerIn(fresh[0].who) })); gameUI.refresh(); }
+  if (n) { const fresh = game.data.orders.list.filter(o => !before.has(o.id)); if (fresh.length && !gameUI.isOpen) hintNext(fresh.length > 1 ? game.t('ord_new2', { n: fresh.length }) : game.t('ord_new', { name: game.villagerIn(fresh[0].who) }), null, true); gameUI.refresh(); }
   if (ORDER_RUN && performance.now() > ORDER_RUN.until) ORDER_RUN = null;
 }
 let saleBub = null;
@@ -13626,8 +13632,17 @@ function hintSold(kept, r, e, from) {
   setTimeout(() => gameUI.coinsPlus(r.coins), from ? 900 : 200);
 }
 const onScreen = v => { v.project(camera); return { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }; };
-function hint(t) { hintEl.classList.remove('hsold'); if (navigator.webdriver) { const L = window.__hints || (window.__hints = []); L.push(t); if (L.length > 200) L.shift(); }      // (the automated checks: everything said, in order)
-  coinText(hintEl, t); hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = 4.5;  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
+// (29 Dec 2026, Audrey: "Make sure the messages are here at the right time, showing the right way": the farm's news (hintNext) waits while
+// a card, the celebration, a coop being placed, the fishing or a show is on, and isn't said over it; each word stays as long as it takes
+// to read; news cut short by the answer to a tap comes back after it, once; the same news isn't queued twice)
+let NEWS_ON = null;
+const readTime = t => Math.max(4, Math.min(9, 1.5 + t.length / 15));
+const newsHeld = () => !!((gameUI && (gameUI.isOpen || gameUI.celebrating)) || MOVE.plot || DMOVE.id || SHOWDAY || GUIDE_UI.intro || document.body.classList.contains('fishing') || document.body.classList.contains('grooming'));
+function sayNews(n) { NEWS_ON = null; hint(n.t); NEWS_ON = n; n.full = hintLeft; }
+function hint(t) {
+  if (NEWS_ON) { const n = NEWS_ON; NEWS_ON = null; if (hintLeft > n.full * 0.45 && !n.again && n.t !== t) { n.again = true; HINT_NEXT.unshift(n); } }
+  hintEl.classList.remove('hsold'); if (navigator.webdriver) { const L = window.__hints || (window.__hints = []); L.push(t); if (L.length > 200) L.shift(); }      // (the automated checks: everything said, in order)
+  coinText(hintEl, t); hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = readTime(t);  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
 // (over a card: in the room between the coins (and a moment's tag beside them) and the gear, not on them. 28 Nov 2026, the
 // tablet play-through: "2 new orders from the village" lay over "Mrs Potts is here!". Too little room beside the tag: the
 // tag fades for the words' time and they take the room from the coins)
@@ -13649,11 +13664,13 @@ function fitOver() {
 function payEnd() { if (hintEl.textContent === game.t('pay_busy')) { hintLeft = 0; hintEl.classList.remove('on'); } }      // (15 Nov 2026: "One moment…" goes as soon as Apple has answered, not seconds after)
 // (ok: a word that's only still true while ok() says so: 22 Nov 2026, the play-through, "A new coop is waiting in your Book"
 // said just after its coop had been placed from the level's card, the word queued as the level came)
-function hintNext(t, ok) { if (hintLeft > 0 || (SHOWDAY && SHOWDAY.arcade)) HINT_NEXT.push(ok ? { t, ok } : t); else if (!ok || ok()) hint(t); }      // (during the arcade run the farm's news waits: 30 Nov 2026)
+function hintNext(t, ok, soft) { if (HINT_NEXT.some(n => n.t === t) || (soft && HINT_NEXT.length >= 2)) return;      // (soft: its button's red number says it too: left out when there's news enough waiting)
+  const n = { t, ok }; if (hintLeft > 0 || newsHeld()) HINT_NEXT.push(n); else if (!ok || ok()) sayNews(n); }      // (during the arcade run the farm's news waits: 30 Nov 2026)
 function tickHint(dt) {
-  if (!(hintLeft > 0 && (hintLeft -= dt) <= 0)) return;
-  if (!(SHOWDAY && SHOWDAY.arcade)) while (HINT_NEXT.length) { const n = HINT_NEXT.shift(); if (typeof n === 'string') { hint(n); return; } if (n.ok()) { hint(n.t); return; } }      // (the arcade run on: what's waiting waits till it's over: endShowDay)
-  hintEl.classList.remove('on');
+  if (hintLeft > 0 && (hintLeft -= dt) > 0) return;
+  if (hintEl.classList.contains('on') && HINT_NEXT.length) { hintEl.classList.remove('on'); NEWS_ON = null; hintLeft = 0.45; return; }      // (a breath between two)
+  if (HINT_NEXT.length && !newsHeld()) { NEWS_ON = null; while (HINT_NEXT.length) { const n = HINT_NEXT.shift(); if (!n.ok || n.ok()) { sayNews(n); return; } } }
+  if (hintEl.classList.contains('on')) { hintEl.classList.remove('on'); NEWS_ON = null; }
 }
 // jobs just done (game.js job): said after what was done, the clipboard's number up
 function jobsDone(done) { if (!done || !done.length) return; for (const j of done) hintNext(game.t('job_done', { job: game.jobText(j) })); gameUI.refresh(); }

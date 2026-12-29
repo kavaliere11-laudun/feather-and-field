@@ -382,7 +382,8 @@
   .gorder .gorder-l { margin: 2px 0 6px; font-style: italic; }
   .gorder .gorder-i { display: grid; gap: 4px; margin: 4px 0; } .gorder .gorder-i .gtext { font-size: 14.5px; }
   .gorder .gbar-xp { height: 8px; background: rgba(30, 52, 38, 0.1); }
-  .gorder .gorder-b { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 6px; }
+  .gorder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(116px, auto); gap: 4px 14px; align-items: center; } .gorder .gorder-m { min-width: 0; } .gorder .gorder-s { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; max-width: 170px; } .gorder .gorder-s p { margin: 0; } .gorder .gorder-pay { font-weight: 800; font-size: 14.5px; color: var(--ink); }
+  .gorder .gorder-b { display: flex; flex-direction: column; gap: 6px; } .gorder .gorder-b .gbtn { margin: 0; width: 100%; }
   .gorder .gorder-no { font-size: 13px; }
   .gvisit-b { display: flex; gap: 8px; margin-top: 8px; } .gvisit-b .gbtn { flex: 1 1 0; margin: 0; } .gvisit-b .galt { flex: 0 1 auto; padding-left: 16px; padding-right: 16px; }
   .gorder.gorder-ready { box-shadow: 0 0 0 2px #8fcf6a inset; }
@@ -390,7 +391,8 @@
   .gcoops, .gshows, .gjobs { position: relative; }
   .gdot.gcount.gnum1 { width: auto; min-width: 18px; height: 18px; top: -5px; right: -5px; padding: 0 4px; border-radius: 9px; color: #fff; font-weight: 800; font-size: 11px; line-height: 14px; text-align: center; }
   /* Today's jobs (release 1 step 9c) */
-  .gjob .gbar-xp { margin: 2px 0 0; }
+  .gjob { display: flex; flex-direction: row; align-items: center; gap: 12px; } .gjob .gjob-m { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .gjob .gjob-m p { margin: 0; } .gjob .gbtn { flex: none; margin: 0; width: auto; } .gjob-n { margin-left: auto; font-weight: 700; font-size: 14px; color: #5d6b5f; white-space: nowrap; }
+  .gjob .gbar-xp { margin: 0; height: 7px; background: rgba(30, 52, 38, 0.1); }
   .gjobrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
   /* the egg collection (28 Nov 2026): each breed's egg, a dashed outline until found (gx: .gegg is the egg flying to the pantry) */
   .gxeggs { display: flex; flex-wrap: wrap; gap: 10px 6px; justify-content: center; margin: 8px 0 2px; }
@@ -483,7 +485,7 @@
   .gfj-t .gbtn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; padding: 0 6px; }
   .gsheet .gfj-t .gbtn { font-size: 14px; padding-top: 0; padding-bottom: 0; border-radius: 14px; }
   .gfj-s { display: flex; align-items: center; justify-content: center; padding: 0 6px; background: #e7efdc; color: #3d5a2e; font: 800 12px/1.15 Nunito, system-ui, sans-serif; text-wrap: balance; overflow: hidden; } .gfj-s { height: auto; min-height: 36px; padding-block: 3px; } @media (max-width: 900px) { .gfj-s { font-size: 11px; padding-inline: 3px; overflow-wrap: break-word; } }      /* ("🔒 A partir de 3 galinheiros" on three lines: the chip grows with them, 20 Dec 2026) */
-  @media (max-height: 390px) { .gfjobs { --fja: 1.3; } .gfj-t .gbk-tn { font-size: 13px; margin-bottom: 4px; } .gfj-t .gbtn, .gfj-s { height: 32px; } .gfj-s { font-size: 11px; } .gsheet .gfj-t .gbtn { font-size: 13px; } }
+  @media (max-height: 390px) { .gfjobs { --fja: 1.3; } .gfj-t .gbk-tn { font-size: 13px; margin-bottom: 4px; } .gfj-t .gbtn, .gfj-s { height: 32px; } .gfj-s { font-size: 11px; } .gsheet .gfj-t .gbtn { font-size: 12px; padding: 0 3px; } }
   .gfar-tabs { margin-bottom: 8px; }
   .gdog-top { display: flex; gap: 14px; align-items: center; } .gdog-top .gpic { flex: 0 0 120px; width: 120px; height: 120px; } .gdog-side { flex: 1 1 auto; min-width: 0; } .gdog-side .gtext { margin: 0 0 10px; }
   .gdog-play { display: flex; gap: 8px; flex-wrap: wrap; } .gdog-play .gbtn { flex: 1 1 0; margin: 0; } .gdog-more { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; } .gdog-more .gbtn { flex: 1 1 0; margin: 0; }
@@ -1100,6 +1102,16 @@
   .gaway-r { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--ink); }
   .gaway-r + .gaway-r { border-top: 1px solid rgba(30, 52, 38, 0.08); }
   .gaway-r.gwarn { color: #8a2d1d; }
+  .gacct-nudge { flex-wrap: wrap; } .gacct-nudge > .gbtn.galt { flex: 1 1 100%; }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+    .gsheet.gwid, .gsheet.gcenter.gwid:not(.gintro) { width: min(620px, 72vw); } .gaway.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .gaway.g2 .gaway-r { min-height: 42px; padding: 3px 0; } .gaway.g2 .gaway-r + .gaway-r { border-top: 0; } .gaway.g2 .gaway-r[data-k=brood] { grid-column: 1 / -1; order: -1; border-bottom: 1px solid rgba(30, 52, 38, 0.08); } .gaway.g2 .gaway-r .gaway-go { padding: 6px 14px; margin-top: 0; margin-bottom: 0; }
+  }
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 500px) {
+    .gsheet.gwid:not(.gintro), .gsheet.gcenter.gwid:not(.gintro) { top: max(10px, env(safe-area-inset-top)); max-height: calc(100% - 20px); }
+    .gsheet.gwid .gsheet-head { padding-top: 12px; padding-bottom: 4px; } .gsheet.gwid .gsheet-body { gap: 7px; padding-bottom: 12px; } .gsheet.gwid .gcard { padding: 9px 13px; } .gsheet.gwid .gfete-line { margin-top: 0; } .gsheet.gwid .gaway-for { display: none; }
+    .glv-l { align-self: flex-start; position: sticky; top: 0; justify-content: flex-start; padding-top: 6px; }
+    .gsheet.gcenter.glvc:not(.gintro) { max-height: calc(100% - 20px); } .gsheet.glvc .gsheet-body > .gbtn:last-child { position: sticky; bottom: 0; z-index: 2; flex: none; }
+  }
   .gaway-t { text-align: left; } .gaway-i { width: 26px; flex: none; text-align: center; font-size: 19px; }
   .gstick-wrap .gbtn { white-space: normal; line-height: 1.15; min-width: 0; }
   /* the pictures before the first day, and the first day's guide (release 1 step 10) */
@@ -1529,6 +1541,13 @@
   .gbar-fill { height: 100%; background: var(--yolk); border-radius: 99px; }
   @media (prefers-reduced-motion: reduce) { #hint, #tag, #loading, #fade { transition: none; } }
   @media (prefers-reduced-motion: reduce) { .gsheet.in { animation: none; } }
+  /* a phone as low as an iPhone SE held sideways: the narrow cards wider, their padding less, so the button is in sight (29 Dec 2026) */
+  @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 390px) {
+    .gsheet.gwis:not(.gintro), .gsheet.gcenter.gwis:not(.gintro) { width: min(500px, 74vw); max-width: none; }
+    .gsheet.gwis:not(.gintro), .gsheet.gwid:not(.gintro) { top: max(10px, env(safe-area-inset-top)); max-height: calc(100% - 20px); }
+    .gsheet.gwis .gsheet-head { padding: 12px 16px 2px; } .gsheet.gwis .gsheet-head h2 { font-size: 21px; } .gsheet.gwis .gsheet-body { gap: 7px; padding-bottom: 12px; }
+    .gsheet.gwis .gfete-goals { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; } .gsheet.gwis .gfd-help { padding-top: 2px; padding-bottom: 2px; }
+  }
 </style>
 </head>
 <body>

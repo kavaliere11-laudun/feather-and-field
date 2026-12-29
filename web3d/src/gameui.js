@@ -131,6 +131,8 @@ const INTRO_PIC = ['fr', 'de', 'es', 'pt', 'it'];
 // screen sideways (Audrey, 6 Nov: "Also this should be centered", of "While you were away"); the others are about
 // something on the farm or a menu, and stay on the right so the farm's in view beside them
 const STAY_CARDS = ['orders', 'pantry', 'jobs'];
+// (on a phone as low as an iPhone SE held sideways these were so narrow their button fell off the bottom: wider there. 29 Dec 2026)
+const WIDE_SHORT = ['garden', 'bed', 'treat', 'racehelp', 'fishhelp', 'trainhelp', 'pantry', 'visit', 'bisres', 'twofarms', 'acctask', 'notesask', 'sunres', 'fete', 'fish', 'feeder', 'paydemo', 'runner', 'showday', 'coops'];
 const CENTER_CARDS = ['away', 'advent', 'xmas', 'levelup', 'congrats', 'showres', 'fox', 'rare', 'acctask', 'notesask', 'twofarms', 'addemo', 'paydemo', 'thanksdemo', 'intro', 'wthanks'];
 // "+0" counts up to "+n" (a run's points, as her bar grows): `wait` ms, then over `ms`. Read out loud: the whole number at once
 function countUp(e, n, wait, ms) {
@@ -275,6 +277,7 @@ export class GameUI {
     this.sheet.classList.toggle('gwt', kind === 'wthanks');
     this.sheet.classList.toggle('gtres', kind === 'trainres');      // (a run's result, sideways: wider and from the top, all of it in sight, no scrolling: 9 Dec 2026, Audrey's screenshot on her Mac)      // (the whole winter collection bought: wide, every coop's tile in view)
     this.sheet.classList.toggle('gtgp', kind === 'barn' || kind === 'barnpick' || kind === 'trainpick' || kind === 'runpick' || kind === 'arclv' || kind === 'crslv' || kind === 'sunenter' || kind === 'feteday' || kind === 'farmer' || kind === 'shows' || kind === 'showpick' || kind === 'geese');      // (the training ground's picker: wider, five hens a row; 30 Nov 2026)
+    this.sheet.classList.toggle('gwid', kind === 'away' || kind === 'orders' || kind === 'jobs'); this.sheet.classList.toggle('gwis', WIDE_SHORT.includes(kind));      // (sideways: wider, so all of it is in sight: 29 Dec 2026)
     this.sheet.classList.toggle('gbk', kind === 'basket'); this.sheet.classList.toggle('glvc', kind === 'levelup'); if (kind !== 'levelup') this.sheet.classList.remove('glv2');      // (Mrs Potts' basket: wider, its seven in a row)      // (a coop's new look: as tall as what it says, not the screen's height: index.html)
     this.sheet.classList.toggle('gintro', kind === 'intro'); this.sheet.classList.toggle('gcoop', kind === 'coop'); this.sheet.classList.toggle('gshop2', kind === 'shop' || kind === 'howto' || kind === 'settings');
     this.sheet.classList.toggle('gcenter', CENTER_CARDS.includes(kind));      // (sideways: a message in the middle of the screen; a card about something on the farm on the right, beside it)
@@ -895,7 +898,6 @@ export class GameUI {
     for (const w of ['pond', 'river']) if (since(FISHING[w])) {              // (fishing opens: the pond at 2, the river at 8; a look at it)
       const c = el('div', 'gcard gfishnew'), hd = el('div', 'gcard-h'); hd.append(el('span', 'gemoji', '🎣'), el('span', 'gcard-t', this.t(w === 'pond' ? 'fish_new' : 'fish_new_river'))); c.append(hd);
       if (w === 'pond' && !(this.g.data.fish && this.g.data.fish.gift)) { c.append(el('p', 'gtext', this.t('fish_gift', { n: FISHING.gift }))); this.giftSaid = true; }      // (a tin to start with)
-      if (w === 'pond') c.append(el('p', 'gnote', this.t('fish_hens', { farmer: this.g.farmerName() })));      // (where the worms come from)
       const show = w === 'pond' ? this.o.showPond : this.o.showRiver;
       if (show) { const b = el('button', 'gbtn galt gsmallbtn', this.t(w === 'pond' ? 'fish_show' : 'fish_show_river')); b.type = 'button'; b.dataset.fish = 'show'; b.addEventListener('click', () => { this.close(); show(); }); c.append(b); }
       body.append(c);
@@ -1549,13 +1551,13 @@ export class GameUI {
     this.bird = null;
     J.list.forEach((j, i) => {
       const c = el('div', 'gcard gjob' + (j.paid ? ' gjob-paid' : j.got >= j.n ? ' gjob-done' : '')), hd = el('div', 'gcard-h');
-      hd.append(el('span', 'gemoji', { eggs: '🥚', cuddle: '♥', feed: '🌾', show: '🎀' }[j.k] || '✓'), el('span', 'gcard-t', g.jobText(j)));
-      c.append(hd);
+      hd.append(el('span', 'gemoji', { eggs: '🥚', cuddle: '♥', feed: '🌾', show: '🎀' }[j.k] || '✓'), el('span', 'gcard-t', g.jobText(j)), el('span', 'gjob-n', j.got + ' / ' + j.n));      // (how far beside it; the bar and what it pays under; Collect at the side: the three in sight on a phone, 29 Dec 2026)
+      const m = el('div', 'gjob-m'); m.append(hd); c.append(m);
       const bar = el('div', 'gbar-xp'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(100 * Math.min(1, j.got / j.n)) + '%'; bar.append(fill);
-      const row = el('div', 'gjobrow'); row.append(el('span', 'gnote', j.got + ' / ' + j.n + ' · ' + this.t('job_reward', { c: r.coins, xp: r.xp })));
-      if (j.paid) row.append(el('span', 'gjob-ok', this.t('job_paid')));
-      else if (j.got >= j.n) { const go = el('button', 'gbtn gsmallbtn', this.t('job_claim')); go.type = 'button'; go.addEventListener('click', () => h.claim && h.claim(i)); row.append(go); }
-      c.append(bar, row); b.append(c);
+      m.append(bar, el('p', 'gnote', this.t('job_reward', { c: r.coins, xp: r.xp })));
+      if (j.paid) c.append(el('span', 'gjob-ok', this.t('job_paid')));
+      else if (j.got >= j.n) { const go = el('button', 'gbtn gsmallbtn', this.t('job_claim')); go.type = 'button'; go.addEventListener('click', () => h.claim && h.claim(i)); c.append(go); }
+      b.append(c);
     });
     if (g.jobsReady() >= 2) { const all = el('button', 'gbtn', this.t('job_claim_all')); all.type = 'button'; all.dataset.jobs = 'all'; all.addEventListener('click', () => h.claimAll && h.claimAll()); b.append(all); }
     b.append(el('p', 'gnote gcenter', this.t('jobs_note') + (g.fishOpen('pond') && !J.bonus ? ' ' + this.t('jobs_note2', { n: JOBS_BONUS }) : '')));
@@ -1909,7 +1911,7 @@ export class GameUI {
     const g = this.g, b = this.open('arclv', '🕹️ ' + this.t('ar_pick_t', { name: bd.name })), open = g.arcOpen(bd);
     this.bird = null;
     this.backTo(h.back);
-    b.append(el('p', 'gnote gfete-sub', this.skillLine(bd, 'd') + ' ' + this.t('ar_note')));      // (her way to her next level; out of 100: 3 Dec 2026)
+    b.append(el('p', 'gnote gfete-sub', this.skillLine(bd, 'd') + ' · ' + this.t('ar_note')));      // (her way to her next level; out of 100: 3 Dec 2026)
     const tiles = el('div', 'garc-tiles');
     for (let n = 1; n <= 10; n++) {      // (each: her best out of 100; locked: her Dash level it needs, 3 Dec 2026)
       const ok = n <= open, rate = g.arcRated(n, bd), t = el(ok ? 'button' : 'div', 'garc' + (ok ? '' : ' garc-off')); t.dataset.level = n;
@@ -1934,7 +1936,7 @@ export class GameUI {
   trainHelpCard(h = {}) {
     const run = h.run && h.run !== 'hurdles' ? h.run : null, b = this.open('trainhelp', '🏁 ' + (run ? this.t('rn_' + run) : this.t('tr_help_t')), true);
     this.bird = null;
-    const L = run === 'arcade' ? [['🏃', 'ar_help_1'], ['👆', 'ar_help_2'], ['🥇', 'ar_help_3']] : run ? [['🐔', 'rn_' + run + '_1'], [{ slalom: '👆', stones: '💦', agility: '✋' }[run], 'rn_' + run + '_2'], ['🥇', 'rn_help_3']] : [['🐔', 'tr_help_1'], ['🟢', 'tr_help_2'], ['⚡', 'tr_help_3']];      // (each new run its own: 30 Nov 2026)
+    const L = run === 'arcade' ? [['👆', 'ar_help_1'], ['✊', 'ar_help_2'], ['👇', 'ar_help_4'], ['🔋', 'ar_help_3']] : run ? [['🐔', 'rn_' + run + '_1'], [{ slalom: '👆', stones: '💦', agility: '✋' }[run], 'rn_' + run + '_2'], ['🥇', 'rn_help_3']] : [['🐔', 'tr_help_1'], ['🟢', 'tr_help_2'], ['⚡', 'tr_help_3']];      // (each new run its own: 30 Nov 2026)
     for (const [e, k] of L) { const r = el('div', 'gfd-help'); r.append(el('span', 'gfd-help-e', e), el('p', 'gtext', this.t(k))); b.append(r); }
     const go = el('button', 'gbtn', this.t('tr_help_go')); go.type = 'button'; go.dataset.traingo = '1'; go.addEventListener('click', () => h.go && h.go()); b.append(go);
   }
@@ -2070,27 +2072,27 @@ export class GameUI {
     const g = this.g, b = this.open('orders', this.t('ord_title')), fmt = n => n.toLocaleString(g.locale());
     this.bird = null;
     const list = g.orders(), icon = { eggs: '🥚', fish: '🐟', honey: '🍯', grain: '🌾', apple: '🍎', ...Object.fromEntries(CROP_IDS.map(k => [k, CROPS[k].e])) }, store = k => k !== 'fish' && k !== 'apple';      // (the grain and the vegetables come from their store when it goes; an apple egg is set aside as it's tapped)
-    b.append(el('p', 'gnote', this.t('ord_sub') + (g.gardenOpen() ? ' ' + this.t('ord_sub_veg') : '')));
+    if (((g.data.orders || {}).done || 0) < 3) b.append(el('p', 'gnote', this.t('ord_sub')));      // (how it goes: the first few times)
     for (const o of list) {
-      const ready = g.orderReady(o), P = g.orderPayOf(o), c = el('div', 'gcard gorder' + (ready ? ' gorder-ready' : '')), hd = el('div', 'gcard-h');
+      const ready = g.orderReady(o), P = g.orderPayOf(o); let c = el('div', 'gcard gorder' + (ready ? ' gorder-ready' : '')); const hd = el('div', 'gcard-h');
       c.dataset.order = o.id;
       hd.append(el('span', 'gemoji', g.villagerEmoji(o.who)), el('span', 'gcard-t', g.villagerName(o.who) + ' · ' + this.t('vil_' + o.who + '_r')));
-      c.append(hd, el('p', 'gnote gorder-l', this.t('ord_q', { l: this.t('vil_' + o.who + '_l') })));
-      if (Object.keys(o.items).length >= 3) { const mx = el('p', 'gtext gfound gorder-mix', '🧺 ' + this.t('ord_mix')); c.append(mx); c.dataset.mix = '1'; }      // (a mixed basket, 15 Nov 2026)      // (in the language's own quotation marks)
+      // (29 Dec 2026: who and what on the left, what it pays and the buttons on the right: "Deliver" was under the fold on a phone)
+      const card = c, side = el('div', 'gorder-s'); { const m = el('div', 'gorder-m'); m.append(hd, el('p', 'gnote gorder-l', this.t('ord_q', { l: this.t('vil_' + o.who + '_l') }))); c.append(m, side); c = m; }
+      if (Object.keys(o.items).length >= 3) { const mx = el('p', 'gtext gfound gorder-mix', '🧺 ' + this.t('ord_mix')); c.append(mx); card.dataset.mix = '1'; }      // (a mixed basket, 15 Nov 2026)      // (in the language's own quotation marks)
       for (const k of ORDER_ITEMS) {
         if (!o.items[k]) continue;
         const n = o.items[k], have = k === 'fish' ? Math.min(n, (o.got.fish || 0) + g.fishBox().length) : store(k) ? Math.min(n, (o.got[k] || 0) + g.storeOf(k)) : Math.min(n, o.got[k] || 0);
         const row = el('div', 'gorder-i'), bar = el('div', 'gbar-xp'), fill = el('div', 'gbar-fill'); fill.style.width = Math.round(100 * have / n) + '%'; bar.append(fill);
-        row.append(el('span', 'gtext', icon[k] + ' ' + this.t('ord_' + k) + ' ' + (store(k) ? fmt(n) + ' ' + this.t(k === 'grain' ? 'ord_grain_have' : 'ord_veg_have', { n: fmt(g.storeOf(k)) }) : have + ' / ' + n)), bar);
+        row.append(el('span', 'gtext', icon[k] + ' ' + this.t('ord_' + k) + ' ' + fmt(have) + ' / ' + fmt(n) + (have >= n ? ' ✓' : '')), bar);
         c.append(row);
         if (k === 'apple' && have < n) c.append(el('p', 'gnote gorder-how', this.t('ord_apple_how')));      // (where one comes from)
       }
-      const foot = el('div', 'gjobrow'); foot.append(el('span', 'gnote', '🪙 ' + this.t('ord_pay', { c: fmt(P.coins), x: P.xp }) + (P.surprise ? ' · ' + this.t('ord_surprise') : '')));
-      c.append(foot);
+      side.append(el('p', 'gorder-pay', '🪙 ' + this.t('ord_pay', { c: fmt(P.coins), x: P.xp }))); if (P.surprise) side.append(el('p', 'gnote', this.t('ord_surprise')));
       const btns = el('div', 'gorder-b');
       if (ready) { const go = el('button', 'gbtn gsmallbtn', '🧺 ' + this.t('ord_deliver')); go.type = 'button'; go.dataset.ord = 'deliver'; go.addEventListener('click', () => { if (!go.disabled && h.deliver) h.deliver(o.id); }); btns.append(go); }
       const no = el('button', 'gbtn galt gsmallbtn gorder-no', this.t('ord_decline')); no.type = 'button'; no.dataset.ord = 'decline'; no.addEventListener('click', () => h.decline && h.decline(o.id)); btns.append(no);
-      c.append(btns); b.append(c);
+      side.append(btns); b.append(card);
     }
     if (!list.length) b.append(el('p', 'gtext', this.t('ord_none')));
     const next = g.orderNextIn(); if (next > 0 && list.length < g.ordersMost()) b.append(el('p', 'gnote gcenter', this.t('ord_next', { t: this.dur(next) })));
@@ -2719,7 +2721,7 @@ export class GameUI {
   awayCard(sum, h) {
     const b = this.open('away', this.t('away_title'));
     this.bird = null;
-    b.append(el('p', 'gsub', this.t('away_for', { t: this.longDur(sum.away) })));
+    b.append(el('p', 'gsub gaway-for', this.t('away_for', { t: this.longDur(sum.away) })));
     if (sum.paused) b.append(el('p', 'gnote', this.t('away_paused')));
     const IC = { eggs: '🥚', full: '🪺', brood: '🪺', hatched: '🐣', grown: '🎉', honey: '🍯', feathers: '🦚', apple_egg: '🍎', wheat: '🌾', wheat_grow: '🌱', garden: '🥕', feed: '🌾', feed_low: '🌾', show: '🎀', jobs: '📋', jobs_ready: '📋' };
     const list = el('div', 'gcard gaway');
@@ -2729,7 +2731,7 @@ export class GameUI {
       row.append(el('span', 'gaway-i', IC[it.k] || '•'), el('span', 'gaway-t', txt)); list.append(row);
       if (it.k === 'brood' && h.brood) { const go = el('button', 'gbtn gsmallbtn gaway-go', '💛'); go.type = 'button'; go.setAttribute('aria-label', this.t(it.many ? 'care_short_all' : 'care_short')); go.addEventListener('click', () => h.brood(it.ids)); row.append(go); }
     }
-    if (sum.items.length) b.append(list);
+    if (sum.items.length) b.append(list); list.classList.toggle('g2', sum.items.length > 3);      // (more than three: two columns sideways, all in sight: 29 Dec 2026)
     const row = el('div', 'gstick gstick-wrap');      // (always in sight, the card scrolling under them)
     if (sum.eggs) { const c = el('button', 'gbtn', this.t('away_collect', { n: sum.eggs })); c.type = 'button'; c.addEventListener('click', () => h.collectAll()); row.append(c); }
     const ok = el('button', 'gbtn' + (sum.eggs ? ' galt' : ''), this.t('away_ok')); ok.type = 'button'; ok.addEventListener('click', () => this.close()); row.append(ok);
@@ -3207,7 +3209,7 @@ export class GameUI {
   accountNudge() {
     const A = this.o.account, b = this.open('acctask', '☁️ ' + this.t('nudge_t'));
     b.append(el('p', 'gtext', this.t(A.native ? 'nudge_how_app' : 'nudge_how')));
-    const row = el('div', 'gfox-row' + (A.native ? ' gacct-nudge2' : '')), later = el('button', 'gbtn galt', this.t('nudge_later'));
+    const row = el('div', 'gfox-row gacct-nudge' + (A.native ? ' gacct-nudge2' : '')), later = el('button', 'gbtn galt', this.t('nudge_later'));
     later.type = 'button';
     later.addEventListener('click', () => this.close());
     row.append(...this.signInBtns(A, 'gbtn', ok => { if (ok && this.kind === 'acctask') this.close(); }), later); b.append(row, el('p', 'gnote', this.t('nudge_note')));

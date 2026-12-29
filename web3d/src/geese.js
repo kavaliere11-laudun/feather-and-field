@@ -1361,7 +1361,7 @@ export class GeeseFlock extends PondBirds {
       };
       const near = (x, z, r) => { const l = Math.hypot(g.pos.x - x, g.pos.z - z) || 1; return [x + (g.pos.x - x) / l * r, z + (g.pos.z - z) / l * r]; };      // (r from (x, z) on her side)
       const free = q => !self.nav || self.nav.freeAt(q[0], q[1]);
-      if (V.phase !== this.phase) { this.phase = V.phase; to('go'); this.spot = null; }
+      if (V.phase !== this.phase) { const on = this.phase === 'friends' && V.phase === 'stroke'; this.phase = V.phase; if (!on) { to('go'); this.spot = null; } }      // (up to him already as he strokes her: she stays: 29 Dec 2026, she went off to her own spot as he did)
       this.st += dt;
       if (!lead) return self.visitMate(g, G, V, dt, this, d, toF, act);
       switch (V.phase) {
@@ -1484,14 +1484,27 @@ export class GeeseFlock extends PondBirds {
           return false;
         }
         case 'friends': case 'stroke': {
-          const f = V.front;
+          // (29 Dec 2026, Audrey: "the farmer acts like if the goose was coming for a hug but the goose just eats"; "The geese bug is still there":
+          // she comes to him, wherever he stands (where he'll stand, till he's there), to within his hand's reach; he on his way
+          // to her (V.hold), she waits for him, looking up. Playing chase: to V.front, before his bench, as before)
+          let f = V.front;
+          if (!V.bench && V.stage === 3 && !V.play) {
+            const bx = V.here ? fx : V.meet[0], bz = V.here ? fz : V.meet[1];
+            if (this.spot && Math.hypot(bx - this.sb[0], bz - this.sb[1]) > 0.3) { this.spot = null; if (this.stage === 'wait' && !V.hold && V.phase === 'friends') to('go'); }
+            if (!this.spot) { const a0 = V.here || !V.dir ? Math.atan2(g.pos.x - bx, g.pos.z - bz) : Math.atan2(V.dir[0], V.dir[1]); this.sb = [bx, bz]; this.way = null; this.spot = [bx, bz, true];
+              for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const q = [bx + Math.sin(a0 + da) * 0.66, bz + Math.cos(a0 + da) * 0.66]; if (free(q) && self.pondAt(q[0], q[1])[0] > 0.3) { this.spot = q; break; } } }
+            f = this.spot;
+            if (this.stage === 'go' && ((V.hold && g.wet < 0.3) || (V.here && g.wet < 0.3 && d < 0.8))) to('wait');
+            if (this.stage === 'wait' && V.here && (!V.hold || g.wet > 0.3) && V.phase === 'friends' && d > 1.04 && this.st > 0.6 && !f[2]) to('go');
+          }
           if (this.stage === 'go') { if (go(f[0], f[1], 'hurry', 0.12)) to('wait'); else { g.A.wagGoal = 0.6; } return false; }
           g.turnTo(toF, dt, 2.4);
           const A = g.A;
+          if (V.phase === 'stroke' && !V.play && d > 0.45) { const s = Math.min(d - 0.44, dt * 0.45); g.pos.x += (fx - g.pos.x) / d * s; g.pos.z += (fz - g.pos.z) / d * s; g.A.walk = 0.6; g.A.phase += dt * 7; }      // (the last step, into his arms: 29 Dec 2026)
           if (V.phase === 'stroke') { act('look'); A.upGoal = 1; A.squintGoal = 0.85; A.lookPitchGoal = -0.25; A.tiltGoal = 0.22 * Math.sin(this.st * 0.9); A.wagGoal = 0.7; return false; }      // (eyes shut happily, necks up to his hand)
           act('look'); A.upGoal = 0.8; A.wagGoal = 1; A.tailUpGoal = 0.4;
           if (this.st > 0.3 && this.st < 0.9) { A.honkGoal = 0.6; A.jawGoal = Math.sin(this.st * 14) > 0 ? 0.8 : 0.1; }      // (a happy hello)
-          V.settled = d < 1.05;
+          V.settled = d < 1.05 && g.wet < 0.3 && (V.play || Math.abs(Math.atan2(Math.sin(toF - g.heading), Math.cos(toF - g.heading))) < 0.6);
           return false;
         }
       }

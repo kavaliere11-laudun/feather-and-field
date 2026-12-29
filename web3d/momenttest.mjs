@@ -98,7 +98,7 @@ await p.evaluate(() => { const f = window.__farm; f.setHour(20.2); if (f.gameUI(
 await p.evaluate(id => window.__farm.moment.start(id), id); await run(1); s = await S();
 ok('another one out (in the evening)', !!s.moment && !!s.bird, s);
 await p.evaluate(() => window.__farm.setHour(20.6)); await run(3); s = await S();
-let h2 = await hintT(); for (let i = 0; i < 10 && !T.back.test(h2); i++) { await run(1); h2 = await hintT(); }      // (after the words before it)
+let h2 = await hintT(); for (let i = 0; i < 40 && !T.back.test(h2); i++) { await run(1); h2 = await hintT(); }      // (after the words before it)
 const inPen = await p.evaluate(id => window.__farm.allBirds.filter(x => x.gid === id && x.plot && x.plot.kind === 'coop').length, id);
 ok('at 20:30, not found: she goes home by herself, said', !s.moment && !s.bird && inPen === 1 && T.back.test(h2), { s, h2, inPen });
 ok('no page errors', errs.length === 0, errs);

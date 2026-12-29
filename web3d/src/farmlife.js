@@ -786,8 +786,10 @@ export class FarmLife {
     const watch = (W, u, Lf, dt) => { const g = V.lead(); if (g) Lf.turnTo(Math.atan2(g.x - Lf.pos.x, g.z - Lf.pos.z), dt, 2.5); };
     const react = k => () => { V.react(k); return null; };
     const L = [TK.path(V.out[0], V.out[1], 'hurry'), there, TK.face(V.toIn), gate(true), TK.act('open', 0.7, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.2]; })];
-    L.push(react(['chase', 'wary', 'curious', 'friends'][V.stage]));      // (they've seen him: coming over, as far as they trust him)
-    L.push(TK.walk(V.noGate ? [V.meet] : [V.gin, V.meet]));
+    if (V.stage === 3) L.unshift(react('friends'));      // (friends: they've seen him set off, and come out of the water to meet him: 29 Dec 2026)
+    else L.push(react(['chase', 'wary', 'curious', 'friends'][V.stage]));      // (they've seen him: coming over, as far as they trust him)
+    // (friends: a goose may be standing right where he's going: after a few seconds, where he is will do: 29 Dec 2026)
+    { const w = TK.walk(V.noGate ? [V.meet] : [V.gin, V.meet]); if (V.stage !== 3) L.push(w); else { if (!V.noGate) L.push(TK.walk([V.gin])); const m = TK.walk([V.meet]); let u = 0; L.push({ name: 'walk', run(Lf, dt) { u += dt; return m.run(Lf, dt) || u > 3.5; } }); } }
     if (V.stage === 0) {
       let flew = false;
       L.push(wait(() => V.close() < 3.4, 20, (W, u, Lf, dt) => { W.pose = 'turn'; W.face = 'happy'; watch(W, u, Lf, dt); }),      // (here they come)
@@ -839,19 +841,24 @@ export class FarmLife {
       // (watching them come, across the water if they're on the far side; a crouch once they're near; the stroke once they're
       // up to him; if they never came after all, up again, a wave and off)
       const stroke = { name: 'stroke', t: 0, run(Lf, dt) {         // (turned to her, stroking her neck, hearts floating up)
-        this.t += dt; const W = Lf.want; W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; W.low = 0.5; watch(W, this.t, Lf, dt);
-        if (this.t > heart) { heart += 0.6; V.heart(); }
-        return this.t >= 5.4;
+        // (29 Dec 2026: a real hug, she a step nearer (geese.js), both arms round her neck, a gentle sway; it was one hand held out)
+        this.t += dt; const W = Lf.want, k = Math.min(1, this.t / 0.6); W.pose = 'hugGoose'; W.face = 'cuddle'; W.head = [6 * Math.sin(this.t * 1.5) * k, 0, 0]; watch(W, this.t, Lf, dt);
+        if (this.t > heart + 0.5) { heart += 0.6; V.heart(); }
+        return this.t >= 5.8;
       } };
       const up = () => TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; });
       // (12 Nov 2026, Audrey, the farmer on the lane and the geese still at the water's edge: "Visit to the geese is made from
       // too far"; then "My farmer bugged after visiting the geese and is not moving anymore": he waited up to a minute for
       // geese who weren't coming. Now a few seconds, then he walks over to them himself, to within his hand's reach)
-      L.push(wait(() => V.close() < 2.0, 7, (W, u, Lf, dt) => { W.pose = 'turn'; W.face = 'happy'; watch(W, u, Lf, dt); }),
-        () => { if (V.close() < 1.3 || !V.nearSpot) return null; const q = V.nearSpot(); return q ? TK.seq('closer', [TK.path(q[0], q[1], 'walk', 20), { name: 'face', t: 0, run(Lf, dt) { this.t += dt; const g = V.lead(); return Lf.turnTo(Math.atan2(g.x - Lf.pos.x, g.z - Lf.pos.z), dt, 3) < 0.08 || this.t > 2; } }]) : null; },
-        TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; }),
-        wait(() => V.ready() || V.close() < 1.15, 8, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); }),
-        () => V.ready() || V.close() < 1.15 ? TK.seq('stroking', [react('stroke'), TK.say('cuddle'), stroke, up(), TK.face('camera'), TK.act('wave', 1.8, STAND.wave)])
+      // (29 Dec 2026: she comes right up to him (geese.js); not in nine seconds, he goes to her and she waits for him; out on the
+      // water still, a little longer; the crouch and the stroke only once she's within his hand's reach, never beside her)
+      const come = s => wait(() => V.ready(), s, (W, u, Lf, dt) => { W.pose = 'turn'; W.face = 'happy'; watch(W, u, Lf, dt); });
+      const closer = () => { if (V.ready() || !V.nearSpot) return null; const q = V.dry() ? V.nearSpot() : null;      // (out on the water still: he waits)
+        if (!q) { V.hold = false; return null; } V.hold = true;
+        return TK.seq('closer', [TK.path(q[0], q[1], 'walk', 20), { name: 'face', t: 0, run(Lf, dt) { this.t += dt; const g = V.lead(); return (Lf.turnTo(Math.atan2(g.x - Lf.pos.x, g.z - Lf.pos.z), dt, 3) < 0.08 && V.ready()) || this.t > 2.5; } }]); };
+      L.push(() => { V.here = true; return null; }, come(9), closer, () => (V.ready() ? null : come(13)), closer, () => { if (!V.ready()) V.hold = false; return V.ready() ? null : come(6); },
+        () => V.ready() ? TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; }) : null,
+        () => V.ready() ? TK.seq('stroking', [react('stroke'), TK.say('cuddle'), stroke, up(), TK.face('camera'), TK.act('wave', 1.8, STAND.wave)])
           : TK.seq('nocuddle', [up(), TK.say('geese'), TK.act('wave', 1.8, STAND.wave)]));
     }
     if (V.stage > 0) L.push(V.noGate ? TK.path(V.out[0], V.out[1], 'walk', 20) : TK.walk([V.gin, V.out]), gate(false));      // (no fence: back by a way round whatever's between, and never for more than a few seconds)

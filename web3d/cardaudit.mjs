@@ -113,6 +113,7 @@ for (const L of LANGS) for (const [W, H] of SIZES) {
       const png = await p.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); return [...x.getImageData(0, 0, 1, 1).data]; }, px.toString('base64'));
       if (png[0] > 248 && png[1] > 246 && png[2] > 238) { issues.push(['a square corner at the bottom', png.slice(0, 3)]); break; }
     }
+    if (process.env.SHOTS && !issues.length) await p.screenshot({ path: `${OUT}/${L}_${W}x${H}_${name}.png` });      // (SHOTS=1: a picture of every card)
     if (issues.length) { bad(`${tag} ${name}`, { title: a.title, issues: issues.slice(0, 6) }); await p.screenshot({ path: `${OUT}/${L}_${W}x${H}_${name}.png` }); }
   };
   await report('welcome', await p.evaluate(AUDIT));
