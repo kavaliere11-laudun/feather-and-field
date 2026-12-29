@@ -5893,6 +5893,12 @@ function careFor(coopId) {
   if (g === 'go' && !coopInView(coopId)) lookAtCoop(coopId);
   return r;
 }
+// several hens on their eggs, from the welcome-back card's one row (29 Dec 2026, Audrey: "Make these 1 row"): he goes to each in turn
+function careForAll(ids) {
+  if (ids.length === 1) return careFor(ids[0]);
+  const L = ids.map(id => careFor(id)).filter(Boolean); if (!L.length) return null;
+  hint('🪺 ' + game.t('care_go_all', { farmer: farmerName(), n: L.length, xp: L.reduce((a, r) => a + r.xp, 0) })); return L;
+}
 function coopInView(coopId) { const p = gamePlots().find(q => q.gc && q.gc.id === coopId); if (!p) return true; const v = new THREE.Vector3(0, 0.4, 0.5).applyMatrix4(p.frame.matrixWorld).project(camera); return Math.abs(v.x) < 0.7 && Math.abs(v.y) < 0.75; }      // (seen already: the view stays where the player put it)
 function lookAtMum(coopId) { const p = gamePlots().find(q => q.gc && q.gc.id === coopId), br = p && p.gc.brood; if (!br || !br.hatched) return false; const m = p.birds.concat(p.callPen ? p.callPen.ducks : []).find(x => x.gid === br.hen); if (!m || !m.root) return false; const v = m.root.getWorldPosition(new THREE.Vector3()); focusOn(v.x, v.z, Math.min(view.max, sideways() ? 0.8 : 1.2)); return true; }      // (close: her chicks are small)
 function lookAtCoop(coopId) { const p = gamePlots().find(q => q.gc && q.gc.id === coopId); if (!p) return; const v = new THREE.Vector3(0, 0, 0.8).applyMatrix4(p.frame.matrixWorld); focusOn(v.x, v.z, Math.min(view.max, sideways() ? 1.7 : 2.3)); }      // (the player's own tap)
@@ -6248,7 +6254,7 @@ function collectAll() {
     if (r.kept || !r.sold) gameUI.flyEggs(from, r.kept || r.n, eggColourOf(plot.breed));
     if (r.sold) setTimeout(() => gameUI.flyEggs(from, r.sold, null, null, 'gcoinfly'), r.kept ? 260 : 0);
   }
-  if (n) { hint(game.soldText({ kept, sold: n - kept, coins, xp })); guideDid('eggs'); }
+  if (n) { hintSold(game.soldText({ kept, sold: 0, coins: 0, xp, fresh: 0 }), { sold: n - kept, coins }, '🥚'); guideDid('eggs'); }
   news.forEach(eggNews);
   jobsDone(done);
   return { n, coins };
@@ -6606,7 +6612,7 @@ function collectAt(plot) {
   if (r.kept) gameUI.flyEggs(from, r.kept, eggColourOf(plot.breed));          // (to the pantry; those that didn't fit, sold: coins to the coins)
   if (r.sold) setTimeout(() => gameUI.flyEggs(from, r.sold, null, null, 'gcoinfly'), r.kept ? 260 : 0);
   if (!r.kept && !r.sold) gameUI.flyEggs(from, r.n, eggColourOf(plot.breed));
-  hint(game.soldText(r)); eggNews(r);
+  hintSold(game.soldText({ ...r, sold: 0 }), r, '🥚'); eggNews(r);
   jobsDone(r.done); guideDid('eggs');
 }
 // ---- broody hens and chicks (game.js broodTick): the farm follows the save. A hen whose brood has just begun walks in
@@ -7005,22 +7011,29 @@ function takeBasket() {
   const r = game.takeBasket(); gameUI.close();
   if (r) { hint(game.t('bk_got', { what: game.basketWords(r) })); gameUI.refresh(); if (FISHING && FISHING.on) FISHING.refreshBar(); }
 }
+let BORN_SHOWN = false;
 function showNews() {
   if (!GAME_MODE || !game.data || gameUI.isOpen || gameUI.celebrating || performance.now() < LV_HOLD || inside.open || MOVE.plot || DMOVE.id || SHOWDAY || GUIDE_UI.intro || performance.now() < newsFrom) return;
   if (AWAY) {
     const sum = game.awaySummary(AWAY.from); AWAY = null;
-    if (sum.items.length || sum.paused) { holdBird(null); henOff(); gameUI.awayCard(sum, { collectAll: () => collectAll(), brood: id => broodSheet(id) }); return; }
+    if (sum.items.length || sum.paused) { holdBird(null); henOff(); gameUI.awayCard(sum, { collectAll: () => collectAll(), brood: ids => careForAll(ids) }); return; }
   }
   const fl = game.foxLast();                                                // (last night's visit: what happened, the film)
   if (fl && !fl.seen && !FOXLIVE && game.foxQuiet(fl)) game.foxSeen(false);      // (chased off again within the week: no card; its film still in Last night)
   else if (fl && !fl.seen && !FOXLIVE) { holdBird(null); henOff(); game.foxSeen(); gameUI.foxCard(fl, { watch: () => startReplay() }); return; }
-  const n = game.unseenNews().find(n => !gamePlots().some(p => p.fw && p.gc.id === n.coop));
-  if (n) { holdBird(null); gameUI.congratsCard(n, n.t < openedAt - 2000); return; }
+  const N = game.unseenNews().filter(n => !gamePlots().some(p => p.fw && p.gc.id === n.coop));      // (several broods grown up: one card, 29 Dec 2026)
+  if (N.length) { holdBird(null); const away = N[0].t < openedAt - 2000; if (N.length > 1) gameUI.congratsAll(N, away); else gameUI.congratsCard(N[0], away); return; }
   const sr = game.unseenShows();                                           // (the show results: the show day first, by day)
   if (sr.length) { holdBird(null); if (!offerShowDay(sr)) gameUI.showResults(sr); return; }
   const bz = game.bisUnseen();      // (Best in show judged: offered to watch, or its result)
   if (bz) { holdBird(null); henOff(); if (!offerBisDay(bz)) gameUI.bisResult(bz); return; }
-  if (BROOD_AUTO && !game.guideStep() && !LESSON.k) { const bn = game.broodNew(); if (bn && broodSheet(bn.coop.id)) return; }      // (a hen on her eggs, her chicks born: the first times by itself, 27 Dec 2026)
+  if (BROOD_AUTO && !game.guideStep() && !LESSON.k) {
+    const bn = game.broodNew(); if (bn && broodSheet(bn.coop.id)) return;
+    // (the chicks born: one card for all the broods, and one each time the game's opened: 29 Dec 2026, Audrey: "one popup per coop is too much")
+    const born = BORN_SHOWN ? [] : game.bornNew(); if (born.length) BORN_SHOWN = true;
+    if (born.length === 1 && broodSheet(born[0].id)) return;
+    if (born.length > 1) { holdBird(null); henOff(); game.bornSaid(born); bubbleText(); gameUI.bornAll(born, { see: () => { gameUI.close(); if (!lookAtMum(born[0].id)) lookAtCoop(born[0].id); } }); return; }
+  }      // (a hen on her eggs, her chicks born: the first times by itself, 27 Dec 2026)
   const L = game.levelNews();                                               // (then a new level's card: what it brings)
   if (L && !gamePlots().some(p => p.fw)) {
     holdBird(null); syncLand(); gameUI.refresh();
@@ -7468,7 +7481,7 @@ const riverCard = () => dockCard('river');
 // from the dock's card; Sell: those not kept sold, the kept into the fish box (game.js sellCatch)
 function stowCatch() {
   const r = game.stowCatch(); if (!r) return null;
-  hint((r.kept ? game.t(r.kept === 1 ? 'catch_pantry1' : 'catch_pantry', { n: r.kept }) : '') + (r.sold ? (r.kept ? ' · ' : '') + game.t('pantry_over', { n: r.sold, c: r.coins }) : ''));
+  hintSold(r.kept ? game.t(r.kept === 1 ? 'catch_pantry1' : 'catch_pantry', { n: r.kept }) : '', r, '🐟');
   gameUI.refresh(); if (r.sold) gameUI.bumpCoins(); wake(600);
   return r;
 }
@@ -10906,7 +10919,7 @@ function harvestWheat(k = 0) {
   const r = game.harvestWheat(undefined, k); if (!r) return false;
   gameUI.close(); gameUI.refresh();
   const F = FIELD.f[k]; F.hold = null;
-  lessonDid('harvest'); tickWheat(); harvestPuff(k); hint(game.t(r.grain ? 'wheat_done' : 'wheat_full', { g: r.grain, xp: r.xp })); gameUI.refresh();
+  lessonDid('harvest'); tickWheat(); harvestPuff(k); { const it = DEC.items[WID[k]]; hintSold(game.t(r.grain ? 'wheat_done' : 'wheat_full', { g: r.grain, xp: r.xp }), r, '🌾', it && onScreen(new THREE.Vector3(0, 0.4, 0).applyMatrix4(it.d.m))); } gameUI.refresh();
   return true;
 }
 // the second field, bought from the first one's card (game.js WHEAT.second): put down at the nearest good spot to the first
@@ -10974,7 +10987,7 @@ function cutSunf() {
   gameUI.close(); gameUI.refresh();
   if (!r.n) { pantrySheet(game.t('garden_full', { crop: game.t('crop_l_sunf') }), 'sunf'); return true; }      // (no room for their seeds: the pantry, to sell some or keep them for an order, as the garden's vegetables: 14 Dec 2026, Audrey: "This should harvest and sale like the other vegetables")
   sunfBits('#f6c221', 5, { speed: 0.8, up: 1.8, life: 1.0, size: 0.05, g: 5 }); sunfBits('#5d3b1f', 2, { speed: 0.6, up: 1.4, life: 0.9, size: 0.03, g: 5 });
-  showSunfield(); hint(game.t('sunf_done', { n: r.n, xp: r.xp })); return true;
+  showSunfield(); hintSold(game.t('sunf_done', { n: r.n, xp: r.xp }), r, '🌻', SUNF.m && onScreen(new THREE.Vector3(0, 0.9, 0).applyMatrix4(SUNF.m))); return true;
 }
 // ---- the greenhouse's tomatoes (29 Nov 2026, Audrey: "It gives the impression that you can grow tomatoes", her choice "Grow
 // tomatoes in it"; game.js GREENHOUSE): its plants ripen them (decorlife.js GreenTomatoes); while some are ripe a little wicker
@@ -10992,7 +11005,7 @@ function tomatoTap() {
   const it = DEC.items.greenhouse;
   if (it) { const v = new THREE.Vector3(...GH_DOOR).applyMatrix4(it.d.m); bitsAt(v, Math.min(16, 4 + r.n), '#d8352a', { speed: 0.7, up: 1.8, life: 0.9, size: 0.05, g: 5 }); bitsAt(v, 5, '#5b9440', { speed: 0.6, up: 1.5, life: 0.8, size: 0.035, g: 5 }); }
   tomatoMarks(); gameUI.close(); gameUI.refresh(); gameUI.bumpCoins(); wake(1200);
-  hint((r.kept ? game.t(r.kept === 1 ? 'gh_picked1' : 'gh_picked', { n: r.kept }) : '') + (r.sold ? (r.kept ? ' · ' : '') + game.t('pantry_over', { n: r.sold, c: r.coins }) : ''));
+  hintSold(r.kept ? game.t(r.kept === 1 ? 'gh_picked1' : 'gh_picked', { n: r.kept }) : '', r, '🍅', it && onScreen(new THREE.Vector3(...GH_DOOR).applyMatrix4(it.d.m)));
   return true;
 }
 // the honey pot (or the hives) tapped: the jars sold, flying to the coins once the farmer has them
@@ -11002,8 +11015,8 @@ function honeyTap() {
   const fly = () => {
     FIELD.honey = false;
     const it = DEC.items.beehives, v = new THREE.Vector3(); it.d.box.getCenter(v); v.y = it.d.box.max.y; v.applyMatrix4(it.d.m); v.project(camera);
-    gameUI.flyEggs({ x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }, r.n, null, null, 'gjar');
-    hint((r.kept ? game.t(r.kept === 1 ? 'honey_pantry1' : 'honey_pantry', { n: r.kept }) : '') + (r.sold ? (r.kept ? ' · ' : '') + game.t('pantry_over', { n: r.sold, c: r.coins }) : ''));
+    const at = { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }; if (r.kept) gameUI.flyEggs(at, r.kept, null, null, 'gjar');
+    hintSold(r.kept ? game.t(r.kept === 1 ? 'honey_pantry1' : 'honey_pantry', { n: r.kept }) : '', r, '🍯', at);
   };
   FIELD.honey = true;
   if (farmerWork('honey', fly)) hint(game.t('honey_going', { farmer: farmerName() }));
@@ -11212,7 +11225,7 @@ function pickBed(i) {
   gameUI.close(); gameUI.refresh();
   const C = CROPS[r.crop];
   GARDEN_UI.hold[i] = null; tickGarden(); bedBurst(i, CROP_COLOUR[r.crop] || '#ef8a2c', 8, '#5b9440');      // (picked at once: 20 Nov 2026, as sowing)
-  hint(game.t(r.full ? 'garden_part' : 'garden_picked', { e: C.e, n: r.n, crop: game.t('crop_l_' + r.crop), xp: r.xp })); gameUI.refresh();
+  hintSold(game.t('garden_picked', { e: C.e, n: r.n, crop: game.t('crop_l_' + r.crop), xp: r.xp }), r, C.e, DEC.items.garden && onScreen(new THREE.Vector3(GARDEN_BEDX[i], 0.32, GARDEN_BEDZ[i]).applyMatrix4(DEC.items.garden.d.m))); gameUI.refresh();
   return true;
 }
 // ---- a treat from the garden for a coop (its card, from a bird's): given, the farmer goes into the pen and scatters it
@@ -12339,14 +12352,16 @@ function strayHit(rr, x, y) {
   if (!hit) { bubV.set(w.x, w.y + b.hitY, w.z).project(camera); const sx = (bubV.x + 1) / 2 * canvas.clientWidth, sy = (1 - bubV.y) / 2 * canvas.clientHeight; hit = bubV.z < 1 && Math.hypot(sx - x, sy - y) < 30; }
   return hit && strayTap();
 }
-// "🐔 A hen is out!" beside the coins while she's out and not found (a tap: the word again)
+// "🐔 A hen is out!" beside the coins while she's out and not found (a tap: the view to her, and the word again: 29 Dec 2026, Audrey:
+// "Apple thief should be clickable and redirect you to the chicken who escaped"; the lost chick's the same)
+function toStray() { const b = STRAY.bird; if (!b) return; const w = b.root.getWorldPosition(new THREE.Vector3()); focusOn(w.x, w.z, Math.min(view.size, b.stray.chick ? (sideways() ? 1.2 : 1.7) : sideways() ? 1.7 : 2.4)); }
 // (or "🌧️ It's raining!" while it rains: farm moments' rainy day)
 function strayPill() {
   const m = game.moment(); let key = '', text = null, tap = null;
-  if (m && m.k === 'hen' && STRAY.bird && !STRAY.bird.stray.called) { key = 'hen' + m.b + (m.o ? 'o' + m.o : '') + LANG; text = game.t(m.o ? 'mom_orch' : 'mom_hen'); tap = () => { const gb = game.bird(m.b); if (gb) hint(game.t(m.o === 2 ? 'mom_tree_hint' : m.o ? 'mom_orch_hint' : 'mom_hen_hint', { name: gb.name, farmer: farmerName() })); }; }
+  if (m && m.k === 'hen' && STRAY.bird && !STRAY.bird.stray.called) { key = 'hen' + m.b + (m.o ? 'o' + m.o : '') + LANG; text = game.t(m.o ? 'mom_orch' : 'mom_hen'); tap = () => { const gb = game.bird(m.b); toStray(); if (gb) hint(game.t(m.o === 2 ? 'mom_tree_hint' : m.o ? 'mom_orch_hint' : 'mom_hen_hint', { name: gb.name, farmer: farmerName() })); }; }
   else if (m && m.k === 'rain' && RAIN.on) { key = 'rain' + LANG; text = game.t('mom_rain'); tap = () => hint(game.t('mom_rain_hint')); }
   else if (m && m.k === 'snow' && SNOWF.on) { key = 'snow' + LANG; text = game.t('mom_snow'); tap = () => hint(game.t('mom_snow_hint')); }
-  else if (m && m.k === 'chick' && STRAY.bird && !STRAY.bird.stray.called) { key = 'chick' + m.c + m.i + LANG; text = game.t('mom_chick'); tap = () => { const c = game.coop(m.c), mum = c && c.brood && game.bird(c.brood.hen); hint(game.t('mom_chick_hint', { name: mum ? mum.name : '' })); }; }
+  else if (m && m.k === 'chick' && STRAY.bird && !STRAY.bird.stray.called) { key = 'chick' + m.c + m.i + LANG; text = game.t('mom_chick'); tap = () => { const c = game.coop(m.c), mum = c && c.brood && game.bird(c.brood.hen); toStray(); hint(game.t('mom_chick_hint', { name: mum ? mum.name : '' })); }; }
   else if (!m && game.feteDayOn() && !SHOWDAY) { key = 'feteday' + LANG; text = game.t('fd_pill'); tap = () => feteDaySheet(); }      // (Sundays: the fête)
   else if (!m && !SHOWDAY && xmasPill()) { const X = xmasPill(); key = X.key + LANG; text = X.text; tap = () => { const w = xmasWorld(X.at); focusOn(w.x, w.z, Math.min(view.size, sideways() ? 2.4 : 3.2)); setTimeout(() => { if (!gameUI.isOpen) X.open(); }, 700); }; }      // (Christmas: the stocking full, the present waiting)
   else if (m && m.k === 'visit') { key = 'visit' + m.who + m.t + LANG; text = game.t('mom_visit', { e: game.villagerEmoji(m.who), name: game.villagerName(m.who) }); tap = () => { if (!visitCard()) hint(game.t('mom_visit_hint', { name: game.villagerName(m.who) })); }; }      // (a visitor: her card)
@@ -13599,7 +13614,19 @@ const HINT_NEXT = [];                                    // (words to say once t
 // (said while a card is open: shown over the card, at the top. 10 Nov 2026, Audrey, the garden's card: "I click on pick but it
 // doesn't work": the answer ("Your basket is full of carrots…", or "Added to Arthur's list…") was hidden, sideways, under
 // the card)
-function hint(t) { if (navigator.webdriver) { const L = window.__hints || (window.__hints = []); L.push(t); if (L.length > 200) L.shift(); }      // (the automated checks: everything said, in order)
+// something gathered: what went to the pantry said as ever; what didn't fit, sold: a gold ticket of its own under it, a little longer,
+// the coins flying from where it was gathered to the counter, and their "+15" there (29 Dec 2026, Audrey, from her sister's
+// "c'est de l'argent perdu": "we need to make it more clear when fruits are sold")
+function hintSold(kept, r, e, from) {
+  if (!r.sold) { hint(kept); return; }
+  const over = game.t('pantry_over', { n: r.sold, e, c: r.coins }); hint((kept ? kept + '\n' : '') + over);
+  hintEl.textContent = ''; for (const [cls, s] of [['h-kept', kept], ['h-sold', over]]) if (s) { const d = document.createElement('div'); d.className = cls; coinText(d, s); hintEl.append(d); }
+  hintEl.classList.add('hsold'); hintLeft = 7; fitOver();
+  if (from) setTimeout(() => gameUI.flyEggs(from, Math.min(6, r.sold), null, null, 'gcoinfly'), 200);
+  setTimeout(() => gameUI.coinsPlus(r.coins), from ? 900 : 200);
+}
+const onScreen = v => { v.project(camera); return { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }; };
+function hint(t) { hintEl.classList.remove('hsold'); if (navigator.webdriver) { const L = window.__hints || (window.__hints = []); L.push(t); if (L.length > 200) L.shift(); }      // (the automated checks: everything said, in order)
   coinText(hintEl, t); hintEl.classList.add('on'); hintEl.classList.toggle('gover', !!(gameUI && gameUI.isOpen)); hintLeft = 4.5;  fitOver(); }      // (a new one gets its full time; it goes with the farm's own time)
 // (over a card: in the room between the coins (and a moment's tag beside them) and the gear, not on them. 28 Nov 2026, the
 // tablet play-through: "2 new orders from the village" lay over "Mrs Potts is here!". Too little room beside the tag: the
@@ -14286,7 +14313,7 @@ document.addEventListener('visibilitychange', () => {
   lastSim = 0; meter.since = 0; meter.frames = 0;
   if (!GAME_MODE || !game || !game.data) return;
   if (document.hidden) hiddenAt = Date.now();               // (put away: the save keeps when it was last seen, to the minute)
-  else if (hiddenAt && Date.now() - hiddenAt >= AWAY_MIN) { AWAY = { from: hiddenAt }; newsFrom = performance.now() + 1500; }      // (back after a while: the summary)
+  else if (hiddenAt && Date.now() - hiddenAt >= AWAY_MIN) { AWAY = { from: hiddenAt }; BORN_SHOWN = false; newsFrom = performance.now() + 1500; }      // (back after a while: the summary)
   if (!document.hidden && hiddenAt && Date.now() - hiddenAt >= 1800e3 && (!navigator.webdriver || params.has('moments'))) STRAY.roll = true;      // (back after half an hour or more: a farm moment, maybe)
 });
 

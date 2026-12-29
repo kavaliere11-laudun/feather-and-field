@@ -286,7 +286,7 @@ export class GameUI {
     if (this.sheet.hidden) return;
     this.dropPreview();
     if (this.twoResolve) { const r = this.twoResolve; this.twoResolve = null; r(null); }
-    if (this.kind === 'congrats' && this.news) { this.g.seenNews(this.news); this.news = null; this.refresh(); this.bumpCoins(); }      // (seen: it won't show again)
+    if (this.kind === 'congrats' && this.news) { for (const n of [].concat(this.news)) this.g.seenNews(n); this.news = null; this.refresh(); this.bumpCoins(); }      // (seen: it won't show again)
     if (this.kind === 'levelup' && this.levelShown) {
       const c = this.g.seenLevel(), w = this.g.fishGift(); this.levelShown = 0;      // (the level's gift of coins; the pond's tin of worms, once)
       if (c) { this.refresh(); this.bumpCoins(); }
@@ -609,6 +609,15 @@ export class GameUI {
     if (care) btn('', '💛 ' + this.t('brood_care', { name }), 'care', () => h.care()); else btn('', this.t('tip_ok'), 'ok', () => this.close());
     b.append(row, way, st);
   }
+  // several broods born: one card, a row for each mum, her little ones as eggs hatched, 💛 if she was looked after
+  bornAll(L, h) {
+    const g = this.g, b = this.open('brood', '🐣 ' + this.t('born_ts', { n: L.reduce((a, c) => a + c.brood.n, 0) }), true); this.bird = null; this.sheet.classList.add('gtip');
+    const row = el('div', 'gtip-row'), pic = el('div', 'gtip-pic gtip-brood'), im = el('img'), side = el('div', 'gbrood-side'), list = el('div', 'gborn'); im.alt = ''; im.decoding = 'async'; im.src = 'tips/born.webp' + (this.o.bust || ''); pic.append(im);
+    for (const c of L) { const s = el('span', 'gborn-m'), mum = g.bird(c.brood.hen); s.append(el('b', '', mum ? mum.name : ''), el('span', 'gborn-k', '🐣'.repeat(Math.min(6, c.brood.n)))); if (c.brood.care) s.append(el('span', 'gborn-h', '💛')); list.append(s); }
+    side.append(list, el('p', 'gtext gbrood-n', '💛 ' + this.t('born_cares'))); row.append(pic, side);
+    const st = el('div', 'gstick'); for (const [cls, k, f, text] of [[' galt', 'see', () => h.see(), 'born_see'], ['', 'ok', () => this.close(), 'tip_ok']]) { const e = el('button', 'gbtn' + cls, this.t(text)); e.type = 'button'; e.dataset.brood = k; e.addEventListener('click', f); st.append(e); }
+    b.append(row, st);
+  }
   // ---- a chick: whose she is, when she's grown and off to a new farm
   chickCard(name, coop, mum, ms, rare) {
     const g = this.g, body = this.open('chick', name);
@@ -657,6 +666,23 @@ export class GameUI {
     const ok = el('button', 'gbtn', this.t('congrats_ok')); ok.type = 'button';
     ok.addEventListener('click', () => this.close());
     body.append(ok);
+  }
+  // several broods grown up and gone (29 Dec 2026): one card, a row for each mum: her young ones' pictures and what they fetched; a rare
+  // one waiting has its own choice under it
+  congratsAll(L, away) {
+    const g = this.g, body = this.open('congrats', '🎉 ' + this.t('congrats')), sum = k => L.reduce((a, n) => a + (n[k] || 0), 0); this.bird = null; this.news = L;
+    body.append(el('p', 'gsub', this.t(away ? 'congrats_aways' : 'congrats_subs', { n: L.reduce((a, n) => a + n.kids.length, 0) })));
+    const list = el('div', 'gcard gkids');
+    for (const n of L) {
+      const mum = g.bird(n.hen), line = k => k.rare || (g.coop(n.coop) || {}).breed || (mum && mum.breed), row = el('div', 'gkid'), pics = el('span', 'gkid-ps'), c = el('span', 'gkid-c');
+      for (const k of n.kids.slice(0, 6)) pics.append(this.kidPic(line(k), k.sex === 'h'));
+      c.append(el('span', 'gcoin gcoin-s'), document.createTextNode('+' + n.coins)); row.append(el('span', 'gkid-t', (mum ? mum.name : '') + (n.care ? ' 💛' : '')), pics, c); list.append(row);
+      for (const k of n.kids) { if (!k.rare) continue; const e = k.wait && g.rareWaiting().find(x => x.id === k.wait);
+        if (k.full) list.append(el('p', 'gnote gkid-n', this.t('rare_full', { line: g.breedName(k.rare) })));
+        else if (e && this.o.rare) list.append(el('p', 'gnote gkid-n', '✨ ' + g.breedName(k.rare)), this.rareChoice(e, () => this.congratsAll(L, away))); }
+    }
+    body.append(list, el('p', 'gtotal', this.t('congrats_total', { c: sum('coins'), xp: sum('xp') })));
+    const ok = el('button', 'gbtn', this.t('congrats_ok')); ok.type = 'button'; ok.addEventListener('click', () => this.close()); body.append(ok);
   }
   // ---- a rare baby, grown (release 2 step 2): keep (the basket by the farmhouse fire) or sell (main.js: this.o.rare)
   rareChoice(e, then) {
@@ -740,6 +766,12 @@ export class GameUI {
       const end = () => { e.remove(); if (--left === 0) { this.refresh(); this.bumpCoins(); if (done) done(); } };
       if (a) a.onfinish = end; else setTimeout(end, 720 + i * 90);
     }
+  }
+  // coins just come in, their "+15" rising by the counter
+  coinsPlus(n) {
+    if (!(n > 0)) return; const r = this.coins.getBoundingClientRect(), e = el('div', 'gplus'); e.textContent = '+' + n.toLocaleString(this.g.locale()); e.style.left = (r.right + 8) + 'px'; e.style.top = (r.top + r.height / 2 - 13) + 'px'; document.body.append(e); this.bumpCoins();
+    const a = e.animate ? e.animate([{ transform: 'translateY(10px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.12 }, { transform: 'none', opacity: 1, offset: 0.8 }, { transform: 'translateY(-8px)', opacity: 0 }], { duration: 3200, fill: 'both' }) : null;
+    if (a) a.onfinish = () => e.remove(); else setTimeout(() => e.remove(), 3200);
   }
   bumpCoins() { this.coins.classList.remove('gbump'); void this.coins.offsetWidth; this.coins.classList.add('gbump'); }
   levelSheet() {
@@ -2692,10 +2724,10 @@ export class GameUI {
     const IC = { eggs: '🥚', full: '🪺', brood: '🪺', hatched: '🐣', grown: '🎉', honey: '🍯', feathers: '🦚', apple_egg: '🍎', wheat: '🌾', wheat_grow: '🌱', garden: '🥕', feed: '🌾', feed_low: '🌾', show: '🎀', jobs: '📋', jobs_ready: '📋' };
     const list = el('div', 'gcard gaway');
     for (const it of sum.items) {
-      const one = it.n === 1 && ['eggs', 'full', 'honey', 'feathers', 'apple_egg', 'jobs_ready', 'garden'].includes(it.k), txt = this.t(this.g.dk('away_' + it.k + (one ? '1' : ''), it.duck), { n: it.n, name: it.name, coop: it.coop, t: it.ms ? this.dur(it.ms) : '' });
+      const one = it.n === 1 && ['eggs', 'full', 'honey', 'feathers', 'apple_egg', 'jobs_ready', 'garden'].includes(it.k), txt = this.t(this.g.dk('away_' + it.k + (it.many ? 's' : one ? '1' : ''), it.duck), { n: it.n, name: it.name, coop: it.coop, t: it.ms ? this.dur(it.ms) : '' });
       const row = el('div', 'gaway-r' + (it.k === 'feed' || it.k === 'full' ? ' gwarn' : '')); row.dataset.k = it.k;
       row.append(el('span', 'gaway-i', IC[it.k] || '•'), el('span', 'gaway-t', txt)); list.append(row);
-      if (it.k === 'brood' && h.brood) { const go = el('button', 'gbtn gsmallbtn gaway-go', '💛'); go.type = 'button'; go.setAttribute('aria-label', this.t('care_short')); go.addEventListener('click', () => h.brood(it.id)); row.append(go); }
+      if (it.k === 'brood' && h.brood) { const go = el('button', 'gbtn gsmallbtn gaway-go', '💛'); go.type = 'button'; go.setAttribute('aria-label', this.t(it.many ? 'care_short_all' : 'care_short')); go.addEventListener('click', () => h.brood(it.ids)); row.append(go); }
     }
     if (sum.items.length) b.append(list);
     const row = el('div', 'gstick gstick-wrap');      // (always in sight, the card scrolling under them)

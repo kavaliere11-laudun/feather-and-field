@@ -32,6 +32,7 @@ ok('she leaps, an apple falls, she eats it in three bites', up > 0.15 && fell &&
 await shot('3_after');
 await p.reload({ waitUntil: 'domcontentloaded' }); await load(); await run(0.5); s = await st(); const ed = await p.evaluate(() => window.__farm.game().edited);
 ok('a reload: still there, nothing flagged', s.b && s.m && s.m.o === 2 && near(s.b.at) < 1.3 && !ed, { s, ed });
+await p.evaluate(at => window.__farm.lookAt(at[0] - 10, at[1] - 8, 4), s.b.at); await p.evaluate(() => document.querySelector('.gmom').click()); await run(1); { const q = await p.evaluate(() => { const e = [...document.querySelectorAll('.gbub')].find(x => !x.hidden && /🍎/.test(x.textContent)), r = e && e.getBoundingClientRect(); return r && [Math.abs(r.left + r.width / 2 - innerWidth / 2) / innerWidth, Math.abs(r.top + r.height / 2 - innerHeight / 2) / innerHeight]; }); ok('"Apple thief!" tapped: the view goes to her (29 Dec 2026)', q && q[0] < 0.2 && q[1] < 0.4, q); await shot('4_pill'); }
 await run(1.6); await p.evaluate(at => window.__farm.lookAt(at[0], at[1], 3.4), s.b.at);
 const coins = await p.evaluate(() => window.__farm.game().data.coins), tapped = await p.evaluate(() => window.__farm.moment.tap()); await run(0.4); await shot('4_runs'); await run(2.6);
 s = await st(); const seq = await p.evaluate(() => ({ seq: window.__farm.moment.seq(), coins: window.__farm.game().data.coins, why: window.__farm.moment.why() }));

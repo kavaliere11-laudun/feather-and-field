@@ -5,8 +5,8 @@ const SHOTS = {      // the scene, the camera; hide: birds out of the picture
   hug: [8, { at: [0.45, 1.12, 0.05], dist: 6.3, el: 5, fov: 23 }, ['*']],
   silkies: [7, { at: [0.2, 0.43, 1.12], dist: 2.75, el: 5, fov: 24 }, ['bra', 'pol', 'mar', 'aya']],
   polish: [7, { at: [0.8, 0.52, 0.92], dist: 1.95, el: 4, fov: 24 }],
-  peacock: [7, { at: [2.2, 1.2, -0.8], dist: 6.9, el: 5, fov: 25 }],
-  brahma: [7, { at: [0.36, 0.74, 0.2], dist: 3.9, el: 4, fov: 25 }, ['aya', 'mar']],
+  peacock: [7, { at: [2.0, 1.12, -0.3], dist: 8.0, el: 6, fov: 25 }, ['bra', 'pol', 'mar', 'aya', 'sil']],
+  brahma: [7, { at: [0.42, 0.86, 0.35], dist: 5.2, el: 5, fov: 25 }, ['aya', 'mar', 'pea', 'coc']],
   group: [7, { at: [0.1, 1.05, 0.0], dist: 9.6, el: 13, fov: 26 }],
 };
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
