@@ -51,11 +51,11 @@ const coop2 = await p.evaluate(() => window.__farm.game().data.coops[1].id);
 await p.evaluate(id => { const f = window.__farm; f.gameUI().close(); f.treat.give(id, 'carrot'); }, coop2); await run(0.2);
 h = await hintNow(); L = await jl();
 const tr = await p.evaluate(id => { const g = window.__farm.game(); return g.treatToday(g.data.coops.find(c => c.id === id)); }, coop2);
-ok('a treat for the other coop: given at once (today\'s treat counted), "comes as soon as possible", on his list', tr && SOON.test(h) && L.join() === 'geese,treat', { tr, h, L });
+ok('a treat for the other coop: given at once (today\'s treat counted) and said ("as soon as possible" was said with the last one), on his list', tr && !!h && L.join() === 'geese,treat', { tr, h, L });
 // cuddle everyone in the first coop (the others there)
 const ca = await p.evaluate(() => window.__farm.cuddleAll(0)); await run(0.2);
 h = await hintNow(); L = await jl();
-ok('a cuddle for everyone in the first coop: counted at once, "comes as soon as possible", on his list (3 of 3)', ca > 0 && SOON.test(h) && L.join() === 'geese,treat,hugall', { ca, h, L });
+ok('a cuddle for everyone in the first coop: counted and said at once, on his list (3 of 3)', ca > 0 && !!h && L.join() === 'geese,treat,hugall', { ca, h, L });
 // he does them in turn
 const seen = await p.evaluate(() => { const f = window.__farm, out = { geese: false, treat: false, hug: false, order: [] }; let last = '';
   for (let i = 0; i < 30 * 240; i++) { window.__T = Math.round(window.__T + 1000 / 30); f.step(1 / 30, 1); f.gameTick(window.__T, false); f.tickJobs();

@@ -47,6 +47,7 @@ await run(60); s = await st();
 ok('…a minute on: the hens\' footprints in their yard', s.prints >= 1 && s.steps > 0, s);
 await shoot('2_settling');
 await jump(130 * 1000); await run(2); s = await st();
+for (let i = 0; i < 14 && !(fr ? /Il ne neige plus/ : /snow has stopped/).test(s.hint); i++) { await p.evaluate(() => { const u = window.__farm.gameUI(); if (u.isOpen) u.close(); }); await run(1.5); s = await st(); }      // (after the news before it)
 ok('three minutes on: the snowfall over, its word; the farm white', !s.on && !s.moment && s.cover > 0.95 && (fr ? /Il ne neige plus/ : /snow has stopped/).test(s.hint), s);
 await run(6); await shoot('3_white');
 const rawBefore = await p.evaluate(() => localStorage.getItem('ff3d.farm'));

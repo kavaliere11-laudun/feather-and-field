@@ -61,7 +61,7 @@ for (let i = 0; i < 3; i++) {
   await p.evaluate(([k, n, ids]) => { const g = window.__farm.game(); if (k === 'cuddle') { for (const id of ids) g.feteAdd('cuddle', 1, id); } else g.feteAdd(k, n); }, [k, n, ids]);
   await run(1.2);
 }
-for (let i = 0; i < 40; i++) await run(0.5);      // (said one after another, in small steps so each is seen)
+for (let i = 0; i < 90; i++) await run(0.5);      // (said one after another, in small steps so each is seen)
 let sd = await said();
 ok('three goals done: each said as it is done ("…: done! 1 of 5", 2, 3)', [1, 2, 3].every(n => sd.some(t => new RegExp((fr ? 'fait\\s!\\s' : 'done! ') + n + (fr ? '\\ssur\\s5' : ' of 5')).test(t))), sd.slice(-4));
 await p.evaluate(() => window.__farm.fete()); await run(0.2);
@@ -70,7 +70,7 @@ ok('the card: three ✓ and full bars, the keepsake still to win', c && c.goals.
 await close();
 const k3 = goals[3];
 const before = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, xp: g.data.xp }; });
-await p.evaluate(([k, n]) => window.__farm.game().feteAdd(k, n), k3); for (let i = 0; i < 30; i++) await run(0.5);
+await p.evaluate(([k, n]) => window.__farm.game().feteAdd(k, n), k3); for (let i = 0; i < 60; i++) await run(0.5);
 sd = await said();
 const st = await p.evaluate(() => { const g = window.__farm.game(); return { keeps: g.data.keeps || [], won: g.fete().won, coins: g.data.coins, xp: g.data.xp }; });
 ok('a fourth: the fête bunting won, said ("Four goals done! Fête bunting: yours to keep")', st.keeps.join() === 'fete_bunting' && st.won && sd.some(t => (fr ? /Quatre objectifs atteints\s!\sGuirlande de fête/ : /Four goals done! Fête bunting: yours to keep/).test(t)), { st, sd: sd.slice(-3) });

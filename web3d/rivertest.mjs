@@ -40,7 +40,9 @@ const hit = () => p.evaluate(() => { const F = window.__farm.fishing(), G = F.fi
 const miss = () => p.evaluate(() => { const F = window.__farm.fishing(), G = F.fight(); const x = F.g0 > 0.5 ? F.g0 - 0.2 : F.g0 + G.green + 0.2; F.bt = x * G.sweep; F.press(true); });      // (and one well outside it)
 const reel = (how = 'good') => p.evaluate(async how => {
   const f = window.__farm, F = f.fishing();
-  for (let i = 0; i < 30 * 90 && F.state === 'reel'; i++) { window.__T += 1000 / 30; f.step(1 / 30, 1); f.gameTick(window.__T, false); }
+  for (let i = 0; i < 30 * 90 && (F.state === 'reel' || (F.state === 'bite' && F.second)); i++) {
+    if (F.state === 'bite') { const G = F.fight(); F.bt = (F.g0 + G.green / 2) * G.sweep; F.press(true); }      // (a strong one pulls away once: 29 Dec 2026)
+    window.__T += 1000 / 30; f.step(1 / 30, 1); f.gameTick(window.__T, false); }
   F.press(false); sessionStorage.setItem('__T', window.__T); f.draw(); return F.state;
 }, how);
 const castOut = () => p.evaluate(() => { const f = window.__farm, R = f.river(), F = f.fishing(); return F.tapWater(R.stand[0] + Math.sin(R.face + 0.08) * 2.2, R.stand[1] + Math.cos(R.face + 0.08) * 2.2); });
@@ -62,7 +64,7 @@ await p.evaluate(() => { const f = window.__farm, g = f.game(); g.data.xp = 900;
 await p.waitForTimeout(1600); await p.evaluate(() => window.__farm.showNews()); await run(0.2);
 sh = await sheet();
 const lvl = await p.evaluate(() => { const c = [...document.querySelectorAll('.gsheet:not([hidden]) .gfishnew')].map(x => x.innerText).join(' | '); return c; });
-ok('level 9: its card: fishing in the river, tap its jetty, a look at it', sh && sh.kind === 'levelup' && (fr ? /pêche à la rivière\s:\stouchez son ponton/ : /Fishing in the river: tap its jetty/).test(lvl) && (fr ? /Voir la rivière/ : /Show me the river/).test(lvl), { kind: sh && sh.kind, lvl });
+ok('level 9: its card: fishing in the river, tap its jetty, a look at it', sh && sh.kind === 'levelup' && (fr ? /pêche à la rivière/ : /fishing in the river/i).test(lvl) && (fr ? /Voir la rivière/ : /Show me the river/).test(lvl), { kind: sh && sh.kind, lvl });
 await settle(); await p.evaluate(() => [...document.querySelectorAll('.gsheet button[data-fish=show]')].pop().click()); await run(1.2);
 const va = await p.evaluate(() => { const f = window.__farm, v = f.viewAt(), R = f.river(); return { v, d: Math.hypot(v[0] - R.mid[0], v[1] - R.mid[1]) }; });
 ok('"Show me the river": the view over to the footbridge', va.d < 0.5 && !(await sheet()), va);

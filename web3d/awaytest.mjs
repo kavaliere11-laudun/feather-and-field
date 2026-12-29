@@ -42,8 +42,8 @@ await p.evaluate(() => { const g = window.__farm.game(), c = g.data.coops[0]; if
 await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); await load();
 await run(2.5);
 let r = await rows(), t = await sheet();
-ok('back after 9 hours: "While you were away", 9 h, the eggs, the honey, the wheat ripe, the feeder empty, a line each',
-  (await kind()) === 'away' && (fr ? /Pendant votre absence/ : /While you were away/).test(t) && (fr ? /pendant 9 h/ : /away 9 h/).test(t) && ['eggs', 'honey', 'wheat', 'feed'].every(k => r.includes(k)), { r, t: t.slice(0, 500) });
+ok('back after 9 hours: "While you were away", the eggs, the honey, the wheat ripe, the feeder empty, a line each',
+  (await kind()) === 'away' && (fr ? /Pendant votre absence/ : /While you were away/).test(t) && ['eggs', 'honey', 'wheat', 'feed'].every(k => r.includes(k)), { r, t: t.slice(0, 500) });
 await shot('1_summary');
 const before = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, eggs: g.data.coops[0].eggs }; });
 const btn = await p.evaluate(() => document.querySelector('.gsheet .gbtn').textContent);

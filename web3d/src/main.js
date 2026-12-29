@@ -5676,7 +5676,7 @@ function tickSent() {
     if (q.tries < 6 && !JOBQ.some(x => x.key === q.key)) { JOBQ.unshift(q); JOBQ.after = performance.now() + 1200; } else if (q.gone) q.gone(); }
 }
 // (he can't get in there: its gate shut in: said, once his other words are, never promised)
-function shutSaid(id) { const p = gamePlots().find(q => q.gc && q.gc.id === id); if (p) hintNext('🚪 ' + game.t('gate_shut', { farmer: farmerName(), coop: game.coopName(p.gc) })); }
+function shutSaid(id) { const p = gamePlots().find(q => q.gc && q.gc.id === id); if (p) hintNext('🚪 ' + game.t('gate_shut', { farmer: farmerName(), coop: game.coopName(p.gc) }), null, false, true, true); }
 // now if he can; else on his list ('later'); 'go', 'later', or 'drop' (not today, or his list full: gone() then)
 function visitNowOrLater(kind, key, name, go, gone, x) {      // (x: what's needed to go on with it when the game's opened again: keepTodo)
   let g = farmerJob() || JOBQ.length ? 'wait' : go(); const at = go.plot && go.plot();
@@ -11789,7 +11789,7 @@ function startChickOut(coopId = null) {
     if (!game.chickOut(plot.gc.id, ch.kidI, at)) return null;
     chickMake(plot, ch, at);
     const mum = game.bird(game.coop(plot.gc.id).brood.hen);
-    hintNext(game.t('mom_chick_hint', { name: mum ? mum.name : '' }), () => !!STRAY.bird);
+    hintNext(game.t('mom_chick_hint', { name: mum ? mum.name : '' }), () => !!STRAY.bird, false, true);
     return game.moment();
   }
   return null;
@@ -11810,7 +11810,7 @@ function startHenOut(id = null) {
     if (!at) continue;
     if (!game.henOut(b.gid, at)) return null;
     const m = game.moment(); strayMake(m.b, m.at);
-    hintNext(game.t('mom_hen_hint', { name: b.name }), () => !!STRAY.bird);      // (after the word showing, if there is one)
+    hintNext(game.t('mom_hen_hint', { name: b.name }), () => !!STRAY.bird, false, true);      // (after the word showing, if there is one)
     return m;
   }
   return null;
@@ -11853,7 +11853,7 @@ function startOrchardThief(id = null) {
   const b = list[Math.floor(r() * list.length) % list.length], k = Math.floor(r() * ORCH_SPOTS.length) % ORCH_SPOTS.length, at = orchardAt(...ORCH_SPOTS[k]);
   if (!at || !game.henOut(b.gid, at, Date.now(), true)) return null;
   const m = game.moment(); strayMake(m.b, m.at);
-  hintNext(game.t('mom_orch_hint', { name: b.name, farmer: farmerName() }), () => !!STRAY.bird);
+  hintNext(game.t('mom_orch_hint', { name: b.name, farmer: farmerName() }), () => !!STRAY.bird, false, true);
   return m;
 }
 // ---- the farm's own apple trees (22 Dec 2026, Audrey, of the four on the field by the Show barn paddock: "can we get the
@@ -11894,7 +11894,7 @@ function startAppleThief(id = null) {
   const b = list[Math.floor(r() * list.length) % list.length], at = S[Math.floor(r() * S.length) % S.length];
   if (!game.henOut(b.gid, at, Date.now(), 'trees')) return null;
   const m = game.moment(); strayMake(m.b, m.at);
-  hintNext(game.t('mom_tree_hint', { name: b.name, farmer: farmerName() }), () => !!STRAY.bird);
+  hintNext(game.t('mom_tree_hint', { name: b.name, farmer: farmerName() }), () => !!STRAY.bird, false, true);
   return m;
 }
 // tapped: which way she runs, out from under the tree to clear ground he can get to
@@ -12504,7 +12504,7 @@ function rainVisuals(on) { RAIN.on = on; if (on) { rainLines(); RAIN.pudTry = 0;
 function rainStart() {
   if (RAIN.on || game.moment()) return null;
   const m = game.rainOn(); if (!m) return null;
-  rainVisuals(true); hintNext(game.t('mom_rain_hint'));
+  rainVisuals(true); hintNext(game.t('mom_rain_hint'), () => RAIN.on, false, true);
   return m;
 }
 // a new worm somewhere you're looking (on your land or a lane by it, open ground, not on another)
@@ -12532,7 +12532,7 @@ function rainTap(x, y) {
   if (!best) return false;
   const r = game.rainWorm(); if (!r) { best.t = Math.max(best.t, best.life); return true; }
   best.pop = 0.001; floatWord(r.worm ? '🪱 +1' : '+' + r.coins + ' 🪙', x, y);
-  if (r.coins) { hintNext(game.t('mom_rain_full', { c: r.coins })); gameUI.refresh(); gameUI.bumpCoins(); }
+  if (r.coins) { hint(game.t('mom_rain_full', { c: r.coins })); gameUI.refresh(); gameUI.bumpCoins(); }
   wake(1200); return true;
 }
 // a few words that float up from (x, y) on the screen and fade
@@ -12589,7 +12589,7 @@ function snowFlakes() {
 function snowStart() {
   if (SNOWF.on || RAIN.on || game.moment()) return null;
   const m = game.snowOn(); if (!m) return null;
-  SNOWF.on = true; snowFlakes(); hintNext(game.t('mom_snow_hint'));
+  SNOWF.on = true; snowFlakes(); hintNext(game.t('mom_snow_hint'), () => SNOWF.on, false, true);
   return m;
 }
 // (6 Dec 2026, Audrey: "Can you run the right test in order to identify if the snow hides some elements": what must be seen
@@ -13435,7 +13435,7 @@ function deliverOrder(id) {
 function tickOrders() {
   if (!GAME_MODE || !game.data || !game.ordersOpen()) return;
   const before = new Set((game.data.orders ? game.data.orders.list : []).map(o => o.id)), n = game.orderTick();
-  if (n) { const fresh = game.data.orders.list.filter(o => !before.has(o.id)); if (fresh.length && !gameUI.isOpen) hintNext(fresh.length > 1 ? game.t('ord_new2', { n: fresh.length }) : game.t('ord_new', { name: game.villagerIn(fresh[0].who) }), null, true); gameUI.refresh(); }
+  if (n) { const fresh = game.data.orders.list.filter(o => !before.has(o.id)); if (fresh.length && !gameUI.isOpen) hintNext(fresh.length > 1 ? game.t('ord_new2', { n: fresh.length }) : game.t('ord_new', { name: game.villagerIn(fresh[0].who) }), null, game.data.orders.seq > 3); gameUI.refresh(); }      // (the very first ones always said)
   if (ORDER_RUN && performance.now() > ORDER_RUN.until) ORDER_RUN = null;
 }
 let saleBub = null;
@@ -13665,12 +13665,16 @@ function fitOver() {
 function payEnd() { if (hintEl.textContent === game.t('pay_busy')) { hintLeft = 0; hintEl.classList.remove('on'); } }      // (15 Nov 2026: "One moment…" goes as soon as Apple has answered, not seconds after)
 // (ok: a word that's only still true while ok() says so: 22 Nov 2026, the play-through, "A new coop is waiting in your Book"
 // said just after its coop had been placed from the level's card, the word queued as the level came)
-function hintNext(t, ok, soft) { if (HINT_NEXT.some(n => n.t === t) || (soft && HINT_NEXT.length >= 2)) return;      // (soft: its button's red number says it too: left out when there's news enough waiting)
-  const n = { t, ok }; if (hintLeft > 0 || newsHeld()) HINT_NEXT.push(n); else if (!ok || ok()) sayNews(n); }      // (during the arcade run the farm's news waits: 30 Nov 2026)
+// (first: something happening now, a chick lost, a hen out, the rain: before the news already waiting; over: the answer to what was
+// just asked, said over the card too. 29 Dec 2026, the full checks: "A chick is lost" waited behind "2 new village orders")
+function hintNext(t, ok, soft, first, over) { if (HINT_NEXT.some(n => n.t === t) || (soft && HINT_NEXT.length >= 2)) return;      // (soft: its button's red number says it too: left out when there's news enough waiting)
+  const n = { t, ok, over }; if (hintLeft > 0 || (newsHeld() && !over)) { if (first) HINT_NEXT.unshift(n); else HINT_NEXT.push(n); } else if (!ok || ok()) sayNews(n); }      // (during the arcade run the farm's news waits: 30 Nov 2026)
 function tickHint(dt) {
   if (hintLeft > 0 && (hintLeft -= dt) > 0) return;
-  if (hintEl.classList.contains('on') && HINT_NEXT.length) { hintEl.classList.remove('on'); NEWS_ON = null; hintLeft = 0.45; return; }      // (a breath between two)
-  if (HINT_NEXT.length && !newsHeld()) { NEWS_ON = null; while (HINT_NEXT.length) { const n = HINT_NEXT.shift(); if (!n.ok || n.ok()) { sayNews(n); return; } } }
+  const i = newsHeld() ? HINT_NEXT.findIndex(n => n.over) : 0, can = HINT_NEXT.length > 0 && i >= 0;
+  if (i > 0) HINT_NEXT.unshift(...HINT_NEXT.splice(i, 1));
+  if (hintEl.classList.contains('on') && can) { hintEl.classList.remove('on'); NEWS_ON = null; hintLeft = 0.45; return; }      // (a breath between two)
+  if (can) { NEWS_ON = null; while (HINT_NEXT.length && (!newsHeld() || HINT_NEXT[0].over)) { const n = HINT_NEXT.shift(); if (!n.ok || n.ok()) { sayNews(n); return; } } }
   if (hintEl.classList.contains('on')) { hintEl.classList.remove('on'); NEWS_ON = null; }
 }
 // jobs just done (game.js job): said after what was done, the clipboard's number up

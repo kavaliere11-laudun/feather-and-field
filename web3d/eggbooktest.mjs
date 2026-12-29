@@ -80,7 +80,7 @@ const rr = await p.evaluate(() => {
 });
 ok('a rare egg only at its moment: none with no moment; a best friend cuddled today, a heart egg; paid (its worth in eggs, XP) and counted', rr.plain === null && rr.bf && rr.bf.k === 'ht' && rr.bf.first && rr.paid[0] === rr.bf.coins && rr.paid[1] === rr.bf.xp && rr.counts.ht === 1, rr);
 ok('none for a while after one; then a new hen\'s fairy egg; a brown-egg hen on a rainy day, a speckled egg; nothing most of the time', rr.soon === null && rr.yo && rr.yo.k === 'fy' && rr.wet && rr.wet.k === 'sp' && rr.wet.wet === 'rain' && rr.none === null && rr.mile === 3, { soon: rr.soon, yo: rr.yo, wet: rr.wet, none: rr.none, mile: rr.mile });
-await p.evaluate(r => window.__farm.eggNews({ rare: r }), rr.wet);
+await p.evaluate(r => { const u = window.__farm.gameUI(); if (u.isOpen) u.close(); window.__farm.eggNews({ rare: r }); }, rr.wet);
 words = ''; for (let i = 0; i < 12 && !/(speckled|tacheté)/i.test(words); i++) { await p.evaluate(() => window.__farm.step(1 / 10, 60)); words = await said(); }
 ok('said: "… laid a speckled egg on a rainy day! +… coins · new in your egg collection"', /(speckled egg on a rainy day|œuf tacheté un jour de pluie)/.test(words) && /(new in your egg collection|nouveau dans votre collection)/.test(words), words);
 const ducks = await p.evaluate(() => { const g = window.__farm.game(); return g.rareRoll({ id: 'x', breed: 'call' }, 5, Date.now(), () => 0); });

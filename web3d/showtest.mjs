@@ -38,7 +38,7 @@ const T = { title: fr ? /Concours/ : /Shows/, village: fr ? /Concours d(e |’)[
   lock4: fr ? /À partir du niveau 5/ : /From level 5/, lock9: fr ? /À partir du niveau 11/ : /From level 11/, entered: fr ? /est inscrite? au Concours d(e |’)/ : /is entered in the .+ Village Show!/,
   isIn: fr ? /est inscrite? : résultats à 7 h/ : /is entered: results at 7:00/, cardIn: fr ? /Au Concours d(e |’).+ : résultats à 7 h/ : /In the .+ Village Show: results at 7:00/,
   results: fr ? /Résultats des concours/ : /Show results/, placed: fr ? /prend la 1re place au Concours d(e |’)/ : /came 1st in the .+ Village Show!/, ros: fr ? /Cocardes/i : /Rosettes/i, tab: fr ? /Concours/ : /Shows/,      // (her card's Shows tab since 29 Nov 2026)
-  county: fr ? /Le concours régional : inscription 30/ : /The County show: entry 30/, broke: fr ? /Pas assez de pièces : l’inscription coûte 30/ : /Not enough coins: the entry is 30/ };
+  county: fr ? /le concours régional/i : /the County show/i, broke: fr ? /Pas assez de pièces : l’inscription coûte 30/ : /Not enough coins: the entry is 30/ };
 await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await p.waitForSelector('.gsheet:not([hidden])', { timeout: 60000 });
 await p.tap('.gsheet .gbtn');

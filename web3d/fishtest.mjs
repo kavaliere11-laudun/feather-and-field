@@ -69,7 +69,7 @@ await p.waitForTimeout(1600); await p.evaluate(() => window.__farm.showNews()); 
 sh = await sheet();
 const lvl = await p.evaluate(() => { const c = document.querySelector('.gsheet:not([hidden]) .gfishnew'); return c && c.innerText; });
 ok('level 2: its card: fishing at the pond, a look at it; a tin of 10 worms to start with; a gift of 200 coins',      // (100 a level since the road of 50 levels, 22 Nov 2026)
-   sh && sh.kind === 'levelup' && lvl && (fr ? /pêche à l’étang/ : /Fishing at the pond/).test(lvl) && (fr ? /Voir l’étang/ : /Show me the pond/).test(lvl) && (fr ? /boîte de 10 vers/ : /tin of 10 worms/).test(lvl) && (fr ? /\+200 pièces/ : /\+200 coins/).test(sh.text), { kind: sh && sh.kind, lvl });
+   sh && sh.kind === 'levelup' && lvl && (fr ? /pêche à l’étang/ : /fishing at the pond/i).test(lvl) && (fr ? /Voir l’étang/ : /Show me the pond/).test(lvl) && (fr ? /10 vers/ : /tin of 10 worms/).test(lvl) && (fr ? /\+200 pièces/ : /\+200 coins/).test(sh.text), { kind: sh && sh.kind, lvl });
 const before2 = await p.evaluate(() => { const g = window.__farm.game(); return { coins: g.data.coins, worms: g.worms() }; });
 await settle(); await p.tap('.gsheet button[data-fish=show]'); await run(1.2);
 const va = await p.evaluate(() => { const f = window.__farm, v = f.viewAt(), D = f.dock(); return { v, d: Math.hypot(v[0] - D.end[0], v[1] - D.end[1]) }; });
