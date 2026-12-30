@@ -20,7 +20,7 @@ export const AREAS = {
   'Coops: building, moving, looks': ['toytest', 'movetest', 'movealwaystest', 'fittest', 'growtest', 'deluxetest', 'captest', 'upgradetest', 'looktest', 'doortest', 'dusktest', 'dechoptest', 'rarecooptest'],
   'Seasonal buildings and dresses': ['themetest', 'wintertest', 'gingertest', 'icetest', 'lifttest', 'obstest', 'patistest', 'pavtest', 'posttest', 'dresstest', 'snowtest', 'snowchecktest', 'xmastest'],
   'Hens: eggs, chicks, cuddles, breeds': ['eggtest', 'chicktest', 'broodtest', 'cuddletest', 'birdtabstest', 'breedtest', 'silktest', 'raretest', 'poltest', 'shelftest', 'booktest', 'eggbooktest', 'favtest', 'wormtest', 'appletest', 'playtest', 'tricktest'],
-  'Ducks, peafowl, geese and the dog': ['geesefadetest', 'calltest', 'ducklingtest', 'duckfarmertest', 'ducktest', 'peatest', 'peacocktest', 'dogplaytest'],
+  'Ducks, peafowl, geese and the dog': ['geesefadetest', 'calltest', 'ducklingtest', 'duckfarmertest', 'ducktest', 'peatest', 'peacocktest', 'dogplaytest', 'dogfartest'],
   'The farmer': ['farmertest', 'pentest', 'busytest', 'outfittest', 'farmjobstest'],
   'Shop and real money': ['storetest', 'store2test', 'paytest', 'seasonpaytest', 'wthankstest', 'noappletest', 'adtest', 'shophenstest', 'pantrytest'],
   'Shows, training and games': ['showtest', 'showdaytest', 'showgroundtest', 'groomtest', 'tgtest', 'traintest', 'arctest', 'arcpacetest', 'runstest', 'lvuptest', 'formtest', 'suntest', 'sweeptest', 'fetetest', 'fetedaytest'],

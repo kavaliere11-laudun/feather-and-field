@@ -147,9 +147,41 @@ export class FarmDog {
     this.dog.todo = [this.wrap(task)]; this.dog.task = null; this.last = 'listen'; this.doing = 'listen';
     return task;
   }
+  // over to (x, z): along the grid; and from somewhere he can't walk out of (a coop or a fence put round him), a big leap out first, to the
+  // nearest ground with a way there (30 Dec 2026)
+  comeTo(x, z, pace = 'trot') {
+    const self = this, N = this.nav; let go = null, leap = null;
+    return { name: 'come', run(f, dt) {
+      if (!go && !leap) {
+        if (!N || Math.hypot(x - f.pos.x, z - f.pos.z) < 0.3 || N.find(f.pos.x, f.pos.z, x, z)) go = self.go(x, z, pace);
+        else { let to = null, tried = 0; for (let r = 0.75; r < 30 && !to && tried < 60; r += 0.5) for (let k = 0, m = Math.ceil(r * 4); k < m && !to && tried < 60; k++) { const a = k / m * 6.283, X = f.pos.x + Math.cos(a) * r, Z = f.pos.z + Math.sin(a) * r; if (!N.freeAt(X, Z)) continue; tried++; if (N.find(X, Z, x, z)) to = [X, Z]; }
+          if (!to) to = [x, z]; const far = Math.hypot(to[0] - f.pos.x, to[1] - f.pos.z); leap = { from: [f.pos.x, f.pos.z], to, t: 0, h: Math.atan2(to[0] - f.pos.x, to[1] - f.pos.z), T: 0.55 + Math.min(0.9, far * 0.07), up: 0.7 + Math.min(0.9, far * 0.06) }; }
+      }
+      if (leap) {
+        if (leap.t === 0 && f.turnTo(leap.h, dt, 6) > 0.15) { f.A.crouchGoal = 0.5; f.A.wagGoal = 1; return false; }
+        leap.t += dt; const u = Math.min(1, leap.t / leap.T); f.pos.x = leap.from[0] + (leap.to[0] - leap.from[0]) * u; f.pos.z = leap.from[1] + (leap.to[1] - leap.from[1]) * u; f.A.lift = leap.up * 4 * u * (1 - u); f.A.earsGoal = -0.3; f.A.tailUpGoal = 0.4; playFace(f, 0.8);
+        if (u < 1) return false; f.A.lift = 0; leap = null; go = self.go(x, z, pace); return false;
+      }
+      return go.run(f, dt);
+    } };
+  }
+  // asked to play (30 Dec 2026, Audrey: "nothing happened seems that the dog stayed stuck far away from the farmer": he went on roaming while
+  // the farmer came over): straight away to by where the farmer's going, and sat there, tail going, till he comes
+  awaitPlay(farmer, x, z) {
+    if (this.asleep || this.guard || this.bedtime) return null;
+    const self = this, d = this.dog, near = Math.hypot(x - d.pos.x, z - d.pos.z) < 2.2 && (!this.nav || this.nav.clearLine(d.pos.x, d.pos.z, x, z, 0.12)); let come = near ? null : this.comeTo(x, z, 'run');
+    const task = { name: 'awaitplay', t: 0, run(f, dt) {
+      this.t += dt; if (this.t > 120) return true;
+      if (come) { if (Math.hypot(x - f.pos.x, z - f.pos.z) < 1.0 || come.run(f, dt)) come = null; f.A.wagGoal = 0.7; return false; }
+      f.turnTo(Math.atan2(farmer.pos.x - f.pos.x, farmer.pos.z - f.pos.z), dt, 4); f.A.sitGoal = 1; f.A.earsGoal = 1; f.A.wagGoal = 1; f.A.wideGoal = 0.4; f.A.lookPitchGoal = -0.2; playFace(f, 0.6); return false;
+    } };
+    if (this.ball.state === 'air' || this.ball.state === 'roll') this.ball.lost = false;
+    d.todo = [this.wrap(task)]; d.task = null; this.last = 'play'; this.doing = 'awaitplay';
+    return task;
+  }
   awaitPat(farmer, x, z) {
     if (this.asleep || this.guard || this.bedtime) return null;
-    const self = this, d = this.dog, go = this.go(x, z, 'trot');
+    const self = this, d = this.dog, go = this.comeTo(x, z, 'trot');
     const task = { name: 'awaitpat', t: 0, ready: false, run(f, dt) {
       this.t += dt; if (this.t > 30) return true;              // (the farmer never came: something else)
       const p = farmer.pos, toF = Math.atan2(p.x - f.pos.x, p.z - f.pos.z);
@@ -169,6 +201,9 @@ export class FarmDog {
   playWith(farmer, st) {
     if (this.asleep || this.guard || this.bedtime) return null;
     const self = this, B = this.ball, d = this.dog; let sub = null; B.lost = false;
+    // back to him with nothing to bring (the ball in his hand, the dog still a way off)
+    const over = () => { const fp = farmer.pos, a = Math.atan2(d.pos.x - fp.x, d.pos.z - fp.z), N = self.nav; let to = null; for (let k = 0; k < 9 && !to; k++) { const h = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.7, x = fp.x + Math.sin(h) * 0.9, z = fp.z + Math.cos(h) * 0.9; if (!N || (N.freeAt(x, z) && N.clearLine(fp.x, fp.z, x, z, 0.1))) to = [x, z]; } to = to || [fp.x, fp.z];
+      const go = self.comeTo(to[0], to[1], 'run'); return { run: (f, dt) => { f.A.wagGoal = 0.8; return B.state !== 'hand' || !!B.aim || Math.hypot(farmer.pos.x - f.pos.x, farmer.pos.z - f.pos.z) < 1.3 || go.run(f, dt); } }; };
     const task = { name: 'fetchplay', t: 0, run(f, dt) {
       this.t += dt; if (st.over || this.t > 150) return true;
       if (sub) { if (!sub.run(f, dt)) return false; sub = null; }
@@ -179,12 +214,13 @@ export class FarmDog {
         playFace(f, 0.8); f.A.earsGoal = -0.3; f.A.tailUpGoal = 0.35; f.A.wagGoal = 0.6;
         return false;
       }
+      if (B.state === 'hand' && !B.aim && Math.hypot(fp.x - f.pos.x, fp.z - f.pos.z) > 2.2 && !(this.came > this.t - 3)) { this.came = this.t; sub = over(); return false; }
       if (B.state === 'hand' || (B.state === 'ground' && st.given)) {      // (his or at his feet: sit, eyes on it, tail going)
         f.turnTo(toF, dt, 4); f.A.sitGoal = B.state === 'hand' ? 0 : 1; f.A.crouchGoal = B.state === 'hand' ? 0.35 : 0; f.A.earsGoal = 1; f.A.wagGoal = 1; f.A.wideGoal = 0.5; f.A.lookPitchGoal = -0.2; playFace(f, 0.6);
         return false;
       }
       if (B.state === 'air' || B.state === 'roll') { sub = self.chaseBall(true); return false; }
-      if (B.state === 'ground' && B.lost) { st.over = true; return true; }      // (a ball he can't get to: the game over, the farmer's pat to end it)
+      if (B.state === 'ground' && B.lost) { st.lost = true; f.turnTo(toF, dt, 4); f.A.headTiltGoal = 0.3; f.A.earsGoal = 1; return false; }      // (a ball he can't get to: the farmer has another, 30 Dec 2026; was: the game over)
       if (B.state === 'ground') { sub = self.fetch(this.t > 2, true); return false; }
       if (B.state === 'mouth') {                                           // (to him with it: in front of him, facing him)
         const bring = { name: 'bring', t: 0, run(f, dt) {      // (straight back to him across the grass, proud, tail going)
@@ -192,7 +228,8 @@ export class FarmDog {
           this.t += dt; const cam = self.toCamera(fp.x, fp.z), own = Math.atan2(f.pos.x - fp.x, f.pos.z - fp.z), sides = [cam + Math.PI / 2, cam - Math.PI / 2];
           if (this.a === undefined) this.a = Math.abs(wrap(sides[0] - own)) < Math.abs(wrap(sides[1] - own)) ? sides[0] : sides[1];
           const a = this.a, x = fp.x + Math.sin(a) * 0.62, z = fp.z + Math.cos(a) * 0.62, dd = Math.hypot(x - f.pos.x, z - f.pos.z);
-          if (dd < 0.1 || this.t > 12) return true;
+          if (this.max === undefined) this.max = 12 + dd;      // (a long way back: the more time; was 12 s, and he dropped it wherever he'd got to and sat there)
+          if (dd < 0.1) return true; if (this.t > this.max) { this.short = dd > 2; return true; }
           if (self.nav && !self.nav.clearLine(f.pos.x, f.pos.z, x, z, 0.12)) { if (!this.g) this.g = self.go(x, z, 'trot'); return this.g.run(f, dt); }
           f.moveTo(x, z, dt, dd > 1.6 ? 'run' : dd > 0.45 ? 'trot' : 'walk', true); f.A.wagGoal = 1; f.A.earsGoal = 0.7; f.A.tailUpGoal = 0.35; playFace(f, 0.7); return false;      // (back at a lope, pleased with himself: 7 Dec 2026)
         } };

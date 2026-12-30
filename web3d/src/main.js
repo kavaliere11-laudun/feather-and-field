@@ -3137,27 +3137,31 @@ function askDog(pat) {
 function dogFetch(L, now) {
   const D = farmDog; if (!D || !D.group.visible || D.asleep || D.guard || D.bedtime || !farmLife) return null;
   const d = D.dog, nav = L.o.nav || navGrid(); if (!now && !inView(d.pos.x, d.pos.z, 1.5)) return null;
+  // (30 Dec 2026: him somewhere the farmer can't get to (fenced in by a coop, say): the game by the nearest ground he can, and the dog leaps out to it: dog.js comeTo)
+  let bx = d.pos.x, bz = d.pos.z;
   const cam = Math.atan2(camera.position.x - d.pos.x, camera.position.z - d.pos.z);
   // (7 Dec 2026, Audrey, of the livelier game: "make sure when they start playing they go to a place with enough room": a spot
   // the farmer can get to with open grass round it for the long throws (how many ways out of sixteen are clear for 7 m, and
   // there free ground): beside the dog if there's room there, else the roomiest near him, within 16 m; he trots over to it)
   const R = nav ? farmReach() : null, reach = (x, z) => { if (!R) return true; const i = nav.ix(x), k = nav.iz(z); return !!(R[k * nav.nx + i] || R[k * nav.nx + i + 1] || R[(k + 1) * nav.nx + i]); };
   const room = (x, z) => { if (!nav) return 16; let n = 0; for (let j = 0; j < 16; j++) { const a = j / 16 * Math.PI * 2, ex = x + Math.sin(a) * 7, ez = z + Math.cos(a) * 7; if (nav.clearLine(x, z, ex, ez, 0.3) && nav.freeAt(ex, ez)) n++; } return n; };
+  if (nav && !(nav.freeAt(bx, bz) && reach(bx, bz))) { let q = null; for (let r = 0.4; r < 40 && !q; r += 0.4) for (let k = 0, m = Math.ceil(r * 5); k < m && !q; k++) { const a = k / m * Math.PI * 2, x = d.pos.x + Math.cos(a) * r, z = d.pos.z + Math.sin(a) * r; if (nav.freeAt(x, z) && reach(x, z)) q = [x, z]; } if (q) [bx, bz] = q; }
   let at = null, best = -1;
   for (const t of [1.25, -1.25, 0.85, -0.85, 1.7, -1.7, 0.45, -0.45, 2.3, -2.3]) {      // (beside him as the player sees them: both in sight)
-    const x = d.pos.x + Math.sin(cam + t) * 1.3, z = d.pos.z + Math.cos(cam + t) * 1.3;
-    if (!nav || (nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2) && reach(x, z))) { const n = room(x, z); if (n >= 4) { at = [x, z]; break; } if (n > best) { best = n; at = [x, z]; } }
+    const x = bx + Math.sin(cam + t) * 1.3, z = bz + Math.cos(cam + t) * 1.3;
+    if (!nav || (nav.freeAt(x, z) && nav.clearLine(bx, bz, x, z, 0.2) && reach(x, z))) { const n = room(x, z); if (n >= 4) { at = [x, z]; break; } if (n > best) { best = n; at = [x, z]; } }
   }
   if (nav && best >= 0 && best < 4) {                     // (cramped by him: the roomiest spot near him, the nearer the better)
     let score = best - 99;
     for (let r = 2; r <= 16; r += 1.5) for (let k = 0; k < 16; k++) {
-      const a = cam + k / 16 * Math.PI * 2, x = d.pos.x + Math.sin(a) * r, z = d.pos.z + Math.cos(a) * r;
+      const a = cam + k / 16 * Math.PI * 2, x = bx + Math.sin(a) * r, z = bz + Math.cos(a) * r;
       if (!nav.freeAt(x, z) || !reach(x, z)) continue;
       const n = room(x, z), sc = Math.min(n, 8) - r * 0.15; if (n >= 3 && sc > score) { score = sc; at = [x, z]; }
     }
   }
   // (2 Dec 2026: him in his kennel or tucked by it, no clear line out of it: a free spot a little further off, he comes out to it)
-  if (!at && nav) for (const r of [1.8, 2.4, 3.0]) { for (const t of [1.25, -1.25, 0.6, -0.6, 0, 1.9, -1.9, Math.PI]) { const x = d.pos.x + Math.sin(cam + t) * r, z = d.pos.z + Math.cos(cam + t) * r; if (nav.freeAt(x, z)) { at = [x, z]; break; } } if (at) break; }
+  if (!at && nav) for (const r of [1.8, 2.4, 3.0]) { for (const t of [1.25, -1.25, 0.6, -0.6, 0, 1.9, -1.9, Math.PI]) { const x = bx + Math.sin(cam + t) * r, z = bz + Math.cos(cam + t) * r; if (nav.freeAt(x, z) && reach(x, z)) { at = [x, z]; break; } } if (at) break; }
+  if (!at && nav) at = [bx, bz];
   if (!at) return null;
   const st = { over: false, given: false };
   // (7 Dec 2026, Audrey: "the ball doesn't go very far and the dog is slow catching it … not entertaining": each throw its own: a
@@ -3168,9 +3172,17 @@ function dogFetch(L, now) {
     const K = KINDS[k % KINDS.length];
     for (const sc of [1, 0.78, 0.55, 0.4]) for (let j = 0; j < 14; j++) {
       const h = Lf.heading + Math.PI + (j === 0 ? 0 : (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.45), far = K.far * sc, x = Lf.pos.x + Math.sin(h) * far, z = Lf.pos.z + Math.cos(h) * far;
-      if (!nav || (nav.clearLine(Lf.pos.x, Lf.pos.z, x, z, 0.25) && nav.freeAt(x, z) && nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2))) return { h, fwd: K.fwd * Math.sqrt(sc), up: K.up * (0.75 + 0.25 * sc) };      // (a clear run for him to it too)
+      if (!nav || (nav.clearLine(Lf.pos.x, Lf.pos.z, x, z, 0.25) && nav.freeAt(x, z) && (Math.hypot(d.pos.x - Lf.pos.x, d.pos.z - Lf.pos.z) > 4 || nav.clearLine(d.pos.x, d.pos.z, x, z, 0.2)))) return { h, fwd: K.fwd * Math.sqrt(sc), up: K.up * (0.75 + 0.25 * sc) };      // (a clear run for him to it too)
     }
-    return { h: Lf.heading, fwd: 3.2, up: 2.6 };
+    // (30 Dec 2026: nowhere with a clear run both for the ball and for him, as by the bridge: where the ball flies clear and he has a short way
+    // round to it; else a little toss up between the two of them; was: straight ahead, whatever was there)
+    if (nav) for (const sc of [1, 0.78, 0.55, 0.4, 0.28]) for (let j = 0; j < 14; j++) {
+      const h = Lf.heading + Math.PI + (j === 0 ? 0 : (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.45), far = K.far * sc, x = Lf.pos.x + Math.sin(h) * far, z = Lf.pos.z + Math.cos(h) * far;
+      if (!nav.freeAt(x, z) || !nav.clearLine(Lf.pos.x, Lf.pos.z, x, z, 0.25)) continue;
+      const P = nav.find(d.pos.x, d.pos.z, x, z); if (!P) continue; let len = 0, px = d.pos.x, pz = d.pos.z; for (const q of P) { const qx = q.x !== undefined ? q.x : q[0], qz = q.z !== undefined ? q.z : q[1]; len += Math.hypot(qx - px, qz - pz); px = qx; pz = qz; }
+      if (len < far * 2 + 5) return { h, fwd: K.fwd * Math.sqrt(sc), up: K.up * (0.75 + 0.25 * sc) };
+    }
+    return { h: Math.atan2(d.pos.x - Lf.pos.x, d.pos.z - Lf.pos.z), fwd: 0.7, up: 3.2 };
   };
   D.onCatch = () => spawnHeart(new THREE.Vector3(d.pos.x, 0.85, d.pos.z), true);      // (caught in the air: a heart)
   return L.playDog({ at, dog: D, st, throws: 3, throwTo, start: () => !!D.playWith(L, st), heart: () => spawnHeart(new THREE.Vector3(d.pos.x, 0.75, d.pos.z)), end: () => {} }, now);

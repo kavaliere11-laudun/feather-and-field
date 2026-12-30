@@ -728,16 +728,20 @@ export class FarmLife {
     const end = () => { if (!ended) { ended = true; st.over = true; if (o.end) o.end(); } return null; };
     const toDog = Lf => Math.atan2(d.pos.x - Lf.pos.x, d.pos.z - Lf.pos.z);
     const waitBall = max => ({ name: 'waitball', t: 0, run(Lf, dt) { this.t += dt; Lf.turnTo(toDog(Lf), dt, 3); const W = Lf.want; W.pose = 'hips'; W.face = 'happy'; W.look = [0, -0.3];
-      return (st.given && B.state === 'ground') || this.t > max || st.over; } });
-    const pick = TK.act('pick', 0.8, (W, u, Lf) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.5]; if (u > 0.45 && B.state === 'ground' && st.given) { st.given = false; D.holdBall(() => Lf.handTip()); } });
+      return (st.given && B.state === 'ground') || st.lost || B.state === 'hand' || this.t > max || st.over; } });
+    // (30 Dec 2026: his own ball far off, or lost: the farmer has one in his hand; and the dog's waited for before the first throw)
+    const inHand = () => { st.given = false; st.lost = false; D.holdBall(() => this.handTip()); return null; };
+    const nearBall = () => B.state === 'mouth' ? Math.hypot(d.pos.x - this.pos.x, d.pos.z - this.pos.z) < 4 : B.state === 'ground' && !B.lost && Math.hypot(B.mesh.position.x - this.pos.x, B.mesh.position.z - this.pos.z) < 3.5 && (!this.o.nav || this.o.nav.clearLine(this.pos.x, this.pos.z, B.mesh.position.x, B.mesh.position.z, 0.1));
+    const waitDog = { name: 'waitdog', t: 0, run(Lf, dt) { this.t += dt; Lf.turnTo(toDog(Lf), dt, 3); const W = Lf.want; W.pose = this.t < 1.2 ? 'wave' : 'hips'; W.face = 'happy'; W.look = [0, -0.2]; return st.over || this.t > 30 || Math.hypot(d.pos.x - Lf.pos.x, d.pos.z - Lf.pos.z) < 2.4; } };
+    const pickUp = () => TK.act('pick', 0.8, (W, u, Lf) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.5]; if (u > 0.45 && B.state === 'ground' && st.given) { st.given = false; D.holdBall(() => Lf.handTip()); } });
     const thrown = { k: 0 };
     // (o.throwTo: a heading, or since 7 Dec 2026 { h, fwd, up }: each throw its own, long, a high lob, a long low one)
     const toss = () => { let h = null, T = null; return [{ name: 'aim', t: 0, run(Lf, dt) { this.t += dt; if (T === null) { T = o.throwTo(Lf, thrown.k); h = typeof T === 'object' && T ? T.h : T; } return Lf.turnTo(h, dt, 5) < 0.1 || this.t > 1.2; } },
       TK.act('throw', 0.8, (W, u, Lf) => { W.pose = 'feed'; W.face = 'happy'; W.scatter = u; if (B.state === 'hand' && !B.aim && D.windUp) { if (T && typeof T === 'object') D.windUp(Lf.pos.x, Lf.pos.z, h ?? Lf.heading, T.fwd, T.up); else D.windUp(Lf.pos.x, Lf.pos.z, h ?? Lf.heading); }
         if (u > 0.42 && B.state === 'hand') { if (T && typeof T === 'object') D.throwBall(Lf.handTip(), h ?? Lf.heading, T.fwd, T.up); else D.throwBall(Lf.handTip(), h ?? Lf.heading); thrown.k++; } }),
       TK.act('watch', 1.0, W => { W.pose = 'hips'; W.face = 'happy'; W.look = [0, 0]; })]; };
-    const L = [TK.path(o.at[0], o.at[1], 'hurry'), () => TK.face(toDog(this)), TK.say('fetch'), () => { if (!o.start || !o.start()) { st.fail = true; st.over = true; } else seq.reached = true; return null; }, TK.act('call', 1.0, STAND.wave)];
-    for (let i = 0; i < (o.throws || 3); i++) L.push(waitBall(25), () => st.given && !st.over ? TK.seq('fetch1', [pick, ...toss()]) : null);
+    const L = [TK.path(o.at[0], o.at[1], 'hurry'), () => TK.face(toDog(this)), TK.say('fetch'), () => { if (!o.start || !o.start()) { st.fail = true; st.over = true; } else { seq.reached = true; if (!nearBall()) inHand(); } return null; }, TK.act('call', 1.0, STAND.wave), waitDog];
+    for (let i = 0; i < (o.throws || 3); i++) L.push(waitBall(25), () => { if (st.over) return null; if (B.state === 'hand') return TK.seq('fetch1', toss()); if (st.given && B.state === 'ground' && Math.hypot(B.mesh.position.x - this.pos.x, B.mesh.position.z - this.pos.z) < 2) return TK.seq('fetch1', [pickUp(), ...toss()]); inHand(); return TK.seq('fetch1', [TK.act('call', 0.7, STAND.wave), ...toss()]); });      // (each round a throw, whatever's become of the ball)
     let heart = 0.2;
     L.push(waitBall(25), () => st.fail ? null : TK.seq('patdog', [() => TK.face(toDog(this)), TK.act('crouch', 0.6, W => { W.pose = 'pet'; W.face = 'happy'; }), end,
       TK.act('pat', 2.8, (W, u) => { W.pose = 'pet'; W.face = 'cuddle'; W.patting = true; if (u > heart) { heart += 0.9; if (o.heart) o.heart(); } }),
@@ -745,7 +749,7 @@ export class FarmLife {
     const seq = TK.seq('dogplay', L), run = seq.run.bind(seq);
     seq.run = (Lf, dt) => { const done = run(Lf, dt); if (done) end(); return done; };
     seq.drop = end;
-    if (now) { this.askOwn(seq, 'dog'); }
+    if (now) { this.askOwn(seq, 'dog'); if (D.awaitPlay) D.awaitPlay(this, o.at[0], o.at[1]); }
     return seq;
   }
   // ---- work about the farm (main.js: sowing and harvesting the wheat, the honey): he hurries to `at` ([x, z]), turns to
