@@ -28,7 +28,7 @@ await p.evaluate(() => {
     for (const d of D.ducks) {
       const [s] = D.pondAt(d.pos.x, d.pos.z), w = D.wetAt(d.pos.x, d.pos.z);
       (S.acts[d.name] = S.acts[d.name] || {})[d.act] = 1;
-      if (w > 0.3) for (const [ax, az, r] of D.avoid) if (Math.hypot(d.pos.x - ax, d.pos.z - az) < r - 0.25) S.dock.push([d.name, d.pos.x.toFixed(2), d.pos.z.toFixed(2)]);
+      if (w > 0.3 && !(d.task && /^(house|home|morning)$/.test(d.task.name))) for (const [ax, az, r] of D.avoid) if (Math.hypot(d.pos.x - ax, d.pos.z - az) < r - 0.25) S.dock.push([d.name, d.pos.x.toFixed(2), d.pos.z.toFixed(2)]);
       if (w < 0.3 && s > 1.12 && nav && !nav.freeAt(d.pos.x, d.pos.z) && !crossing(d)) S.land.push([d.name, d.pos.x.toFixed(2), d.pos.z.toFixed(2), d.task && d.task.name]);
       if (w > 0.5 && s > 0.93 && !crossing(d)) { S.edge++; S.edgeAt = [d.name, s.toFixed(2), d.task && d.task.name, d.act]; }
       d.still = (/^(swim|walk)$/.test(d.act) && d.vs < 0.01) ? (d.still || 0) + 0.1 : 0;

@@ -7,7 +7,7 @@
 // is the chatterbox ("Quack!", French "Coin coin !"), Rocco the leader, Dot the curious one: a frog's splash or croak
 // nearby and she paddles over for a look, then hurries to catch up, pattering over the water. At dusk they gather out in
 // the middle of the pond and sleep there afloat, heads tucked in, drifting a little; in the morning a stretch, a flap and
-// a quack. Tap one: it turns to you and quacks.
+// a quack. With the duck house on the pond, they go up on its deck for a rest by day too (goDeck). Tap one: it turns to you and quacks.
 import * as THREE from 'three';
 import { register, tr } from './lang.js';
 import { Goose, ACT, TK, PondBirds } from './geese.js';
@@ -237,13 +237,16 @@ export class DuckFlock extends PondBirds {
   // need be), facing it, waiting her turn; then to the foot, up the ramp, across to the door and in
   homeTask(d) {
     const H = this.house, order = [2, 1, 0], i = d.idx, k = order.indexOf(i), w = H.waits[k], L = [];
+    const done = () => { this.inHouse(d); this.houseNext = order[k + 1] ?? -1; return DK.act('sleep', 1e9); };
+    if (d.inside) return DK.seq('home', [DK.until('float', () => this.houseNext === i, 240), done]);      // (in it already, or up on its deck: straight in from there)
+    if (this.onHouse(d.pos.x, d.pos.z)) return DK.seq('home', [DK.until('look', () => this.houseNext === i, 240, DACT.look), DK.straight(H.top[0], H.top[1], 'walk', true, 0.1), DK.face(H.into), DK.straight(H.door[0], H.door[1], 'walk', false, 0.05), done]);
     if (this.dry(d) && !this.onHouse(d.pos.x, d.pos.z)) { const way = this.intoWater(d, L); this.swimVia(L, way.inn, w, 'walk', 0.1); }
     else this.swimVia(L, [d.pos.x, d.pos.z], w, 'walk', 0.1);
     L.push(DK.face(Math.atan2(H.foot[0] - w[0], H.foot[1] - w[1])), DK.until('float', () => this.houseNext === i, 240));
     const climb = L.length;
     if (k > 0) L.push(DK.swim(H.foot[0], H.foot[1], 'walk', 0.08, false));
     L.push(DK.straight(H.bottom[0], H.bottom[1], 'walk', true, 0.08), DK.straight(H.top[0], H.top[1], 'walk', true, 0.08), DK.face(H.into), DK.straight(H.door[0], H.door[1], 'walk', false, 0.05),
-      () => { this.inHouse(d); this.houseNext = order[k + 1] ?? -1; return DK.act('sleep', 1e9); });
+      done);
     const T = DK.seq('home', L); T.climb = climb; return T;
   }
   // the morning: out one after another, down the ramp, a stretch on the water and a quack
@@ -264,6 +267,45 @@ export class DuckFlock extends PondBirds {
     });
   }
   dry(d) { return this.wetAt(d.pos.x, d.pos.z) < 0.5; }
+  // ---- by day too (30 Dec 2026, Audrey: "I never see the ducks interacting with theirs house": they went in at dusk and out at dawn, and
+  // swam round it all day long): now and then up its ramp one by one, Dot first and straight in at the door; Daisy and Rocco each side
+  // of the ramp for a shake, a preen and a doze in the sun, Dot looking out of the door at them, in again, out again; then down
+  // and off, Rocco first. (Its deck: the dish at its left, the rope and the pot at its right, the ramp's top in the middle)
+  goDeck() {
+    const H = this.house, R = this.r, W = (x, z) => H.world(x, z), order = [2, 1, 0], out = H.into + Math.PI, turn = { deck: 2, over: false, out: 0 };
+    const spots = [[...W(-0.27, 0.29), out - 0.35], [...W(0.23, 0.29), out + 0.45]];
+    this.plan = 'house'; this.deckT = turn; this.deckAt = this.time;
+    const hide = d => { d.root.visible = false; d.shadow.visible = false; d.inside = true; };
+    // (Dot at the door: her head and breast out of it, the rest of her in the dark; k from 0 in to 1 out)
+    const door = (secs, from, to) => ({ name: 'look', act: 'look', t: 0, run(g, dt) { this.t += dt; const u = smooth(0, 0.7, this.t), k = from + (to - from) * u, q = W(0, -0.08 + 0.17 * k);
+      g.root.visible = true; g.pos.set(q[0], 0, q[1]); g.heading = out; g.lastPos = g.pos.clone(); DACT.look(g, this.t * 0.8 + g.seed); if (this.t >= secs) { if (!to) hide(g); return true; } return false; } });
+    this.ducks.forEach((d, i) => {
+      const k = order.indexOf(i), w = H.waits[k], L = [];
+      if (this.dry(d) && !this.onHouse(d.pos.x, d.pos.z)) { const way = this.intoWater(d, L); this.swimVia(L, way.inn, w, 'walk', 0.1); }
+      else this.swimVia(L, [d.pos.x, d.pos.z], w, 'walk', 0.1);
+      L.push(DK.face(Math.atan2(H.foot[0] - w[0], H.foot[1] - w[1])), DK.until('float', () => turn.deck === i, 60));
+      const climb = L.length;
+      if (k > 0) L.push(DK.swim(H.foot[0], H.foot[1], 'walk', 0.08, false));
+      L.push(DK.straight(H.bottom[0], H.bottom[1], 'walk', true, 0.08), DK.straight(H.top[0], H.top[1], 'walk', true, 0.08));
+      const next = () => { turn.deck = order[k + 1] ?? -1; return null; };
+      if (i === 2) {
+        L.push(DK.face(H.into), DK.straight(H.door[0], H.door[1], 'walk', false, 0.05), () => { hide(d); next(); return DK.act('float', 5 + R() * 2); });
+        for (let n = 0; n < 6; n++) L.push(() => turn.over ? null : door(4 + R() * 2.5, 0, 1), () => turn.over ? null : R() < 0.6 ? DK.quack(1 + (n & 1)) : null, () => turn.over || !d.root.visible ? null : door(0.7, 1, 0), () => turn.over ? null : DK.act('float', 2.5 + R() * 3));
+        L.push(() => { if (!d.root.visible) d.pos.set(...(q => [q[0], 0, q[1]])(W(0, -0.08))); return door(0.8, d.root.visible ? 1 : 0, 1); });
+      } else {
+        const s = spots[i]; d.preenSide = R() < 0.5 ? 1 : -1; d.sleepy = i === 1 || R() < 0.5;
+        L.push(DK.straight(s[0], s[1], 'walk', false, 0.05), DK.face(s[2]), next, DK.act('shake', 1.2), DK.act('preen', 3.5 + R() * 3));
+        if (i === 0) L.push(DK.act('rest', 17 + R() * 10), () => { turn.over = true; return DK.act('stretch', 3.4); }, DK.quack(2));
+        else L.push(DK.until('rest', () => turn.over, 70, DACT.rest), DK.act('look', 0.8), DK.act('stretch', 3.4));
+      }
+      L.push(DK.until('look', () => turn.out === i, 40, DACT.look), () => { d.inside = false; d.root.visible = true; d.shadow.visible = true; d.lastPos = d.pos.clone(); return null; });
+      L.push(DK.straight(H.top[0], H.top[1], 'walk', true, 0.08), DK.straight(H.bottom[0], H.bottom[1], 'walk', true, 0.08), () => { turn.out = i + 1; if (i === 2) this.deckAt = this.time; return null; }, DK.swim(H.foot[0], H.foot[1], 'walk', 0.1));
+      const a = W((R() - 0.5) * 0.8, 1.9 + R() * 0.4), away = this.wetAt(a[0], a[1]) > 0.95 && this.clearWater(a[0], a[1], 0.2) ? a : W(0, 1.6);
+      L.push(DK.swim(away[0], away[1], 'walk', 0.2), DK.act('shake', 1.2));
+      const T = DK.seq('house', L); T.climb = climb; d.task = T;
+    });
+    return this.ducks[0].task;
+  }
   // their places: where they rest on the bank (three spots side by side, each with its own way in), and the raft out in
   // the middle where they sleep at night
   places() {
@@ -382,13 +424,16 @@ export class DuckFlock extends PondBirds {
     for (const d of this.ducks) { d.lastPos = d.pos.clone(); d.trail = [[d.pos.x, d.pos.z]]; d.tk = 0; }
   }
   // ---- what Rocco does next: he leads, and decides when they rest on the bank
-  // (force: 'rest', 'bath', 'preen', 'stretch', 'lead' or 'far', for a film)
+  // (force: 'house', 'rest', 'bath', 'preen', 'stretch', 'lead' or 'far', for a film)
   nextLead(g, hour, force) {
     const R = this.r;
-    if (this.plan === 'morning' || this.plan === 'rest' || this.plan === 'scramble') this.plan = 'paddle';
+    if (this.plan === 'morning' || this.plan === 'rest' || this.plan === 'scramble' || this.plan === 'house') this.plan = 'paddle';
     if (this.dry(g)) { const L = []; this.intoWater(g, L); L.push(DK.act('shake', 1.2)); return DK.seq('toWater', L); }
+    const together = this.ducks.every(d => !d.inside && !this.dry(d) && !(d !== g && d.task && /^(house|rest|morning|scramble|toWater)$/.test(d.task.name)));      // (nobody left behind on the bank or at the house)
+    // (up to their house: soon after the farm opens, then every five minutes or so, so it's seen; not near dusk, when they go in for the night)
+    if (this.house && (force === 'house' || (!force && hour > 6.6 && hour < 20.9 && this.time - (this.deckAt ?? -1e3) > 190 && together && R() < 0.7))) return this.goDeck();
     const pick = { rest: 0, bath: 0.15, preen: 0.25, stretch: 0.3, lead: 0.9, far: 0.9 }[force] ?? R();
-    if (pick < 0.13 && (this.time - this.restedAt > 140 || force) && this.rests.length) { const t = this.goRest(); if (t) return t; }
+    if (pick < 0.13 && (together || force) && (this.time - this.restedAt > 140 || force) && this.rests.length) { const t = this.goRest(); if (t) return t; }
     if (pick < 0.21) return DK.seq('bath', [DK.bathe(3.9 + R() * 2.6), DK.act('stretch', 3.4), DK.act('preen', 4 + R() * 3), DK.act('shake', 1.2)]);
     if (pick < 0.29) { g.preenSide = R() < 0.5 ? 1 : -1; return DK.seq('preen', [DK.act('preen', 5 + R() * 4), DK.act('shake', 1.2), DK.act('float', 2 + R() * 3)]); }
     if (pick < 0.34) return DK.seq('stretch', [DK.act('stretch', 3.4), DK.quack(2), DK.act('float', 2)]);
@@ -486,7 +531,7 @@ export class DuckFlock extends PondBirds {
   // a follower (Daisy after Rocco, Dot after Daisy), each moment: in the wake of the one ahead, a little way behind; or,
   // when that one's stopped, doing her own things nearby
   follow(d, dt) {
-    if (this.plan === 'night' || this.plan === 'rest' || this.plan === 'scramble' || this.plan === 'morning') {
+    if (this.plan === 'night' || this.plan === 'rest' || this.plan === 'house' || this.plan === 'scramble' || this.plan === 'morning') {
       if (!d.task && this.plan !== 'night') d.task = this.dry(d) ? DK.seq('toWater', (() => { const L = []; this.intoWater(d, L); return L; })()) : this.feedBout(d);
       return;
     }
@@ -540,8 +585,12 @@ export class DuckFlock extends PondBirds {
       for (const o of this.ducks) if (o.task && o.task.name === 'rest') o.task = this.dry(o) ? DK.seq('toWater', (() => { const L = []; this.intoWater(o, L); return L; })()) : null;
       return;
     }
+    if (d.task && d.task.name === 'house' && d.task.i < d.task.climb) {            // (on the way to the house: never mind it this time, for those still on the water)
+      this.deckAt = this.time; const T = this.deckT; if (T) { T.over = true; T.out = Math.max(T.out, d.idx === T.out ? T.out + 1 : T.out); if (T.deck === d.idx) T.deck = [1, 0, -1][2 - d.idx]; }
+      d.task = null; if (d.idx === 0) this.plan = 'paddle'; return;
+    }
     if (d.task && d.task.name === 'home' && this.house && d.task.climb !== undefined && d.task.i < d.task.climb && !d.inside) { d.task = this.homeTask(d); return; }      // (on her way to the house: a new way there)
-    if (d.task && /^(home|morning)$/.test(d.task.name)) { if (d.task.list && d.task.i < d.task.list.length - 1) d.task.i++; return; }      // (going in or out of their house: on with it)
+    if (d.task && /^(home|morning|house)$/.test(d.task.name)) { if (d.task.list && d.task.i < d.task.list.length - 1) d.task.i++; return; }      // (going in or out of their house: on with it)
     if (d.task && d.task.list && d.task.i < d.task.list.length - 1 && !this.dry(d)) { d.task.i++; return; }      // (on to the next part of what she's doing)
     if (d.task && d.task.name !== 'night') d.task = null;
   }
@@ -581,7 +630,7 @@ export class DuckFlock extends PondBirds {
   // swimming ducks stay in the water and off the dock (those crossing the bank on a way in or out are on their way)
   keepIn(d) {
     if (d.wet < 0.5 || (d.task && /^(rest|toWater|scramble|night)$/.test(d.task.name) && d.task.list && this.crossing(d))) return;
-    if (this.house && d.task && /^(home|morning)$/.test(d.task.name) && Math.hypot(d.pos.x - this.house.foot[0], d.pos.z - this.house.foot[1]) < 1.3) return;     // (to and from their house's ramp)
+    if (this.house && d.task && /^(home|morning|house)$/.test(d.task.name) && Math.hypot(d.pos.x - this.house.foot[0], d.pos.z - this.house.foot[1]) < 1.3) return;     // (to and from their house's ramp)
     const [s, t] = this.pondAt(d.pos.x, d.pos.z);
     if (s > 0.86) { const p = this.at(t, 0.86); d.pos.x = p[0]; d.pos.z = p[1]; }
     for (const [ax, az, r] of this.avoid) {

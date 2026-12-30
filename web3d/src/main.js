@@ -430,8 +430,8 @@ function nightGrade(mat) {
     if (snowable(mat) && sh.vertexShader.includes('#include <defaultnormal_vertex>') && sh.fragmentShader.includes('#include <color_fragment>')) {
       sh.uniforms.snowCover = SNOW_U; sh.uniforms.snowAll = { value: mat.userData.snowAll || 0 }; sh.uniforms.snowMax = { get value() { return mat.userData.snowMax ?? 1; } };      // (snowMax: how white it may go: a dusting on what must still be seen, 1 Dec 2026)
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying float vSnowUp;')
-        .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n#ifdef USE_SKINNING\nvSnowUp = -1.0;\n#else\nvSnowUp = (vec4(' + (mat.userData.snowLeaves ? 'normalize(transformedNormal)' : 'transformedNormal') + ', 0.0) * viewMatrix).y;\n#endif');
+        .replace('#include <common>', '#include <common>\nvarying float vSnowUp;\n#ifndef USE_SKINNING\nattribute float snowless;\n#endif')      // (snowless: a coop's pond, whose water no snow settles on: wetPonds; a shape without it reads 0)
+        .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n#ifdef USE_SKINNING\nvSnowUp = -1.0;\n#else\nvSnowUp = snowless > 0.5 ? -1.0 : (vec4(' + (mat.userData.snowLeaves ? 'normalize(transformedNormal)' : 'transformedNormal') + ', 0.0) * viewMatrix).y;\n#endif');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vSnowUp;\nuniform float snowCover;\nuniform float snowAll;\nuniform float snowMax;')
         .replace('#include <color_fragment>', '#include <color_fragment>\nif (snowCover > 0.0 && vSnowUp > -0.5) { float su = max(smoothstep(0.35, 0.8, vSnowUp), snowAll); diffuseColor.rgb = mix(diffuseColor.rgb, ' + SNOW_COL + ', snowCover * su * snowMax' + (mat.userData.snowLane ? ' * (1.0 - laneK)' : '') + '); }');
@@ -805,6 +805,7 @@ async function start() {
   buildGrass();
   addLampPools();
   gradeScene(); setMaterialHook(nightGrade); for (const m of [WOOD, FENCE_WOOD, BOARD, STAKE, RIBBON]) nightGrade(m);      // (the fences, gates and signs made later too)           // the night colours, also for materials made later (a laying hen's own)
+  wetPonds();
   for (const k in parts) if (k.startsWith('inside_')) parts[k].traverse(o => { if (o.material) for (const m of [].concat(o.material)) { m.userData.noSnow = true; nightGrade(m); } });      // (no snow inside a coop)
   for (const k in parts) if (k.startsWith('pen_')) parts[k].traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material)) o.material = snowCapped(o.material, YARD_SNOW); });      // (a coop's yard trodden by its birds, as the lanes: under snow its ground still shows, so white hens are seen there: 6 Dec 2026, the snow check)
   applyDaylight(clockHour());
@@ -1104,6 +1105,22 @@ void main() {
   gl_FragColor = vec4(col, a * rim);
 }` });
 SHINE_MAT.userData.noSnow = true;
+// (30 Dec 2026, Audrey, the call ducks' Deluxe in the snow: "The water is too white in this special coop": the pond is part of the coop's own
+// model, so the snow settled on its water as on its roof: its water's corners marked, no snow there; the lilies, stones and bank keep theirs.
+// The winter theme's pond is ice, its own)
+function wetPonds() {
+  const v = new THREE.Vector3();
+  for (const name in COOPS.ponds || {}) {
+    if (!parts[name] || name.startsWith('theme_')) continue;
+    const [cx, cz, a, b, wy] = COOPS.ponds[name]; parts[name].updateMatrixWorld(true);
+    for (const m of meshesOf(parts[name])) {
+      const P = m.geometry.attributes.position, N = m.geometry.attributes.normal; if (!P || !N || m.geometry.attributes.snowless) continue;
+      const wet = new Float32Array(P.count); let n = 0;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); if (v.y < wy - 0.007 || v.y > wy + 0.003 || ((v.x - cx) / (a * 1.12)) ** 2 + ((v.z - cz) / (b * 1.12)) ** 2 > 1) continue; v.fromBufferAttribute(N, i).transformDirection(m.matrixWorld); if (v.y > 0.95) { wet[i] = 1; n++; } }
+      if (n) m.geometry.setAttribute('snowless', new THREE.BufferAttribute(wet, 1));
+    }
+  }
+}
 function pondShine(pond, n = 48) {
   const [cx, cz, a, b, wy] = pond, wob = 0.05, out = -0.1, pos = [cx, wy + 0.002, cz], edge = [0], idx = [];
   for (let i = 0; i < n; i++) { const t = 2 * Math.PI * i / n, k = 1 + wob * Math.sin(3 * t + 0.7) + 0.6 * wob * Math.cos(5 * t + 1.9);
@@ -6451,8 +6468,9 @@ function appleSideFor(p, c) {
   const others = GAME_MODE ? game.data.coops.filter(o => o.id !== c.id && (o.tier || 0) < 4 && hasLooks(baseBreed(o.breed))) : [];
   const roomWith = side => { const was = c.ap; c.ap = { ...(was || {}), side }; try { return others.map(o => roomToGrow(spotOf(o), o.breed, o.id, 4)); } finally { if (was === undefined) delete c.ap; else c.ap = was; } };
   const base = others.length ? roomWith(null) : [], keeps = side => !others.length || roomWith(side).every((r, i) => r || !base[i]);
-  for (const strict of [true, false]) for (const soft of [false, true]) for (const side of lx < 0 ? ['l', 'r'] : ['r', 'l']) {      // (as it should first, then softly: the water's edge, close by another coop, wild land)
-    if (!apFits(c, c.tier, side, soft) || (strict && !keeps(side))) continue;
+  const later = treeSides(spotOf(c), c.breed, c.id);      // (first of all a side it can stay on once the coop's grown: 30 Dec 2026)
+  for (const stay of later.length ? [true, false] : [false]) for (const strict of [true, false]) for (const soft of [false, true]) for (const side of lx < 0 ? ['l', 'r'] : ['r', 'l']) {      // (as it should first, then softly: the water's edge, close by another coop, wild land)
+    if ((stay && !later.includes(side)) || !apFits(c, c.tier, side, soft) || (strict && !keeps(side))) continue;
     if (appleSpot(p, side)) return side;
   }
   return null;
@@ -8190,7 +8208,7 @@ function fillPlotGaps() {
   });
 }
 // ---- moving one
-const MOVE = { plot: null, from: null, at: null, spot: null, ghost: null, foot: null, drag: null, moved: false, nav: false, grassAt: 0, grass: false, grow: 0 };
+const MOVE = { plot: null, from: null, at: null, spot: null, ghost: null, foot: null, drag: null, moved: false, nav: false, grassAt: 0, grass: false, grow: 0, tree: null, side: null };
 const FOOT_OK = '#7be070', FOOT_NO = '#ff6a55', FOOT_SMALL = '#ffc14d';      // (small: it fits, but not its bigger looks later)
 // (11 Nov 2026, Audrey, "Not just now: try again in a moment." on her screen: "I should always be able to move a coop
 // please". Only what's going on at this very coop holds it up now: its grown chicks' farewell, the farmer in its pen or on
@@ -8233,7 +8251,7 @@ function themeCoop(p, t, buy, o = {}) {
       return { S, fl, of };
     };
     let R = room();
-    if (!R.S.ok) { const hopped = hopDecorsFor(gc, 4, () => room().S.ok); if (hopped.length) { R = room(); hintNext(game.t('dec_hop', { name: hopped.map(id => game.decorName(id)).join(', ') })); } }      // (24 Nov 2026: a decoration in its way hops aside)
+    if (!R.S.ok || R.of) { const hopped = hopDecorsFor(gc, 4, () => { const r = room(); return r.S.ok && !(R.of && r.of); }); if (hopped.length) { R = room(); hintNext(game.t('dec_hop', { name: hopped.map(id => game.decorName(id)).join(', ') })); } }      // (24 Nov 2026: a decoration in its way hops aside)
     const S = R.S; flip = R.fl; off = R.of;
     if (!S.ok) { themeWhy = 'room'; if (!o.defer) hint(game.t('theme_room')); return false; }      // (15 Nov 2026: its card then offers "Move this coop" there and then)
     clear = S.clear;
@@ -8477,7 +8495,7 @@ function tryUpgrade(p) {
     return { S, off, flip };
   };
   let { S, off, flip } = room(), hopped = [];
-  if (!S.ok) { hopped = hopDecorsFor(gc, n.tier, () => room().S.ok); if (hopped.length) ({ S, off, flip } = room()); }      // (a decoration in its way: it hops aside)
+  if (!S.ok || off) { hopped = hopDecorsFor(gc, n.tier, () => { const r = room(); return r.S.ok && !(off && r.off); }); if (hopped.length) ({ S, off, flip } = room()); }      // (a decoration in its way: it hops aside)
   if (!S.ok) return 'room';
   const res = game.upgradeCoop(gc.id, S.clear.map(o => o.id));
   if (res !== 'ok') return res;
@@ -8821,13 +8839,13 @@ function retierFarm(ps) {      // (what every coop's look changes round it: draw
 // (grow: the look it keeps room for wherever it goes, its outline dotted round it: Deluxe, or the biggest the farm has room
 // for near there (a farm with few fields has room for no Deluxe pen yet); 8 Nov 2026, Audrey: "from the start when you add
 // a coop to the game you need to anticipate how big it will become and block the zone around")
-function startMove(p, grow) {
+function startMove(p, grow, tree = null) {
   if (!p || !p.gc || MOVE.plot || DMOVE.id) return;
   gameUI.close();
-  if (!p.draft && moveBusy(p)) { MOVE_WAIT = { p, grow, until: performance.now() + 180e3 }; hint(game.t('move_busy')); wake(2000); return; }
+  if (!p.draft && moveBusy(p)) { MOVE_WAIT = { p, grow, tree, until: performance.now() + 180e3 }; hint(game.t('move_busy')); wake(2000); return; }
   MOVE_WAIT = null;
   holdBird(null); henOff(); tagBird = null; tag.classList.remove('on');
-  MOVE.shut = shutIn(p); MOVE.plot = p; MOVE.from = p.draft ? null : spotOf(p.gc); MOVE.at = spotOf(p.gc); MOVE.moved = !!p.draft; MOVE.nav = false;
+  MOVE.shut = shutIn(p); MOVE.plot = p; MOVE.from = p.draft ? null : spotOf(p.gc); MOVE.at = spotOf(p.gc); MOVE.moved = !!p.draft; MOVE.nav = false; MOVE.tree = tree; MOVE.side = (p.gc.ap && p.gc.ap.side) || null; TREE_KEEP = null;
   const t0 = p.gc.tier || 0;
   // (the look it must have room for wherever it's put: for a new coop the roomiest there is, where it's offered or near;
   // for one of yours being moved, the roomiest of the other spots: where it stands may be the only one with room for more,
@@ -8839,7 +8857,7 @@ function startMove(p, grow) {
     const k = new THREE.Mesh(m.geometry, m.material); k.matrixAutoUpdate = false; k.matrix.copy(M).multiply(m.matrixWorld); k.castShadow = true; k.receiveShadow = true; ghost.add(k);
   }
   p.frame.add(ghost); MOVE.ghost = ghost;
-  MOVE.foot = footMark(p.gc, MOVE.grow); p.group.add(MOVE.foot);
+  MOVE.foot = footMark(p.gc, MOVE.grow, MOVE.side); p.group.add(MOVE.foot);
   batchCoops();
   if (farmLife && farmLife.task && farmLife.task.name === 'coop') farmLife.task = null;      // (he was off to watch them: something else)
   gameUI.moveBar(true, { turn: () => { MOVE.moved = true; moveTo(MOVE.at.x, MOVE.at.z, (MOVE.at.deg + 45) % 360, true); }, cancel: () => endMove(false), place: () => placeCoop() });
@@ -8854,8 +8872,9 @@ function viewAbove(x, z, size) {
   return [x - up.x * k, z - up.z * k];
 }
 const FOOT_TEXS = {};
-function footMark(gc, grow = 4) {
-  const FOOT = footOf(gc), APRON = apronOf(gc), G = grownOf(gc, grow), GF = G ? footOf(G) : FOOT, GA = G ? apronOf(G) : APRON, key = penKey(gc) + ((gc.ap && gc.ap.side) || '') + (G ? '+' + grow : '');
+function footMark(gc0, grow = 4, side = null) {      // (side: where its apple tree will stand, in the dotted room too: 30 Dec 2026)
+  const own = !!(gc0.ap && gc0.ap.side), gc = own && side ? { ...gc0, ap: { ...gc0.ap, side } } : gc0, G0 = grownOf(gc, grow), G = side && !own ? { ...(G0 || gc), ap: { side } } : G0;
+  const FOOT = footOf(gc), APRON = apronOf(gc), GF = G ? footOf(G) : FOOT, GA = G ? apronOf(G) : APRON, key = penKey(gc) + ((gc.ap && gc.ap.side) || '') + (G ? '+' + grow + (own ? '' : side || '') : '');
   const X0 = Math.min(FOOT.x0, GF.x0) - 0.25, X1 = Math.max(FOOT.x1, GF.x1) + 0.25, Z0 = Math.min(FOOT.z0, GF.z0) - 0.25, Z1 = Math.max(APRON.z1, GA.z1) + 0.15, w = X1 - X0, h = Z1 - Z0;
   let FOOT_TEX = FOOT_TEXS[key];
   if (!FOOT_TEX) {
@@ -8884,9 +8903,10 @@ function moveTo(x, z, deg, force = false) {
   MOVE.at = { x, z, deg };
   const g = p.group; g.position.set(x, 0, z); g.rotation.y = deg * DEG; g.updateMatrix(); g.updateMatrixWorld(true);
   p.centre.set(x, 0, z); placeDoor(p); placePools(p);
-  let S = coopSpot(MOVE.at, p.gc);
-  const home = MOVE.from && x === MOVE.from.x && z === MOVE.from.z && deg === MOVE.from.deg;
-  if (S.ok && !home && grownOf(p.gc, MOVE.grow) && !roomToGrow(MOVE.at, p.gc.breed, p.gc.id, MOVE.grow)) S = { ok: false, why: 'move_grow', clear: S.clear };      // (10 Nov 2026, Audrey, of a coop moved where only its pen of now fits: "That should not be allowed it needs to fit from the start": refused for a coop of yours moved too, not only a new one)
+  const home = MOVE.from && x === MOVE.from.x && z === MOVE.from.z && deg === MOVE.from.deg, S = home ? coopSpot(MOVE.at, p.gc) : moveSpot(MOVE.at);      // (where it stood already: as before)
+  // (10 Nov 2026, Audrey, of a coop moved where only its pen of now fits: "That should not be allowed it needs to fit from the start": refused for a coop of yours moved too, not only a new one)
+  const sd = home ? (p.gc.ap && p.gc.ap.side) || null : S.side || MOVE.side;
+  if (sd !== MOVE.side) { MOVE.side = sd; MOVE.foot.removeFromParent(); MOVE.foot.geometry.dispose(); MOVE.foot.material.dispose(); MOVE.foot = footMark(p.gc, MOVE.grow, sd); p.group.add(MOVE.foot); }      // (the outline: its tree on the side it has room on)
   // was: S = p.draft ? { ok: false, why: 'move_grow', clear: S.clear } : { ...S, small: true };      // (room kept for its bigger looks, the dotted outline: a new coop only where there's that room; one of yours moved, a word that its bigger pen won't fit there, so it's your choice; where it stood already: as before)
   MOVE.spot = S;
   MOVE.foot.material.color.set(S.ok ? (S.small ? FOOT_SMALL : FOOT_OK) : FOOT_NO);
@@ -8898,9 +8918,22 @@ function moveTo(x, z, deg, force = false) {
 // a wide stretch between two lanes where every try was refused: "Seems that there is no way to add a coop in that space of
 // the game that is quite a big one fix that". A full-grown pen fits few places and only at some angles: Turn now goes by
 // eighths of a turn, and a refused spot looks within 2.5 m, at each eighth, for one with room to grow)
+// a coop being carried, at sp: it as it is now, its Deluxe garden, and its apple tree beside that (side: where the tree goes)
+function moveSpot(sp) {
+  const gc = MOVE.plot.gc, had = (gc.ap && gc.ap.side) || null, at = { ...gc, x: sp.x, z: sp.z, deg: sp.deg };
+  let S = coopSpot(sp, had ? { ...gc, ap: { ...gc.ap, side: null } } : gc), side = null; if (!S.ok) return S;
+  if (grownOf(gc, MOVE.grow) && !roomToGrow(sp, gc.breed, gc.id, MOVE.grow)) return { ok: false, why: 'move_grow', clear: S.clear };
+  if (hasTree(gc.breed) && MOVE.tree !== false) {
+    side = treeAt(sp, gc.breed, gc.id, had);
+    if (!side && MOVE.tree === null) MOVE.tree = placeSpots(gc.breed, 8, null, gc.id, true).some(o => o.tr);      // (no spot with that room anywhere on the farm: it can still be moved, as before)
+    if (!side && MOVE.tree) return { ok: false, why: 'move_tree', clear: S.clear };
+  }
+  if (had) { for (const q of [side || had, had === 'l' ? 'r' : 'l']) { const T = apSpot(at, gc.tier, q); if (T.ok) return { ...T, side: q }; } return { ok: false, why: 'move_tree', clear: S.clear }; }
+  return { ...S, side };
+}
 function moveFits(x, z, deg) {
-  const p = MOVE.plot, sp = { x, z, deg }; if (!coopSpot(sp, p.gc, true).ok) return false;
-  return !(grownOf(p.gc, MOVE.grow) && !roomToGrow(sp, p.gc.breed, p.gc.id, MOVE.grow));
+  const gc = MOVE.plot.gc, sp = { x, z, deg }; if (!coopSpot(sp, gc.ap && gc.ap.side ? { ...gc, ap: { ...gc.ap, side: null } } : gc, true).ok) return false;      // (quickly first)
+  return moveSpot(sp).ok;
 }
 function moveSettle() {
   const p = MOVE.plot; if (!p || !MOVE.spot || MOVE.spot.ok || MOVE.drag) return false;
@@ -8931,7 +8964,7 @@ function moveTap(cx, cy) {
 // each frame: carried to the edge of the screen, the view goes along
 function tickMove(dt) {
   tickDecMove(dt);
-  if (MOVE_WAIT) { const Wt = MOVE_WAIT; wake(500); if (performance.now() > Wt.until || !gamePlots().includes(Wt.p)) MOVE_WAIT = null; else if (!MOVE.plot && !DMOVE.id && !gameUI.isOpen && !SHOWDAY && !moveBusy(Wt.p)) { MOVE_WAIT = null; startMove(Wt.p, Wt.grow); } }
+  if (MOVE_WAIT) { const Wt = MOVE_WAIT; wake(500); if (performance.now() > Wt.until || !gamePlots().includes(Wt.p)) MOVE_WAIT = null; else if (!MOVE.plot && !DMOVE.id && !gameUI.isOpen && !SHOWDAY && !moveBusy(Wt.p)) { MOVE_WAIT = null; startMove(Wt.p, Wt.grow, Wt.tree); } }
   if (MOVE.plot && MOVE.grassAt && !MOVE.drag && performance.now() > MOVE.grassAt) { MOVE.grassAt = 0; MOVE.grass = true; buildGrass(); wake(200); }
   const D = MOVE.drag; if (!D) return;
   const p = pointers.get(D.id); if (!p) return;
@@ -8966,7 +8999,12 @@ function placeCoop() {
     // (24 Nov 2026, Audrey: "Is it on purpose that some coop come without the apple tree?" → "Keep it as it is but make it
     // clear as of why when you receive the new coop": a hen coop with no Glutton hen says so; one with her, its tree's word)
     if (!game.gluttons(c).length && !game.kindOf(c.breed)) after = game.t('apple_none');
-  } else game.moveCoop(p.gc.id, at.x, at.z, at.deg, [...ids]);
+  } else {
+    const sd = MOVE.spot.side, had = p.gc.ap && p.gc.ap.side;
+    game.moveCoop(p.gc.id, at.x, at.z, at.deg, [...ids]);
+    if (had && sd && sd !== had) { game.plantApple(p.gc.id, sd); p.gc = game.coop(p.gc.id); appleTree(p); }      // (its apple tree on its other side, where there's room)
+  }
+  TREE_KEEP = null;
   for (const o of clear) clearAway(o);
   endMove(true);
   hint(said); if (after) hintNext(after, null, false, true);
@@ -9863,13 +9901,13 @@ function addGameBird(plot, gb) {
 }
 function startPlace(breed) {
   if (MOVE.plot || DMOVE.id || inside.open || !game.placeable(breed)) return false;
-  const all = placeSpots(breed), spots = hasLooks(baseBreed(breed)) ? all.filter(o => o.w) : all, at = spots[0]; if (!at) { hint(game.t('no_room')); return false; }      // (16 Nov 2026: only where its Deluxe garden fits; nowhere yet: it waits in Your coops for the next field)
+  const all = placeSpots(breed), fit = hasLooks(baseBreed(breed)) ? all.filter(o => o.w) : all, trees = fit.filter(o => o.tr), spots = trees.length ? trees : fit, at = spots[0]; if (!at) { hint(game.t('no_room')); return false; }      // (16 Nov 2026: only where its Deluxe garden fits; nowhere yet: it waits in Your coops for the next field)
   const d = game.draftCoop(breed, at); if (!d) return false;
   const p = makePlot(Math.max(-1, ...plots.map(q => q.index)) + 1, [at.x, 0, at.z], at.deg, d.coop, rng(97 + plots.length), 'coop', d.birds);
   p.draft = d;
   for (const b of p.birds) b.blob = freeBlobs.length ? freeBlobs.pop() : -1;
   rebuildDoors(); rebuildPools();
-  startMove(p);
+  startMove(p, undefined, trees.length > 0);      // (its apple tree's room asked for only if the farm has a spot with it: a small one may not)
   // (offered only where "Put it here" will take it: its gate opening onto the farm with it there, as placeCoop checks; else
   // the next nearest. 1 Nov: the peafowl's pavilion at level 30 was offered a spot with its gate shut in)
   if (MOVE.plot === p && !gateOpen(p)) {
@@ -9898,6 +9936,37 @@ function roomToGrow(sp, breed, selfId = null, tier = 4) {
     }
   return true;
 }
+// ---- room for its apple tree too (30 Dec 2026, Audrey, her upgraded coop's word "No room for the apple tree beside the bigger pen": "the
+// coop should not be allowed in a space where it cannot grow"): beside its Deluxe garden, on one side or the other, the strip its Glutton's
+// tree stands in, whether it has one yet or not. The sides with that room for a coop at sp (first: the side looked at first)
+const hasTree = breed => { const k = baseBreed(breed); return GAME_MODE && k !== 'call' && k !== 'pea' && hasLooks(k); };
+const treeStrip = (breed, side) => { const F = footBase({ breed, tier: 4 }); return side === 'l' ? { ...F, x0: F.x0 - APPLE_STRIP, x1: F.x0 } : { ...F, x0: F.x1, x1: F.x1 + APPLE_STRIP }; };
+function stripClear(R, sp, rects) {      // (a strip of a coop at sp, clear of other coops' ground: [{ sp, F, A }])
+  const a = sp.deg * DEG, c = Math.cos(a), s = Math.sin(a);
+  for (let lz = R.z0; lz < R.z1 + 0.124; lz += 0.25) for (let lx = R.x0; lx < R.x1 + 0.124; lx += 0.25) {
+    const px = Math.min(lx, R.x1), pz = Math.min(lz, R.z1), x = sp.x + px * c + pz * s, z = sp.z - px * s + pz * c;
+    for (const o of rects) { const [ox, oz] = inSpot(o.sp, x, z); if (rectGap(o.F, ox, oz) < 0.04 || rectGap(o.A, ox, oz) <= 0) return false; }
+  }
+  return true;
+}
+function treeSides(sp, breed, selfId = null, first = null) {
+  if (!hasTree(breed)) return [];
+  const rects = game.data.coops.filter(o => o.id !== selfId && Math.hypot(o.x - sp.x, o.z - sp.z) < 14).map(o => { const G = hasLooks(baseBreed(o.breed)) ? { ...o, tier: 4 } : o; return { sp: o, F: footOf(G), A: apronOf(G) }; });
+  return (first === 'r' ? ['r', 'l'] : ['l', 'r']).filter(side => coopSpot(sp, { breed, tier: 4, id: selfId, ap: { side } }, true, true).ok && stripClear(treeStrip(breed, side), sp, rects));
+}
+// the coops with no tree yet, and the sides they'd have room for one on (kept a moment: asked again and again while something's carried about)
+let TREE_KEEP = null;
+function treeKeepers() {
+  const now = performance.now(); if (TREE_KEEP && now - TREE_KEEP.at < 2500 && TREE_KEEP.n === game.data.coops.length) return TREE_KEEP.list;
+  const list = game.data.coops.filter(o => hasTree(o.breed) && !(o.ap && o.ap.side) && ((o.tier || 0) < 4 || o.ap)).map(o => ({ o, sides: treeSides(spotOf(o), o.breed, o.id) })).filter(k => k.sides.length);
+  TREE_KEEP = { at: now, n: game.data.coops.length, list }; return list;
+}
+// whether the coops round it would still have a side for theirs, with this one grown at sp, its tree on that side
+function keepsTrees(sp, breed, selfId, side) {
+  const G = { breed, tier: hasLooks(baseBreed(breed)) ? 4 : 0, ap: { side } }, me = [{ sp, F: footOf(G), A: apronOf(G) }];
+  return treeKeepers().every(({ o, sides }) => o.id === selfId || Math.hypot(o.x - sp.x, o.z - sp.z) > 14 || sides.some(q => stripClear(treeStrip(o.breed, q), spotOf(o), me)));
+}
+const treeAt = (sp, breed, selfId = null, first = null) => treeSides(sp, breed, selfId, first).find(q => keepsTrees(sp, breed, selfId, q)) || null;
 // the biggest look a coop at sp would have room for (its own look at least): 4 is Deluxe
 function roomTier(sp, breed, selfId = null, from = 0) {
   if (!hasLooks(baseBreed(breed))) return from;
@@ -9909,6 +9978,7 @@ const grownOf = (gc, t = 4) => gc && hasLooks(baseBreed(gc.breed)) && (gc.tier |
 // clear of where the coops will grow to (a decoration offered a spot: not where a coop's next looks would need)
 function clearOfGrowth(id, x, z) {
   const f = DECOR_INFO.foot[id], rad = f ? 0.75 * Math.max(-f[0], f[2], -f[1], f[3]) : 0.5;
+  if (treeKeepers().some(({ o, sides }) => { const [ox, oz] = inSpot(o, x, z); return rectGap(treeStrip(o.breed, sides[0]), ox, oz) < 0.1 + rad; })) return false;      // (nor where its apple tree will stand)
   return !game.data.coops.some(o => { if ((o.tier || 0) >= 4 || !hasLooks(baseBreed(o.breed))) return false; const [ox, oz] = inSpot(o, x, z); return rectGap(footOf({ ...o, tier: 4 }), ox, oz) < 0.3 + rad; });
 }
 // the coops he can't get to: their gate shut in by what stands round them (26 Dec 2026, the test players: he can never go to a hen there,
@@ -9928,8 +9998,8 @@ function gateOpen(p) {
 }
 // where a new coop first appears: the nearest spots to the middle of the view where it can stand, facing you, best with
 // nothing to clear and its gate onto open ground (a quick look: gateOpen makes sure)
-function placeSpots(breed, n = 8, near = null) {
-  const self = { breed }, c0 = near || view.target, cx = Math.round(c0.x * 4) / 4, cz = Math.round(c0.z * 4) / 4;
+function placeSpots(breed, n = 8, near = null, selfId = null, any = false) {      // (any: only whether there's one spot with all the room, stopping there)
+  const self = { breed, id: selfId }, wantTree = hasTree(breed), c0 = near || view.target, cx = Math.round(c0.x * 4) / 4, cz = Math.round(c0.z * 4) / 4;
   const Fq = footOf({ breed, tier: 0 }), quick = (x, z) => [[0, 0], [Fq.x0 + 0.04, Fq.z0 + 0.07], [Fq.x1 - 0.04, Fq.z0 + 0.07], [Fq.x0 + 0.04, Fq.z1 - 0.07], [Fq.x1 - 0.04, Fq.z1 - 0.07]].every(([dx, dz]) => owned(fieldAt(x + dx, z + dz)));
   const PQ = hasLooks(breed) ? tierPen(breed, 0) : PEN, gl = [PQ.gate[0] + COOP_SHIFT.x, PQ.pen.max[2] + 0.6 + COOP_SHIFT.z], nav = navGrid(), R = farmReach();
   const gateOk = (x, z, deg) => { const c = Math.cos(deg * DEG), sn = Math.sin(deg * DEG); return !!nav.nearestIn(R, x + gl[0] * c + gl[1] * sn, z - gl[0] * sn + gl[1] * c, 0.6); };
@@ -9941,17 +10011,17 @@ function placeSpots(breed, n = 8, near = null) {
     const a = k / m * Math.PI * 2, x = Math.round((cx + Math.cos(a) * r) * 4) / 4, z = Math.round((cz + Math.sin(a) * r) * 4) / 4;
     if (!quick(x, z)) continue;
     for (const deg of [90, 0, 45, 315, 270, 180, 135, 225]) {      // (16 Nov 2026: every eighth of a turn, the two that face the usual view first: along the lanes there is far more room for a Deluxe garden)
-      if (r0 >= 0 && r > r0 + 24 && !roomToGrow({ x, z, deg }, breed)) continue;
+      if (r0 >= 0 && r > r0 + 24 && !roomToGrow({ x, z, deg }, breed, selfId)) continue;
       if (!coopSpot({ x, z, deg }, self, true).ok) continue;      // (quickly first: the whole look, with what's to clear, only for the spots kept)
       const S = { clear: [] };
       if (r0 < 0) r0 = r;
-      const g = gateOk(x, z, deg), t = g && roomToGrow({ x, z, deg }, breed) ? 4 : 0, w = t === 4; if (g) open++; if (w) { roomy++; if (rw < 0) rw = r; }      // (Deluxe or not: nothing between counts any more)
-      found.push({ x, z, deg, r, n: S.clear.length, g, t, w });
+      const g = gateOk(x, z, deg), t = g && roomToGrow({ x, z, deg }, breed, selfId) ? 4 : 0, w = t === 4, tr = w && (!wantTree || !!treeAt({ x, z, deg }, breed, selfId)); if (any && tr) return [{ x, z, deg, tr }]; if (g) open++; if (tr) { roomy++; if (rw < 0) rw = r; }      // (Deluxe or not: nothing between counts any more)
+      found.push({ x, z, deg, r, n: S.clear.length, g, t, w, tr });
     }
   }
   const far = o => o.r + (o.deg === 90 || o.deg === 0 ? 0 : o.deg === 45 || o.deg === 315 ? 3 : 6);
-  found.sort((a, b) => (b.g - a.g) || (b.t - a.t) || (far(a) - far(b)) || (a.n - b.n));      // (the roomiest to grow first: Deluxe where the farm has room for it, 8 Nov 2026)
-  return found.slice(0, n).map(o => ({ x: o.x, z: o.z, deg: o.deg, w: o.w, t: o.t, g: o.g }));
+  found.sort((a, b) => (b.g - a.g) || (b.t - a.t) || (b.tr - a.tr) || (far(a) - far(b)) || (a.n - b.n));      // (the roomiest to grow first: Deluxe where the farm has room for it, 8 Nov 2026)
+  return found.slice(0, n).map(o => ({ x: o.x, z: o.z, deg: o.deg, w: o.w, t: o.t, g: o.g, tr: o.tr }));
 }
 function dropPlot(p) {
   for (const b of [...p.birds]) removeBird(b);
@@ -14491,8 +14561,8 @@ window.__farm = {
     gates: () => GATES.map(G => ({ field: G.field, p: G.p.map(v => +v.toFixed(2)), out: G.out, gin: G.gin, meet: G.meet, front: G.front, flee: G.flee, hatAt: G.hatAt, n: G.n, open: +G.open.toFixed(2), reg: G.reg })) },
   land: () => ({ owned: landOwned, sale: SALE.field, fence: LAND.fence.reduce((a, m) => a + m.count, 0), grass: LAND.grass.reduce((a, m) => a + m.instanceMatrix.count, 0), at: SALE.at && [SALE.at.x, SALE.at.z].map(v => +v.toFixed(2)) }), fieldAt, fields: () => FIELDS, landCard: () => landCard(), buyLand: () => buyField(), coopCard: i => coopCard(gamePlots()[i]), dressCoop: (i, id) => dressCoop(gamePlots()[i], id), coopParts: i => coopParts(gamePlots()[i]).map(x => x[0]), shopSheet: tab => shopSheet(tab),
   move: { busy: i => moveBusy(gamePlots()[i]), waiting: () => !!MOVE_WAIT, settle: () => moveSettle(), fits: (x, z, deg) => moveFits(x, z, deg), start: (i, grow) => startMove(gamePlots()[i], grow), to: (x, z, deg) => moveTo(x, z, deg === undefined ? MOVE.at.deg : deg), place: () => placeCoop(), cancel: () => endMove(false),
-    state: () => ({ on: !!MOVE.plot, at: MOVE.at, ok: !!(MOVE.spot && MOVE.spot.ok), why: MOVE.spot && MOVE.spot.why, small: !!(MOVE.spot && MOVE.spot.small), clear: MOVE.spot ? MOVE.spot.clear.map(o => o.id) : [], text: document.querySelector('.gmove-t') && document.querySelector('.gmove-t').textContent, batch: COOP_BATCH.length, grow: MOVE.grow }),
-    room: (i, sp) => { const gc = gamePlots()[i].gc; return { now: coopSpot(sp, gc).ok, grow: roomToGrow(sp, gc.breed, gc.id), tier: roomTier(sp, gc.breed, gc.id, gc.tier || 0) }; }, grown: (i, t = 4) => { const G = grownOf(gamePlots()[i].gc, t); return G && { foot: footOf(G), apron: apronOf(G) }; }, clearOfGrowth: (id, x, z) => clearOfGrowth(id, x, z) },
+    state: () => ({ on: !!MOVE.plot, at: MOVE.at, ok: !!(MOVE.spot && MOVE.spot.ok), why: MOVE.spot && MOVE.spot.why, small: !!(MOVE.spot && MOVE.spot.small), clear: MOVE.spot ? MOVE.spot.clear.map(o => o.id) : [], text: document.querySelector('.gmove-t') && document.querySelector('.gmove-t').textContent, batch: COOP_BATCH.length, grow: MOVE.grow, side: MOVE.side, tree: MOVE.tree }),
+    room: (i, sp) => { const gc = gamePlots()[i].gc; return { now: coopSpot(sp, gc).ok, grow: roomToGrow(sp, gc.breed, gc.id), tier: roomTier(sp, gc.breed, gc.id, gc.tier || 0), tree: treeSides(sp, gc.breed, gc.id) }; }, treeAt: (sp, breed, id = null) => treeAt(sp, breed, id), grown: (i, t = 4) => { const G = grownOf(gamePlots()[i].gc, t); return G && { foot: footOf(G), apron: apronOf(G) }; }, clearOfGrowth: (id, x, z) => clearOfGrowth(id, x, z) },
   // tests (decorations): the shop, buying one, placing and moving it, what's on the farm
   animal: { buy: id => buyAnimal(id), see: id => seeAnimal(id), owned: () => geeseOwned() },
   // tests (Rusty's visits in the game): the nights to come he visits (from a time), tonight's on the farm, the film's record

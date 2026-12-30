@@ -1229,12 +1229,24 @@ export class GameUI {
   comingTiles(b, h) {
     const g = this.g, L = g.comingBreeds().filter(x => !x.placed); if (!L.length) return;
     b.append(el('p', 'gsub gshelf-h', this.t('come_t')), el('p', 'gnote gshelf-l', this.t('come_l')));
-    const tiles = el('div', 'gcoop-tiles gcshelf gcome');
+    this.breedTiles(b, h, L);
+  }
+  // those already on the farm, after them (30 Dec 2026, Audrey: "Seems that we only show the chickens to come, can you also show the ones
+  // that are owned"): each its picture, its name and how many there are; the special and rare ones say so on their own shelves
+  ownedTiles(b, h) {
+    const g = this.g, L = g.comingBreeds().filter(x => x.placed), said = new Set([...g.comingBreeds().map(x => x.breed), ...g.shelfList().map(x => x.breed), ...this.rareLines()]);
+    for (const c of g.data.coops) if (!said.has(c.breed)) { said.add(c.breed); L.push({ breed: c.breed, placed: true }); }      // (a rare colour bred here)
+    if (!L.length) return;
+    b.append(el('p', 'gsub gshelf-h', '✓ ' + this.t('shelf_had'))); this.breedTiles(b, h, L);
+  }
+  breedTiles(b, h, L) {
+    const g = this.g, tiles = el('div', 'gcoop-tiles gcshelf gcome');
     for (const x of L) {
-      const name = g.breedName(x.breed), c = el('div', 'gcard gcoop-tile gshelf-t'), pic = el('div', 'gtheme-pic'), img = el('img'), side = el('div', 'gcoop-ts');
-      c.dataset.come = x.breed; img.alt = name; img.decoding = 'async'; img.src = 'book/' + x.breed + '.webp' + (this.o.bust || ''); pic.append(img);
+      const name = x.placed ? g.bookName(x.breed) : g.breedName(x.breed), c = el('div', 'gcard gcoop-tile gshelf-t'), pic = el('div', 'gtheme-pic'), img = el('img'), side = el('div', 'gcoop-ts');
+      c.dataset[x.placed ? 'mine' : 'come'] = x.breed; img.alt = name; img.decoding = 'async'; img.src = 'book/' + x.breed + '.webp' + (this.o.bust || ''); pic.append(img);
       side.append(el('p', 'gtext gtheme-n', name));
-      if (x.wait) { const go = el('button', 'gbtn gsmallbtn', this.t('place_btn')); go.type = 'button'; go.dataset.place = x.breed; go.addEventListener('click', () => h.place && h.place(x.breed)); side.append(go); }
+      if (x.placed) side.append(el('p', 'gcoop-fx', ({ duck: '🦆', pea: '🦚' }[g.kindOf(x.breed)] || '🐔') + ' × ' + g.data.birds.filter(q => q.breed === x.breed).length));
+      else if (x.wait) { const go = el('button', 'gbtn gsmallbtn', this.t('place_btn')); go.type = 'button'; go.dataset.place = x.breed; go.addEventListener('click', () => h.place && h.place(x.breed)); side.append(go); }
       else side.append(el('p', 'gnote gshelf-lv', this.t('come_lv', { n: x.level })));
       c.append(pic, side); tiles.append(c);
       this.viewable(c, h, { pv: ['trio', x.breed], pic: 'book/' + x.breed + '.webp', name, words: this.t('egg_' + g.baseOf(x.breed)) + ' · ' + this.t('book_coop', { coop: g.coopName({ breed: x.breed, name: '' }) }), facts: [this.t('prev_trio')] });
@@ -1252,7 +1264,7 @@ export class GameUI {
       }
       b.append(row);
     }
-    if (pick === 'all') this.comingTiles(b, h);
+    if (pick === 'all') { this.comingTiles(b, h); this.ownedTiles(b, h); }
     if (pick !== 'rare') this.shelfPages(b, h, pick === 'all');
     if (pick !== 'special') this.rareTiles(b, h, pick === 'all');
   }
