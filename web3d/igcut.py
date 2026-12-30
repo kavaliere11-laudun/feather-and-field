@@ -2,14 +2,18 @@
 # ukulele from a beat (130 a minute, 0.364 s in), the game's own sounds. python3 igcut.py PLAN.json   PLAN: { frames: [..], out, signs: [[png, from, to]], start (s of the music), gain, sounds: [[file, at s, volume]], dark: [from, to, empty.jpg] }
 import cv2, json, sys, math, glob, subprocess, numpy as np
 P = json.load(open(sys.argv[1])); F = [f for g in P['frames'] for f in sorted(glob.glob(g))]; HOLD = P.get('hold', 0); F += [F[-1]] * HOLD; N = len(F); FPS = 30; W, H = 1080, 1920; AU = '/home/claude/ff-source/web3d/audio/'; TOP = P.get('top', -80)
+def rd(f):      # (a frame drawn bigger, brought down to size: finer feathers)
+    im = cv2.imread(f); return im if im.shape[1] == W else cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)
 S = [(cv2.imread(p, -1), a, b) for p, a, b in P['signs']]
 S = [(np.dstack([(s[..., :3].astype(np.float32) * (s[..., 3:] / 255.0)).astype(np.uint8), s[..., 3]]), a, b) for s, a, b in S]
 T = N / FPS; tmp = P['out'].replace('.mp4', '.v.mp4')
-ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', tmp], stdin=subprocess.PIPE)
-D = P.get('dark'); base = cv2.imread(D[2]) if D else None
+ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', str(P.get('crf', 17)), '-preset', P.get('preset', 'medium'), tmp], stdin=subprocess.PIPE)
+D = P.get('dark'); base = rd(D[2]) if D else None
 def shape(im):      # the birds of the last shot as dark shapes: what differs from the empty set, less their shadows on the grass
     d = cv2.absdiff(im, base).max(axis=2); m = (d > 26).astype(np.uint8) * 255; hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); green = ((hsv[..., 0] > 32) & (hsv[..., 0] < 85) & (hsv[..., 1] > 90)); m[green] = 0
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); m[:900] = 0; nc, lb, st, _ = cv2.connectedComponentsWithStats(m)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (P.get('close', 15),) * 2)); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((P.get('open', 7),) * 2, np.uint8)); m[:900] = 0
+    for x0, y0, x1, y1 in P.get('wipe', []): m[y0:y1, x0:x1] = 0      # (a flower beside a bird)
+    nc, lb, st, _ = cv2.connectedComponentsWithStats(m)
     for c in range(1, nc):
         if st[c, 4] < 24000: m[lb == c] = 0
     a = cv2.GaussianBlur(m, (5, 5), 0)[..., None] / 255.0; r = (im * (1 - a) + np.array([62, 44, 34]) * a).astype(np.uint8); nc, lb, st, ct = cv2.connectedComponentsWithStats(m)
@@ -19,7 +23,7 @@ def shape(im):      # the birds of the last shot as dark shapes: what differs fr
 QM = cv2.imread(D[3], -1) if D else None
 last = None
 for i, f in enumerate(F):
-    if f != last: im0 = cv2.imread(f); last = f
+    if f != last: im0 = rd(f); last = f
     im = shape(im0) if D and D[0] <= i < D[1] else im0.copy()
     for k0, (s, a, b) in enumerate(S):
         if not a <= i < b: continue
