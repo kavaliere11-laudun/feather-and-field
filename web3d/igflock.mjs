@@ -20,6 +20,9 @@ const FILMS = {
     ['sil', ['sil', 'hen', 'white', 0.4], 'A.lookYaw = -0.3 * sm(seg(0.1, 0.5)); A.lookTilt = 0.32 * hump(0.4, 1.5) - 0.3 * hump(1.6, 3); A.hopT = t > 1.45 && t < 2.0 ? (t - 1.45) / 0.55 : -1;', [0.36, 1.75, 6, 0], 84],
     ['pea', ['pea', 'rooster', null, 0.05], 'A.fan = sm(seg(0.25, 1.35)); A.proud = 1; A.ruffle = 0.35 * hump(1.8, 2.8); A.lookYaw = 0.3 * Math.sin(t * 1.3);', [1.12, 7.4, 5, 0], 112],
     ['more', null, '', [0.55, 4.0, 6, 0], 104],
+  ],
+  cloud: [      // (a ball of fluff from behind, a wiggle at each guess, then she turns round: 30 Dec 2026, teaser 2 on the same farm)
+    ['back', ['sil', 'hen', 'white', 3.5], 'const T = 5.75, u = Math.max(0, Math.min(1, (t - T) / 0.6)), e = u * u * (3 - 2 * u), y = 3.5 + (6.283 + 0.35 - 3.5) * e; b.heading = y; b.yaw = y; b.root.rotation.y = y; A.turn = u > 0 && u < 1 ? 1 : 0; A.wag = Math.max(hump(0.5, 1.3), hump(2.3, 3.1), hump(4.1, 4.9)); A.lookTilt = t < T ? 0.12 * Math.sin(t * 2.2) : t > T + 0.7 ? 0.3 * hump(T + 0.8, T + 2.4) - 0.28 * hump(T + 4.2, T + 6) : 0; A.ruffle = hump(T + 0.8, T + 1.8); A.hopT = t > T + 2.7 && t < T + 3.25 ? (t - T - 2.7) / 0.55 : -1;', [0.4, 2.0, 6, 0], 392],
   ] };
 const MEET = [['bra', 'rooster', null, 0.0, -0.95, 0.1], ['rir', 'hen', null, -0.56, -0.3, 0.4], ['orp', 'hen', null, 0.54, -0.4, -0.45], ['pol', 'hen', null, -0.2, 0.42, -0.12], ['sil', 'hen', 'white', 0.36, 0.36, -0.3]];
 const MORE = [['coc', 'hen', null, -0.4, -0.2, 0.6], ['sil', 'hen', 'black', 0.02, 0.35, -0.3], ['mar', 'hen', null, 0.42, -0.2, -0.6]];      // (dark shapes in the cut: igcut.py)
