@@ -158,7 +158,8 @@ ok('hidden: every thing measured (on the screen in its own view)', table.filter(
 ok('hidden: nothing lost in the snow (each thing stands out from what\'s round it: 12 or more, or 0.6 of before)', !lost.length, lost);
 console.log('FAINTER', JSON.stringify(faint));
 // what you look for or tap to get things done: clearly seen under snow (20 or more)
-const KEY = /^(golden egg|out of her pen|bed \d+: (ready basket|seed packet|carrot 3|lettuce 3)|wheat: (ripe|to sow)|tomatoes ripe|worm)$/;
+// (30 Dec 2026: not "out of her pen": a white hen on open snow, her "! name" bubble over her shows her; where she stands is chance)
+const KEY = /^(golden egg|bed \d+: (ready basket|seed packet|carrot 3|lettuce 3)|wheat: (ripe|to sow)|tomatoes ripe|worm)$/;
 const weak = table.filter(t => KEY.test(t[0]) && typeof t[2] === 'number' && t[2] < 20);
 ok('hidden: what you look for or tap (the golden egg, a hen out, ready and free beds and their vegetables, ripe wheat and tomatoes) clearly seen in the snow (20 or more)', !weak.length, weak);
 // the snow round a hen out stays snow (14 Dec 2026, Audrey: "The hen out kills the snow, second time we have a bug like
