@@ -23,10 +23,11 @@ def shape(im):      # the birds of the last shot as dark shapes: what differs fr
 QM = cv2.imread(D[3], -1) if D else None
 # (31 Dec 2026) dusk: [[from, to]], the day's picture as an evening one; sprites: [[png, from frame, [[seconds, x, y, scale, turn, alpha], ...]], ...]: little pictures flying (the coins)
 yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; rng = np.random.RandomState(3); STARS = [(int(rng.randint(30, W - 30)), int(rng.randint(20, 330)), rng.choice([2, 3, 3, 4])) for _ in range(46)]
+MILL = P.get('mill', [60, 225, 110])      # (the windmill in the picture: left, right, its top)
 def dusk(im):
     f = im.astype(np.float32) / 255; g = f.mean(axis=2, keepdims=True); f = g + (f - g) * 0.95; f = f * (np.array([1.02, 0.66, 0.60], np.float32) * (0.62 + 0.30 * np.clip((yy - 0.15) / 0.55, 0, 1)))
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); rows = np.arange(H)[:, None]; blue = ((hsv[..., 0] > 78) & (hsv[..., 0] < 125) & (hsv[..., 1] > 22)); cols = np.arange(W)[None]; pale = ((hsv[..., 1] < 95) | (hsv[..., 0] > 75)) & (hsv[..., 2] > 165) & (rows > 150) & (rows < 420) & (cols > 210) & (cols < 900)
-    sky = cv2.GaussianBlur(cv2.morphologyEx(((blue & (hsv[..., 2] > 150) & (rows < 420) & ~((cols > 60) & (cols < 225) & (rows > 110))) | pale).astype(np.float32) * np.where((rows > 150) & pale, np.clip((cols - 210) / 190, 0, 1) * np.clip((900 - cols) / 90, 0, 1), 1).astype(np.float32), cv2.MORPH_OPEN, np.ones((9, 9))), (0, 0), 4)[..., None]
+    sky = cv2.GaussianBlur(cv2.morphologyEx(((blue & (hsv[..., 2] > 150) & (rows < 420) & ~((cols > MILL[0]) & (cols < MILL[1]) & (rows > MILL[2]))) | pale).astype(np.float32) * np.where((rows > 150) & pale, np.clip((cols - 210) / 190, 0, 1) * np.clip((900 - cols) / 90, 0, 1), 1).astype(np.float32), cv2.MORPH_OPEN, np.ones((9, 9))), (0, 0), 4)[..., None]
     lamp = cv2.GaussianBlur(cv2.morphologyEx((blue & (hsv[..., 1] > 150) & (hsv[..., 2] < 110) & (rows > 400) & (rows < 720) & (np.arange(W)[None] > 760)).astype(np.float32), cv2.MORPH_OPEN, np.ones((25, 25))), (0, 0), 3)[..., None]; halo = cv2.GaussianBlur(lamp, (0, 0), 70)[..., None]
     k = np.clip(yy / 0.3, 0, 1); col = np.array([0.42, 0.19, 0.15], np.float32) * (1 - k) + np.array([0.62, 0.50, 0.86], np.float32) * k; st = np.zeros((H, W, 1), np.float32)
     for x, y, q in STARS: cv2.circle(st, (x, y), q, 1, -1, cv2.LINE_AA)

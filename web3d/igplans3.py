@@ -26,6 +26,14 @@ elif which=='W':      # ("… it's winter": the winter coops: Santa's Toy Factor
     n,at=seq('cW',[('X1/hello_%04d.jpg',0,88),('X2/hello_%04d.jpg',0,102),('X3/hello_%04d.jpg',0,96),('H2/dust_%04d.jpg',4,110),('X4/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
     S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['v6',e,9999]]
     P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.3]],'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen4.mp3',b/30+1.8,.7],['hens/hen5.mp3',c/30+.8,.8],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.6,1.0],['hens/hen2.mp3',e/30+.8,.9]]}
+elif which=='U':      # ("Hop up!": igfollow.js; Ha: ask 108, leap 112, likes 112; Hb: perch 108, later 140; three hours later in the evening)
+    n,at=seq('cU',[('Ha/f%04d.jpg',0,106),('Hc/f%04d.jpg',0,112),('Ha/f%04d.jpg',220,330),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',108,248)]); a,b,c,d,e=at; SL=[c,d,e]; L=b+54
+    S=[['u0',0,b],['u1',b,L],['u2',L,c],['u3',c,d],['u4',d,e],['u5',e,9999]]
+    P={'out':'hop-up','crf':19,'dusk':[[e,9999]],'mill':[105,250,300],'sounds':[['hens/hen1.mp3',1.0,.9],['hens/hen3.mp3',(b+26)/30,1.2],[Z+'swish.wav',(b+28)/30,.7],[Z+'pop.wav',(b+47)/30,.8],['hens/hen5.mp3',c/30+2.4,.9],['hens/hen2.mp3',d/30+1.3,1.0],['hens/hen4.mp3',e/30+2.6,.6]]}
+elif which=='Q':      # ("Meet the Polish hen": Pa: meet 104, hair 104, surprise 132, end 126; Pb her windmill)
+    n,at=seq('cQ',[('Pa/f%04d.jpg',0,98),('Pb/hello_%04d.jpg',0,172),('Pa/f%04d.jpg',104,202),('Pc/f%04d.jpg',0,130),('Pa/f%04d.jpg',340,464)]); a,b,c,d,e=at; SL=[b,c,d,e]
+    S=[['p0',0,b],['p1',b,b+84],['p2',b+84,c],['p3',c,d],['p4',d,d+58],['p5',d+58,e],['p6',e,9999]]
+    P={'out':'meet-polish','crf':18,'lift':0.8,'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen5.mp3',b/30+1,.8],['hens/hen2.mp3',c/30+.7,.9],['hens/hen4.mp3',d/30+1.7,.9],['hens/hen3.mp3',d/30+2.05,1.3],['hens/hen6.mp3',e/30+1.7,1.0]]}
 else:
     # (31 Dec, 16:41, Audrey: "love it but I am concerned the reference with the dark could be racist … Maybe also say where this breed comes from": her house from Java, the good luck)
     n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('J/hello_%04d.jpg',0,176),('Y1/f%04d.jpg',104,202),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e=at; SL=[b,c,d,e]
