@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chicken video board</title>
+<meta name="claude:search" content="A board that keeps track of short videos and pictures for a chicken farm game's Instagram and TikTok. Each card shows a picture, its type and its stage, from idea to posted; tapping it plays the video, copies the caption and records views, likes and shares. Also known as a content calendar, social media tracker or video planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4faea,#172110);--ink:light-dark(#22331a,#eef5e4);--soft:light-dark(#56694a,#b3c4a4);--card:light-dark(#fff,#22301a);--line:light-dark(#d5e3c2,#3a4c2d);--wood:light-dark(#7a4a29,#c98f5f);--comb:light-dark(#c92f22,#ff7a68);--btn:light-dark(#2f6d24,#8fd074);--onbtn:light-dark(#fff,#12200b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--comb);outline-offset:2px}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#a9de63}header img{display:block;width:100%;height:clamp(130px,26vw,280px);object-fit:cover;object-position:50% 22%}
+.top{padding-block:18px 6px}.top h1{font-size:clamp(32px,6vw,46px)}
+#sum{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}#sum b{font:600 26px/1 Fredoka,Nunito,sans-serif;margin-right:6px}#sum span{color:var(--soft)}
+</style>
+<header><img src="hero.jpg" alt="Six hens of different breeds on the grass"></header>
+<div class="w top"><h1>Chicken video board</h1><div id="sum" aria-live="polite"><span>Opening the board…</span></div></div>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:14px;border-bottom:1px solid var(--line)}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:680px;margin-inline:auto 0;margin:0;padding-inline:max(8px,3vw)}
+#tabs button{min-height:54px;border:0;background:none;font:600 clamp(16px,4.4vw,19px)/1 Fredoka,Nunito,sans-serif;color:var(--soft);border-bottom:4px solid transparent}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--comb)}
+.pan{padding-block:22px 60px}.pan h2{font-size:24px;margin:26px 0 10px}.pan h2:first-child{margin-top:0}.lead{color:var(--soft);margin:0 0 14px;max-width:60ch}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-radius:18px;padding:10px;margin-bottom:10px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.row img,.row .no{width:62px;height:82px;object-fit:cover;border-radius:11px;flex:none;background:light-dark(#dcecc4,#2b3d20)}.row b{display:block;font:600 18px/1.15 Fredoka,Nunito,sans-serif}.row i{font-style:normal;color:var(--soft);font-size:14px;display:block;margin-top:2px}.row em{font-style:normal;font-weight:800;color:var(--comb);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.week div{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}.week b{display:block;font:600 18px/1.2 Fredoka,Nunito,sans-serif}.week span{color:var(--soft);font-size:15px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px}#chips button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:800}#chips button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
+details{background:light-dark(#e6f3d3,#1e2b16);border-radius:20px;margin-bottom:12px;overflow:hidden}summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 22px;gap:4px 14px;align-items:center;padding:14px 16px;min-height:64px}summary::-webkit-details-marker{display:none}
+summary h3{font-size:20px}summary small{font-size:15px;font-weight:800}summary::after{content:"";width:11px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px);justify-self:center;grid-area:1/3}summary h3{grid-area:1/1}summary small{grid-area:1/2}details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+summary u{grid-area:2/1/3/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden;text-decoration:none}summary u s{display:block;height:100%;background:#43a531;border-radius:4px}
+.in{padding:0 14px 16px}.in>p{margin:0 2px 12px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.vid{display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.vid .p{position:relative;aspect-ratio:4/5;background:light-dark(#cfe4b2,#2b3d20);display:grid;place-items:center}.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.vid .p span{font:600 18px/1.15 Fredoka,Nunito,sans-serif;color:var(--soft);padding:14px;text-align:center}
+.vid .t{padding:10px 12px 12px;display:grid;gap:3px;align-content:start}.vid b{font:600 17px/1.15 Fredoka,Nunito,sans-serif}.vid i{font-style:normal;font-size:14px;color:var(--soft);line-height:1.3}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;justify-self:start}.st::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--s)}
+.idea{--s:light-dark(#9aa88d,#8b9a7e)}.filming{--s:#f0a21d}.ready{--s:#43a531}.hold{--s:#4a8fd6}.posted{--s:#e0402f}
+.num{font-size:14px;font-weight:800}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0}.bar u{display:block;height:20px;border-radius:7px;background:var(--btn);text-decoration:none;min-width:4px}.bar b{font-weight:800;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:right;font-size:14px;color:var(--soft);padding:6px}td{border-top:1px solid var(--line);padding:4px 6px;text-align:right;font-weight:800}th:first-child,td:first-child{text-align:left;padding-left:0}td button{background:none;border:0;padding:8px 0;min-height:44px;text-align:left;font-weight:800;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.empty{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 0 0 1px var(--line);max-width:60ch}
+.add{min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--wood);color:light-dark(#fff,#1d1208);font-weight:800;margin-bottom:20px}
+</style>
+<nav><div id="tabs" role="tablist" aria-label="Parts of the board"><button role="tab" id="t-next" aria-controls="p-next" aria-selected="true">Next</button><button role="tab" id="t-videos" aria-controls="p-videos">Videos</button><button role="tab" id="t-results" aria-controls="p-results">Results</button><button role="tab" id="t-ideas" aria-controls="p-ideas">Ideas</button></div></nav>
+<main class="w"><section class="pan" role="tabpanel" id="p-next" aria-labelledby="t-next"></section><section class="pan" role="tabpanel" id="p-videos" aria-labelledby="t-videos" hidden></section><section class="pan" role="tabpanel" id="p-results" aria-labelledby="t-results" hidden></section><section class="pan" role="tabpanel" id="p-ideas" aria-labelledby="t-ideas" hidden></section></main>
+<style>
+dialog{width:min(620px,100vw);max-width:100vw;max-height:94dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+dialog::backdrop{background:rgba(15,25,8,.6)}
+.d{padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}.d header{background:none;display:flex;justify-content:space-between;gap:12px;align-items:start}.d h3{font-size:26px}.d label{font-weight:800;font-size:15px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:20px;box-shadow:0 0 0 1px var(--line)}
+.d video,.d .big{width:100%;max-height:56dvh;object-fit:contain;border-radius:16px;background:#10180b;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card)}.seg button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--s);border-color:var(--s)}
+.d p{margin:4px 0 0}.box{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px var(--line);white-space:pre-line;overflow-wrap:anywhere}
+.d input,.d textarea,.d select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px}.d textarea{min-height:88px;resize:vertical}
+.nums{display:grid;grid-template-columns:5.2em minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}.nums span{font-weight:800;font-size:15px}
+.go{min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--btn);color:var(--onbtn);font-weight:800;justify-self:start}.quiet{background:none;border:0;min-height:44px;color:var(--comb);font-weight:800;justify-self:start;padding:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:20px;padding:10px 18px;font-weight:800;z-index:9}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=[['school','Farm school and funny moments','Makes people laugh and share. The farmer teaches a trick, and day one always goes wrong.'],['person','You’re a chicken person if…','Makes people say “that’s me!” and tag a friend.'],['breeds','Meet the breeds','Brings in chicken lovers. One bird, one surprising fact, one funny habit.'],['winter','Winter coops','Makes people want one. Sold until the end of February, so post these first.'],['play','Playtime','Shows that every hen has her own personality.'],['game','The game','Makes people download it.'],['pics','Pictures','To fill the page between two videos.']];
+const ST=[['idea','Idea'],['filming','Filming'],['ready','Ready'],['hold','On hold'],['posted','Posted']],SN=Object.fromEntries(ST);
+const FIELDS=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares','Shares'],['saves','Saves']];
+const TABS=['next','videos','results','ideas'],WEEK=[['Monday','Farm school'],['Wednesday','A breed'],['Friday','A winter coop'],['Sunday','The game or playtime']];
+let all=new Map(),db=null,tab='next',st='made',open=null,got=false;const opened=new Set(['person']);const n=v=>+v||0,fmt=v=>n(v).toLocaleString('en-GB');
+const total=(v,k)=>n(v.ig&&v.ig[k])+n(v.tt&&v.tt[k]);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''};
+const file=(s,d)=>/^[\w.-]+$/.test(s||'')?d+'/'+s:'';
+let tt;const toast=s=>{const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)};
+let q=Promise.resolve();const save=(id,patch,msg,isNew)=>{if(!db){toast('Sign in to Claude to save changes');return}all.set(id,merge(all.get(id)||{},patch));draw();q=q.then(()=>isNew?db.doc('videos/'+id).set(patch):db.doc('videos/'+id).update(patch)).then(()=>msg&&toast(msg),()=>toast('Not saved: check your connection, then try again'))};
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k];return o};
+const list=()=>[...all].filter(([,v])=>!v.gone).sort((a,b)=>n(a[1].order)-n(b[1].order));
+const card=([id,v])=>{const im=file(v.thumb,'thumbs'),vw=total(v,'views');return `<button class="vid" data-id="${esc(id)}"><div class="p">${im?`<img loading="lazy" src="${im}" alt="">`:`<span>${esc(v.star||v.title)}</span>`}</div><div class="t"><span class="st ${SN[v.status]?v.status:'idea'}">${SN[v.status]||'Idea'}${v.status=='posted'&&v.posted?' '+esc(nice(v.posted)):''}</span><b>${esc(v.title)}</b>${v.star?`<i>${esc(v.star)}</i>`:''}${vw?`<span class="num">${fmt(vw)} views</span>`:''}</div></button>`};
+const row=([id,v],tag)=>{const im=file(v.thumb,'thumbs');return `<button class="row" data-id="${esc(id)}">${im?`<img loading="lazy" src="${im}" alt="">`:'<span class="no"></span>'}<span>${tag?`<em>${esc(tag)}</em>`:''}<b>${esc(v.title)}</b><i>${esc((CATS.find(c=>c[0]==v.cat)||[])[1])}${v.status=='hold'&&v.why?'. '+esc(v.why):''}</i></span></button>`};
+const wrap=(k,t,sub,made,of,body,isOpen)=>`<details data-k="${k}" ${isOpen?'open':''}><summary><h3>${esc(t)}</h3><small>${sub}</small>${of?`<u><s style="width:${made/of*100}%"></s></u>`:''}</summary><div class="in">${body}</div></details>`;
+function draw(){if(!got)return;const L=list(),of=k=>L.filter(([,v])=>v.status==k);
+ $('sum').innerHTML=ST.map(([k,t])=>`<span><b>${of(k).length}</b>${k=='idea'?'ideas':k=='filming'?'being filmed':t.toLowerCase()}</span>`).join('');
+ const R=of('ready').filter(([,v])=>v.cat!='pics').sort((a,b)=>n(a[1].next||99)-n(b[1].next||99)),F=of('filming'),H=of('hold');
+ $('p-next').innerHTML=(R.length?'<h2>Ready to post</h2>'+R.map((r,i)=>row(r,i?'':'Post this one first')).join(''):'<h2>Ready to post</h2><p class="empty">Nothing is waiting. New videos appear here as soon as they are ready.</p>')+(F.length?'<h2>Being filmed</h2>'+F.map(r=>row(r)).join(''):'')+(H.length?'<h2>Waiting for something</h2>'+H.map(r=>row(r)).join(''):'')+'<h2>A typical week</h2><div class="week">'+WEEK.map(([d,t])=>`<div><b>${d}</b><span>${t}</span></div>`).join('')+'</div>';
+ const pick=v=>st=='all'||(st=='made'?v.status!='idea':v.status==st);
+ $('p-videos').innerHTML='<div id="chips">'+[['made','All made'],['ready','Ready'],['posted','Posted'],['filming','Filming'],['hold','On hold'],['all','With ideas']].map(([k,t])=>`<button data-chip="${k}" aria-pressed="${st==k}">${t}</button>`).join('')+'</div>'+(CATS.map(([k,t,d])=>{const V=L.filter(([,v])=>v.cat==k),S=V.filter(([,v])=>pick(v)),m=V.filter(([,v])=>v.status!='idea'&&v.status!='filming').length;if(!V.length)return'';return wrap(k,t,`${m} of ${V.length} made`,m,V.length,`<p>${esc(d)}</p>`+(S.length?`<div class="grid">${S.map(card).join('')}</div>`:`<p>None here ${st=='made'?'yet: see the Ideas tab.':'at this stage.'}</p>`),opened.has(k))}).join(''));
+ const P=of('posted').sort((a,b)=>total(b[1],'views')-total(a[1],'views')),by=CATS.map(([k,t])=>{const X=P.filter(([,v])=>v.cat==k&&total(v,'views'));return[t,X.length?X.reduce((s,[,v])=>s+total(v,'views'),0)/X.length:0,X.length]}).filter(x=>x[2]).sort((a,b)=>b[1]-a[1]);
+ $('p-results').innerHTML=!P.length?'<p class="empty">Nothing is marked as posted yet. After you post a video, open it here, tap Posted and type in its views, likes and shares. This tab then shows which types people like most.</p>':(by.length?'<h2>What people like most</h2><p class="lead">Average views a post, Instagram and TikTok together.</p>'+by.map(([t,a])=>`<div class="bar"><span>${esc(t)}</span><u style="width:${Math.max(2,a/by[0][1]*100)}%"></u><b>${fmt(Math.round(a))}</b></div>`).join(''):'')+'<h2>Every post</h2><p class="lead">Tap a title to type in its numbers.</p><table><thead><tr><th>Post</th><th>Views</th><th>Likes</th><th>Shares</th></tr></thead><tbody>'+P.map(([id,v])=>`<tr><td><button data-id="${esc(id)}">${esc(v.title)}</button></td>${['views','likes','shares'].map(k=>`<td>${total(v,k)?fmt(total(v,k)):'–'}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
+ $('p-ideas').innerHTML='<button class="add" id="add">Add a video idea</button>'+CATS.map(([k,t])=>{const V=L.filter(([,v])=>v.cat==k&&v.status=='idea');return V.length?wrap('i-'+k,t,V.length+(V.length>1?' ideas':' idea'),0,0,V.map(([id,v])=>`<button class="row" data-id="${esc(id)}"><span><b>${esc(v.title)}</b><i>${esc([v.star,v.what].filter(Boolean).join(': '))}</i></span></button>`).join(''),opened.has('i-'+k)):''}).join('');
+ document.querySelectorAll('details[data-k]').forEach(e=>e.addEventListener('toggle',()=>e.open?opened.add(e.dataset.k):opened.delete(e.dataset.k)))}
+function go(t,focus){tab=TABS.includes(t)?t:'next';TABS.forEach(k=>{$('t-'+k).setAttribute('aria-selected',k==tab);$('t-'+k).tabIndex=k==tab?0:-1;$('p-'+k).hidden=k!=tab});if(focus)$('t-'+tab).focus()}
+function show(id){const v=all.get(id);if(!v)return;open=id;const clip=file(v.clip,'clips'),im=file(v.thumb,'thumbs'),D=$('dlg');
+ D.innerHTML=`<div class="d"><header><div><h3 id="dt">${esc(v.title)}</h3>${v.star?`<p>${esc(v.star)}</p>`:''}</div><button class="x" data-x aria-label="Close">✕</button></header>
+ ${clip?`<video controls playsinline preload="none" ${im?`poster="${im}"`:''} src="${clip}"></video>`:im&&v.status!='idea'?`<img class="big" src="${im}" alt="">`:''}
+ <div><label>Where it is</label><div class="seg" style="margin-top:6px">${ST.map(([k,t])=>`<button class="${k}" data-st="${k}" aria-pressed="${v.status==k}"><span class="st ${k}">${t}</span></button>`).join('')}</div>${v.why?`<p id="why">${esc(v.why)}</p>`:''}</div>
+ ${v.what?`<div><label>What happens</label><p>${esc(v.what)}</p></div>`:''}
+ ${v.caption?`<div style="display:grid;gap:8px"><label>Caption</label><div class="box">${esc(v.caption)}</div><button class="go" data-copy>Copy the caption</button></div>`:''}
+ <div id="perf" ${v.status=='posted'?'':'hidden'}><label for="f-posted">Posted on</label><input id="f-posted" type="date" data-f="posted" value="${esc(v.posted)}" style="margin:6px 0 14px"><div class="nums"><span></span><span>Instagram</span><span>TikTok</span>${FIELDS.map(([k,t])=>`<span>${t}</span>${['ig','tt'].map(p=>`<input id="f-${p}-${k}" inputmode="numeric" data-n="${p}.${k}" aria-label="${t} on ${p=='ig'?'Instagram':'TikTok'}" value="${n(v[p]&&v[p][k])||''}">`).join('')}`).join('')}</div></div>
+ <div><label for="f-note">Notes</label><textarea id="f-note" data-f="note" placeholder="Ideas, what your sister said…" style="margin-top:6px">${esc(v.note)}</textarea></div>
+ ${v.mine?'<button class="quiet" data-gone>Remove this idea</button>':''}</div>`;if(!D.open)D.showModal();D.scrollTop=0}
+function addForm(){open=null;const D=$('dlg');D.innerHTML=`<div class="d"><header><h3 id="dt">A new video idea</h3><button class="x" data-x aria-label="Close">✕</button></header><div><label for="a-title">Title</label><input id="a-title" maxlength="80"></div><div><label for="a-cat">Type</label><select id="a-cat">${CATS.map(([k,t])=>`<option value="${k}" ${''}>${esc(t)}</option>`).join('')}</select></div><div><label for="a-star">Which breed or star?</label><input id="a-star" maxlength="60"></div><div><label for="a-what">What happens?</label><textarea id="a-what" maxlength="500"></textarea></div><button class="go" data-new>Add it</button></div>`;D.showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===$('dlg'))$('dlg').close();return}const d=b.dataset;
+ if(b.id.startsWith('t-')){go(b.id.slice(2));history.replaceState(null,'','#'+tab);const y=document.querySelector('nav').offsetTop;if(scrollY>y)scrollTo(0,y)}else if(d.chip){st=d.chip;draw()}else if(d.id)show(d.id);else if('x'in d)$('dlg').close();
+ else if(d.st&&open){const v=all.get(open),p={status:d.st};if(d.st=='posted'&&!v.posted)p.posted=today();save(open,p,SN[d.st]);$('dlg').querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st==d.st));$('perf').hidden=d.st!='posted';if(p.posted)$('f-posted').value=p.posted}
+ else if('copy'in d){const t=all.get(open).caption;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Caption copied'),()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected: tap Copy')})}
+ else if('gone'in d){if(d.sure){save(open,{gone:true},'Removed');$('dlg').close()}else{d.sure=1;b.textContent='Tap again to remove it'}}
+ else if(b.id=='add')addForm();
+ else if('new'in d){const t=$('a-title').value.trim();if(!t){$('a-title').focus();toast('Give it a title');return}const id='my-'+Date.now().toString(36);save(id,{title:t,cat:$('a-cat').value,star:$('a-star').value.trim(),what:$('a-what').value.trim(),status:'idea',order:900+all.size,mine:true},'Added',true);$('dlg').close()}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!open)return;if(d.f)save(open,{[d.f]:e.target.value},'Saved');else if(d.n){const[p,k]=d.n.split('.'),s=e.target.value.trim().toLowerCase().replace(/[\s,]/g,''),m=/^(\d+(?:\.\d+)?)(k|m)?$/.exec(s),v=s?m?Math.round(+m[1]*(m[2]=='k'?1e3:m[2]=='m'?1e6:1)):null:0;if(v===null){toast('Type a number');return}e.target.value=v||'';save(open,{[p]:{[k]:v}},'Saved')}});
+$('dlg').addEventListener('close',()=>{open=null;$('dlg').querySelectorAll('video').forEach(v=>v.pause())});
+go(location.hash.slice(1));addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),j=e.key=='ArrowRight'?i+1:e.key=='ArrowLeft'?i-1:-1;if(e.key.startsWith('Arrow'))go(TABS[(j+4)%4],true)});
+const say=s=>{if(!got)$('sum').innerHTML=`<span>${s}</span>`},slow=setTimeout(()=>say('Still opening. If it stays like this, close the page and open it again.'),10000);
+(async()=>{db=window.claude&&await claude.use('db');if(!db){clearTimeout(slow);say('Sign in to Claude to see the board.');return}
+ db.collection('videos').onSnapshot(s=>{clearTimeout(slow);if(!s.docs.length&&s.metadata&&s.metadata.fromCache)return;got=true;const m=new Map();s.docs.forEach(d=>m.set(d.id,d.data()));all=m;draw();if(!m.size)$('p-next').innerHTML='<p class="empty">No videos yet. Add your first idea in the Ideas tab.</p>'},()=>{clearTimeout(slow);say('The board could not load. Close the page and open it again.')})})();
+}
+</script></body></html>
