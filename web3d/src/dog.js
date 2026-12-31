@@ -169,10 +169,13 @@ export class FarmDog {
   // the farmer came over): straight away to by where the farmer's going, and sat there, tail going, till he comes
   awaitPlay(farmer, x, z) {
     if (this.asleep || this.guard || this.bedtime) return null;
-    const self = this, d = this.dog, near = Math.hypot(x - d.pos.x, z - d.pos.z) < 2.2 && (!this.nav || this.nav.clearLine(d.pos.x, d.pos.z, x, z, 0.12)); let come = near ? null : this.comeTo(x, z, 'run');
+    const self = this, d = this.dog, N = this.nav, near = Math.hypot(x - d.pos.x, z - d.pos.z) < 2.2 && (!N || (N.freeAt(d.pos.x, d.pos.z) && N.clearLine(d.pos.x, d.pos.z, x, z, 0.12)));
+    // (his own place, a step from the farmer's: on open ground, never sat on a footbridge, from where he ran round and round for the ball)
+    let sx = x, sz = z, best = 1e9; if (N && !near) for (const r of [1.0, 1.3, 0.8]) { for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r, q = Math.hypot(X - d.pos.x, Z - d.pos.z); if (q < best && N.freeAt(X, Z) && N.clearLine(X, Z, x, z, 0.12)) { best = q; sx = X; sz = Z; } } if (best < 1e9) break; }
+    let come = near ? null : this.comeTo(sx, sz, 'run');
     const task = { name: 'awaitplay', t: 0, run(f, dt) {
       this.t += dt; if (this.t > 120) return true;
-      if (come) { if (Math.hypot(x - f.pos.x, z - f.pos.z) < 1.0 || come.run(f, dt)) come = null; f.A.wagGoal = 0.7; return false; }
+      if (come) { if (Math.hypot(sx - f.pos.x, sz - f.pos.z) < 0.2 || come.run(f, dt)) come = null; f.A.wagGoal = 0.7; return false; }
       f.turnTo(Math.atan2(farmer.pos.x - f.pos.x, farmer.pos.z - f.pos.z), dt, 4); f.A.sitGoal = 1; f.A.earsGoal = 1; f.A.wagGoal = 1; f.A.wideGoal = 0.4; f.A.lookPitchGoal = -0.2; playFace(f, 0.6); return false;
     } };
     if (this.ball.state === 'air' || this.ball.state === 'roll') this.ball.lost = false;
@@ -433,6 +436,9 @@ export class FarmDog {
     const N = this.nav, w = N.find(x0, z0, x, z); if (w) return w;
     for (const r of [0.15, 0.3, 0.45]) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r;
       if (N.freeAt(nx, nz)) { const p = N.find(x0, z0, nx, nz); if (p) return [...p, [x, z]]; } }
+    // (30 Dec 2026: he's off the ground he may walk on himself, a leap's end by a bridge's rail, say: a step back on to the nearest with a way)
+    for (const r of [0.2, 0.4, 0.6, 0.85, 1.1]) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, nx = x0 + Math.cos(a) * r, nz = z0 + Math.sin(a) * r;
+      if (N.freeAt(nx, nz)) { const p = N.find(nx, nz, x, z); if (p) return [[x0, z0], ...p]; } }
     return null;
   }
   fetch(pounce, fast = false) {      // (fast: a game with the farmer: flat out to it, a quick pounce: 7 Dec 2026)
