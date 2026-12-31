@@ -1118,7 +1118,8 @@ export class Rig {
           // her feet stay put as she sinks, the legs folding at the top and the ankle (behind); the push off, legs straight
           // (her toes last to leave); in the air, the legs drawn up and back under her, folded, the toes curled; then
           // reaching down and a little forward to land, toes spread, and folding again as she lands and settles
-          let fz = 0.04 * L * H.crouch - 0.22 * L * H.tuck + 0.13 * L * H.reach + 0.03 * L * H.squash, fy = -(L - drop) + 0.5 * L * H.tuck - 0.03 * L * H.reach;
+          let fz = 0.04 * L * H.crouch - 0.22 * L * H.tuck + 0.13 * L * H.reach + 0.03 * L * H.squash, fy = -(L - drop) + 0.5 * L * H.tuck - 0.03 * L * H.reach; if (s.tuckUp) { fz -= 0.1 * L * s.tuckUp; fy = fy * (1 - s.tuckUp) - 0.3 * L * s.tuckUp; }      // (tuckUp: a high leap's legs folded right up, the films' only)
+         
           let d = Math.hypot(fz, fy); const dm = (l1 + l2) * 0.998; if (d > dm) { fz *= dm / d; fy *= dm / d; d = dm; }
           const phi = Math.atan2(fz, -fy), bk = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
           const t1 = phi - bk, kz = l1 * Math.sin(t1), ky = -l1 * Math.cos(t1), t2 = Math.atan2(fz - kz, -(fy - ky));

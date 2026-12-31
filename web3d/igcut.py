@@ -28,6 +28,9 @@ def dusk(im):
     f = im.astype(np.float32) / 255; g = f.mean(axis=2, keepdims=True); f = g + (f - g) * 0.95; f = f * (np.array([1.02, 0.66, 0.60], np.float32) * (0.62 + 0.30 * np.clip((yy - 0.15) / 0.55, 0, 1)))
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); rows = np.arange(H)[:, None]; blue = ((hsv[..., 0] > 78) & (hsv[..., 0] < 125) & (hsv[..., 1] > 22)); cols = np.arange(W)[None]; pale = ((hsv[..., 1] < 95) | (hsv[..., 0] > 75)) & (hsv[..., 2] > 165) & (rows > 150) & (rows < 420) & (cols > 210) & (cols < 900)
     sky = cv2.GaussianBlur(cv2.morphologyEx(((blue & (hsv[..., 2] > 150) & (rows < 420) & ~((cols > MILL[0]) & (cols < MILL[1]) & (rows > MILL[2]))) | pale).astype(np.float32) * np.where((rows > 150) & pale, np.clip((cols - 210) / 190, 0, 1) * np.clip((900 - cols) / 90, 0, 1), 1).astype(np.float32), cv2.MORPH_OPEN, np.ones((9, 9))), (0, 0), 4)[..., None]
+    if P.get('sunset'):      # (evening, the sun low: warm, everyone still easy to see)
+        m = ~((hsv[..., 0] > 24) & (hsv[..., 0] < 78) & (hsv[..., 1] > 60)) & (rows < 500) & ~((cols > MILL[0]) & (cols < MILL[1]) & (rows > MILL[2])); sky = cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.float32), cv2.MORPH_CLOSE, np.ones((15, 15))), (0, 0), 4)[..., None]
+        k = np.clip(yy / 0.36, 0, 1); col = np.array([0.80, 0.52, 0.62], np.float32) * (1 - k) + np.array([0.50, 0.74, 1.0], np.float32) * k; o = im.astype(np.float32) / 255; o = o * np.array([0.60, 0.80, 1.05], np.float32) + np.array([0.035, 0.03, 0.05], np.float32); o = o * (0.90 + 0.12 * np.clip(1 - np.abs(yy - 0.42) / 0.4, 0, 1)); return ((o * (1 - sky) + (col + (g - 0.8) * 0.25) * sky).clip(0, 1) * 255).astype(np.uint8)
     lamp = cv2.GaussianBlur(cv2.morphologyEx((blue & (hsv[..., 1] > 150) & (hsv[..., 2] < 110) & (rows > 400) & (rows < 720) & (np.arange(W)[None] > 760)).astype(np.float32), cv2.MORPH_OPEN, np.ones((25, 25))), (0, 0), 3)[..., None]; halo = cv2.GaussianBlur(lamp, (0, 0), 70)[..., None]
     k = np.clip(yy / 0.3, 0, 1); col = np.array([0.42, 0.19, 0.15], np.float32) * (1 - k) + np.array([0.62, 0.50, 0.86], np.float32) * k; st = np.zeros((H, W, 1), np.float32)
     for x, y, q in STARS: cv2.circle(st, (x, y), q, 1, -1, cv2.LINE_AA)
@@ -46,7 +49,10 @@ def compose(i):
     global last, im0
     if F[i] != last: im0 = rd(F[i]); last = F[i]
     im = shape(im0) if D and D[0] <= i < D[1] else im0.copy()
-    if any(a <= i < b for a, b in P.get('dusk', [])): im = dusk(im0)
+    if any(a <= i < b for a, b in P.get('dusk', [])):
+        im = im0
+        if P.get('dusklift'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 1.2)[..., None] / 255; kk = np.clip(1 - g / 0.42, 0, 1) * np.clip(1.4 - (f.max(axis=2, keepdims=True) - f.min(axis=2, keepdims=True)) / 50, 0, 1); f = f + (f.mean(axis=2, keepdims=True) - f) * 0.4 * kk; im = (f * (1 + P['dusklift'] * kk) + 14 * kk).clip(0, 255).astype(np.uint8)      # (black feathers at night: seen)
+        im = dusk(im)
     for a, b, g in P.get('bright', []):
         if a <= i < b: im = (255 * (1 - (1 - im.astype(np.float32) / 255) ** g)).clip(0, 255).astype(np.uint8)      # (a dim hour made easier to see)
     if P.get('fill'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 5)[..., None] / 255; im = (f * (1 + P['fill'] * np.clip(1 - g / 0.85, 0, 1) * np.array([0.86, 1.0, 1.08], np.float32))).clip(0, 255).astype(np.uint8)      # (a face in the shade of a hat, under a high sun: the shade filled, a little warm)

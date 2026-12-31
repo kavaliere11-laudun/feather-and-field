@@ -26,10 +26,11 @@ elif which=='W':      # ("… it's winter": the winter coops: Santa's Toy Factor
     n,at=seq('cW',[('X1/hello_%04d.jpg',0,88),('X2/hello_%04d.jpg',0,102),('X3/hello_%04d.jpg',0,96),('H2/dust_%04d.jpg',4,110),('X4/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
     S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['v6',e,9999]]
     P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.3]],'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen4.mp3',b/30+1.8,.7],['hens/hen5.mp3',c/30+.8,.8],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.6,1.0],['hens/hen2.mp3',e/30+.8,.9]]}
-elif which=='U':      # ("Hop up!": igfollow.js; Ha: ask 108, leap 112, likes 112; Hb: perch 108, later 140; three hours later in the evening)
-    n,at=seq('cU',[('Ha/f%04d.jpg',0,106),('Hc/f%04d.jpg',0,112),('Ha/f%04d.jpg',220,330),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',108,248)]); a,b,c,d,e=at; SL=[c,d,e]; L=b+54
-    S=[['u0',0,b],['u1',b,L],['u2',L,c],['u3',c,d],['u4',d,e],['u5',e,9999]]
-    P={'out':'hop-up','crf':19,'dusk':[[e,9999]],'mill':[105,250,300],'sounds':[['hens/hen1.mp3',1.0,.9],['hens/hen3.mp3',(b+26)/30,1.2],[Z+'swish.wav',(b+28)/30,.7],[Z+'pop.wav',(b+47)/30,.8],['hens/hen5.mp3',c/30+2.4,.9],['hens/hen2.mp3',d/30+1.3,1.0],['hens/hen4.mp3',e/30+2.6,.6]]}
+elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
+    n,at=seq('cU',[('Ha/f%04d.jpg',0,267),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',106,250)]); a,b,c=at; SL=[b,c]
+    S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
+    Zs=[[D+'zz.png',c+a0,[[0,x,y,.2,0,0],[.35,x+dx*8,y-26,.42,8*dx,1],[1.1,x+dx*34,y-120,.72,-8*dx,.95],[1.4,x+dx*30,y-155,.8,6*dx,0]]] for a0,x,y,dx in [(8,790,1080,1),(24,300,1090,-1),(112,790,1080,1),(122,300,1090,-1)]]      # (while they sleep, not while he looks up)
+    P={'out':'hop-up','crf':18,'dusk':[[c,9999]],'mill':[86,236,350],'sunset':1,'dusklift':0.7,'sprites':Zs,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',3.02,1.2],[Z+'swish.wav',3.1,.7],[Z+'pop.wav',3.9,.8],['hens/hen5.mp3',7.6,.9],['hens/hen2.mp3',b/30+2.4,1.0],['hens/hen4.mp3',c/30+2.95,.6]]}
 elif which=='Q':      # ("Meet the Polish hen": Pa: meet 104, hair 104, surprise 132, end 126; Pb her windmill)
     n,at=seq('cQ',[('Pa/f%04d.jpg',0,98),('Pb/hello_%04d.jpg',0,172),('Pa/f%04d.jpg',104,202),('Pc/f%04d.jpg',0,130),('Pa/f%04d.jpg',340,464)]); a,b,c,d,e=at; SL=[b,c,d,e]
     S=[['p0',0,b],['p1',b,b+84],['p2',b+84,c],['p3',c,d],['p4',d,d+58],['p5',d+58,e],['p6',e,9999]]
