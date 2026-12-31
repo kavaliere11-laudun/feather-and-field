@@ -318,7 +318,7 @@ export class Torch {
     this.pool.material.opacity = 0.3 * this.on;
     if (this.glowAt) { const g = this.glowAt(); this.glow.position.set(g.x - this.pos.x, g.y, g.z - this.pos.y); }        // (the farmer's own torch, in his hand)
     else this.glow.position.set(Math.sin(this.heading) * 0.18, 1.0 + 0.025 * Math.abs(step), Math.cos(this.heading) * 0.18);
-    this.glow.scale.setScalar((this.glowAt ? 0.34 : 0.42) * this.on); this.glow.material.opacity = this.on;
+    this.glow.scale.setScalar((this.glowAt ? 0.22 : 0.42) * this.on); this.glow.material.opacity = this.on;
   }
 }
 
