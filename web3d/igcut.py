@@ -21,10 +21,32 @@ def shape(im):      # the birds of the last shot as dark shapes: what differs fr
         q = QM; y, x = int(ct[c][1]) - q.shape[0] // 2, int(ct[c][0]) - q.shape[1] // 2; al = q[..., 3:] / 255.0; r[y:y + q.shape[0], x:x + q.shape[1]] = (r[y:y + q.shape[0], x:x + q.shape[1]] * (1 - al) + q[..., :3] * al).astype(np.uint8)
     return r
 QM = cv2.imread(D[3], -1) if D else None
+# (31 Dec 2026) dusk: [[from, to]], the day's picture as an evening one; sprites: [[png, from frame, [[seconds, x, y, scale, turn, alpha], ...]], ...]: little pictures flying (the coins)
+yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; rng = np.random.RandomState(3); STARS = [(int(rng.randint(30, W - 30)), int(rng.randint(20, 330)), rng.choice([2, 3, 3, 4])) for _ in range(46)]
+def dusk(im):
+    f = im.astype(np.float32) / 255; g = f.mean(axis=2, keepdims=True); f = g + (f - g) * 0.95; f = f * (np.array([1.02, 0.66, 0.60], np.float32) * (0.62 + 0.30 * np.clip((yy - 0.15) / 0.55, 0, 1)))
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); rows = np.arange(H)[:, None]; blue = ((hsv[..., 0] > 78) & (hsv[..., 0] < 125) & (hsv[..., 1] > 22)); cols = np.arange(W)[None]; pale = ((hsv[..., 1] < 95) | (hsv[..., 0] > 75)) & (hsv[..., 2] > 165) & (rows > 150) & (rows < 420) & (cols > 210) & (cols < 900)
+    sky = cv2.GaussianBlur(cv2.morphologyEx(((blue & (hsv[..., 2] > 150) & (rows < 420) & ~((cols > 60) & (cols < 225) & (rows > 110))) | pale).astype(np.float32) * np.where((rows > 150) & pale, np.clip((cols - 210) / 190, 0, 1) * np.clip((900 - cols) / 90, 0, 1), 1).astype(np.float32), cv2.MORPH_OPEN, np.ones((9, 9))), (0, 0), 4)[..., None]
+    lamp = cv2.GaussianBlur(cv2.morphologyEx((blue & (hsv[..., 1] > 150) & (hsv[..., 2] < 110) & (rows > 400) & (rows < 720) & (np.arange(W)[None] > 760)).astype(np.float32), cv2.MORPH_OPEN, np.ones((25, 25))), (0, 0), 3)[..., None]; halo = cv2.GaussianBlur(lamp, (0, 0), 70)[..., None]
+    k = np.clip(yy / 0.3, 0, 1); col = np.array([0.42, 0.19, 0.15], np.float32) * (1 - k) + np.array([0.62, 0.50, 0.86], np.float32) * k; st = np.zeros((H, W, 1), np.float32)
+    for x, y, q in STARS: cv2.circle(st, (x, y), q, 1, -1, cv2.LINE_AA)
+    st = cv2.GaussianBlur(st, (0, 0), 1.1)[..., None]; warm = np.array([0.0, 0.05, 0.10], np.float32) * np.clip(1 - np.abs(yy - 0.62) / 0.35, 0, 1)
+    f = f * (1 + warm) * (1 - sky) + (col + st * 0.8 + g * 0.06) * sky; f = f * (1 - lamp) + np.array([0.36, 0.72, 1.0], np.float32) * lamp + np.array([0.10, 0.26, 0.42], np.float32) * halo * 0.9; return (f.clip(0, 1) * 255).astype(np.uint8)
+SPR = [(cv2.imread(q, -1).astype(np.float32), a, k) for q, a, k in P.get('sprites', [])]
+def sprite(im, q, x, y, sc, ang, al, wide=1):
+    if wide < 1: q = cv2.resize(q, (max(6, int(q.shape[1] * wide)), q.shape[0]), interpolation=cv2.INTER_AREA)
+    h, w = q.shape[:2]; M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, sc); m = int(math.hypot(w, h) * sc / 2) + 3; M[0, 2] += m - w / 2; M[1, 2] += m - h / 2; z = np.dstack([q[..., :3] * q[..., 3:] / 255, q[..., 3]]); z = cv2.warpAffine(z, M, (2 * m, 2 * m), flags=cv2.INTER_AREA if sc < 1 else cv2.INTER_LINEAR) * al
+    x0, y0 = int(x) - m, int(y) - m; a0, b0, a1, b1 = max(0, x0), max(0, y0), min(W, x0 + 2 * m), min(H, y0 + 2 * m)
+    if a1 <= a0 or b1 <= b0: return
+    z = z[b0 - y0:b1 - y0, a0 - x0:a1 - x0]; im[b0:b1, a0:a1] = (z[..., :3] + im[b0:b1, a0:a1] * (1 - z[..., 3:] / 255)).clip(0, 255).astype(np.uint8)
 last = None
 for i, f in enumerate(F):
     if f != last: im0 = rd(f); last = f
     im = shape(im0) if D and D[0] <= i < D[1] else im0.copy()
+    if any(a <= i < b for a, b in P.get('dusk', [])): im = dusk(im0)
+    for q, a, ks in SPR:
+        t = (i - a) / FPS
+        if ks[0][0] <= t < ks[-1][0]: v = [float(np.interp(t, [k[0] for k in ks], [k[c] for k in ks])) for c in range(1, len(ks[0]))]; sprite(im, q, *v)
     for k0, (s, a, b) in enumerate(S):
         if not a <= i < b: continue
         t = (i - a) / FPS; drop = 0 if P.get('still') and a == 0 else (1 - min(1, t / 0.16)) ** 2 * -70; ang = 3.4 * math.exp(-t * 3.2) * math.cos(t * 11) * (1 if k0 % 2 else -1) + 0.35 * math.sin(i / 17)
