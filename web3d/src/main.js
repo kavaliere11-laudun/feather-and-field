@@ -448,7 +448,7 @@ const SNOW_CAP = new Map();
 // picture of her Polish yard: "no snow in the new coops"; the white hens still stand out: snowchecktest)
 const YARD_SNOW = 0.8;
 function snowCapped(mat, max) {
-  if (!mat || Array.isArray(mat) || !snowable(mat)) return mat;
+  if (!mat || Array.isArray(mat) || !snowable(mat) || /^(glow|glowc|window)$/.test(mat.name)) return mat;      // (31 Dec 2026, Audrey: "in the game the swing lights up at night": copied for the snow, a garden's lamps lost their light: the Pagoda's swing, the Marans' street lamp, the peacock's and the Legbar's)
   const k = mat.uuid + '@' + max; let c = SNOW_CAP.get(k); if (c) return c;
   c = mat.clone(); const P = mat.preGrade; if (P) { if (P[0]) c.onBeforeCompile = P[0]; if (P[1]) c.customProgramCacheKey = P[1]; }
   c.userData.graded = false; c.userData.snowMax = max; nightGrade(c); SNOW_CAP.set(k, c); return c;
@@ -14612,6 +14612,7 @@ window.__farm = {
   penOut: i => { const P = penSpec(gamePlots()[i]); return P && P.out; }, grassIn: i => { const c = game.data.coops[i], m = new THREE.Matrix4(), v = new THREE.Vector3(); let n = 0; for (const g of VGRASS) for (let k = 0; k < g.count; k++) { g.getMatrixAt(k, m); v.setFromMatrixPosition(m); const [lx, lz] = inSpot(c, v.x, v.z); if (rectGap(footOf(c), lx, lz) <= 0) n++; } return n; }, coopAt: i => { const g = gamePlots()[i].group; return [g.position.x, g.position.z, Math.round(g.rotation.y / DEG)]; }, navFree: (x, z) => navGrid().freeAt(x, z), collectAt: i => collectAt(gamePlots()[i]), feederCard: i => feederCard(gamePlots()[i]), fillFeeder: i => fillFeeder(gamePlots()[i]),
   // tests: a close look with a perspective camera at a world point (at), from azimuth az and elevation el (degrees)
   tall: o => { TALL = o && o.a0 ? { a0: o.a0, up: o.up ?? 1 } : null; placeCamera(); },
+  lampKeys: () => { const o = {}; for (const k in parts) if (k.startsWith('pen_')) parts[k].traverse(m => { const M = m.isMesh && m.material; if (M && /^(glow|glowc|window)$/.test(M.name)) o[k] = M.customProgramCacheKey(); }); return o; },      // (tests: every garden's lamps light at night)
   dryAt: (name, x, z, y0 = 0.03) => { const v = new THREE.Vector3(); let dry = 0, all = 0; for (const m of meshesOf(parts[name])) { const P = m.geometry.attributes.position, W = m.geometry.attributes.snowless; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); if (v.y > y0 && Math.hypot(v.x - x, v.z - z) < 0.3) { all++; if (W && W.getX(i) > 0.5) dry++; } } } return [dry, all]; },      // (tests: the mug of hot chocolate kept clear of the snow)
   closeShot: (o) => { const cam = new THREE.PerspectiveCamera(o.fov || 30, canvas.clientWidth / canvas.clientHeight, o.near || 0.05, 200), t = new THREE.Vector3(...o.at); tallCam(cam, canvas.clientWidth / canvas.clientHeight);
     const dir = new THREE.Vector3(0, Math.sin((o.el ?? 25) * DEG), Math.cos((o.el ?? 25) * DEG)).applyAxisAngle(new THREE.Vector3(0, 1, 0), 45 * DEG + (o.az || 0) * DEG);

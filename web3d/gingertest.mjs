@@ -68,6 +68,7 @@ ok('a hen bounces on the gumdrop, up in the air, and comes down beside it', went
 went = await send('dust'); await view(1.5, 0.5, 1.1); shot = false;
 ph = await watch('dust', async st => { if (st.ph === 'bathe' && !shot) { shot = true; await run(1.5); await shoot('4_mug'); } });
 ok('a hen bathes in the mug of hot chocolate', went && ph.has('bathe') && ph.has('shake'), { went, ph: [...ph] });
+const lamps = await p.evaluate(() => window.__farm.lampKeys()); ok('every garden\'s lamps light up at night, the Pagoda\'s swing too (31 Dec 2026)', !!lamps.pen_t4_sil && !!lamps.pen_t4_mar && Object.values(lamps).every(k => k.startsWith('lit-')), lamps);
 const dry = await p.evaluate(() => window.__farm.dryAt('pen_t4_orp_winter#snow', 1.6, 0.25)); ok('the snow never settles on the hot chocolate (31 Dec 2026)', dry[1] > 20 && dry[0] === dry[1], dry);
 await run(10); s = await S();
 ok('footprints in its snow', s.w.prints > 3, s.w);

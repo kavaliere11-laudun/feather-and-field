@@ -8,21 +8,20 @@ def seq(out,parts):
         at.append(n)
         for i in range(a,b): os.symlink(D+(pat%i),D+out+f'/f{n:04d}.jpg'); n+=1
     return n,at
-if which=='F':
-    log=json.load(open(D+'L1/lesson.json')); f=lambda k,frm=0: next(i for i in range(frm,len(log)) if k in log[i]['nm'])
-    A=f('lesson/panic')-62; e=len(log); n,at=seq('cF',[('L1/lesson_%04d.jpg',A,min(e,A+int(sys.argv[2]) if len(sys.argv)>2 else e))])
-    p=f('lesson/panic')-A; l2=[i for i in range(len(log)) if log[i]['hat']][0]-A; c=f('lesson/near')-A; end=f('lesson/path',c+A)-A-34
-    S=[['f0',0,p+8],['f1',p+8,p+92],['f2',p+92,l2+4],['f3',l2+4,c+4],['f4',c+4,end+30],['f5',end+30,9999]]; SL=[]
-    P={'out':'follow-me','crf':20,'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen3.mp3',p/30+.1,1.2],['hens/hen2.mp3',(p+84)/30,1.0],[Z+'swish.wav',l2/30,.9],['hens/hen5.mp3',(c+20)/30,1.0]]}
+if which=='F':      # (directed: igfollow.js; Wa: call 114, proud 142, chase 146; Wb: lunge 126, giveup 244)
+    n,at=seq('cF',[('Wa/f%04d.jpg',0,114),('Wa/f%04d.jpg',114,256),('Wa/f%04d.jpg',256,402),('Wb/f%04d.jpg',0,126),('Wb/f%04d.jpg',126,370)]); a,b,c,d,e=at; SL=[b,c,d,e]
+    S=[['f0',0,b],['f1',b,b+90],['f2',b+90,c],['f3',c,c+96],['f4',c+96,d],['f5',d,d+66],['f6',d+66,e],['f7',e,e+100],['f8',e+100,9999]]
+    P={'out':'follow-me','crf':19,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen2.mp3',(b+48)/30,.9],['hens/hen3.mp3',(c+4)/30,1.1],['hens/hen5.mp3',(c+52)/30,1.0],['hens/hen3.mp3',(c+108)/30,1.3],[Z+'swish.wav',(d+52)/30,.9],['hens/hen2.mp3',(d+54)/30,1.2],['hens/hen4.mp3',(d+90)/30,.9],['hens/hen1.mp3',(e+107)/30,1.1]]}
 elif which=='S':
     n,at=seq('cS',[('S1/swing_%04d.jpg',0,98),('S2/swing_%04d.jpg',0,84),('S3/swing_%04d.jpg',0,84),('S4/swing_%04d.jpg',0,154)]); SL=at[1:]
-    S=[[k,a,b] for k,a,b in zip(['s0','s1','s2','s3'],at,at[1:]+[9999])]; P={'bright':[[0,at[1],1.2],[at[3],9999,1.45]],'out':'splash-swing','crf':19,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen4.mp3',at[1]/30+.6,.8],['hens/hen3.mp3',at[2]/30+.7,1.1]]}
-elif which=='H':
-    n,at=seq('cH',[('H1/hello_%04d.jpg',0,84),('H2/dust_%04d.jpg',0,280)]); SL=at[1:]; a=at[1]
-    S=[['h0',0,a],['h1',a,a+112],['h2',a+112,9999]]; P={'out':'hot-chocolate-bath','crf':20,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen5.mp3',a/30+.5,.9],[Z+'pop.wav',a/30+1.9,.6],['hens/hen3.mp3',(a+118)/30,1.0]]}
+    S=[[k,a,b] for k,a,b in zip(['s0','s1','s2','s3'],at,at[1:]+[9999])]; P={'bright':[[0,at[1],1.2],[at[3],9999,1.25]],'out':'splash-swing','crf':19,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen4.mp3',at[1]/30+.6,.8],['hens/hen3.mp3',at[2]/30+.7,1.1]]}
+elif which=='H':      # (he made himself a hot chocolate: igday.mjs ONLY=choc)
+    n,at=seq('cH',[('G1/choc_%04d.jpg',8,300),('G1/queue_%04d.jpg',0,112)]); q=at[1]; SL=[q]; log=json.load(open(D+'G1/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
+    S=[['h0',0,h+12],['h1',h+12,h+104],['h2',h+104,q],['h3',q,9999]]; P={'out':'hot-chocolate-bath','crf':20,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',h/30+.1,1.1],[Z+'splash.wav',h/30+.72,.9],['hens/hen5.mp3',h/30+2.4,.8]]+[[Z+'pop.wav',h/30+4.4+.51*k,.35] for k in range(5)]+[['hens/hen4.mp3',q/30+.7,1.0],['hens/hen2.mp3',q/30+1.7,.8]]}
 else:
-    n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('Y1/f%04d.jpg',104,202)]+[('Y1/f%04d.jpg',237,238)]*98+[('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); at=[0,98,196,294,406]; SL=at[1:]
-    EY=json.load(open(D+'eyes.json')); S=[[k,a,b] for k,a,b in zip(['y0','y1','y2','y3','y4'],at,at[1:]+[9999])]
-    P={'out':'meet-ayam-cemani','crf':18,'lift':1.1,'night':[[at[2]+13,at[3]+13,EY]],'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen2.mp3',at[1]/30+.6,.9],['hens/hen4.mp3',at[2]/30+1.5,1.0],['hens/hen3.mp3',at[3]/30+2.6,1.1],['hens/hen6.mp3',at[4]/30+1.2,1.0]]}
+    # (31 Dec, 16:41, Audrey: "love it but I am concerned the reference with the dark could be racist … Maybe also say where this breed comes from": her house from Java, the good luck)
+    n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('J/hello_%04d.jpg',0,176),('Y1/f%04d.jpg',104,202),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e=at; SL=[b,c,d,e]
+    S=[['y0',0,b],['y5',b,b+90],['y6',b+90,c],['y1',c,d],['y3',d,e],['y4',e,9999]]
+    P={'out':'meet-ayam-cemani','crf':18,'lift':1.1,'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen5.mp3',(b+30)/30,.8],['hens/hen2.mp3',c/30+.6,.9],['hens/hen3.mp3',d/30+2.6,1.1],['hens/hen6.mp3',e/30+1.2,1.0]]}
 P={'frames':[D+'c'+which+'/f*.jpg'],'signs':[[w+k+'.png',a,min(b,n)] for k,a,b in S],'slides':SL,'slide':13,'start':16.98,'tempo':0.989,'preset':'slow','still':True,**P}
 P['out']='/tmp/claude-0/out/instagram/'+P['out']+'.mp4'; P['sounds']+=[[Z+'swish.wav',s/30-.04,.32] for s in SL]; json.dump(P,open(D+f'plan{which}.json','w')); print(n,round(n/30,1),S)
