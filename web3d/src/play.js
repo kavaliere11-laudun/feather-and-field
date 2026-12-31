@@ -116,7 +116,7 @@ export function startPlay(b, kind, opts = {}) {      // (opts.learn: her first g
   const T = b.plot.toys, P = T && T.P, j = b.r() - 0.5, AP = b.plot.apple;
   let C;                                             // where she might go first ({ spot, face, bath }), in order
   if (kind === 'apple') { const S = AP && AP.pick(b); if (!S) return false; C = [{ spot: AP.S.inAt, face: AP.S.outA, slot: S }]; }      // (to the side fence, facing out: the apple she's after)
-  else if (kind === 'swing') C = [{ spot: [P.swing.at[0] + j * 0.08, P.swing.at[1] + 0.46], face: Math.PI }];
+  else if (kind === 'swing') C = [{ spot: [P.swing.at[0], P.swing.at[1] - 0.44], face: 0 }, { spot: [P.swing.at[0] + j * 0.04, P.swing.at[1] + 0.46], face: Math.PI }];      // (31 Dec 2026, Audrey, of a video: "there is clipping with the swing": from behind if she can, facing forward already, so she needn't turn round on the seat, her tail through the post)
   else if (kind === 'dust' && !P.dust.w) {          // the Cosy's tub (a round sand pit): from the side she's on, just outside it, then a hop into its middle
     const D = P.dust.at, p = b.root.position, a = Math.atan2(p.x - D[0], p.z - D[1]), R = (P.dust.r || 0.235) + 0.185;
     C = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI].map(da => {
@@ -223,6 +223,7 @@ export function playStep(b, dt) {
     if (b.plot.farmer || b.nightNow(0.3) || P.all > 25) { endPlay(b); return o; }
     // (held up a while, by a bird sat in the way or the edge of something: another way from where she stands; held up again,
     // she leaves it for now: till 5 Dec she stood pushing for the whole 25 seconds, the suite's play test on GitHub)
+    if (P.kind === 'swing' && P.face === 0 && !P.front && (P.stuck > 1.0 || P.all > 7)) { P.front = true; const f = [T.P.swing.at[0], T.P.swing.at[1] + 0.46], w = b.free(f[0], f[1]) && toyWay(b, f); if (w) { P.spot = f; P.face = Math.PI; P.route = w; P.stuck = 0; } }      // (no getting round behind the swing, in the smaller yards: from the front, as before)
     if (P.stuck > 1.2) { if (!P.again) { P.again = 1; const w = toyWay(b, P.spot); if (w) P.route = w; P.stuck = 0; } else if (P.stuck > 3) { endPlay(b); return o; } }
     const tgt = P.route[0];
     const r = b.stepToward(tgt[0], tgt[1], dt, 1.1, P.stuck < 0.6);      // (held up a moment by the edge of something: past it)
@@ -360,8 +361,9 @@ function swingStep(b, P, T, Q, o, next, dt) {
   const S = T.swing, p = b.root.position;
   if (P.phase === 'up') {
     const to = onPerch(S, Q, tmpV).clone(); to.x += (P.spot[0] - Q.at[0]) * 0.5;
-    o.flap = P.t > 0.25 && P.t < 0.75 ? 1 : 0;
-    if (hop(b, P, P.from, to, 0.95, 0.06, dt)) { S.v += 0.9; if (P.learn && !P.learnt) next('wobble', { dx: to.x - Q.at[0] }); else next('turn', { amp: 0.26 + b.r() * 0.12, ride: 7 + b.r() * 8, dx: to.x - Q.at[0] }); }
+    o.flap = P.t > 0.25 && P.t < 0.75 ? 1 : 0; const under = P.face === 0; if (under) o.sit = Math.min(1, P.t * 3.2);      // (from behind: crouched, a low flutter in under the bar)
+    const up = hop(b, P, P.from, to, 0.95, under ? 0.01 : 0.06, dt); if (under) b.hopT = -1;
+    if (up) { S.v += 0.9; if (P.learn && !P.learnt) next('wobble', { dx: to.x - Q.at[0] }); else next(P.face === 0 ? 'ride' : 'turn', { amp: 0.26 + b.r() * 0.12, ride: 7 + b.r() * 8, dx: to.x - Q.at[0] }); }
     return o;
   }
   if (P.phase === 'wobble') {                        // (her first go: the seat swings under her, she totters, wings flapping, and off she slips)
@@ -384,14 +386,14 @@ function swingStep(b, P, T, Q, o, next, dt) {
   }
   if (P.phase === 'turn' || P.phase === 'ride') {
     onPerch(S, Q, tmpV); p.set(Q.at[0] + P.dx, tmpV.y, tmpV.z); b.shadowY = 0.0;
-    o.sit = 0.55;
+    o.sit = P.phase !== 'ride' ? 0.55 : P.face === 0 ? 1 : Math.min(1, 0.55 + P.t * 1.6);      // (well down on it: her head and tail under the bar)
     if (P.phase === 'turn') { const r = b.turnTo(0, dt * 0.7); o.walking = r.walking; if (r.done || P.t > 2) next('ride'); return o; }
     if (P.t > 2.5 && P.t < 3.3 && b.r() < dt * 0.4) o.ruffle = 1;
     if (P.t > P.ride) next('down');
     return o;
   }
   if (P.phase === 'down') {
-    if (!P.land) P.land = new THREE.Vector3(P.spot[0], 0.015, P.spot[1] + 0.06);
+    if (!P.land) { const fz = Q.at[1] + 0.48; P.land = P.face === 0 && b.free(Q.at[0] + P.dx, fz) ? new THREE.Vector3(Q.at[0] + P.dx, 0.015, fz) : new THREE.Vector3(P.spot[0], 0.015, P.spot[1] + 0.06); }      // (off the front, the way she's facing)
     o.flap = P.t > 0.2 && P.t < 0.7 ? 0.8 : 0;
     if (hop(b, P, P.from, P.land, 0.9, 0.05, dt)) { if (P.learnt) learnt(b); endPlay(b); }
     return o;

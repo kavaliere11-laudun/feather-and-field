@@ -1,15 +1,19 @@
 import json,math
 src=open('/tmp/claude-0/t2/link.py').read(); exec(src[:src.index("if sys.argv[1]=='A'")])
-SW0=14; w=D+'w/'; Z='../../../../..'+D; which=sys.argv[1]
+SW0=10; EGG2=(720,760); w=D+'w/'; Z='../../../../..'+D; which=sys.argv[1]
 if which=='A':
-    n=seq('cA',[('A_hook/f%04d.jpg',0,56),('A_night/f%04d.jpg',0,70),('A_eggs/f%04d.jpg',0,70),('A_sorry/f%04d.jpg',10,80),('A_math/f%04d.jpg',0,196)])
-    S=[['a0',0,56],['a1',56,126],['a2',126,196],['a3',196,266],['a4',266,316],['a5',316,378],['a6',378,999]]; SL=[56,126,196,266]
-    P={'out':'chicken-person','dusk':[[56,126]],'sounds':[['hens/hen1.mp3',.2,1.2],['hens/hen4.mp3',4.4,.8],['hens/hen3.mp3',10.75,.9],['hens/hen2.mp3',11.3,.9],['hens/hen6.mp3',11.7,.8]]}
+    n=seq('cA',[('A_hook/f%04d.jpg',0,84),('A_night/f%04d.jpg',0,98),('A_eggs/f%04d.jpg',0,98),('A_sorry/f%04d.jpg',0,98),('A_math/f%04d.jpg',0,238)])
+    S=[['a0',0,84],['a1',84,182],['a2',182,280],['a3',280,378],['a4',378,441],['a5',441,518],['a6',518,999]]; SL=[84,182,280,378]
+    P={'out':'chicken-person','dusk':[[84,182]],'slide':13,'sounds':[['hens/hen1.mp3',.2,1.2],['hens/hen4.mp3',6.3,.8],['hens/hen3.mp3',14.9,.9],['hens/hen2.mp3',15.6,.9],['hens/hen6.mp3',16.3,.8]]}
 elif which=='B':
-    n=seq('cB',[('B_day/hello_%04d.jpg',0,56),('../ig/F4/f%04d.jpg',182,252),('B_lay/f%04d.jpg',20,132)]+[('B_grow/grow%d_%%04d.jpg'%k,6,48) for k in (1,2,3,4)]+[('C_swing/swing_%04d.jpg',SW0,SW0+112),('B_grow/home_%04d.jpg',0,84)])
-    S=[['b8',0,56],['b1',56,126],['b2',126,194],['b3',194,238],['b4',238,406],["b9",406,518],["b6",518,999]]; SL=[56,126,238,406,518]
-    i=src.index('    spr=[]'); j=src.index('    up=lambda'); exec('\n'.join(l[4:] for l in src[i:j].split('\n')))
-    P={'out':'farm-in-20-seconds','crf':20,'sprites':spr,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen5.mp3',2.6,.8],['hens/hen4.mp3',5.0,1.2],[Z+'coin.wav',6.97,1.0],['hens/hen2.mp3',14.4,.9]]+[[Z+'pop.wav',(238+42*i+11)/30,.8] for i in range(4)]}
+    # hello 84, hug 84, lay 182 (from 14), grow 322 as one shot, swing 140, home 98
+    a=0; T=[]; 
+    for m in (84,84,182,308,140,98): T.append(a); a+=m
+    n=seq('cB',[('B_hello/hello_%04d.jpg',0,84),('../ig/F4/f%04d.jpg',172,256),('B_lay/f%04d.jpg',14,196),('B_grow/grow_%04d.jpg',2,310),('C_swing/swing_%04d.jpg',SW0,SW0+140),('B_home/home_%04d.jpg',4,102)])
+    sell=T[2]+int(4.7*30)-14; S=[['b8',0,T[1]],['b1',T[1],T[2]],['b2',T[2],sell],['b3',sell,T[3]],['b4',T[3],T[4]],['b9',T[4],T[5]],['b6',T[5],1999]]; SL=T[1:]
+    i=src.index('    spr=[]'); j=src.index('    up=lambda'); c0=T[2]+int(5.55*30)-14; code='\n'.join(l[4:] for l in src[i:j].split('\n')).replace('210+int','c0+int'); EGG=EGG2; exec(code)
+    up=lambda k:(T[3]-2+10+74*k+34)/30
+    P={'out':'life-on-the-farm','crf':20,'slide':13,'sprites':spr,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen5.mp3',3.6,.8],['hens/hen4.mp3',(T[2]-14+3.5*30)/30,1.2],[Z+'coin.wav',c0/30,1.0],['hens/hen2.mp3',(T[4]+50)/30,.9]]+[[Z+'pop.wav',up(k),.8] for k in range(4)]}
 else:
     a=json.load(open(D+'C_x1/xylo.json')); b=json.load(open(D+'C_x2/xylo.json')); A0=0; A1=92; h=[k for k in range(1,len(b)) if b[k].get('hit') and not b[k-1].get('hit') and b[k].get('learnt')][:14]; h1=[k for k in range(1,len(a)) if a[k].get('hit') and not a[k-1].get('hit')]
     B0=max(0,h[0]-22); B1=min(len(b),h[-1]+52); print('hits',h1,h,len(b)); T=[int(c) for c in '00445543322110']
