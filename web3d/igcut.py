@@ -39,9 +39,11 @@ def sprite(im, q, x, y, sc, ang, al, wide=1):
     x0, y0 = int(x) - m, int(y) - m; a0, b0, a1, b1 = max(0, x0), max(0, y0), min(W, x0 + 2 * m), min(H, y0 + 2 * m)
     if a1 <= a0 or b1 <= b0: return
     z = z[b0 - y0:b1 - y0, a0 - x0:a1 - x0]; im[b0:b1, a0:a1] = (z[..., :3] + im[b0:b1, a0:a1] * (1 - z[..., 3:] / 255)).clip(0, 255).astype(np.uint8)
-last = None
-for i, f in enumerate(F):
-    if f != last: im0 = rd(f); last = f
+# (31 Dec 2026) slides: [frames]: the next scene pushes the last one off, sign and all, so a cut reads as a new scene (Audrey: "looks like a bug")
+SL = P.get('slides', []); SN = P.get('slide', 10); last = None; im0 = None
+def compose(i):
+    global last, im0
+    if F[i] != last: im0 = rd(F[i]); last = F[i]
     im = shape(im0) if D and D[0] <= i < D[1] else im0.copy()
     if any(a <= i < b for a, b in P.get('dusk', [])): im = dusk(im0)
     for q, a, ks in SPR:
@@ -49,9 +51,19 @@ for i, f in enumerate(F):
         if ks[0][0] <= t < ks[-1][0]: v = [float(np.interp(t, [k[0] for k in ks], [k[c] for k in ks])) for c in range(1, len(ks[0]))]; sprite(im, q, *v)
     for k0, (s, a, b) in enumerate(S):
         if not a <= i < b: continue
-        t = (i - a) / FPS; drop = 0 if P.get('still') and a == 0 else (1 - min(1, t / 0.16)) ** 2 * -70; ang = 3.4 * math.exp(-t * 3.2) * math.cos(t * 11) * (1 if k0 % 2 else -1) + 0.35 * math.sin(i / 17)
+        t = (i - a) / FPS; drop = 0 if (P.get('still') and a == 0) or a in SL else (1 - min(1, t / 0.16)) ** 2 * -70; ang = 3.4 * math.exp(-t * 3.2) * math.cos(t * 11) * (1 if k0 % 2 else -1) + 0.35 * math.sin(i / 17)
         M = cv2.getRotationMatrix2D((W / 2, -260), ang, 1); M[1, 2] += drop + TOP; h = s.shape[0] + max(0, TOP) + 40; q = cv2.warpAffine(s, M, (W, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
         al = q[..., 3:].astype(np.uint16); im[:h] = (q[..., :3] + (im[:h].astype(np.uint16) * (255 - al) // 255)).clip(0, 255).astype(np.uint8)
+    return im
+old = None; ez = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u)))
+for i in range(N):
+    c = next((c for c in SL if c <= i < c + SN), None)
+    if c is None: im = compose(i)
+    else:
+        if i == c: old = compose(c - 1)
+        new = compose(i); pair = np.hstack([old, new]); acc = np.zeros((H, W, 3), np.float32); K = 7
+        for k in range(K): x = int(round(W * ez((i - c + 0.5 + (k - K // 2) / K * 0.55) / SN))); acc += pair[:, x:x + W]
+        im = (acc / K).astype(np.uint8)
     ff.stdin.write(im.tobytes())
 ff.stdin.close(); ff.wait()
 c = ['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ss', str(P['start']), '-i', AU + P.get('music', 'happy-whistling-ukulele.mp3')]; fl = f"[1:a]atrim=0:{T + 1},asetpts=PTS-STARTPTS,atempo={P.get('tempo', 1)},volume={P.get('gain', 1)},afade=t=in:d=0.05,afade=t=out:st={T - 1.1}:d=1.1[m];"; lab = '[m]'
