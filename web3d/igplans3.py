@@ -18,6 +18,14 @@ elif which=='S':
 elif which=='H':      # (he made himself a hot chocolate: igday.mjs ONLY=choc)
     n,at=seq('cH',[('G1/choc_%04d.jpg',8,300),('G1/queue_%04d.jpg',0,96)]); q=at[1]; SL=[q]; log=json.load(open(D+'G1/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
     S=[['h0',0,h+12],['h1',h+12,h+104],['h2',h+104,q],['h3',q,9999]]; P={'out':'hot-chocolate-bath','crf':20,'fill':0.75,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',h/30+.1,1.1],[Z+'splash.wav',h/30+.72,.9],['hens/hen5.mp3',h/30+2.4,.8]]+[[Z+'pop.wav',h/30+4.4+.51*k,.35] for k in range(5)]+[['hens/hen4.mp3',q/30+.7,1.0],['hens/hen2.mp3',q/30+1.7,.8]]}
+elif which=='V':      # ("You're a chicken person if… she's your favourite": igfollow.js; Va: hook 92, same 104, chair 104; Vb: name 128, know 98, game 124)
+    n,at=seq('cV',[('Va/f%04d.jpg',0,90),('Va/f%04d.jpg',92,194),('Va/f%04d.jpg',196,298),('Vb/f%04d.jpg',0,126),('Vb/f%04d.jpg',128,226),('Vb/f%04d.jpg',226,350)]); a,b,c,d,e,f=at; SL=at[1:]
+    S=[['v0',0,b],['v1',b,c],['v2',c,d],['v3',d,d+44],['v4',d+44,e],['v5',e,f],['v6',f,9999]]
+    P={'out':'chicken-person-favourite','crf':18,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen2.mp3',b/30+.9,.9],['hens/hen4.mp3',c/30+.6,.8],['hens/hen5.mp3',(d+50)/30,1.0],['hens/hen3.mp3',e/30+1.3,1.1],['hens/hen6.mp3',f/30+.7,.9]]}
+elif which=='W':      # ("… it's winter": the winter coops: Santa's Toy Factory, the Snow Chalet, the ski lodge, the hot chocolate, the snow globe; igday.mjs hello, stand)
+    n,at=seq('cW',[('X1/hello_%04d.jpg',0,88),('X2/hello_%04d.jpg',0,102),('X3/hello_%04d.jpg',0,96),('H2/dust_%04d.jpg',4,110),('X4/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
+    S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['v6',e,9999]]
+    P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.12]],'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen4.mp3',b/30+1.8,.7],['hens/hen5.mp3',c/30+.8,.8],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.6,1.0],['hens/hen2.mp3',e/30+.8,.9]]}
 else:
     # (31 Dec, 16:41, Audrey: "love it but I am concerned the reference with the dark could be racist … Maybe also say where this breed comes from": her house from Java, the good luck)
     n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('J/hello_%04d.jpg',0,176),('Y1/f%04d.jpg',104,202),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e=at; SL=[b,c,d,e]
