@@ -55,6 +55,8 @@ def compose(i):
         im = dusk(im)
     for a, b, g in P.get('bright', []):
         if a <= i < b: im = (255 * (1 - (1 - im.astype(np.float32) / 255) ** g)).clip(0, 255).astype(np.uint8)      # (a dim hour made easier to see)
+    for a, b in P.get('warm', []):      # (his torch's light, warm: the bright parts of a night picture go from pink to gold)
+        if a <= i < b: f = im.astype(np.float32) / 255; l = np.clip((f.mean(axis=2, keepdims=True) - 0.3) / 0.45, 0, 1); hot = l * (f[..., 2:3] >= f[..., 0:1]); im = (255 * f * (1 + hot * np.array([-0.3, 0.02, 0.06], np.float32))).clip(0, 255).astype(np.uint8)
     for a, b, x, y, r, g in P.get('torch', []):      # (your torch on them at night: a warm round of light that comes on, sways a little, brightest on the birds)
         if a <= i < b:
             t = (i - a) / FPS; on = min(1, max(0, (t - 0.5) / 0.25)); h, w = im.shape[:2]; cx, cy = x + 46 * np.sin(t * 1.3), y + 24 * np.sin(t * 1.9 + 1); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)

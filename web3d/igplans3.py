@@ -23,9 +23,9 @@ elif which=='V':      # ("You're a chicken person if… she's your favourite": i
     S=[['v0',0,b],['v1',b,c],['v2',c,d],['v3',d,d+44],['v4',d+44,e],['v5',e,f],['v6',f,9999]]
     P={'out':'chicken-person-favourite','crf':18,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen2.mp3',b/30+.9,.9],['hens/hen4.mp3',c/30+.6,.8],['hens/hen5.mp3',(d+50)/30,1.0],['hens/hen3.mp3',e/30+1.3,1.1],['hens/hen6.mp3',f/30+.7,.9]]}
 elif which=='W':      # ("… it's winter", third time: 31 Dec, 21:25, Audrey: "not focus enough on the chickens. They are the central piece of the game": hens close, at their height; 21:46: "we should still see the farmer as the player identifies himself to the farmer": crouched behind them; igday.mjs hello, toy, stand)
-    n,at=seq('cW',[('Z1/hello_%04d.jpg',0,92),('Z5/hello_%04d.jpg',0,100),('Z3/toy_%04d.jpg',4,108),('H2/dust_%04d.jpg',4,110),('Z6/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
+    n,at=seq('cW',[('Z1/hello_%04d.jpg',0,92),('Z7/check_%04d.jpg',0,108),('Z3/toy_%04d.jpg',4,108),('H2/dust_%04d.jpg',4,110),('Z6/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
     S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['w6',e,9999]]
-    P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.15]],'torch':[[b,c,540,1180,620,1.5]],'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen4.mp3',b/30+.7,.8],['hens/hen2.mp3',b/30+2.0,.8],['hens/hen3.mp3',c/30+1.2,1.0],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.7,1.0],['hens/hen2.mp3',e/30+.6,.9],['hens/hen6.mp3',e/30+2.0,.8]]}
+    P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.15]],'warm':[[b,c]],'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen4.mp3',b/30+.7,.8],['hens/hen2.mp3',b/30+2.0,.8],['hens/hen3.mp3',c/30+1.2,1.0],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.7,1.0],['hens/hen2.mp3',e/30+.6,.9],['hens/hen6.mp3',e/30+2.0,.8]]}
 elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
     n,at=seq('cU',[('Ha/f%04d.jpg',0,267),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',106,250)]); a,b,c=at; SL=[b,c]
     S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
