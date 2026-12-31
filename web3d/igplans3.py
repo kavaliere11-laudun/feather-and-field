@@ -25,7 +25,7 @@ elif which=='V':      # ("You're a chicken person if… she's your favourite": i
 elif which=='W':      # ("… it's winter": the winter coops: Santa's Toy Factory, the Snow Chalet, the ski lodge, the hot chocolate, the snow globe; igday.mjs hello, stand)
     n,at=seq('cW',[('X1/hello_%04d.jpg',0,88),('X2/hello_%04d.jpg',0,102),('X3/hello_%04d.jpg',0,96),('H2/dust_%04d.jpg',4,110),('X4/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
     S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['v6',e,9999]]
-    P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.12]],'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen4.mp3',b/30+1.8,.7],['hens/hen5.mp3',c/30+.8,.8],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.6,1.0],['hens/hen2.mp3',e/30+.8,.9]]}
+    P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.3]],'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen4.mp3',b/30+1.8,.7],['hens/hen5.mp3',c/30+.8,.8],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.6,1.0],['hens/hen2.mp3',e/30+.8,.9]]}
 else:
     # (31 Dec, 16:41, Audrey: "love it but I am concerned the reference with the dark could be racist … Maybe also say where this breed comes from": her house from Java, the good luck)
     n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('J/hello_%04d.jpg',0,176),('Y1/f%04d.jpg',104,202),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e=at; SL=[b,c,d,e]
