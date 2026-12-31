@@ -30,6 +30,10 @@ elif which=='M':      # ("… at home": igday.mjs stand, down: hook, nest, pocke
     n,at=seq('cM',[('M1/hello_%04d.jpg',0,88),('M2/down_%04d.jpg',0,108),('M3/down_%04d.jpg',0,104),('M4/down_%04d.jpg',0,108),('M5/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
     S=[['m0',0,b],['m1',b,c],['m2',c,d],['m3',d,e],['w6',e,9999]]
     P={'out':'chicken-person-home','crf':19,'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen3.mp3',b/30+2.2,1.2],['../../../../../tmp/claude-0/t2/corn.wav',c/30+.95,.7],['hens/hen4.mp3',c/30+1.8,.9],['hens/hen2.mp3',c/30+2.6,.8],['hens/hen5.mp3',d/30+1.2,.7],['hens/hen2.mp3',d/30+2.7,.9],['hens/hen1.mp3',e/30+.8,.9],['hens/hen6.mp3',e/30+2.2,.8]]}
+elif which=='N':      # ("Meet the Buff Orpington": ighome2.sh meet, home, fluff, hug (one take, the sign changes))
+    n,at=seq('cN',[('N1/down_%04d.jpg',0,96),('N2/down_%04d.jpg',0,100),('N3/down_%04d.jpg',0,98),('N4/hug_%04d.jpg',0,176)]); a,b,c,d=at; SL=at[1:]
+    S=[['n0',0,b],['n1',b,c],['n2',c,d],['n3',d,d+86],['n4',d+90,9999]]
+    P={'out':'meet-buff-orpington','crf':18,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen5.mp3',b/30+1,.7],[Z+'swish.wav',c/30+.75,.5],['hens/hen3.mp3',c/30+1.6,1.0],['hens/hen4.mp3',d/30+.9,.9],['hens/hen2.mp3',d/30+3.2,.9],['hens/hen6.mp3',d/30+5,.8]]}
 elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
     n,at=seq('cU',[('Ha/f%04d.jpg',0,267),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',106,250)]); a,b,c=at; SL=[b,c]
     S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
