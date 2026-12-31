@@ -22,15 +22,19 @@ elif which=='V':      # ("You're a chicken person if… she's your favourite": i
     n,at=seq('cV',[('Va/f%04d.jpg',0,90),('Va/f%04d.jpg',92,194),('Va/f%04d.jpg',196,298),('Vb/f%04d.jpg',0,126),('Vb/f%04d.jpg',128,226),('Vb/f%04d.jpg',226,350)]); a,b,c,d,e,f=at; SL=at[1:]
     S=[['v0',0,b],['v1',b,c],['v2',c,d],['v3',d,d+44],['v4',d+44,e],['v5',e,f],['v6',f,9999]]
     P={'out':'chicken-person-favourite','crf':18,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen2.mp3',b/30+.9,.9],['hens/hen4.mp3',c/30+.6,.8],['hens/hen5.mp3',(d+50)/30,1.0],['hens/hen3.mp3',e/30+1.3,1.1],['hens/hen6.mp3',f/30+.7,.9]]}
-elif which=='W':      # ("… it's winter", third time: 31 Dec, 21:25, Audrey: "not focus enough on the chickens. They are the central piece of the game": no farmer, only hens, close and at their height; igday.mjs hello, toy)
-    n,at=seq('cW',[('Z1/hello_%04d.jpg',0,92),('Z2/hello_%04d.jpg',0,100),('Z3/toy_%04d.jpg',4,108),('H2/dust_%04d.jpg',4,110),('Z4/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
-    S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['v6',e,9999]]
+elif which=='W':      # ("… it's winter", third time: 31 Dec, 21:25, Audrey: "not focus enough on the chickens. They are the central piece of the game": hens close, at their height; 21:46: "we should still see the farmer as the player identifies himself to the farmer": crouched behind them; igday.mjs hello, toy, stand)
+    n,at=seq('cW',[('Z1/hello_%04d.jpg',0,92),('Z5/hello_%04d.jpg',0,100),('Z3/toy_%04d.jpg',4,108),('H2/dust_%04d.jpg',4,110),('Z6/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
+    S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['w6',e,9999]]
     P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.15]],'torch':[[b,c,540,1180,620,1.5]],'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen4.mp3',b/30+.7,.8],['hens/hen2.mp3',b/30+2.0,.8],['hens/hen3.mp3',c/30+1.2,1.0],[Z+'splash.wav',d/30+.95,.8],['hens/hen3.mp3',d/30+1.7,1.0],['hens/hen2.mp3',e/30+.6,.9],['hens/hen6.mp3',e/30+2.0,.8]]}
 elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
     n,at=seq('cU',[('Ha/f%04d.jpg',0,267),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',106,250)]); a,b,c=at; SL=[b,c]
     S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
     Zs=[[D+'zz.png',c+a0,[[0,x,y,.2,0,0],[.35,x+dx*8,y-26,.42,8*dx,1],[1.1,x+dx*34,y-120,.72,-8*dx,.95],[1.4,x+dx*30,y-155,.8,6*dx,0]]] for a0,x,y,dx in [(8,790,1080,1),(24,300,1090,-1),(112,790,1080,1),(122,300,1090,-1)]]      # (while they sleep, not while he looks up)
     P={'out':'hop-up','crf':18,'dusk':[[c,9999]],'mill':[86,236,350],'sunset':1,'dusklift':0.7,'sprites':Zs,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',3.02,1.2],[Z+'swish.wav',3.1,.7],[Z+'pop.wav',3.9,.8],['hens/hen5.mp3',7.6,.9],['hens/hen2.mp3',b/30+2.4,1.0],['hens/hen4.mp3',c/30+2.95,.6]]}
+elif which=='C':      # ("Come here!": igflock.mjs film come: come 232, corn 196; her behind him no more: she's in front all along)
+    n,at=seq('cC',[('C1/f%04d.jpg',0,232),('C1/f%04d.jpg',232,428)]); a,b=at; SL=[b]
+    S=[['c0',0,76],['c1',80,150],['c2',174,b],['c3',b,b+70],['c4',b+96,9999]]
+    P={'out':'come-here','crf':18,'sounds':[['hens/hen1.mp3',1.0,.9],['hens/hen5.mp3',2.5,.8],['hens/hen4.mp3',5.2,.9],['hens/hen3.mp3',7.15,.9],[Z+'corn.wav',b/30+.2,1.0],['hens/hen2.mp3',b/30+.85,1.0],['hens/hen1.mp3',b/30+2.4,.8],['hens/hen5.mp3',b/30+2.9,.8],['hens/hen4.mp3',b/30+3.4,.8],['hens/hen6.mp3',b/30+5.1,1.0]]}
 elif which=='Q':      # ("Meet the Polish hen": Pa: meet 104, hair 104, surprise 132, end 126; Pb her windmill)
     n,at=seq('cQ',[('Pa/f%04d.jpg',0,98),('Pb/hello_%04d.jpg',0,172),('Pa/f%04d.jpg',104,202),('Pc/f%04d.jpg',0,130),('Pa/f%04d.jpg',340,464)]); a,b,c,d,e=at; SL=[b,c,d,e]
     S=[['p0',0,b],['p1',b,b+84],['p2',b+84,c],['p3',c,d],['p4',d,d+58],['p5',d+58,e],['p6',e,9999]]
