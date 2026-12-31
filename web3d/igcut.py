@@ -55,6 +55,10 @@ def compose(i):
         im = dusk(im)
     for a, b, g in P.get('bright', []):
         if a <= i < b: im = (255 * (1 - (1 - im.astype(np.float32) / 255) ** g)).clip(0, 255).astype(np.uint8)      # (a dim hour made easier to see)
+    for a, b, x, y, r, g in P.get('torch', []):      # (your torch on them at night: a warm round of light that comes on, sways a little, brightest on the birds)
+        if a <= i < b:
+            t = (i - a) / FPS; on = min(1, max(0, (t - 0.5) / 0.25)); h, w = im.shape[:2]; cx, cy = x + 46 * np.sin(t * 1.3), y + 24 * np.sin(t * 1.9 + 1); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            m = np.clip(1.25 - np.hypot(xx - cx, (yy - cy) * 0.92) / r, 0, 1); m = (m * m * (3 - 2 * m))[..., None] * on; f = im.astype(np.float32); im = (f * (1 - 0.22 * on * (1 - m)) * (1 + g * m * np.array([0.12, 0.72, 1.12], np.float32)) + m * np.array([0, 10, 20], np.float32)).clip(0, 255).astype(np.uint8)
     if P.get('fill'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 5)[..., None] / 255; im = (f * (1 + P['fill'] * np.clip(1 - g / 0.85, 0, 1) * np.array([0.86, 1.0, 1.08], np.float32))).clip(0, 255).astype(np.uint8)      # (a face in the shade of a hat, under a high sun: the shade filled, a little warm)
     if P.get('lift'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 1.2)[..., None] / 255; kk = np.clip(1 - g / 0.34, 0, 1); f = f + (f.mean(axis=2, keepdims=True) - f) * 0.45 * kk; im = (f * (1 + P['lift'] * kk)).clip(0, 255).astype(np.uint8)      # (black feathers: their shadows lifted)
     for a, b, eyes in P.get('night', []):      # (lights out: only her eyes, blinking. eyes: [x, y, size])
