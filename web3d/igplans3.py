@@ -26,6 +26,10 @@ elif which=='W':      # ("… it's winter", third time: 31 Dec, 21:25, Audrey: "
     n,at=seq('cW',[('Z1/hello_%04d.jpg',0,92),('Z8/check_%04d.jpg',0,108),('D1/down_%04d.jpg',0,100),('D2/down_%04d.jpg',0,108),('Z6/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
     S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['w6',e,9999]]
     P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.15]],'warm':[[b,c]],'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen4.mp3',b/30+.7,.8],['hens/hen2.mp3',b/30+2.0,.8],['hens/hen3.mp3',c/30+1.2,1.0],['hens/hen5.mp3',d/30+.5,.9],['hens/hen4.mp3',d/30+1.5,.9],['hens/hen2.mp3',e/30+.6,.9],['hens/hen6.mp3',e/30+2.0,.8]]}
+elif which=='M':      # ("… at home": igday.mjs stand, down: hook, nest, pocket, talk, end)
+    n,at=seq('cM',[('M1/hello_%04d.jpg',0,88),('M2/down_%04d.jpg',0,108),('M3/down_%04d.jpg',0,104),('M4/down_%04d.jpg',0,108),('M5/hello_%04d.jpg',0,124)]); a,b,c,d,e=at; SL=at[1:]
+    S=[['m0',0,b],['m1',b,c],['m2',c,d],['m3',d,e],['w6',e,9999]]
+    P={'out':'chicken-person-home','crf':19,'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen3.mp3',b/30+2.2,1.2],['../../../../../tmp/claude-0/t2/corn.wav',c/30+.95,.7],['hens/hen4.mp3',c/30+1.8,.9],['hens/hen2.mp3',c/30+2.6,.8],['hens/hen5.mp3',d/30+1.2,.7],['hens/hen2.mp3',d/30+2.7,.9],['hens/hen1.mp3',e/30+.8,.9],['hens/hen6.mp3',e/30+2.2,.8]]}
 elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
     n,at=seq('cU',[('Ha/f%04d.jpg',0,267),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',106,250)]); a,b,c=at; SL=[b,c]
     S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
