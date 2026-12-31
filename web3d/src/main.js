@@ -2499,9 +2499,12 @@ function snowedPart(name, warm = null, floor = null) {      /* (floor: a garden'
   for (const m of meshesOf(src)) {
     const C0 = m.geometry.attributes.color, N = m.geometry.attributes.normal, P = m.geometry.attributes.position; let g = m.geometry;
     if (C0 && N && !/^(glow|glowc|window)$/.test(m.material.name)) { g = m.geometry.clone();      /* (not its lights) */ const C = C0.clone(); g.setAttribute('color', C); nm.getNormalMatrix(m.matrixWorld);
+      let dry = null; const W0 = m.geometry.attributes.snowless;      // (31 Dec 2026: the lying snow's shader left the warm things alone too (snowless, as the ponds): the mug's chocolate was white with it)
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); nv.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
-        if (nv.y < 0.55 || (warm && v.y > 0.03 && warm.some(w => Math.hypot(v.x - w[0], v.z - w[1]) < w[2]))) continue; const k = Math.min(1, (nv.y - 0.55) / 0.3), S1 = v.y < 0.06 ? FL : SN;      // (the ground too: snow on the floor, 13 Nov; a touch bluer than the snow on things, so they and the footprints show on it)
-        C.setXYZ(i, C.getX(i) + (S1.r - C.getX(i)) * k, C.getY(i) + (S1.g - C.getY(i)) * k, C.getZ(i) + (S1.b - C.getZ(i)) * k); } }
+        const hot = warm && v.y > 0.03 && warm.some(w => Math.hypot(v.x - w[0], v.z - w[1]) < w[2]); if (hot) (dry || (dry = W0 ? new Float32Array(W0.array) : new Float32Array(P.count)))[i] = 1;
+        if (nv.y < 0.55 || hot) continue; const k = Math.min(1, (nv.y - 0.55) / 0.3), S1 = v.y < 0.06 ? FL : SN;      // (the ground too: snow on the floor, 13 Nov; a touch bluer than the snow on things, so they and the footprints show on it)
+        C.setXYZ(i, C.getX(i) + (S1.r - C.getX(i)) * k, C.getY(i) + (S1.g - C.getY(i)) * k, C.getZ(i) + (S1.b - C.getZ(i)) * k); }
+      if (dry) g.setAttribute('snowless', new THREE.BufferAttribute(dry, 1)); }
     const mesh = new THREE.Mesh(g, m.material); mesh.applyMatrix4(m.matrixWorld); grp.add(mesh);
   }
   grp.updateMatrixWorld(true); parts[key] = grp; return key;
@@ -14609,6 +14612,7 @@ window.__farm = {
   penOut: i => { const P = penSpec(gamePlots()[i]); return P && P.out; }, grassIn: i => { const c = game.data.coops[i], m = new THREE.Matrix4(), v = new THREE.Vector3(); let n = 0; for (const g of VGRASS) for (let k = 0; k < g.count; k++) { g.getMatrixAt(k, m); v.setFromMatrixPosition(m); const [lx, lz] = inSpot(c, v.x, v.z); if (rectGap(footOf(c), lx, lz) <= 0) n++; } return n; }, coopAt: i => { const g = gamePlots()[i].group; return [g.position.x, g.position.z, Math.round(g.rotation.y / DEG)]; }, navFree: (x, z) => navGrid().freeAt(x, z), collectAt: i => collectAt(gamePlots()[i]), feederCard: i => feederCard(gamePlots()[i]), fillFeeder: i => fillFeeder(gamePlots()[i]),
   // tests: a close look with a perspective camera at a world point (at), from azimuth az and elevation el (degrees)
   tall: o => { TALL = o && o.a0 ? { a0: o.a0, up: o.up ?? 1 } : null; placeCamera(); },
+  dryAt: (name, x, z, y0 = 0.03) => { const v = new THREE.Vector3(); let dry = 0, all = 0; for (const m of meshesOf(parts[name])) { const P = m.geometry.attributes.position, W = m.geometry.attributes.snowless; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); if (v.y > y0 && Math.hypot(v.x - x, v.z - z) < 0.3) { all++; if (W && W.getX(i) > 0.5) dry++; } } } return [dry, all]; },      // (tests: the mug of hot chocolate kept clear of the snow)
   closeShot: (o) => { const cam = new THREE.PerspectiveCamera(o.fov || 30, canvas.clientWidth / canvas.clientHeight, o.near || 0.05, 200), t = new THREE.Vector3(...o.at); tallCam(cam, canvas.clientWidth / canvas.clientHeight);
     const dir = new THREE.Vector3(0, Math.sin((o.el ?? 25) * DEG), Math.cos((o.el ?? 25) * DEG)).applyAxisAngle(new THREE.Vector3(0, 1, 0), 45 * DEG + (o.az || 0) * DEG);
     cam.position.copy(t).addScaledVector(dir, o.dist || 3); cam.lookAt(t); cam.updateMatrixWorld(); for (const p of plots) for (const b of p.birds) placeBlob(b); drawFarmerShadows(renderer); renderFarm(scene, cam); return cam; },      // (its camera: the store pictures put his words over him, as the game does)

@@ -46,6 +46,15 @@ def compose(i):
     if F[i] != last: im0 = rd(F[i]); last = F[i]
     im = shape(im0) if D and D[0] <= i < D[1] else im0.copy()
     if any(a <= i < b for a, b in P.get('dusk', [])): im = dusk(im0)
+    for a, b, g in P.get('bright', []):
+        if a <= i < b: im = (255 * (1 - (1 - im.astype(np.float32) / 255) ** g)).clip(0, 255).astype(np.uint8)      # (a dim hour made easier to see)
+    if P.get('lift'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 1.2)[..., None] / 255; kk = np.clip(1 - g / 0.34, 0, 1); f = f + (f.mean(axis=2, keepdims=True) - f) * 0.45 * kk; im = (f * (1 + P['lift'] * kk)).clip(0, 255).astype(np.uint8)      # (black feathers: their shadows lifted)
+    for a, b, eyes in P.get('night', []):      # (lights out: only her eyes, blinking. eyes: [x, y, size])
+        if a <= i < b:
+            k = min(1, (i - a + 1) / 4); f = im.astype(np.float32); im = (f * (1 - k * 0.985) + np.array([26, 12, 8], np.float32) * k).clip(0, 255).astype(np.uint8); t = (i - a) / FPS
+            shut = any(0 <= t - c < 0.13 for c in (0.95, 1.2, 2.35)); sx = 0 if t < 1.6 else 9 if t < 2.1 else -9 if t < 2.6 else 0
+            if k >= 1 and t > 0.3 and not shut:
+                for x, y, z in eyes: cv2.circle(im, (x, y), z, (225, 246, 255), -1, cv2.LINE_AA); cv2.circle(im, (x + sx, y), int(z * 0.5), (20, 14, 10), -1, cv2.LINE_AA); cv2.circle(im, (x + sx + z // 5, y - z // 5), max(2, z // 7), (255, 255, 255), -1, cv2.LINE_AA)
     for q, a, ks in SPR:
         t = (i - a) / FPS
         if ks[0][0] <= t < ks[-1][0]: v = [float(np.interp(t, [k[0] for k in ks], [k[c] for k in ks])) for c in range(1, len(ks[0]))]; sprite(im, q, *v)

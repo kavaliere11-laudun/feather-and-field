@@ -653,7 +653,8 @@ export class FarmLife {
       // 11 Dec 2026, Audrey on the film: "Follow me lesson 1 needs to be a bit more dramatic please")
       if (K === 'follow' && LS === 1) { let hatAt = null;
         const lunge = hat => TK.act('lunge', 0.75, (W, t, Lf) => { W.pose = t < 0.4 ? 'scoop' : 'worried'; W.face = 'panic'; W.look = [0, -0.3];
-          if (hat && t > 0.25 && !hatAt) { hatAt = [Lf.pos.x + Math.sin(Lf.heading) * 0.7, Lf.pos.z + Math.cos(Lf.heading) * 0.7]; Lf.hatFly(hatAt); } });
+          if (hat && t > 0.25 && !hatAt) { const h = Lf.heading; hatAt = [Lf.pos.x + Math.sin(h) * 0.25 - Math.cos(h) * 1.0, Lf.pos.z + Math.cos(h) * 0.25 + Math.sin(h) * 1.0]; Lf.hatFly(hatAt); }      // (31 Dec 2026: it lands beside him: in front of him she came back through it, and he picked it up through her)
+          });
         const pant = TK.act('pant', 0.6, (W, t) => { W.pose = 'hips'; W.face = 'worried'; W.look = [0, -0.1 + 0.05 * Math.sin(t * 12)]; });
         L.push(() => ready && ready() ? TK.seq('lesson', [TK.say('follow'), TK.act('look', 0.6, W => { W.pose = 'turn'; W.face = 'happy'; W.look = [0, -0.3]; }),
           () => { o.flee(); return null; }, panic(1.6), TK.say('wait'), toHer(0.75), () => { o.dodge(1); return null; }, TK.say('chase'), lunge(false), pant,

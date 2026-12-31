@@ -68,6 +68,7 @@ ok('a hen bounces on the gumdrop, up in the air, and comes down beside it', went
 went = await send('dust'); await view(1.5, 0.5, 1.1); shot = false;
 ph = await watch('dust', async st => { if (st.ph === 'bathe' && !shot) { shot = true; await run(1.5); await shoot('4_mug'); } });
 ok('a hen bathes in the mug of hot chocolate', went && ph.has('bathe') && ph.has('shake'), { went, ph: [...ph] });
+const dry = await p.evaluate(() => window.__farm.dryAt('pen_t4_orp_winter#snow', 1.6, 0.25)); ok('the snow never settles on the hot chocolate (31 Dec 2026)', dry[1] > 20 && dry[0] === dry[1], dry);
 await run(10); s = await S();
 ok('footprints in its snow', s.w.prints > 3, s.w);
 // the Reds' coop still gets the Snow Chalet with its igloo
