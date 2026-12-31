@@ -48,6 +48,7 @@ def compose(i):
     if any(a <= i < b for a, b in P.get('dusk', [])): im = dusk(im0)
     for a, b, g in P.get('bright', []):
         if a <= i < b: im = (255 * (1 - (1 - im.astype(np.float32) / 255) ** g)).clip(0, 255).astype(np.uint8)      # (a dim hour made easier to see)
+    if P.get('fill'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 5)[..., None] / 255; im = (f * (1 + P['fill'] * np.clip(1 - g / 0.85, 0, 1) * np.array([0.86, 1.0, 1.08], np.float32))).clip(0, 255).astype(np.uint8)      # (a face in the shade of a hat, under a high sun: the shade filled, a little warm)
     if P.get('lift'): f = im.astype(np.float32); g = cv2.GaussianBlur(f.max(axis=2), (0, 0), 1.2)[..., None] / 255; kk = np.clip(1 - g / 0.34, 0, 1); f = f + (f.mean(axis=2, keepdims=True) - f) * 0.45 * kk; im = (f * (1 + P['lift'] * kk)).clip(0, 255).astype(np.uint8)      # (black feathers: their shadows lifted)
     for a, b, eyes in P.get('night', []):      # (lights out: only her eyes, blinking. eyes: [x, y, size])
         if a <= i < b:

@@ -16,8 +16,8 @@ elif which=='S':
     n,at=seq('cS',[('S1/swing_%04d.jpg',0,98),('S2/swing_%04d.jpg',0,84),('S3/swing_%04d.jpg',0,84),('S4/swing_%04d.jpg',0,154)]); SL=at[1:]
     S=[[k,a,b] for k,a,b in zip(['s0','s1','s2','s3'],at,at[1:]+[9999])]; P={'bright':[[0,at[1],1.2],[at[3],9999,1.25]],'out':'splash-swing','crf':19,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen4.mp3',at[1]/30+.6,.8],['hens/hen3.mp3',at[2]/30+.7,1.1]]}
 elif which=='H':      # (he made himself a hot chocolate: igday.mjs ONLY=choc)
-    n,at=seq('cH',[('G1/choc_%04d.jpg',8,300),('G1/queue_%04d.jpg',0,112)]); q=at[1]; SL=[q]; log=json.load(open(D+'G1/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
-    S=[['h0',0,h+12],['h1',h+12,h+104],['h2',h+104,q],['h3',q,9999]]; P={'out':'hot-chocolate-bath','crf':20,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',h/30+.1,1.1],[Z+'splash.wav',h/30+.72,.9],['hens/hen5.mp3',h/30+2.4,.8]]+[[Z+'pop.wav',h/30+4.4+.51*k,.35] for k in range(5)]+[['hens/hen4.mp3',q/30+.7,1.0],['hens/hen2.mp3',q/30+1.7,.8]]}
+    n,at=seq('cH',[('G1/choc_%04d.jpg',8,300),('G1/queue_%04d.jpg',0,96)]); q=at[1]; SL=[q]; log=json.load(open(D+'G1/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
+    S=[['h0',0,h+12],['h1',h+12,h+104],['h2',h+104,q],['h3',q,9999]]; P={'out':'hot-chocolate-bath','crf':20,'fill':0.75,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',h/30+.1,1.1],[Z+'splash.wav',h/30+.72,.9],['hens/hen5.mp3',h/30+2.4,.8]]+[[Z+'pop.wav',h/30+4.4+.51*k,.35] for k in range(5)]+[['hens/hen4.mp3',q/30+.7,1.0],['hens/hen2.mp3',q/30+1.7,.8]]}
 else:
     # (31 Dec, 16:41, Audrey: "love it but I am concerned the reference with the dark could be racist … Maybe also say where this breed comes from": her house from Java, the good luck)
     n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('J/hello_%04d.jpg',0,176),('Y1/f%04d.jpg',104,202),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e=at; SL=[b,c,d,e]
