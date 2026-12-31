@@ -902,7 +902,7 @@ export class FarmLife {
     // (off at a run, arms flung up, his hat knocked off a moment in)
     const flee = to => { const P = TK.path(to[0], to[1], 'run', 14); let flew = false, t = 0;
       return { name: 'flee', run(Lf, dt) { t += dt; const r = P.run(Lf, dt), W = Lf.want; W.pose = 'panic'; W.face = 'panic'; W.lookAbout = false;
-        if (!flew && (t > 1.7 || (r && t > 0.4))) { flew = true; Lf.hatFly(V.hatSpot(Lf)); } return r || t > 14; } }; };      // (his hat off near the end of his run, landing a little behind him)
+        if (!flew && (t > 1.7 || r)) { flew = true; Lf.hatFly(V.hatSpot(Lf)); } return r || t > 14; } }; };      // (his hat off near the end of his run, landing a little behind him)
     // (a hop up onto the bench's seat, or down off it to the grass in front: an arc, his heading round to face out)
     const hop = up => ({ name: up ? 'hopup' : 'hopdown', t: 0, run(Lf, dt) {
       this.t += dt; const u = Math.min(1, this.t / 0.6), e = ease(u), W = Lf.want;
@@ -942,10 +942,12 @@ export class FarmLife {
       TK.act('crouch', 0.8, W => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; }),
       wait(() => V.ready() || V.close() < 1.15, 6, (W, u, Lf, dt) => { W.pose = 'pet'; W.face = 'happy'; W.look = [0, -0.3]; watch(W, u, Lf, dt); }),
       react('stroke'), TK.say('cuddle'), stroke, TK.act('up', 0.8, W => { W.pose = 'turn'; W.face = 'happy'; }),
-      () => TK.path(V.hatLand[0] + V.hatFrom[0] * 0.45, V.hatLand[1] + V.hatFrom[1] * 0.45, 'hurry', 14),
-      () => TK.face(Math.atan2(V.hatLand[0] - self.pos.x, V.hatLand[1] - self.pos.z)),
-      ...pickHat(),
-      () => { self.hatOn(); return null; },
+      // (31 Dec 2026: no room to run, his run over at once, his hat never flew: he went to fetch a hat that wasn't there and the
+      // game stopped (farmjobstest, French). It flies however short his run; nothing to fetch, nothing to do)
+      () => V.hatLand && self.hat ? TK.path(V.hatLand[0] + V.hatFrom[0] * 0.45, V.hatLand[1] + V.hatFrom[1] * 0.45, 'hurry', 14) : null,
+      () => V.hatLand && self.hat ? TK.face(Math.atan2(V.hatLand[0] - self.pos.x, V.hatLand[1] - self.pos.z)) : null,
+      () => V.hatLand && self.hat ? TK.seq('hat', pickHat()) : null,
+      () => { if (self.hat) self.hatOn(); return null; },
       TK.face('camera'), TK.act('wave', 1.8, STAND.wave));
     L.push(V.noGate ? TK.path(V.out[0], V.out[1], 'walk', 20) : TK.walk([V.gin, V.out]), gate(false));
     L.push(() => { V.done(true); return null; });
