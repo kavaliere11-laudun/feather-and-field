@@ -214,7 +214,7 @@ export class FarmLife {
     const next = P[q.k + 1]; this.pos.x = q.p[0]; this.pos.z = q.p[1]; this.heading = Math.atan2(next[0] - q.p[0], next[1] - q.p[1]); this.av = 0; this.speed = SPEED.dash; this.skipped = (this.skipped || 0) + 1;
     return P.slice(q.k + 1);
   }
-  torchTip() { return this.f.rig.B.torch.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(Math.sin(this.heading) * 0.14, 0.02, Math.cos(this.heading) * 0.14)); }
+  torchTip() { return this.f.rig.B.torch.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(Math.sin(this.heading) * 0.165, -0.016, Math.cos(this.heading) * 0.165)); }
   // ---- moving: turning smoothly, a step towards (x, z) at a pace, round the animals (waiting a moment if one's right in front)
   turnTo(h, dt, rate = 3.5) {
     const d = wrap(h - this.heading), want = clamp(d * 5, -rate, rate);

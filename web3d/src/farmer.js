@@ -143,7 +143,7 @@ export const POSES = {
   feed: { chest: [0, 4, 12], head: [0, 8, 14], shR: [-62, -40, 0], elR: -25, shL: [10, -12, 0], elL: -20, hand: ['hold', 'hold'] },      // (3D: the left hand round the pail's handle)
   // (3D only) hands on hips, looking at the hens; the torch held out in front; a big stretch in the morning
   hips: { shL: [38, 18, 0], elL: [-70, -20, 0], shR: [-38, 18, 0], elR: [70, -20, 0], hand: ['fist', 'fist'], chest: [0, -3, 0] },
-  torch: { shR: [-8, -62, 0], elR: -18, wrR: [0, 10, 0], hand: ['relax', 'hold'] },
+  torch: { shR: [-8, -20, 0], elR: -26, wrR: [0, 10, 0], hand: ['relax', 'hold'] },      // (31 Dec 2026, Audrey: "how he holds the torch is not natural and has clipping": held low, level, pointing where he goes (holdTorch), not up like a cup with its handle through his wrist)
   stretch: { shL: [30, -150, 0], elL: -10, shR: [-30, -150, 0], elR: -10, chest: [0, -8, 0], head: [0, -12, 0], hand: ['open', 'open'] },
   carry: { shL: [14, 2, 0], elL: -6, shR: [-6, 0, 0], elR: -8, hand: ['hold', 'relax'] },          // (3D only) the pail carried, hanging by his side (7 Nov 2026: it had been held out in front)
   // (3D only) a proper cuddle: crouched with both arms reaching down and forward to scoop a hen up; then standing with her
@@ -452,6 +452,7 @@ const BAND_MAKE = { tuba: makeTuba, cornet: makeCornet, drum: makeDrum, beater: 
 // edge tucked into the head, in the hair's own colour, combed back in fine strands. Rigid on the head (headc: the head's
 // middle, the model's own axes, +z the face). front, back: the hairline's height there (degrees up from the head's middle)
 const _fv = new THREE.Vector3(), _fm = new THREE.Matrix4();
+const _tq = new THREE.Quaternion(), _tv = new THREE.Vector3(), _tu = new THREE.Vector3();
 const FIDDLE_AT = { at: [0.06, 0.2, 0.09], dir: [0.45, 0.2, 0.87], up: [-0.25, 0.97, 0], s: 1, bowTilt: 0 };      // (the chest's bone: +x his left, +y up, +z ahead)
 const HAIR_CAP = { f: { front: 43, back: -22, lift: 1.045 } };          // (Rosie; Arthur's hair as he was made, thinning on top)
 const HEAD_R = [0.212, 0.212, 0.187, 0.196];          // (the head: across, up, to the face, to the back: farmer.glb)
@@ -533,6 +534,14 @@ export class FarmerRig {
   }
   // a joint turned to farmer.py's angles (degrees: about the farmer's forward, left and up axes), from its rest
   turn(name, a) { _e.set(a[1] * DEG, a[2] * DEG, a[0] * DEG, 'YXZ'); this.B[name].quaternion.copy(this.rest[name].q).multiply(_q.setFromEuler(_e)); }
+  // the torch in his right fist: its handle through the fist, its light where he faces, a touch down, however his arm hangs (its
+  // own axis is up its bone, from its end at -0.08 to its lens at 0.142; both hang from his wrist)
+  holdTorch() {
+    const B = this.B, h = B.handR, T = B.torch; _tq.identity(); for (let b = T.parent; b && b !== this.mesh; b = b.parent) _tq.premultiply(b.quaternion);      // (his wrist, turned as it is on him)
+    _tv.set(0, -0.1, 1).normalize().applyQuaternion(_tq.invert()); T.quaternion.setFromUnitVectors(_tu.set(0, 1, 0), _tv);
+    T.position.set(0, -0.06, 0).applyQuaternion(h.quaternion).add(h.position).addScaledVector(_tv, 0.055);
+    if (!this.lens) { const m = new THREE.MeshBasicMaterial({ color: '#fff4d2' }); m.userData.noGrade = true; this.lens = new THREE.Mesh(new THREE.CircleGeometry(0.037, 20).rotateX(-Math.PI / 2), m); this.lens.position.y = 0.1435; this.lens.castShadow = false; T.add(this.lens); }      // (its glass, lit)
+  }
   hand(side, h) {
     const s = side === 'L' ? 1 : -1, B = this.B;
     _e.set(0, 0, -s * h[0] * DEG, 'YXZ'); B['knuckle' + side].quaternion.setFromEuler(_e);
@@ -563,7 +572,7 @@ export class FarmerRig {
     }
     for (const m of MOUTHS) { const b = B['mouth_' + m]; if (b) b.scale.setScalar(m === F.mouth ? 1 : 1e-4); }
     this.blush.value = F.blush;
-    B.torch.scale.setScalar(props.torch ? 1 : 1e-4); B.pail.scale.setScalar(props.pail ? 1 : 1e-4);
+    if (props.torch) this.holdTorch(); B.torch.scale.setScalar(props.torch ? 1 : 1e-4); B.pail.scale.setScalar(props.pail ? 1 : 1e-4);
     if (props.rod) this.ensureRod();                                  // (the fishing rod: made the first time it's wanted)
     if (this.rod) { this.rod.visible = !!props.rod; const k = props.rodBend || 0; this.rod.userData.segs.forEach((j, i) => { j.rotation.x = k * [0.1, 0.2, 0.32][i]; }); }
     if (B.clipboard) { B.clipboard.scale.setScalar(props.clipboard ? 1 : 1e-4); B.pencil.scale.setScalar(props.pencil ? 1 : 1e-4); }     // (the judge's)
@@ -666,7 +675,7 @@ export class Farmer {
     this.hitR = 0.35; this.hitY = 0.7; this.tagY = 1.6;
     const m = this.rig.mesh.material; m.transparent = true; this.opacity = 1;          // (fading in and out at the farmhouse door)
   }
-  fade(o) { this.opacity = o; this.rig.mesh.material.opacity = o; if (this.rig.cap) { this.rig.cap.material.opacity = o; this.rig.cap.visible = o > 0.01; } this.rig.mesh.visible = o > 0.01; this.rig.mesh.castShadow = o > 0.5 && !this.shadow; }
+  fade(o) { this.opacity = o; this.rig.mesh.material.opacity = o; if (this.rig.cap) { this.rig.cap.material.opacity = o; this.rig.cap.visible = o > 0.01; } this.rig.mesh.visible = o > 0.01; if (this.rig.lens) this.rig.lens.visible = o > 0.6; this.rig.mesh.castShadow = o > 0.5 && !this.shadow; }
   // his own shadow, following him (FarmerShadow), in place of the farm's kept shadows
   ownShadow() { if (!this.shadow) { this.shadow = new FarmerShadow(this); this.rig.mesh.castShadow = false; } return this.shadow; }
   // a bought outfit on (its id, loaded first: loadOutfit), or Classic again (null): FarmerRig.wear
@@ -691,9 +700,10 @@ export class Farmer {
       target.kneeR += (6 + (40 + 34 * rn) * swingR * swingR * (1.4 - 0.4 * swingR)) * g;
       const heel = 14 + 6 * rn;                                                    // (toes up as the heel lands, down as it pushes off)
       target.ankleL = -target.kneeL - target.hipL[1] * 0.6 - heel * s * g; target.ankleR = -target.kneeR - target.hipR[1] * 0.6 + heel * s * g;
-      const a = Math.sin(ph - 0.35), fwdL = Math.max(0, -a), fwdR = Math.max(0, a), arm = (22 + 25 * rn) * g;
-      if (!W.keepArms || W.keepArms === 'R') { target.shL[1] += arm * a * (W.keepArms === 'R' ? 0.25 : 1); target.elL[1] -= (W.keepArms === 'R' ? 2 : 8 + 22 * fwdL + 40 * rn) * g; }
-      if (!W.keepArms || W.keepArms === 'L') { target.shR[1] += -arm * a; target.elR[1] -= (8 + 22 * fwdR + 40 * rn) * g; }
+      const a = Math.sin(ph - 0.35), fwdL = Math.max(0, -a), fwdR = Math.max(0, a), arm = (22 + 25 * rn) * g, lit = W.pose === 'torch' && !!(W.props && W.props.torch), keep = lit ? 'R' : W.keepArms;      // (the torch: that arm steady, a little give with each step; the free one swings)
+      if (!keep || keep === 'R') { target.shL[1] += arm * a * (keep === 'R' && !lit ? 0.25 : 1); target.elL[1] -= (keep === 'R' && !lit ? 2 : 8 + 22 * fwdL + 40 * rn) * g; }
+      if (!keep || keep === 'L') { target.shR[1] += -arm * a; target.elR[1] -= (8 + 22 * fwdR + 40 * rn) * g; }
+      if (lit) { target.shR[1] += (2.5 * Math.cos(2 * ph) - 3 * a) * g; target.elR[1] -= 14 * rn * g; }
       target.chest[2] += 7 * s * g; target.head[2] -= 5 * s * g;                // (shoulders against the hips, the head steady)
       target.chest[0] += 2.2 * c * g;                                             // (swaying over the foot on the ground)
       target.chest[1] += 6 * rn + 2 * g;
