@@ -1,6 +1,6 @@
 import json,math
 src=open('/tmp/claude-0/t2/link.py').read(); exec(src[:src.index("if sys.argv[1]=='A'")])
-SW0=10; EGG2=(720,760); w=D+'w/'; Z='../../../../..'+D; which=sys.argv[1]
+SW0=10; EGG2=(855,761); w=D+'w/'; Z='../../../../..'+D; which=sys.argv[1]
 if which=='A':
     n=seq('cA',[('A_hook/f%04d.jpg',0,84),('A_night/f%04d.jpg',0,98),('A_eggs/f%04d.jpg',0,98),('A_sorry/f%04d.jpg',0,98),('A_math/f%04d.jpg',0,238)])
     S=[['a0',0,84],['a1',84,182],['a2',182,280],['a3',280,378],['a4',378,441],['a5',441,518],['a6',518,999]]; SL=[84,182,280,378]
