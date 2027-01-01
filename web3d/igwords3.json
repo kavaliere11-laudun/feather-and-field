@@ -452,7 +452,7 @@
   "name": "m3",
   "w": 1080,
   "h": 760,
-  "top": 205,
+  "top": 120,
   "title": "you tell them\nabout your day",
   "size": 84
  },
@@ -460,7 +460,7 @@
   "name": "n0",
   "w": 1080,
   "h": 760,
-  "top": 140,
+  "top": 205,
   "title": "Meet the\nBuff Orpington",
   "size": 86
  },
@@ -471,6 +471,15 @@
   "top": 205,
   "title": "She’s from Kent,\nin England",
   "size": 84
+ },
+ {
+  "name": "n4",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Who has one?",
+  "size": 90,
+  "sub": "Feather & Field · iPhone & iPad"
  },
  {
   "name": "n2",
@@ -485,16 +494,15 @@
   "w": 1080,
   "h": 760,
   "top": 205,
-  "title": "She loves\na cuddle",
-  "size": 88
+  "title": "So there’s room\nfor everyone",
+  "size": 84
  },
  {
-  "name": "n4",
+  "name": "n5",
   "w": 1080,
   "h": 760,
   "top": 205,
-  "title": "Who has one?",
-  "size": 90,
-  "sub": "Feather & Field · iPhone & iPad"
+  "title": "Everyone?",
+  "size": 96
  }
 ]
