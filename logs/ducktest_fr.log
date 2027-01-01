@@ -1,0 +1,17 @@
+PASS no page errors · []
+PASS never on or under the dock · []
+PASS never into anything on the bank · []
+PASS afloat only out on the water (crossing the edge only on a way in or out) · [0,null]
+FAIL never through each other (closest gap) · "-0.085"
+PASS never through a goose (closest gap) · "1.549"
+PASS never stuck (longest swim or walk without moving) · ["2.4",["Daisy","trail","swim","-6.81","-5.07"]]
+PASS the followers keep up (half the time within 1.2 m, nearly always within 3.5 m) · ["0.63","1.21"]
+PASS all they do happens · {"Rocco":{"swim":1,"look":1,"float":1,"walk":1,"shake":1,"preen":1,"rest":1,"stretch":1,"quack":1,"upend":1,"dabble":1,"bathe":1},"Daisy":{"swim":1,"look":1,"float":1,"walk":1,"shake":1,"preen":1,"rest":1,"stretch":1,"quack":1,"upend":1,"dabble":1,"peer":1},"Dot":{"swim":1,"look":1,"walk":1,"float":1,"quack":1,"shake":1,"upend":1,"dabble":1,"preen":1,"rest":1,"stretch":1,"peer":1}}
+PASS "Quack!" over their heads, splashes in a bath · [29,9]
+FAIL a rest: all three ashore side by side · {"ashore":false,"spots":[["-6.37","-4.98","swim"],["-6.64","-4.52","swim"],["-6.22","-4.06","swim"]],"apart":0.5334579669830269,"scrambled":0,"quacked":0}
+FAIL a goose close while they rest: all back in the water, quacking · [0,0]
+PASS the rest over: back into the water together · {"back":[68.6,71.9,76.2],"spread":7.6000000000000085}
+PASS dusk: up the ramp and into their house one by one, asleep inside and staying there · {"house":true,"inTime":9314,"asleep":[true,true,true],"atRaft":null,"inside":[true,true,true],"stayed":0,"stillAsleep":true,"stillInside":true,"morning":[true,true,true],"plan":"paddle","plan2":"paddle","out":[true,true,true],"wet":[1,1,1]}
+PASS morning: awake, out and off again (down into the water) · {"house":true,"inTime":9314,"asleep":[true,true,true],"atRaft":null,"inside":[true,true,true],"stayed":0,"stillAsleep":true,"stillInside":true,"morning":[true,true,true],"plan":"paddle","plan2":"paddle","out":[true,true,true],"wet":[1,1,1]}
+PASS a tap: she quacks, "Quack!", her label · [{"x":201.0000000000018,"y":408.5839997358025,"name":"Rocco","kind":"mallard_m"},{"react":true,"said":true,"tag":"Rocco · canard colvert"}]
+SOME FAILED (7200 checks)

@@ -1,0 +1,23 @@
+PASS level 1: no basket yet · {"lv":1,"due":false}
+PASS level 3, the farm opened: Mrs Potts' basket by itself, seven in a row, day 1 lit, the seventh's golden egg shown · {"on":true,"n":7,"today":0,"done":0,"last":"Day 7 🥚 Golden egg","btn":"🪙 Take 85 coins","text":"🧺 Mrs Potts’ basket\n\nMrs Potts left a basket by your stall: “A little something for you, dear!”\n\nDay 1\n🪙\n85\nDay 2\n🧺\nD","cut":[],"scroll":false}
+PASS the card whole on the screen, nothing cut · {"on":true,"cut":[],"scroll":false}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at /home/runner/work/feather-and-field/feather-and-field/web3d/baskettest.mjs:44:9 {
+  log: [
+    '  - taking page screenshot',
+    '  - waiting for fonts to load...',
+    '  - fonts loaded'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0

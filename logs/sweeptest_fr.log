@@ -1,0 +1,9 @@
+PASS the Decorations shelf: the Clean Sweep trophy, "Win it with a Clean sweep at the Sunday games", no button · {"t":"Vue 360° Trophée du Grand chelem 🎪 À gagner avec un Grand chelem aux jeux du dimanche","btn":null,"img":true}
+PASS the first Clean sweep: its coins, "The Clean Sweep trophy is yours, for your farm!", and Put it down · {"t":"🏃 Course de poules tier_village 86 / 100 Votre jeu 90 · sa forme 80 🥇 +120 🪙 · +30 XP 1 Olive · vous 86 🎪 Grand chelem ! +360 🪙 🏆 Le trophée du Grand chelem est à vous, pour votre ferme ! 🏆 L’installer Retour à la ferme","put":true}
+PASS …Put it down: the trophy to place, on a good spot · {"on":"clean_sweep","at":{"x":-26,"z":-13.5,"deg":45},"ok":true,"why":null,"clear":[],"text":"Faites-le glisser, ou touchez l’endroit voulu."}
+PASS …placed, free: on the farm with one gold star · {"own":{"id":"clean_sweep","x":-26,"z":-13.5},"stars":1,"coins":5000}
+PASS a second Clean sweep: a new gold star on the trophy, no button (it is on the farm) · {"t":"🏃 Course de poules tier_village 86 / 100 Votre jeu 90 · sa forme 80 🥇 +120 🪙 · +30 XP 1 Olive · vous 86 🎪 Grand chelem ! +360 🪙 ⭐ Une nouvelle étoile dorée sur votre trophée : 2 ★ Retour à la ferme","put":false}
+PASS three Clean sweeps, the game opened again: the trophy where it was, three stars, nothing flagged · {"own":{"id":"clean_sweep","x":-26,"z":-13.5},"stars":3,"edited":false}
+PASS …the shelf: "Won · 3 ★" and Move · {"t":"Vue 360° Trophée du Grand chelem 🏆 Gagné · 3 ★ Déplacer","btn":"Déplacer","img":true}
+PASS a save with the trophy but no Clean sweep: the trophy dropped · {"kept":false}
+PASS no page errors · []

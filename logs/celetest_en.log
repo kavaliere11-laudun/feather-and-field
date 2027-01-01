@@ -1,0 +1,15 @@
+PASS level: the rosette shows with the old number first · {"kind":"level","on":false,"num":"11","t":"Level 12!","s":"Your farm is growing."}
+PASS level: no card yet under it
+PASS level: number turned to 12, words shown · {"kind":"level","on":true,"num":"12","t":"Level 12!","s":"Your farm is growing."}
+FAIL level: only one celebration at a time · false
+PASS level: a tap ends it (or it had ended by itself) · {"tapped":false}
+farmer task after: out
+PASS level: then the level card · "levelup"
+PASS level: no second celebration or card for the same level
+PASS level: gift paid once · {"coins0":4000,"coins1":5200}
+PASS egg: the heart egg drops in with its name · {"kind":"egg","on":true,"num":"","t":"Heart egg!","s":"Clover laid a heart egg after her cuddle! +40 coins · new in your egg collection"}
+PASS egg: its line names the hen, no sparkle sign · "Clover laid a heart egg after her cuddle! +40 coins · new in your egg collection"
+PASS egg: ends by itself
+PASS automated checks: no celebration, the card at once
+PASS no page errors · []
+FAILED 1

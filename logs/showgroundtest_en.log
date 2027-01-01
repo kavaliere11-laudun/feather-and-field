@@ -1,0 +1,17 @@
+PASS six pens, a bird of each breed in them · rir/hen orp/hen sil/hen leg/hen bra/hen bra/rooster
+PASS each bird stands inside her pen, on the straw · [true,true,true,true,true,true]
+PASS four rosettes pinned
+PASS the marquee, the pens, the sign (with its words), the judge's table and clipboard · show_clipboard show_jtable show_pens show_sign show_tent
+PASS the judge (clipboard and pencil on his hands) and Arthur
+   {"name":"judge_look","pose":"judge_look","clip":false,"pencil":false,"held":null,"gap":null,"moved":0,"tableClip":true}
+   {"name":"judge_write","pose":"judge_write","clip":true,"pencil":true,"held":null,"gap":null,"moved":0,"tableClip":false}
+   {"name":"judge_pin","pose":"judge_pin","clip":false,"pencil":false,"held":true,"gap":0.004,"moved":0,"tableClip":true}
+   {"name":"clap","pose":"clap","clip":false,"pencil":false,"held":null,"gap":null,"moved":0,"tableClip":true}
+   {"name":"judge_carry","pose":"judge_carry","clip":true,"pencil":false,"held":null,"gap":null,"moved":0,"tableClip":false}
+   {"name":"walk","pose":"judge_carry","clip":true,"pencil":false,"held":null,"gap":null,"moved":2.01,"tableClip":false}
+PASS writing: clipboard and pencil in his hands, none on his table
+PASS pinning: a rosette in his hand, its pin at the pen's pin · gap 0.004
+PASS looking, clapping: hands free
+PASS walking along the pens with his clipboard · moved 2.01
+PASS a tap on a bird in a pen shows her name · {"on":true,"text":"Willow · Cream Legbar"}
+PASS no page errors
