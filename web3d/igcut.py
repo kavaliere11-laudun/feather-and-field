@@ -24,12 +24,15 @@ QM = cv2.imread(D[3], -1) if D else None
 # (31 Dec 2026) dusk: [[from, to]], the day's picture as an evening one; sprites: [[png, from frame, [[seconds, x, y, scale, turn, alpha], ...]], ...]: little pictures flying (the coins)
 yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; rng = np.random.RandomState(3); STARS = [(int(rng.randint(30, W - 30)), int(rng.randint(20, 330)), rng.choice([2, 3, 3, 4])) for _ in range(46)]
 MILL = P.get('mill', [60, 225, 110])      # (the windmill in the picture: left, right, its top)
+SKYREF = cv2.resize(cv2.imread(P['skyref']), (W, H)) if P.get('skyref') else None
 def dusk(im):
     f = im.astype(np.float32) / 255; g = f.mean(axis=2, keepdims=True); f = g + (f - g) * 0.95; f = f * (np.array([1.02, 0.66, 0.60], np.float32) * (0.62 + 0.30 * np.clip((yy - 0.15) / 0.55, 0, 1)))
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); rows = np.arange(H)[:, None]; blue = ((hsv[..., 0] > 78) & (hsv[..., 0] < 125) & (hsv[..., 1] > 22)); cols = np.arange(W)[None]; pale = ((hsv[..., 1] < 95) | (hsv[..., 0] > 75)) & (hsv[..., 2] > 165) & (rows > 150) & (rows < 420) & (cols > 210) & (cols < 900)
     sky = cv2.GaussianBlur(cv2.morphologyEx(((blue & (hsv[..., 2] > 150) & (rows < 420) & ~((cols > MILL[0]) & (cols < MILL[1]) & (rows > MILL[2]))) | pale).astype(np.float32) * np.where((rows > 150) & pale, np.clip((cols - 210) / 190, 0, 1) * np.clip((900 - cols) / 90, 0, 1), 1).astype(np.float32), cv2.MORPH_OPEN, np.ones((9, 9))), (0, 0), 4)[..., None]
     if P.get('sunset'):      # (evening, the sun low: warm, everyone still easy to see)
-        m = ~((hsv[..., 0] > 24) & (hsv[..., 0] < 78) & (hsv[..., 1] > 60)) & (rows < 500) & ~((cols > MILL[0]) & (cols < MILL[1]) & (rows > MILL[2])); sky = cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.float32), cv2.MORPH_CLOSE, np.ones((15, 15))), (0, 0), 4)[..., None]
+        m = ~((hsv[..., 0] > 24) & (hsv[..., 0] < 78) & (hsv[..., 1] > 60)) & (rows < 500) & ~((cols > MILL[0]) & (cols < MILL[1]) & (rows > MILL[2]))
+        if P.get('skyref'): m &= ~cv2.dilate((cv2.absdiff(im, SKYREF).max(axis=2) > 16).astype(np.uint8), np.ones((5, 5))).astype(bool)      # (someone in front of the sky: what isn't as it was with nobody there)
+        sky = cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.float32), cv2.MORPH_CLOSE, np.ones((3, 3) if P.get('skyref') else (15, 15))), (0, 0), 1.6 if P.get('skyref') else 4)[..., None]
         k = np.clip(yy / 0.36, 0, 1); col = np.array([0.80, 0.52, 0.62], np.float32) * (1 - k) + np.array([0.50, 0.74, 1.0], np.float32) * k; o = im.astype(np.float32) / 255; o = o * np.array([0.60, 0.80, 1.05], np.float32) + np.array([0.035, 0.03, 0.05], np.float32); o = o * (0.90 + 0.12 * np.clip(1 - np.abs(yy - 0.42) / 0.4, 0, 1)); return ((o * (1 - sky) + (col + (g - 0.8) * 0.25) * sky).clip(0, 1) * 255).astype(np.uint8)
     lamp = cv2.GaussianBlur(cv2.morphologyEx((blue & (hsv[..., 1] > 150) & (hsv[..., 2] < 110) & (rows > 400) & (rows < 720) & (np.arange(W)[None] > 760)).astype(np.float32), cv2.MORPH_OPEN, np.ones((25, 25))), (0, 0), 3)[..., None]; halo = cv2.GaussianBlur(lamp, (0, 0), 70)[..., None]
     k = np.clip(yy / 0.3, 0, 1); col = np.array([0.42, 0.19, 0.15], np.float32) * (1 - k) + np.array([0.62, 0.50, 0.86], np.float32) * k; st = np.zeros((H, W, 1), np.float32)
@@ -55,6 +58,11 @@ def compose(i):
         im = dusk(im)
     for a, b, g in P.get('bright', []):
         if a <= i < b: im = (255 * (1 - (1 - im.astype(np.float32) / 255) ** g)).clip(0, 255).astype(np.uint8)      # (a dim hour made easier to see)
+    if P.get('photo') and i >= P['photo'][0]:      # (the photograph taken: a flash, then the picture itself, printed, a little askew)
+        a, hold = P['photo']; u = (i - a) / FPS; im = cv2.resize(rd(F[a]), (W, H)); q = min(1, max(0, (u - 0.1) / 0.35)); q = q * q * (3 - 2 * q)
+        bg = np.full((H, W, 3), (196, 226, 246), np.uint8); bg = cv2.addWeighted(cv2.GaussianBlur(im, (0, 0), 60), 0.35, bg, 0.65, 0); b = 44; card = np.full((H + 2 * b, W + 2 * b, 3), 255, np.uint8); card[b:b + H, b:b + W] = im; h, w = card.shape[:2]; sc = 1.06 - 0.25 * q
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), 2.6 * q, sc); M[0, 2] += W / 2 - w / 2; M[1, 2] += H / 2 - h / 2 + 70 * q; al = cv2.warpAffine(np.ones((h, w), np.float32), M, (W, H), flags=cv2.INTER_LINEAR)[..., None]; pic = cv2.warpAffine(card, M, (W, H), flags=cv2.INTER_AREA); sh = cv2.GaussianBlur(np.roll(al[..., 0], (16, 8), (0, 1)), (0, 0), 18)[..., None] * 0.35
+        im = (bg * (1 - sh) * (1 - al) + pic * al); fl = math.exp(-u * 5.5); im = (im * (1 - fl) + 255 * fl).clip(0, 255).astype(np.uint8)
     for a, b in P.get('warm', []):      # (his torch's light, warm: the bright parts of a night picture go from pink to gold)
         if a <= i < b: f = im.astype(np.float32) / 255; l = np.clip((f.mean(axis=2, keepdims=True) - 0.3) / 0.45, 0, 1); hot = l * (f[..., 2:3] >= f[..., 0:1]); im = (255 * f * (1 + hot * np.array([-0.16, -0.02, 0.07], np.float32))).clip(0, 255).astype(np.uint8)
     for a, b, x, y, r, g in P.get('torch', []):      # (your torch on them at night: a warm round of light that comes on, sways a little, brightest on the birds)

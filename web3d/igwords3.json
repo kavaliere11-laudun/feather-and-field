@@ -326,38 +326,6 @@
   "size": 84
  },
  {
-  "name": "p1",
-  "w": 1080,
-  "h": 760,
-  "top": 300,
-  "title": "From Poland?\nProbably not",
-  "size": 84
- },
- {
-  "name": "p2",
-  "w": 1080,
-  "h": 760,
-  "top": 300,
-  "title": "More likely\nthe Netherlands",
-  "size": 84
- },
- {
-  "name": "p3",
-  "w": 1080,
-  "h": 760,
-  "top": 300,
-  "title": "That hair?\nAll natural",
-  "size": 84
- },
- {
-  "name": "p4",
-  "w": 1080,
-  "h": 760,
-  "top": 300,
-  "title": "She can’t see much",
-  "size": 80
- },
- {
   "name": "p5",
   "w": 1080,
   "h": 760,
@@ -504,5 +472,45 @@
   "top": 205,
   "title": "Everyone?",
   "size": 96
+ },
+ {
+  "name": "p0",
+  "w": 1080,
+  "h": 760,
+  "top": 150,
+  "title": "You’re a chicken\nperson if…",
+  "size": 86
+ },
+ {
+  "name": "p1",
+  "w": 1080,
+  "h": 760,
+  "top": 150,
+  "title": "your friends come\nto see the hens",
+  "size": 82
+ },
+ {
+  "name": "p2",
+  "w": 1080,
+  "h": 760,
+  "top": 150,
+  "title": "“How are the kids?”",
+  "size": 80
+ },
+ {
+  "name": "p3",
+  "w": 1080,
+  "h": 760,
+  "top": 150,
+  "title": "every present is\na box of eggs",
+  "size": 84
+ },
+ {
+  "name": "p4",
+  "w": 1080,
+  "h": 760,
+  "top": 150,
+  "title": "you leave the party\nto put them to bed",
+  "size": 78
  }
 ]

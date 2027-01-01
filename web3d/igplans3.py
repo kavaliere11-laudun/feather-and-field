@@ -34,6 +34,10 @@ elif which=='N':      # ("Meet the Buff Orpington", 1 Jan 2027: no farmer in any
     n,at=seq('cN',[('O1/f%04d.jpg',0,52),('N2/down_%04d.jpg',0,96),('O1/f%04d.jpg',52,104),('O1/f%04d.jpg',104,386)]); a,b,c,d=at; SL=[b,c]
     S=[['n0',0,b],['n1',b,c],['n2',c,d+22],['n3',d+44,d+150],['n5',d+160,d+214],['n4',d+226,9999]]
     P={'out':'meet-buff-orpington','crf':18,'sounds':[['hens/hen1.mp3',.9,1.0],['hens/hen5.mp3',b/30+1,.7],[Z+'swish.wav',c/30+.35,.45],['hens/hen3.mp3',c/30+1.1,.9],['farm/chicks1.mp3',d/30+.9,.9],['farm/chicks2.mp3',d/30+2.3,.9],['farm/chicks3.mp3',d/30+3.9,.7],['farm/quack1.mp3',d/30+5.55,.9],['farm/quack3.mp3',d/30+8.0,.8],['hens/hen2.mp3',d/30+7.7,.9],['farm/chicks4.mp3',d/30+8.3,.6]]}
+elif which=='R':      # ("… you have friends", 1 Jan 2027: igflock.mjs friends: visit 132, kids 110; boxes 110, party 116, photo 132; the friend: the lady farmer)
+    n,at=seq('cR',[('R1/f%04d.jpg',0,128),('R1/f%04d.jpg',132,240),('R3/f%04d.jpg',0,106),('R2/f%04d.jpg',110,224),('R2/f%04d.jpg',226,358)]); a,b,c,d,e=at; SL=at[1:]
+    S=[['p0',0,46],['p1',50,b],['p2',b,c],['p3',c,d],['p4',d,e],['w6',e+96,9999]]
+    P={'out':'chicken-person-friends','crf':19,'dusk':[[d,e]],'sunset':1,'skyref':'/tmp/claude-0/t2/R2/f0112.jpg','mill':[100,235,245],'hold':40,'photo':[e+88,0],'sounds':[['hens/hen1.mp3',1.2,.8],['hens/hen5.mp3',2.1,.9],['hens/hen4.mp3',3.5,.8],[Z+'strip.wav',b/30+1.0,.8],['hens/hen2.mp3',b/30+2.0,.9],['hens/hen3.mp3',c/30+1.5,.9],['hens/hen5.mp3',c/30+2.6,.9],['hens/hen1.mp3',c/30+3.0,.8],['hens/hen4.mp3',d/30+1.7,.9],['hens/hen2.mp3',d/30+2.1,.9],['hens/hen5.mp3',d/30+3.1,.8],['hens/hen3.mp3',e/30+2.0,1.0],[Z+'click.wav',(e+88)/30,1.0],['hens/hen6.mp3',e/30+3.9,.8]]}
 elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
     n,at=seq('cU',[('Ha/f%04d.jpg',0,267),('Hb/f%04d.jpg',2,104),('Hb/f%04d.jpg',106,250)]); a,b,c=at; SL=[b,c]
     S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
