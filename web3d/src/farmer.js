@@ -42,30 +42,33 @@ function noFringe(g, joints) {
 // soft mitten for three fingers, one finger and a thumb. As it loads, the mitten goes and a middle, a ring and a little finger
 // take its place on the same joint (so every pose and everything he holds stays), each a little curved and its own length
 // (the first finger and the thumb made again the same way, to match, and the palm a little squarer where the fingers leave it)
-const FINGERS = { knuckle: [[0.0068, 0.001, 0.0345, 0.009, 0, 0, 0.5], [-0.0092, 0, 0.0315, 0.0087, 5, -3, 0.5], [-0.0238, 0.009, 0.031, 0.0078, 10, -7, 0.5]], idx: [[0, 0.004, 0.0335, 0.0091, 0, 0, 0.3]], thumb: [[0, 0.006, 0.033, 0.0096, 0, 0, 0.35]] };      // [along the knuckles, up, length, thickness, its curl, its fan, how curved]
+// Each has two joints (1 Jan 2027, Audrey: "Make sure the fingers move the right way they are quite static"): one where it leaves
+// the palm, one along it (idx2, mid2…), added to the model's own joints as it loads; FarmerRig.hand bends them
+const FINGERS = [['idx', null, 0.0375, 0.0091, 0.004], ['mid', [0, -0.063, 0.0028], 0.0375, 0.009, 0.002], ['ring', [0, -0.064, -0.0132], 0.0345, 0.0087, 0.002], ['lit', [0, -0.056, -0.0278], 0.0325, 0.0078, 0.003], ['thumb', null, 0.0335, 0.0096, 0.006]];      // [name, where on the hand (null: the model's own joint), length, thickness, its root's depth in the palm]
+const BEND_AT = 0.44;      // (how far along a finger its second joint is)
 function fiveFingers(g, joints) {
   const A = g.attributes, SI = A.skinIndex, I = g.index; if (!SI || !I || g.userData.fingers) return;
   const at = n => joints.findIndex(j => j.name === n), mat = n => { const j = joints[at(n)], m = new THREE.Matrix4().compose(new THREE.Vector3(...j.pos), new THREE.Quaternion(...j.quat), new THREE.Vector3(...(j.scale || [1, 1, 1]))); return j.parent ? mat(j.parent).multiply(m) : m; };
-  const pos = [], nor = [], src = [], tri = [], gone = new Set(), n0 = SI.count, R = 10, K = 9;
+  const pos = [], nor = [], src = [], skin = [], tri = [], gone = new Set(), n0 = SI.count, R = 10;
   for (const side of ['L', 'R']) {
-    const h = at('hand' + side), Mh = mat('hand' + side), Mi = Mh.clone().invert(), P = A.position, v = new THREE.Vector3();
-    for (let i = 0; i < n0; i++) if (SI.getX(i) === h) { v.fromBufferAttribute(P, i).applyMatrix4(Mi); v.z *= 1 + 0.36 * Math.max(0, Math.min(1, (-0.02 - v.y) / 0.04)); v.applyMatrix4(Mh); P.setXYZ(i, v.x, v.y, v.z); }
-  for (const [joint, fingers] of Object.entries(FINGERS)) {
-    const k = at(joint + side), s = side === 'L' ? 1 : -1; if (k < 0) continue; let v0 = -1;
-    for (let i = 0; i < n0; i++) if (SI.getX(i) === k) { gone.add(i); if (v0 < 0) v0 = i; } if (v0 < 0) continue;
-    const M = mat(joint + side), Nm = new THREE.Matrix3().getNormalMatrix(M);
-    for (const [z, y, len, rad, curl, fan, bend] of fingers) {
-      const F = new THREE.Matrix4().makeTranslation(0, y, z).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-fan * DEG, 0, -s * curl * DEG))), Fn = new THREE.Matrix3().getNormalMatrix(F), base = n0 + src.length;
-      // (a finger: rings along an arc bending towards the palm, a round tip, a round root hidden in the palm)
-      const ring = (a, rr, ny) => { const px = -s * (len / bend) * (1 - Math.cos(a * bend)), py = -(len / bend) * Math.sin(a * bend), t = a * bend, tx = -s * Math.sin(t), ty = -Math.cos(t);      // (centre and direction at a, 0 root .. 1 tip)
-        for (let i = 0; i < R; i++) { const q = i / R * Math.PI * 2, cx = Math.cos(q), cz = Math.sin(q), ux = -ty, uy = tx, c = Math.sqrt(1 - ny * ny);
-          const v = new THREE.Vector3(px + ux * cx * rr * c + tx * ny * rr, py + uy * cx * rr * c + ty * ny * rr, cz * rr * c).applyMatrix4(F).applyMatrix4(M), n = new THREE.Vector3(ux * cx * c + tx * ny, uy * cx * c + ty * ny, cz * c).applyMatrix3(Fn).applyMatrix3(Nm).normalize();
-          pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); src.push(v0); } };
-      const L = []; for (const ny of [-0.99999, -0.6]) L.push([0, 1, ny]); for (let i = 0; i <= 4; i++) { const a = i / 4; L.push([a, 1 - 0.1 * a + 0.05 * Math.sin(Math.PI * Math.min(1, a * 1.6)), 0]); } for (const ny of [0.5, 0.85, 0.99999]) L.push([1, 0.9, ny]);
+    const h = at('hand' + side), kn = at('knuckle' + side), s = side === 'L' ? 1 : -1; if (h < 0 || kn < 0) continue;
+    const Mh = mat('hand' + side), Mi = Mh.clone().invert(), P = A.position, v = new THREE.Vector3(); let v0 = -1;
+    for (let i = 0; i < n0; i++) { const q = SI.getX(i);
+      if (q === h) { v.fromBufferAttribute(P, i).applyMatrix4(Mi); v.z *= 1 + 0.36 * Math.max(0, Math.min(1, (-0.02 - v.y) / 0.04)); v.applyMatrix4(Mh); P.setXYZ(i, v.x, v.y, v.z); }
+      else if (q === kn || q === at('idx' + side) || q === at('thumb' + side)) { gone.add(i); if (v0 < 0) v0 = i; } }
+    if (v0 < 0) continue;
+    for (const [name, where, len, rad, deep] of FINGERS) {
+      if (at(name + side) < 0) joints.push({ name: name + side, parent: 'hand' + side, pos: where, quat: [0, 0, 0, 1], scale: [1, 1, 1] });
+      if (at(name + '2' + side) < 0) joints.push({ name: name + '2' + side, parent: name + side, pos: [0, deep - len * BEND_AT, 0], quat: [0, 0, 0, 1], scale: [1, 1, 1] });
+      const b1 = at(name + side), b2 = at(name + '2' + side), M = mat(name + side), Nm = new THREE.Matrix3().getNormalMatrix(M), base = n0 + src.length;
+      // (rings along it, closer together where it bends, a round tip, a round root hidden in the palm)
+      const ring = (a, rr, ny) => { const c = Math.sqrt(1 - ny * ny), u = Math.max(0, Math.min(1, (a - BEND_AT + 0.17) / 0.34)), w = u * u * (3 - 2 * u);
+        for (let i = 0; i < R; i++) { const q = i / R * Math.PI * 2, x = Math.cos(q) * c, z = Math.sin(q) * c;
+          v.set(x * rr, deep - a * len - ny * rr, z * rr).applyMatrix4(M); pos.push(v.x, v.y, v.z); v.set(x, -ny, z).applyMatrix3(Nm).normalize(); nor.push(v.x, v.y, v.z); src.push(v0); skin.push([b1, b2, w]); } };
+      const L = [[0, 1, -0.99999], [0, 1, -0.6]]; for (const a of [0, 0.2, 0.3, 0.38, 0.44, 0.5, 0.58, 0.7, 0.86, 1]) L.push([a, 1 - 0.1 * a + 0.05 * Math.sin(Math.PI * Math.min(1, a * 1.6)), 0]); for (const ny of [0.5, 0.85, 0.99999]) L.push([1, 0.9, ny]);
       for (const [a, k2, ny] of L) ring(a, rad * k2, ny);
       for (let j = 0; j < L.length - 1; j++) for (let i = 0; i < R; i++) { const a = base + j * R + i, b = base + j * R + (i + 1) % R, c = a + R, d = b + R; tri.push(a, b, c, b, d, c); }
     }
-  }
   }
   if (!src.length) return;
   // (which way round the triangles go: as their normals say)
@@ -73,8 +76,9 @@ function fiveFingers(g, joints) {
   if (fl) for (let i = 0; i < tri.length; i += 3) { const q = tri[i]; tri[i] = tri[i + 1]; tri[i + 1] = q; }
   for (const [name, a] of Object.entries(A)) {
     const N = a.itemSize, arr = new a.array.constructor((n0 + src.length) * N), get = a.isInterleavedBufferAttribute ? (i, c) => a.data.array[i * a.data.stride + a.offset + c] : (i, c) => a.array[i * N + c];
-    for (let i = 0; i < n0 + src.length; i++) for (let c = 0; c < N; c++) arr[i * N + c] = i < n0 ? get(i, c) : name === 'position' ? pos[(i - n0) * 3 + c] : name === 'normal' ? nor[(i - n0) * 3 + c] : get(src[i - n0], c);
-    const b = new THREE.BufferAttribute(arr, N, a.normalized); if (a.gpuType) b.gpuType = a.gpuType; g.setAttribute(name, b);
+    for (let i = 0; i < n0 + src.length; i++) for (let c = 0; c < N; c++) arr[i * N + c] = i < n0 ? get(i, c) : name === 'position' ? pos[(i - n0) * 3 + c] : name === 'normal' ? nor[(i - n0) * 3 + c] : name === 'skinIndex' ? (c < 2 ? skin[i - n0][c] : 0) : name === 'skinWeight' ? 0 : get(src[i - n0], c);
+    const b = new THREE.BufferAttribute(arr, N, a.normalized); if (a.gpuType) b.gpuType = a.gpuType; if (name === 'skinWeight') for (let i = n0; i < n0 + src.length; i++) { const w = Math.round(skin[i - n0][2] * 255) / 255; b.setX(i, 1 - w); b.setY(i, w); }      // (kept in bytes: the two must make exactly one, or that ring's pulled out of place)
+    g.setAttribute(name, b);
   }
   const keep = []; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (!(gone.has(a) && gone.has(b) && gone.has(c))) keep.push(a, b, c); }
   g.setIndex(keep.concat(tri)); g.userData.fingers = src.length;
@@ -90,7 +94,7 @@ function softBoots(g, joints) {
   for (const s of ['L', 'R']) {
     const a = at('ankle' + s), k = at('knee' + s); if (a < 0 || k < 0) continue; const y0 = yOf('ankle' + s);
     for (let i = 0; i < P.count; i++) { if (SI.getX(i) !== a || SW.getX(i) < 0.99) continue; const u = Math.max(0, Math.min(1, (P.getY(i) - y0 - 0.005) / 0.075)); if (!u) continue;
-      const w = u * u * (3 - 2 * u); SI.setY(i, k); SW.setX(i, 1 - w); SW.setY(i, w); n++; }
+      const w = Math.round(u * u * (3 - 2 * u) * 255) / 255; SI.setY(i, k); SW.setX(i, 1 - w); SW.setY(i, w); n++; }
   }
   SI.needsUpdate = SW.needsUpdate = true; g.userData.softBoots = n;
 }
@@ -265,6 +269,14 @@ export const FACES = {
 const HANDS = { relax: [25, 18, 20, 4], open: [5, 0, 20, 14], cup: [28, 22, 26, 8], point: [95, 0, 20, 4], fist: [105, 110, 40, 4], hold: [85, 85, 40, 4] };      // knuckles, index, thumb, spread
 const MOUTHS = ['smile', 'grin', 'talk', 'o', 'wavy', 'frown'];
 
+// what the fingers do as he moves (degrees on top of a pose's hand, one after another: first, middle, ring, little, thumb):
+// beckoning her over, stroking, grabbing at the air, a flutter in a wave, tickling corn in the palm
+const NO_FING = [0, 0, 0, 0, 0], up01 = a => 0.5 - 0.5 * Math.cos(a);
+const DOES = {
+  beckon: (t, i) => i === 4 ? 6 * up01(t * 6.5) : 62 * up01(t * 6.5 - i * 0.42), stroke: (t, i) => i === 4 ? 0 : 10 + 15 * Math.sin(t * 4.2 - i * 0.55), grasp: (t, i) => i === 4 ? 14 * up01(t * 7) : 48 * up01(t * 7 - i * 0.28),
+  flutter: (t, i) => i === 4 ? 0 : 13 * Math.sin(t * 9 - i * 0.7), tickle: (t, i) => i === 4 ? 10 * Math.sin(t * 5) : 8 * Math.sin(t * 5 - i * 0.8), drum: (t, i) => i === 4 ? 0 : 26 * Math.pow(Math.max(0, Math.sin(t * 7 - i * 0.75)), 2), none: () => 0,
+};
+const FING = { pet: { R: 'stroke' }, petTall: { R: 'stroke' }, hold: { R: 'stroke' }, grab: { L: 'grasp', R: 'grasp' }, wave: { R: 'flutter' }, basketWave: { R: 'flutter' }, cup: { R: 'tickle' }, cupL: { L: 'tickle' } };
 // a whole pose from one of POSES (every joint given; the elbows' and knees' single angles as farmer.py reads them; the ankles
 // follow the legs unless given)
 export function fullPose(p = {}) {
@@ -602,11 +614,19 @@ export class FarmerRig {
     T.quaternion.setFromUnitVectors(_tu.set(0, 1, 0), _tv.set(0, 0, 1)); T.position.set(...GRIP);
     if (!this.lens) { const m = new THREE.MeshBasicMaterial({ color: '#fff4d2' }); m.userData.noGrade = m.userData.noSnow = true; this.lens = new THREE.Mesh(new THREE.CircleGeometry(0.037, 20).rotateX(-Math.PI / 2), m); this.lens.position.y = 0.1435; this.lens.castShadow = false; T.add(this.lens); }      // (its glass, lit)
   }
+  // h: how far the fingers are bent [the three, the first, the thumb, spread]; each finger at its two joints, a little more
+  // from the first to the little one; `fing` (Farmer.update): what each is doing on top, as he moves
   hand(side, h) {
-    const s = side === 'L' ? 1 : -1, B = this.B;
+    const s = side === 'L' ? 1 : -1, B = this.B, X = this.fing && this.fing[side] || NO_FING;
     _e.set(0, 0, -s * h[0] * DEG, 'YXZ'); B['knuckle' + side].quaternion.setFromEuler(_e);
-    _e.set(-h[3] * DEG, 0, -s * h[1] * DEG, 'YXZ'); B['idx' + side].quaternion.setFromEuler(_e);
-    _e.set(-50 * DEG, 0, -s * h[2] * DEG, 'YXZ'); B['thumb' + side].quaternion.setFromEuler(_e);
+    for (let i = 0; i < 4; i++) {
+      const n = FINGERS[i][0], c = (i === 0 ? h[1] : h[0] * (1 + 0.03 * (i - 1)) + 4 * (i - 1)) + X[i];
+      _e.set(-h[3] * [1, 0.2, -0.45, -1][i] * DEG + [0, 0, 0.05, 0.12][i], 0, -s * Math.max(-12, c * (c < 0 ? 1 : 0.62)) * DEG, 'YXZ'); B[n + side].quaternion.setFromEuler(_e);
+      _e.set(0, 0, -s * Math.max(0, c * 0.74 + 4) * DEG, 'YXZ'); B[n + '2' + side].quaternion.setFromEuler(_e);
+    }
+    const g = Math.max(0, Math.min(1, (h[0] - 60) / 30)) * Math.max(0, Math.min(1, (h[1] - 30) / 50));      // (a fist: the thumb across the fingers)
+    _e.set((-50 + 34 * g) * DEG, 0, -s * (h[2] + 22 * g + 0.5 * X[4]) * DEG, 'YXZ'); B['thumb' + side].quaternion.setFromEuler(_e);
+    _e.set((Math.max(0, h[2] - 15 + X[4]) * 0.9 + 20 * g) * DEG, 0, -s * (Math.max(0, h[2] * 0.5 + 0.5 * X[4]) + 12 * g) * DEG, 'YXZ'); B['thumb2' + side].quaternion.setFromEuler(_e);
   }
   // P: a whole pose (fullPose), F: a face (fullFace), with blink 0..1 and props { torch, pail }
   pose(P, F, blink = 0, props = {}) {
@@ -742,6 +762,17 @@ export class Farmer {
   wear(id) { return this.rig.wear(id); }
   get outfit() { return this.rig.outfit; }
   get pos() { return this.root.position; }
+  // his fingers, never quite still: trailing a little behind the hand as it swings, easing open and shut on their own, livelier
+  // when he talks, and what the pose calls for (FING, or want.fingers { L, R }: a name of DOES); each settles at its own pace.
+  // Gripping something, they hold
+  fingers(dt, t, W, target, face) {
+    const G = this.rig.fing || (this.rig.fing = { L: [0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0] }), V = this.V, by = FING[W.pose] || {}, talk = face.mouth === 'talk' ? 1 : 0; if (!(dt > 0)) return;
+    this.talky = ease(this.talky || 0, talk, Math.min(1, dt * 3));
+    for (const side of ['L', 'R']) { const s = side === 'L' ? 1 : -1, grip = target['hand' + side][0] > 70, does = W.fingers && W.fingers[side] || (grip ? 'none' : by[side]) || 'none', free = grip && does === 'none' ? 0 : 1;
+      const swing = Math.max(-16, Math.min(16, 0.05 * s * (V['sh' + side][0] + V['el' + side][0] + V['wr' + side][0]) + 0.035 * (V['sh' + side][1] + V['el' + side][1] + V['wr' + side][1])));
+      for (let i = 0; i < 5; i++) { const q = i === 4 ? 0.5 : 1, want = DOES[does](t, i) + free * q * (swing + 4.5 * Math.sin(t * 1.25 + s - i * 0.6) + 3 * Math.sin(t * 0.53 + i * 1.3) + this.talky * 9 * Math.sin(t * 5.1 + s * 0.8 - i * 0.55));
+        G[side][i] = ease(G[side][i], want, Math.min(1, dt * (15 - 1.6 * (i % 4)))); } }
+  }
   update(dt) {
     const W = this.want, t = (this.t += dt);
     const target = fullPose(POSES[W.pose] || {}), face = fullFace(FACES[W.face] || {});
@@ -778,7 +809,9 @@ export class Farmer {
     // up, and back a little, his weight on his heels, as he comes to a stop (accel: m/s per second, farmlife.js)
     if (W.accel) { const a2 = Math.max(-1, Math.min(1, W.accel / 3)); target.chest[1] += a2 > 0 ? 7 * a2 : 5 * a2; target.head[1] -= 3 * a2; }
     if (W.anim) W.anim(target, face, t, W.props || {});
+    if (typeof target.handL === 'string') target.handL = HANDS[target.handL].slice(); if (typeof target.handR === 'string') target.handR = HANDS[target.handR].slice();      // (a hand by its name)
     if (dt > 0) { if (g > 0) lerpPoseV(this.P, this.V, target, Math.min(1, dt * 14), dt); else springPose(this.P, this.V, target, dt, 10.5); }
+    this.fingers(dt, t, W, target, face);
     for (const key of ['up', 'lo', 'tilt', 'brow', 'browH', 'blush']) this.F[key] = ease(this.F[key], face[key], Math.min(1, dt * 9));
     this.F.look[0] = ease(this.F.look[0], face.look[0], Math.min(1, dt * 6)); this.F.look[1] = ease(this.F.look[1], face.look[1], Math.min(1, dt * 6));
     this.F.mouth = face.mouth;
