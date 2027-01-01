@@ -16,7 +16,7 @@ elif which=='S':
     n,at=seq('cS',[('S1/swing_%04d.jpg',0,98),('S2/swing_%04d.jpg',0,84),('S3/swing_%04d.jpg',0,84),('S4/swing_%04d.jpg',0,154)]); SL=at[1:]
     S=[[k,a,b] for k,a,b in zip(['s0','s1','s2','s3'],at,at[1:]+[9999])]; P={'bright':[[0,at[1],1.2],[at[3],9999,1.25]],'out':'splash-swing','crf':19,'sounds':[['hens/hen1.mp3',.4,1.0],['hens/hen4.mp3',at[1]/30+.6,.8],['hens/hen3.mp3',at[2]/30+.7,1.1]]}
 elif which=='H':      # (he made himself a hot chocolate: igday.mjs ONLY=choc)
-    n,at=seq('cH',[('G1/choc_%04d.jpg',8,300),('G1/queue_%04d.jpg',0,96)]); q=at[1]; SL=[q]; log=json.load(open(D+'G1/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
+    n,at=seq('cH',[('F_choc/choc_%04d.jpg',8,300),('F_choc/queue_%04d.jpg',0,96)]); q=at[1]; SL=[q]; log=json.load(open(D+'F_choc/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
     S=[['h0',0,h+12],['h1',h+12,h+104],['h2',h+104,q],['h3',q,9999]]; P={'out':'hot-chocolate-bath','crf':20,'fill':0.75,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',h/30+.1,1.1],[Z+'splash.wav',h/30+.72,.9],['hens/hen5.mp3',h/30+2.4,.8]]+[[Z+'pop.wav',h/30+4.4+.51*k,.35] for k in range(5)]+[['hens/hen4.mp3',q/30+.7,1.0],['hens/hen2.mp3',q/30+1.7,.8]]}
 elif which=='V':      # ("You're a chicken person if… she's your favourite": igfollow.js; Va: hook 92, same 104, chair 104; Vb: name 128, know 98, game 124)
     n,at=seq('cV',[('F_fav/f%04d.jpg',0,90),('F_fav/f%04d.jpg',92,194),('F_fav/f%04d.jpg',196,298),('F_fav/f%04d.jpg',300,426),('F_fav/f%04d.jpg',428,526),('F_fav/f%04d.jpg',526,650)]); a,b,c,d,e,f=at; SL=at[1:]

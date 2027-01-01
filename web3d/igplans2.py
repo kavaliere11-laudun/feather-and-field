@@ -2,14 +2,14 @@ import json,math
 src=open('/tmp/claude-0/t2/link.py').read(); exec(src[:src.index("if sys.argv[1]=='A'")])
 SW0=10; EGG2=(855,761); w=D+'w/'; Z='../../../../..'+D; which=sys.argv[1]
 if which=='A':
-    n=seq('cA',[('A_hook/f%04d.jpg',0,84),('A_night/f%04d.jpg',0,98),('A_eggs/f%04d.jpg',0,98),('A_sorry/f%04d.jpg',0,98),('A_math/f%04d.jpg',0,238)])
+    n=seq('cA',[('A_hook/f%04d.jpg',0,84),('A_night/f%04d.jpg',0,98),('A_eggs/f%04d.jpg',0,98),('A_sorry/f%04d.jpg',0,98),('F_math/f%04d.jpg',0,238)])
     S=[['a0',0,84],['a1',84,182],['a2',182,280],['a3',280,378],['a4',378,441],['a5',441,518],['a6',518,999]]; SL=[84,182,280,378]
     P={'out':'chicken-person','dusk':[[84,182]],'slide':13,'sounds':[['hens/hen1.mp3',.2,1.2],['hens/hen4.mp3',6.3,.8],['hens/hen3.mp3',14.9,.9],['hens/hen2.mp3',15.6,.9],['hens/hen6.mp3',16.3,.8]]}
 elif which=='B':
     # hello 84, hug 84, lay 182 (from 14), grow 322 as one shot, swing 140, home 98
     a=0; T=[]; 
     for m in (84,84,182,308,140,98): T.append(a); a+=m
-    n=seq('cB',[('B_hello/hello_%04d.jpg',0,84),('../ig/F4/f%04d.jpg',172,256),('B_lay/f%04d.jpg',14,196),('B_grow/grow_%04d.jpg',2,310),('C_swing/swing_%04d.jpg',SW0,SW0+140),('B_home/home_%04d.jpg',4,102)])
+    n=seq('cB',[('B_hello/hello_%04d.jpg',0,84),('F_hug/f%04d.jpg',172,256),('B_lay/f%04d.jpg',14,196),('B_grow/grow_%04d.jpg',2,310),('C_swing/swing_%04d.jpg',SW0,SW0+140),('B_home/home_%04d.jpg',4,102)])
     sell=T[2]+int(4.7*30)-14; S=[['b8',0,T[1]],['b1',T[1],T[2]],['b2',T[2],sell],['b3',sell,T[3]],['b4',T[3],T[4]],['b9',T[4],T[5]],['b6',T[5],1999]]; SL=T[1:]
     i=src.index('    spr=[]'); j=src.index('    up=lambda'); c0=T[2]+int(5.55*30)-14; code='\n'.join(l[4:] for l in src[i:j].split('\n')).replace('210+int','c0+int'); EGG=EGG2; exec(code)
     up=lambda k:(T[3]-2+10+74*k+34)/30
