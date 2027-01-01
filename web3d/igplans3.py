@@ -38,6 +38,10 @@ elif which=='K':      # ("Meet the Black Copper Marans", 1 Jan 2027: igflock.mjs
     n,at=seq('cK',[('K3/f%04d.jpg',0,86),('K4/down_%04d.jpg',0,96),('F_mar/f%04d.jpg',2,440)]); a,b,c=at; SL=[b,c]
     S=[['q0',0,b],['q1',b,c],['q2',c,c+66],['q3',c+68,c+128],['q4',c+200,c+246],['q5',c+314,c+350],['q6',c+362,9999]]
     P={'out':'meet-marans','crf':18,'sounds':[['hens/hen1.mp3',1.5,.9],['hens/hen5.mp3',b/30+1,.7],['hens/hen4.mp3',c/30+.35,.6],[Z+'pop.wav',c/30+.6,.9],[Z+'swish.wav',c/30+.62,.5],['hens/hen2.mp3',c/30+2.4,1.0],['hens/hen5.mp3',c/30+5.7,.8],['hens/hen4.mp3',c/30+7.6,.9],['hens/hen5.mp3',c/30+9.5,.8],['hens/hen3.mp3',c/30+11.4,1.0],['hens/hen1.mp3',c/30+12.85,1.0]]}
+elif which=='B':      # ("Meet the Light Brahma", 1 Jan 2027: igflock.mjs bra: slip 152, see 420; her lodge: BREED=bra ighome2.sh home)
+    n,at=seq('cB',[('Br/f%04d.jpg',0,150),('Lo/down_%04d.jpg',0,92),('Bt/f%04d.jpg',0,408)]); a,b,c=at; SL=[b,c]
+    S=[['z0',0,40],['z1',44,82],['z2',96,b],['z3',b,c],['z4',c+40,c+106],['z5',c+108,c+142],['z6',c+150,c+186],['z7',c+194,c+272],['z9',c+312,9999]]
+    P={'out':'meet-light-brahma','crf':18,'sounds':[[Z+'thud.wav',.55,.5],[Z+'thud.wav',.95,.7],[Z+'thud.wav',1.35,.9],['hens/hen1.mp3',3.9,1.0],['hens/hen5.mp3',b/30+1,.7],[Z+'swish.wav',c/30+1.1,.5],[Z+'thud.wav',c/30+1.42,1.0],['hens/hen3.mp3',c/30+1.65,1.1],[Z+'swish.wav',c/30+4.15,.45],['hens/hen4.mp3',c/30+5.3,.9],['farm/chicks1.mp3',c/30+6.3,.8],[Z+'pop.wav',c/30+7.7,.4],['farm/chicks2.mp3',c/30+8.1,.7],[Z+'swish.wav',c/30+9.3,.6],['hens/hen2.mp3',c/30+9.55,1.1],['farm/chicks3.mp3',c/30+10.7,.8],['hens/hen5.mp3',c/30+11.4,.8]]}
 elif which=='R':      # ("… you have friends", 1 Jan 2027: igflock.mjs friends: visit 132, kids 110; boxes 110, party 116, photo 132; the friend: the lady farmer)
     n,at=seq('cR',[('Fa/f%04d.jpg',0,128),('Fa/f%04d.jpg',132,240),('Fa/f%04d.jpg',242,348),('F_fr/f%04d.jpg',352,466),('Fb/f%04d.jpg',0,132)]); a,b,c,d,e=at; SL=at[1:]
     S=[['p0',0,46],['p1',50,b],['p2',b,c],['p3',c,d],['p4',d,e],['w6',e+96,9999]]
