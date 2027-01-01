@@ -48,7 +48,7 @@ elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: per
     Zs=[['igphotos/z.png',c+a0,[[0,x,y,.2,0,0],[.35,x+dx*8,y-26,.42,8*dx,1],[1.1,x+dx*34,y-120,.72,-8*dx,.95],[1.4,x+dx*30,y-155,.8,6*dx,0]]] for a0,x,y,dx in [(8,790,1080,1),(24,300,1090,-1),(112,790,1080,1),(122,300,1090,-1)]]      # (while they sleep, not while he looks up)
     P={'out':'hop-up','crf':18,'dusk':[[c,9999]],'mill':[86,236,350],'sunset':1,'dusklift':0.7,'sprites':Zs,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',3.02,1.2],[Z+'swish.wav',3.1,.7],[Z+'pop.wav',3.9,.8],['hens/hen5.mp3',7.6,.9],['hens/hen2.mp3',b/30+2.4,1.0],['hens/hen4.mp3',c/30+2.95,.6]]}
 elif which=='C':      # ("Come here!": igflock.mjs film come: come 232, corn 196; her behind him no more: she's in front all along)
-    n,at=seq('cC',[('F_come/f%04d.jpg',0,232),('F_come/f%04d.jpg',232,428)]); a,b=at; SL=[b]
+    n,at=seq('cC',[('F_come/f%04d.jpg',0,232),('F_corn/f%04d.jpg',0,196)]); a,b=at; SL=[b]
     S=[['c0',0,76],['c1',80,150],['c2',174,b],['c3',b,b+70],['c4',b+96,9999]]
     P={'out':'come-here','crf':18,'sounds':[['hens/hen1.mp3',1.0,.9],['hens/hen5.mp3',2.5,.8],['hens/hen4.mp3',5.2,.9],['hens/hen3.mp3',7.15,.9],[Z+'corn.wav',b/30+.2,1.0],['hens/hen2.mp3',b/30+.85,1.0],['hens/hen1.mp3',b/30+2.4,.8],['hens/hen5.mp3',b/30+2.9,.8],['hens/hen4.mp3',b/30+3.4,.8],['hens/hen6.mp3',b/30+5.1,1.0]]}
 elif which=='Q':      # ("Meet the Polish hen": Pa: meet 104, hair 104, surprise 132, end 126; Pb her windmill)

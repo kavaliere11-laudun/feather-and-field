@@ -810,6 +810,7 @@ export class Farmer {
     if (W.accel) { const a2 = Math.max(-1, Math.min(1, W.accel / 3)); target.chest[1] += a2 > 0 ? 7 * a2 : 5 * a2; target.head[1] -= 3 * a2; }
     if (W.anim) W.anim(target, face, t, W.props || {});
     if (typeof target.handL === 'string') target.handL = HANDS[target.handL].slice(); if (typeof target.handR === 'string') target.handR = HANDS[target.handR].slice();      // (a hand by its name)
+    if (W.props && W.props.pail && target.handL[0] < 70) target.handL = HANDS.hold.slice();      // (the pail held by its handle, not hung on his fingers)
     if (dt > 0) { if (g > 0) lerpPoseV(this.P, this.V, target, Math.min(1, dt * 14), dt); else springPose(this.P, this.V, target, dt, 10.5); }
     this.fingers(dt, t, W, target, face);
     for (const key of ['up', 'lo', 'tilt', 'brow', 'browH', 'blush']) this.F[key] = ease(this.F[key], face[key], Math.min(1, dt * 9));
