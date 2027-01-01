@@ -785,12 +785,15 @@ export class Farmer {
     const g = W.walk || 0, rn = W.run || 0, ph = W.phase !== undefined ? W.phase : t * (W.run ? 11 : 6.6);      // (phase: from how far he's really gone)
     if (g > 0) {
       const sw = (22 + 16 * rn) * g, s = Math.sin(ph), c = Math.cos(ph);
+      const was = [target.kneeL + target.hipL[1] * 0.6, target.kneeR + target.hipR[1] * 0.6];
       target.hipL[1] += -sw * s; target.hipR[1] += sw * s;
       const swingL = Math.max(0, c), swingR = Math.max(0, -c);                 // (each leg's swing forward: its knee bends then)
       target.kneeL += (6 + (40 + 34 * rn) * swingL * swingL * (1.4 - 0.4 * swingL)) * g;
       target.kneeR += (6 + (40 + 34 * rn) * swingR * swingR * (1.4 - 0.4 * swingR)) * g;
       const heel = 14 + 6 * rn;                                                    // (toes up as the heel lands, down as it pushes off)
-      target.ankleL = -target.kneeL - target.hipL[1] * 0.6 - heel * s * g; target.ankleR = -target.kneeR - target.hipR[1] * 0.6 + heel * s * g;
+      // (from the pose's own ankles: crouched, they're bent less than the walk's rule says, so a shuffle as he crouched threw him
+      // back on his heels, toes up, at once: 1 Jan 2027, 22:03, Audrey, "Weird foot movement")
+      target.ankleL += was[0] - target.kneeL - target.hipL[1] * 0.6 - heel * s * g; target.ankleR += was[1] - target.kneeR - target.hipR[1] * 0.6 + heel * s * g;
       const a = Math.sin(ph - 0.35), fwdL = Math.max(0, -a), fwdR = Math.max(0, a), arm = (22 + 25 * rn) * g, lit = W.pose === 'torch' && !!(W.props && W.props.torch), keep = lit ? 'R' : W.keepArms;      // (the torch: that arm steady, a little give with each step; the free one swings)
       if (!keep || keep === 'R') { target.shL[1] += arm * a * (keep === 'R' && !lit ? 0.25 : 1); target.elL[1] -= (keep === 'R' && !lit ? 2 : 8 + 22 * fwdL + 40 * rn) * g; }
       if (!keep || keep === 'L') { target.shR[1] += -arm * a; target.elR[1] -= (8 + 22 * fwdR + 40 * rn) * g; }

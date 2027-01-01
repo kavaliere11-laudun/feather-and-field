@@ -9,7 +9,7 @@ def seq(out,parts):
         for i in range(a,b): os.symlink(D+(pat%i),D+out+f'/f{n:04d}.jpg'); n+=1
     return n,at
 if which=='F':      # (directed: igfollow.js; Wa: call 114, proud 142, chase 146; Wb: lunge 126, giveup 244)
-    n,at=seq('cF',[('F_fol/f%04d.jpg',0,114),('F_fol/f%04d.jpg',114,256),('F_fol/f%04d.jpg',256,402),('F_fol/f%04d.jpg',402,528),('F_fol/f%04d.jpg',528,772)]); a,b,c,d,e=at; SL=[b,c,d,e]
+    n,at=seq('cF',[('F_fol/f%04d.jpg',0,114),('F_fol/f%04d.jpg',114,256),('F_fol/f%04d.jpg',256,402),('Flg/f%04d.jpg',0,126),('F_fol/f%04d.jpg',528,772)]); a,b,c,d,e=at; SL=[b,c,d,e]
     S=[['f0',0,b],['f1',b,b+90],['f2',b+90,c],['f3',c,c+96],['f4',c+96,d],['f5',d,d+66],['f6',d+66,e],['f7',e,e+100],['f8',e+100,9999]]
     P={'out':'follow-me','crf':19,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen2.mp3',(b+48)/30,.9],['hens/hen3.mp3',(c+4)/30,1.1],['hens/hen5.mp3',(c+52)/30,1.0],['hens/hen3.mp3',(c+108)/30,1.3],[Z+'swish.wav',(d+52)/30,.9],['hens/hen2.mp3',(d+54)/30,1.2],['hens/hen4.mp3',(d+90)/30,.9],['hens/hen1.mp3',(e+107)/30,1.1]]}
 elif which=='S':
@@ -19,7 +19,7 @@ elif which=='H':      # (he made himself a hot chocolate: igday.mjs ONLY=choc)
     n,at=seq('cH',[('F_choc/choc_%04d.jpg',8,300),('F_choc/queue_%04d.jpg',0,96)]); q=at[1]; SL=[q]; log=json.load(open(D+'F_choc/choc.json')); h=next(i for i,v in enumerate(log) if v['ph']=='in')-8
     S=[['h0',0,h+12],['h1',h+12,h+104],['h2',h+104,q],['h3',q,9999]]; P={'out':'hot-chocolate-bath','crf':20,'fill':0.75,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',h/30+.1,1.1],[Z+'splash.wav',h/30+.72,.9],['hens/hen5.mp3',h/30+2.4,.8]]+[[Z+'pop.wav',h/30+4.4+.51*k,.35] for k in range(5)]+[['hens/hen4.mp3',q/30+.7,1.0],['hens/hen2.mp3',q/30+1.7,.8]]}
 elif which=='V':      # ("You're a chicken person if… she's your favourite": igfollow.js; Va: hook 92, same 104, chair 104; Vb: name 128, know 98, game 124)
-    n,at=seq('cV',[('F_fav/f%04d.jpg',0,90),('F_fav/f%04d.jpg',92,194),('F_fav/f%04d.jpg',196,298),('F_fav/f%04d.jpg',300,426),('F_fav/f%04d.jpg',428,526),('F_fav/f%04d.jpg',526,650)]); a,b,c,d,e,f=at; SL=at[1:]
+    n,at=seq('cV',[('Fh/f%04d.jpg',0,90),('F_fav/f%04d.jpg',92,194),('F_fav/f%04d.jpg',196,298),('F_fav/f%04d.jpg',300,426),('F_fav/f%04d.jpg',428,526),('F_fav/f%04d.jpg',526,650)]); a,b,c,d,e,f=at; SL=at[1:]
     S=[['v0',0,b],['v1',b,c],['v2',c,d],['v3',d,d+44],['v4',d+44,e],['v5',e,f],['v6',f,9999]]
     P={'out':'chicken-person-favourite','crf':18,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen2.mp3',b/30+.9,.9],['hens/hen4.mp3',c/30+.6,.8],['hens/hen5.mp3',(d+50)/30,1.0],['hens/hen3.mp3',e/30+1.3,1.1],['hens/hen6.mp3',f/30+.7,.9]]}
 elif which=='W':      # ("… it's winter", third time: 31 Dec, 21:25, Audrey: "not focus enough on the chickens. They are the central piece of the game": hens close, at their height; 21:46: "we should still see the farmer as the player identifies himself to the farmer": crouched behind them; 22:24: only true things, no hot chocolate bath, no ski lift; igday.mjs hello, check, down)
@@ -39,16 +39,16 @@ elif which=='K':      # ("Meet the Black Copper Marans", 1 Jan 2027: igflock.mjs
     S=[['q0',0,b],['q1',b,c],['q2',c,c+66],['q3',c+68,c+128],['q4',c+200,c+246],['q5',c+314,c+350],['q6',c+362,9999]]
     P={'out':'meet-marans','crf':18,'sounds':[['hens/hen1.mp3',1.5,.9],['hens/hen5.mp3',b/30+1,.7],['hens/hen4.mp3',c/30+.35,.6],[Z+'pop.wav',c/30+.6,.9],[Z+'swish.wav',c/30+.62,.5],['hens/hen2.mp3',c/30+2.4,1.0],['hens/hen5.mp3',c/30+5.7,.8],['hens/hen4.mp3',c/30+7.6,.9],['hens/hen5.mp3',c/30+9.5,.8],['hens/hen3.mp3',c/30+11.4,1.0],['hens/hen1.mp3',c/30+12.85,1.0]]}
 elif which=='R':      # ("… you have friends", 1 Jan 2027: igflock.mjs friends: visit 132, kids 110; boxes 110, party 116, photo 132; the friend: the lady farmer)
-    n,at=seq('cR',[('F_fr/f%04d.jpg',0,128),('F_fr/f%04d.jpg',132,240),('F_fr/f%04d.jpg',242,348),('F_fr/f%04d.jpg',352,466),('F_fr/f%04d.jpg',468,600)]); a,b,c,d,e=at; SL=at[1:]
+    n,at=seq('cR',[('Fa/f%04d.jpg',0,128),('Fa/f%04d.jpg',132,240),('Fa/f%04d.jpg',242,348),('F_fr/f%04d.jpg',352,466),('Fb/f%04d.jpg',0,132)]); a,b,c,d,e=at; SL=at[1:]
     S=[['p0',0,46],['p1',50,b],['p2',b,c],['p3',c,d],['p4',d,e],['w6',e+96,9999]]
-    P={'out':'chicken-person-friends','crf':19,'dusk':[[d,e]],'sunset':1,'skyref':'/tmp/claude-0/t2/R2/f0112.jpg','mill':[100,235,245],'hold':40,'photo':[e+88,0],'sounds':[['hens/hen1.mp3',1.2,.8],['hens/hen5.mp3',2.1,.9],['hens/hen4.mp3',3.5,.8],[Z+'strip.wav',b/30+1.0,.8],['hens/hen2.mp3',b/30+2.0,.9],['hens/hen3.mp3',c/30+1.5,.9],['hens/hen5.mp3',c/30+2.6,.9],['hens/hen1.mp3',c/30+3.0,.8],['hens/hen4.mp3',d/30+1.7,.9],['hens/hen2.mp3',d/30+2.1,.9],['hens/hen5.mp3',d/30+3.1,.8],['hens/hen3.mp3',e/30+2.0,1.0],[Z+'click.wav',(e+88)/30,1.0],['hens/hen6.mp3',e/30+3.9,.8]]}
+    P={'out':'chicken-person-friends','crf':19,'dusk':[[d,e]],'sunset':1,'skyref':'/tmp/claude-0/t2/F_fr/f0352.jpg','mill':[100,235,245],'hold':40,'photo':[e+88,0],'sounds':[['hens/hen1.mp3',1.2,.8],['hens/hen5.mp3',2.1,.9],['hens/hen4.mp3',3.5,.8],[Z+'strip.wav',b/30+1.0,.8],['hens/hen2.mp3',b/30+2.0,.9],['hens/hen3.mp3',c/30+1.5,.9],['hens/hen5.mp3',c/30+2.6,.9],['hens/hen1.mp3',c/30+3.0,.8],['hens/hen4.mp3',d/30+1.7,.9],['hens/hen2.mp3',d/30+2.1,.9],['hens/hen5.mp3',d/30+3.1,.8],['hens/hen3.mp3',e/30+2.0,1.0],[Z+'click.wav',(e+88)/30,1.0],['hens/hen6.mp3',e/30+3.9,.8]]}
 elif which=='U':      # ("Hop up!": igfollow.js; Ha: take 271, one shot; Hb: perch 106, later 146; three hours later in the evening)
     n,at=seq('cU',[('F_hop/f%04d.jpg',0,267),('F_hop/f%04d.jpg',273,375),('F_hop/f%04d.jpg',377,521)]); a,b,c=at; SL=[b,c]
     S=[['u0',0,56],['u1',56,94],['u2',120,176],['u3',176,b],['u4',b,c],['u5',c,9999]]
     Zs=[['igphotos/z.png',c+a0,[[0,x,y,.2,0,0],[.35,x+dx*8,y-26,.42,8*dx,1],[1.1,x+dx*34,y-120,.72,-8*dx,.95],[1.4,x+dx*30,y-155,.8,6*dx,0]]] for a0,x,y,dx in [(8,790,1080,1),(24,300,1090,-1),(112,790,1080,1),(122,300,1090,-1)]]      # (while they sleep, not while he looks up)
     P={'out':'hop-up','crf':18,'dusk':[[c,9999]],'mill':[86,236,350],'sunset':1,'dusklift':0.7,'sprites':Zs,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen3.mp3',3.02,1.2],[Z+'swish.wav',3.1,.7],[Z+'pop.wav',3.9,.8],['hens/hen5.mp3',7.6,.9],['hens/hen2.mp3',b/30+2.4,1.0],['hens/hen4.mp3',c/30+2.95,.6]]}
 elif which=='C':      # ("Come here!": igflock.mjs film come: come 232, corn 196; her behind him no more: she's in front all along)
-    n,at=seq('cC',[('F_come/f%04d.jpg',0,232),('F_corn/f%04d.jpg',0,196)]); a,b=at; SL=[b]
+    n,at=seq('cC',[('Fcm/f%04d.jpg',0,232),('Fcn/f%04d.jpg',0,196)]); a,b=at; SL=[b]
     S=[['c0',0,76],['c1',80,150],['c2',174,b],['c3',b,b+70],['c4',b+96,9999]]
     P={'out':'come-here','crf':18,'sounds':[['hens/hen1.mp3',1.0,.9],['hens/hen5.mp3',2.5,.8],['hens/hen4.mp3',5.2,.9],['hens/hen3.mp3',7.15,.9],[Z+'corn.wav',b/30+.2,1.0],['hens/hen2.mp3',b/30+.85,1.0],['hens/hen1.mp3',b/30+2.4,.8],['hens/hen5.mp3',b/30+2.9,.8],['hens/hen4.mp3',b/30+3.4,.8],['hens/hen6.mp3',b/30+5.1,1.0]]}
 elif which=='Q':      # ("Meet the Polish hen": Pa: meet 104, hair 104, surprise 132, end 126; Pb her windmill)

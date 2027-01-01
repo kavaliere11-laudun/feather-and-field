@@ -87,6 +87,15 @@ ok('dressed again: the same dressed mesh', R.again && R.same);
 ok('one farmer\'s outfit never changes another\'s', R.otherOk);
 ok('an outfit that doesn\'t exist changes nothing', R.notLoaded);
 ok('no page errors (set 4)', A.errs.length === 0, A.errs.join(' | '));
+// crouched (to stroke a hen, scoop her up…), a small shuffle of his feet: his boots stay flat on the ground (1 Jan 2027, Audrey, "Weird foot movement": he'd rocked back on his heels, toes up)
+const K = await A.p.evaluate(() => {
+  const f = window.__farm, T = f.THREE, F = f.farmerLineup().farmers[0], was = F.want, out = {};
+  for (const pose of ['pet', 'petTall', 'crouch', 'scoop', 'cup']) { let tilt = 0, low = 0;
+    for (const walk of [0, 0.02, 0.05]) { F.want = { pose, face: 'happy', props: {}, walk, run: 0, phase: 0 }; for (let i = 0; i < 60; i++) { F.want.phase = i * 0.1; F.update(1 / 30); } F.root.updateWorldMatrix(true, true); const sc = F.root.getWorldScale(new T.Vector3()).y, y0 = F.root.getWorldPosition(new T.Vector3()).y;
+      for (const k of ['ankleL', 'ankleR']) { const [h, e] = [-0.06, 0.14].map(z => (new T.Vector3(0, -0.098, z).applyMatrix4(F.rig.B[k].matrixWorld).y - y0) / sc); tilt = Math.max(tilt, Math.abs(h - e)); low = Math.max(low, Math.abs(Math.min(h, e))); } }
+    out[pose] = [+(tilt * 100).toFixed(1), +(low * 100).toFixed(1)]; }
+  F.want = was; return out; });
+ok('crouched, shuffling a little: his boots flat on the ground', Object.values(K).every(k => k[0] < 2.5 && k[1] < 2.5), Object.entries(K).map(([k, v]) => k + ' ' + v.join('/')).join(', '));
 await A.p.close();
 
 // ---- Classic loads no outfit; &outfit=rodeo only the rodeo's; a farmer not dressed stays Classic
