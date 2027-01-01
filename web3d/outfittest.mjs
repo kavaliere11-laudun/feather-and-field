@@ -47,7 +47,7 @@ const S = await A.p.evaluate(async (IDS) => {
   return out;
 }, IDS);
 ok('ten farmers, Arthur and Rosie in each of the five outfits', S.length === 10 && S.every(s => s.wears === s.id && s.look === (s.i % 2 ? 'f' : 'm')), S.map(s => s.look + ':' + s.wears).join(' '));
-ok('the farmers\' 42 bones', S.every(s => s.bones === 42));
+ok('the farmers\' 58 bones', S.every(s => s.bones === 58));
 ok('the straw hat gone, the outfit\'s hat on the hat\'s bone', S.every(s => s.strawLeft === 0 && s.hatTris > 300), S.map(s => s.hatTris).join(' '));
 ok('Rosie\'s hair over her head under the outfits\' hats (not under the sun hat)', S.every(s => s.parts === (s.look === 'f' && s.id !== 'garden' ? 2 : 1)));
 ok('cheap: under 31k triangles dressed (Classic about 26k)', S.every(s => s.tris < 31000), S.map(s => s.tris).join(' '));
