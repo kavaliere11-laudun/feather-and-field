@@ -48,7 +48,7 @@ const FILMS = {
   follow: [['call', 'act', '', [1.26, 6.2, 7, 0], 114], ['proud', 'act', '', [1.24, 6.2, 7, 0], 142], ['chase', 'act', '', [1.3, 7.0, 7, 0], 146], ['lunge', 'act', '', [1.16, 5.8, 8, 0], 126], ['giveup', 'act', '', [1.22, 6.0, 7, 0], 244]],      // (igfollow.js)
   hopup: [['take', 'act', '', [1.12, 5.1, 6, 0], 271], ['perch', 'act', '', [1.36, 4.6, 6, 0], 106], ['later', 'act', '', [1.54, 3.5, 5, 0], 146]],      // (S.camNow: the view goes with them)
   orp: [['sitdown', 'act', '', [0.42, 2.75, 6, 0], 104], ['cush', 'act', '', [0.37, 2.6, 6, 0], 282]],
-  home2: [['march', 'act', '', [0.72, 4.3, 6, 0], 122], ['bench', 'act', '', [0.66, 3.75, 6, 0], 112], ['lie', 'act', '', [0.52, 3.35, 6, 0], 128]],
+  home2: [['march', 'act', '', [0.72, 4.3, 6, 0], 142], ['bench', 'act', '', [0.66, 3.75, 6, 0], 112], ['lie', 'act', '', [0.52, 3.35, 6, 0], 128]],
   come: [['come', 'act', '', [0.7, 3.75, 6, 0], 232], ['corn', 'act', '', [0.62, 4.1, 6, 0], 196]],
   pol: [['meet', ['pol', 'hen', null, 0.55], 'A.lookYaw = 0.35 * Math.sin(t * 2.0); A.lookTilt = 0.32 * hump(0.5, 1.6) - 0.3 * hump(1.7, 2.9); A.ruffle = 0.8 * hump(1.0, 1.9); A.wag = 0.7 * hump(2.0, 2.7); A.cluck = 0.4 * Math.max(hump(0.25, 0.51), hump(0.61, 0.87));', [0.44, 2.0, 6, 0], 104],
     ['hair', [['pol', 'rooster', null, -0.24, -0.25, 0.8, 'A.proud = 0.9; A.lookYaw = 0.35 * Math.sin(t * 1.5); A.ruffle = 0.7 * hump(1.3, 2.2); A.lookTilt = 0.2 * hump(2.2, 3.2);'], ['pol', 'hen', null, 0.22, 0.25, -0.7, 'A.lookTilt = 0.35 * Math.sin(t * 7) * hump(0.6, 1.7); A.lookYaw = 0.25 * Math.sin(t * 2.2); A.wag = 0.7 * hump(2.0, 2.7);']], '', [0.5, 2.8, 6, 0], 104],

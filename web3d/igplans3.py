@@ -27,7 +27,7 @@ elif which=='W':      # ("… it's winter", third time: 31 Dec, 21:25, Audrey: "
     S=[['v0',0,b],['w1',b,c],['w2',c,d],['w3',d,e],['w6',e,9999]]
     P={'out':'chicken-person-winter','crf':19,'bright':[[b,c,1.15]],'warm':[[b,c]],'sounds':[['hens/hen1.mp3',.5,1.0],['hens/hen5.mp3',2.0,.7],['hens/hen4.mp3',b/30+.7,.8],['hens/hen2.mp3',b/30+2.0,.8],['hens/hen3.mp3',c/30+1.2,1.0],['hens/hen5.mp3',d/30+.5,.9],['hens/hen4.mp3',d/30+1.5,.9],['hens/hen2.mp3',e/30+.6,.9],['hens/hen6.mp3',e/30+2.0,.8]]}
 elif which=='M':      # ("… at home", 1 Jan 2027: "don't make all the videos look too similar … the farmer has exactly the same pose": igflock.mjs home2: march 122, bench 112, lie 128; ighome.sh floor, pocket)
-    n,at=seq('cM',[('H1/f%04d.jpg',0,118),('H2/down_%04d.jpg',0,104),('M3/down_%04d.jpg',0,104),('H4/f%04d.jpg',0,108),('H3/f%04d.jpg',0,128)]); a,b,c,d,e=at; SL=at[1:]
+    n,at=seq('cM',[('H5/f%04d.jpg',0,136),('H2/down_%04d.jpg',0,104),('M3/down_%04d.jpg',0,104),('H4/f%04d.jpg',0,108),('H3/f%04d.jpg',0,128)]); a,b,c,d,e=at; SL=at[1:]
     S=[['m0',0,b],['m1',b,c],['m2',c,d],['m3',d,e],['w6',e,9999]]
     P={'out':'chicken-person-home','crf':19,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen5.mp3',2.2,.7],['hens/hen4.mp3',3.4,.8],['hens/hen3.mp3',b/30+1.9,1.2],[Z+'corn.wav',c/30+.95,.7],['hens/hen4.mp3',c/30+1.8,.9],['hens/hen2.mp3',c/30+2.6,.8],['hens/hen5.mp3',d/30+1.2,.7],['hens/hen2.mp3',d/30+2.7,.9],['hens/hen1.mp3',e/30+.8,.9],['hens/hen6.mp3',e/30+2.2,.8]]}
 elif which=='N':      # ("Meet the Buff Orpington", 1 Jan 2027: no farmer in any "Meet the…"; igflock.mjs orp: sitdown 104, cush 282 (one take: chicks out of her feathers, then a duck); N2: ighome2.sh home)
