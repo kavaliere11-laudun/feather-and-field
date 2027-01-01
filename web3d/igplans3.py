@@ -34,6 +34,10 @@ elif which=='N':      # ("Meet the Buff Orpington", 1 Jan 2027: no farmer in any
     n,at=seq('cN',[('O1/f%04d.jpg',0,52),('N2/down_%04d.jpg',0,96),('O1/f%04d.jpg',52,104),('O1/f%04d.jpg',104,386)]); a,b,c,d=at; SL=[b,c]
     S=[['n0',0,b],['n1',b,c],['n2',c,d+22],['n3',d+44,d+150],['n5',d+160,d+214],['n4',d+226,9999]]
     P={'out':'meet-buff-orpington','crf':18,'sounds':[['hens/hen1.mp3',.9,1.0],['hens/hen5.mp3',b/30+1,.7],[Z+'swish.wav',c/30+.35,.45],['hens/hen3.mp3',c/30+1.1,.9],['farm/chicks1.mp3',d/30+.9,.9],['farm/chicks2.mp3',d/30+2.3,.9],['farm/chicks3.mp3',d/30+3.9,.7],['farm/quack1.mp3',d/30+5.55,.9],['farm/quack3.mp3',d/30+8.0,.8],['hens/hen2.mp3',d/30+7.7,.9],['farm/chicks4.mp3',d/30+8.3,.6]]}
+elif which=='K':      # ("Meet the Black Copper Marans", 1 Jan 2027: igflock.mjs mar: box0 90, treats 440; her farmhouse: BREED=mar ighome2.sh home)
+    n,at=seq('cK',[('K3/f%04d.jpg',0,86),('K4/down_%04d.jpg',0,96),('K3/f%04d.jpg',92,530)]); a,b,c=at; SL=[b,c]
+    S=[['q0',0,b],['q1',b,c],['q2',c,c+66],['q3',c+68,c+128],['q4',c+200,c+246],['q5',c+314,c+350],['q6',c+362,9999]]
+    P={'out':'meet-marans','crf':18,'sounds':[['hens/hen1.mp3',1.5,.9],['hens/hen5.mp3',b/30+1,.7],['hens/hen4.mp3',c/30+.35,.6],[Z+'pop.wav',c/30+.6,.9],[Z+'swish.wav',c/30+.62,.5],['hens/hen2.mp3',c/30+2.4,1.0],['hens/hen5.mp3',c/30+5.7,.8],['hens/hen4.mp3',c/30+7.6,.9],['hens/hen5.mp3',c/30+9.5,.8],['hens/hen3.mp3',c/30+11.4,1.0],['hens/hen1.mp3',c/30+12.85,1.0]]}
 elif which=='R':      # ("… you have friends", 1 Jan 2027: igflock.mjs friends: visit 132, kids 110; boxes 110, party 116, photo 132; the friend: the lady farmer)
     n,at=seq('cR',[('R1/f%04d.jpg',0,128),('R1/f%04d.jpg',132,240),('R3/f%04d.jpg',0,106),('R2/f%04d.jpg',110,224),('R2/f%04d.jpg',226,358)]); a,b,c,d,e=at; SL=at[1:]
     S=[['p0',0,46],['p1',50,b],['p2',b,c],['p3',c,d],['p4',d,e],['w6',e+96,9999]]

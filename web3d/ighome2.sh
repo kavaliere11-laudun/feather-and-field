@@ -1,5 +1,5 @@
 # "Meet the Buff Orpington": ./ighome2.sh SHOT PORT OUT   (STILLS=1 DSF=1 EVERY=…: a quick look)
-cd "$(dirname "$0")"; P=$2; export TIER=4 BREED=orp ONLY=down
+cd "$(dirname "$0")"; P=$2; export TIER=4 BREED=${BREED:-orp} ONLY=down
 case $1 in
 meet) ROOM=3.4 DOWN='{"at":[0.92,4.1],"yaw":15,"us":0,"turn":0,"birds":[["hen",0,1.12,5.55,0.0]]}' CAMS='{"down":{"at":[1.02,0.52,5.35],"dist":2.55,"el":7,"az":-30,"fov":34,"clear":1.2}}' TIME=10:30 N=${N:-100} PORT=$P timeout 590 ./withserver.sh node igday.mjs $3;;
 home) ROOM=3.4 DOWN='{"at":[0.92,4.1],"yaw":15,"gone":1,"birds":[["hen",0,1.36,4.55,-0.2,[0.8,1.6]],["hen",1,0.5,4.4,0.35],["rooster",0,0.98,4.75,0.1,[1.9,2.6]]]}' CAMS='{"down":{"at":[0.72,0.8,2.9],"dist":5.9,"el":9,"az":-30,"fov":34,"clear":3.0}}' TIME=10:30 N=${N:-104} PORT=$P timeout 590 ./withserver.sh node igday.mjs $3;;

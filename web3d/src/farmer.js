@@ -16,6 +16,7 @@ export function initFarmer(gltf, json) {
     if (mesh) MODELS[child.name.replace('farmer_', '')] = mesh.geometry;
   }
   if (MODELS.f) noFringe(MODELS.f, INFO.joints.f);
+  for (const k of ['m', 'f']) if (MODELS[k]) softBoots(MODELS[k], INFO.joints[k]);
 }
 // Rosie's fringe gone (7 Nov 2026, Audrey, of the fringe swept across her forehead under her new hair, hairCap: "Can we
 // remove that bold part please"): the triangles of her hair, on her head, over the forehead (above her brows, from
@@ -37,12 +38,26 @@ function noFringe(g, joints) {
   }
   g.index.needsUpdate = true; g.userData.noFringe = n;
 }
+// the boots' tops go with the legs (1 Jan 2027, Audrey, of the friends video: "something a bit weird with the legs of the farmer
+// and the boots it sort of clips"): each boot was one stiff piece on the foot, so crouching, the leg came out through its front.
+// Now it bends at the ankle as a rubber boot does: the foot on the ground, its top on the shin. Standing, nothing changes
+function softBoots(g, joints) {
+  const P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight; if (!P || !SI || !SW || g.userData.softBoots) return;
+  const at = n => joints.findIndex(j => j.name === n), yOf = n => { let y = 0; for (let j = joints[at(n)]; j; j = j.parent && joints[at(j.parent)]) y += j.pos[1]; return y; };
+  let n = 0;
+  for (const s of ['L', 'R']) {
+    const a = at('ankle' + s), k = at('knee' + s); if (a < 0 || k < 0) continue; const y0 = yOf('ankle' + s);
+    for (let i = 0; i < P.count; i++) { if (SI.getX(i) !== a || SW.getX(i) < 0.99) continue; const u = Math.max(0, Math.min(1, (P.getY(i) - y0 - 0.005) / 0.075)); if (!u) continue;
+      const w = u * u * (3 - 2 * u); SI.setY(i, k); SW.setX(i, 1 - w); SW.setY(i, w); n++; }
+  }
+  SI.needsUpdate = SW.needsUpdate = true; g.userData.softBoots = n;
+}
 // another look made the same way, in its own file (the show judge: judge.glb + judge.json, look 'j'), added after
 // initFarmer; it then makes a FarmerRig or a Farmer like Arthur and Rosie, with the same poses and faces
 export function addLook(gltf, json) {
   for (const child of gltf.scene.children) {
     let mesh = null; child.traverse(c => { if (c.isMesh && !mesh) mesh = c; });
-    if (mesh) MODELS[child.name.replace('farmer_', '')] = mesh.geometry;
+    if (mesh) { const k = child.name.replace('farmer_', ''); MODELS[k] = mesh.geometry; if (json.joints && json.joints[k]) softBoots(mesh.geometry, json.joints[k]); }
   }
   for (const k of ['joints', 'info', 'plaid', 'colours', 'stats']) INFO[k] = Object.assign(INFO[k] || {}, json[k]);
 }
