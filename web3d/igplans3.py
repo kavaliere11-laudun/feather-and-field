@@ -42,6 +42,11 @@ elif which=='B':      # ("Meet the Light Brahma", 1 Jan 2027: igflock.mjs bra: s
     n,at=seq('cB',[('Br/f%04d.jpg',0,150),('Lo/down_%04d.jpg',0,92),('Bt/f%04d.jpg',0,408)]); a,b,c=at; SL=[b,c]
     S=[['z0',0,40],['z1',44,82],['z2',96,b],['z3',b,c],['z4',c+40,c+106],['z5',c+108,c+142],['z6',c+150,c+186],['z7',c+194,c+272],['z9',c+312,9999]]
     P={'out':'meet-light-brahma','crf':18,'sounds':[[Z+'thud.wav',.55,.5],[Z+'thud.wav',.95,.7],[Z+'thud.wav',1.35,.9],['hens/hen1.mp3',3.9,1.0],['hens/hen5.mp3',b/30+1,.7],[Z+'swish.wav',c/30+1.1,.5],[Z+'thud.wav',c/30+1.42,1.0],['hens/hen3.mp3',c/30+1.65,1.1],[Z+'swish.wav',c/30+4.15,.45],['hens/hen4.mp3',c/30+5.3,.9],['farm/chicks1.mp3',c/30+6.3,.8],[Z+'pop.wav',c/30+7.7,.4],['farm/chicks2.mp3',c/30+8.1,.7],[Z+'swish.wav',c/30+9.3,.6],['hens/hen2.mp3',c/30+9.55,1.1],['farm/chicks3.mp3',c/30+10.7,.8],['hens/hen5.mp3',c/30+11.4,.8]]}
+elif which=='L':      # ("Meet the Cream Legbar", 1 Jan 2027: igflock.mjs legb: hush 110, lesson 400; her cottage: BREED=leg ighome2.sh home)
+    n,at=seq('cL',[('Lh/f%04d.jpg',0,108),('Lg/down_%04d.jpg',0,98),('Ll/f%04d.jpg',0,394)]); a,b,c=at; SL=[b,c]
+    S=[['k0',18,58],['k1',64,b],['k2',b,b+46],['k3',b+46,c],['k4',c,c+56],['k5',c+124,c+168],['k6',c+258,c+288],['k7',c+312,9999]]
+    K=[[Z+'knock.wav',c/30+x,.35] for x in (1.95,2.65,3.35,6.15,6.85,7.55)]
+    P={'out':'meet-cream-legbar','crf':18,'sounds':K+[['hens/hen1.mp3',1.1,1.0],['hens/hen4.mp3',2.7,.8],['hens/hen5.mp3',b/30+1,.7],['hens/hen2.mp3',c/30+.3,.9],['farm/chicks2.mp3',c/30+1.9,.9],['farm/chicks3.mp3',c/30+2.8,.8],['hens/hen3.mp3',c/30+3.95,1.0],['farm/chicks2.mp3',c/30+6.0,.9],[Z+'swish.wav',c/30+6.5,.4],['farm/chicks3.mp3',c/30+7.0,.9],['hens/hen3.mp3',c/30+8.4,1.0],['farm/chicks1.mp3',c/30+10.9,.9],['hens/hen5.mp3',c/30+11.3,.8]]}
 elif which=='R':      # ("… you have friends", 1 Jan 2027: igflock.mjs friends: visit 132, kids 110; boxes 110, party 116, photo 132; the friend: the lady farmer)
     n,at=seq('cR',[('Fa/f%04d.jpg',0,128),('Fa/f%04d.jpg',132,240),('Fa/f%04d.jpg',242,348),('F_fr/f%04d.jpg',352,466),('Fb/f%04d.jpg',0,132)]); a,b,c,d,e=at; SL=at[1:]
     S=[['p0',0,46],['p1',50,b],['p2',b,c],['p3',c,d],['p4',d,e],['w6',e+96,9999]]

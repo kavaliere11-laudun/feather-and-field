@@ -650,5 +650,70 @@
   "title": "Who has one?",
   "size": 90,
   "sub": "Feather & Field · iPhone & iPad"
+ },
+ {
+  "name": "k0",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Quiet, please.",
+  "size": 92
+ },
+ {
+  "name": "k1",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Meet the\nCream Legbar",
+  "size": 88
+ },
+ {
+  "name": "k2",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "She’s from\nCambridge",
+  "size": 88
+ },
+ {
+  "name": "k3",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Yes, the\nuniversity",
+  "size": 88
+ },
+ {
+  "name": "k4",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Lesson 1:\nblue eggs",
+  "size": 88
+ },
+ {
+  "name": "k5",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Such good chicks",
+  "size": 82
+ },
+ {
+  "name": "k6",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "…wait",
+  "size": 100
+ },
+ {
+  "name": "k7",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Who has one?",
+  "size": 90,
+  "sub": "Feather & Field · iPhone & iPad"
  }
 ]
