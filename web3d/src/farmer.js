@@ -38,10 +38,52 @@ function noFringe(g, joints) {
   }
   g.index.needsUpdate = true; g.userData.noFringe = n;
 }
+// four fingers and a thumb (1 Jan 2027, Audrey: "the hand of the farmer… it seems that he has 3 fingers"): the model's hand is a
+// soft mitten for three fingers, one finger and a thumb. As it loads, the mitten goes and a middle, a ring and a little finger
+// take its place on the same joint (so every pose and everything he holds stays), each a little curved and its own length
+// (the first finger and the thumb made again the same way, to match, and the palm a little squarer where the fingers leave it)
+const FINGERS = { knuckle: [[0.0068, 0.001, 0.0345, 0.009, 0, 0, 0.5], [-0.0092, 0, 0.0315, 0.0087, 5, -3, 0.5], [-0.0238, 0.009, 0.031, 0.0078, 10, -7, 0.5]], idx: [[0, 0.004, 0.0335, 0.0091, 0, 0, 0.3]], thumb: [[0, 0.006, 0.033, 0.0096, 0, 0, 0.35]] };      // [along the knuckles, up, length, thickness, its curl, its fan, how curved]
+function fiveFingers(g, joints) {
+  const A = g.attributes, SI = A.skinIndex, I = g.index; if (!SI || !I || g.userData.fingers) return;
+  const at = n => joints.findIndex(j => j.name === n), mat = n => { const j = joints[at(n)], m = new THREE.Matrix4().compose(new THREE.Vector3(...j.pos), new THREE.Quaternion(...j.quat), new THREE.Vector3(...(j.scale || [1, 1, 1]))); return j.parent ? mat(j.parent).multiply(m) : m; };
+  const pos = [], nor = [], src = [], tri = [], gone = new Set(), n0 = SI.count, R = 10, K = 9;
+  for (const side of ['L', 'R']) {
+    const h = at('hand' + side), Mh = mat('hand' + side), Mi = Mh.clone().invert(), P = A.position, v = new THREE.Vector3();
+    for (let i = 0; i < n0; i++) if (SI.getX(i) === h) { v.fromBufferAttribute(P, i).applyMatrix4(Mi); v.z *= 1 + 0.36 * Math.max(0, Math.min(1, (-0.02 - v.y) / 0.04)); v.applyMatrix4(Mh); P.setXYZ(i, v.x, v.y, v.z); }
+  for (const [joint, fingers] of Object.entries(FINGERS)) {
+    const k = at(joint + side), s = side === 'L' ? 1 : -1; if (k < 0) continue; let v0 = -1;
+    for (let i = 0; i < n0; i++) if (SI.getX(i) === k) { gone.add(i); if (v0 < 0) v0 = i; } if (v0 < 0) continue;
+    const M = mat(joint + side), Nm = new THREE.Matrix3().getNormalMatrix(M);
+    for (const [z, y, len, rad, curl, fan, bend] of fingers) {
+      const F = new THREE.Matrix4().makeTranslation(0, y, z).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-fan * DEG, 0, -s * curl * DEG))), Fn = new THREE.Matrix3().getNormalMatrix(F), base = n0 + src.length;
+      // (a finger: rings along an arc bending towards the palm, a round tip, a round root hidden in the palm)
+      const ring = (a, rr, ny) => { const px = -s * (len / bend) * (1 - Math.cos(a * bend)), py = -(len / bend) * Math.sin(a * bend), t = a * bend, tx = -s * Math.sin(t), ty = -Math.cos(t);      // (centre and direction at a, 0 root .. 1 tip)
+        for (let i = 0; i < R; i++) { const q = i / R * Math.PI * 2, cx = Math.cos(q), cz = Math.sin(q), ux = -ty, uy = tx, c = Math.sqrt(1 - ny * ny);
+          const v = new THREE.Vector3(px + ux * cx * rr * c + tx * ny * rr, py + uy * cx * rr * c + ty * ny * rr, cz * rr * c).applyMatrix4(F).applyMatrix4(M), n = new THREE.Vector3(ux * cx * c + tx * ny, uy * cx * c + ty * ny, cz * c).applyMatrix3(Fn).applyMatrix3(Nm).normalize();
+          pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); src.push(v0); } };
+      const L = []; for (const ny of [-0.99999, -0.6]) L.push([0, 1, ny]); for (let i = 0; i <= 4; i++) { const a = i / 4; L.push([a, 1 - 0.1 * a + 0.05 * Math.sin(Math.PI * Math.min(1, a * 1.6)), 0]); } for (const ny of [0.5, 0.85, 0.99999]) L.push([1, 0.9, ny]);
+      for (const [a, k2, ny] of L) ring(a, rad * k2, ny);
+      for (let j = 0; j < L.length - 1; j++) for (let i = 0; i < R; i++) { const a = base + j * R + i, b = base + j * R + (i + 1) % R, c = a + R, d = b + R; tri.push(a, b, c, b, d, c); }
+    }
+  }
+  }
+  if (!src.length) return;
+  // (which way round the triangles go: as their normals say)
+  const t0 = tri.slice(R * 6 * 3, R * 6 * 3 + 3).map(i => (i - n0) * 3), V = o => new THREE.Vector3(pos[o], pos[o + 1], pos[o + 2]), fl = V(t0[1]).sub(V(t0[0])).cross(V(t0[2]).sub(V(t0[0]))).dot(new THREE.Vector3(nor[t0[0]], nor[t0[0] + 1], nor[t0[0] + 2])) < 0;
+  if (fl) for (let i = 0; i < tri.length; i += 3) { const q = tri[i]; tri[i] = tri[i + 1]; tri[i + 1] = q; }
+  for (const [name, a] of Object.entries(A)) {
+    const N = a.itemSize, arr = new a.array.constructor((n0 + src.length) * N), get = a.isInterleavedBufferAttribute ? (i, c) => a.data.array[i * a.data.stride + a.offset + c] : (i, c) => a.array[i * N + c];
+    for (let i = 0; i < n0 + src.length; i++) for (let c = 0; c < N; c++) arr[i * N + c] = i < n0 ? get(i, c) : name === 'position' ? pos[(i - n0) * 3 + c] : name === 'normal' ? nor[(i - n0) * 3 + c] : get(src[i - n0], c);
+    const b = new THREE.BufferAttribute(arr, N, a.normalized); if (a.gpuType) b.gpuType = a.gpuType; g.setAttribute(name, b);
+  }
+  const keep = []; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (!(gone.has(a) && gone.has(b) && gone.has(c))) keep.push(a, b, c); }
+  g.setIndex(keep.concat(tri)); g.userData.fingers = src.length;
+}
 // the boots' tops go with the legs (1 Jan 2027, Audrey, of the friends video: "something a bit weird with the legs of the farmer
 // and the boots it sort of clips"): each boot was one stiff piece on the foot, so crouching, the leg came out through its front.
 // Now it bends at the ankle as a rubber boot does: the foot on the ground, its top on the shin. Standing, nothing changes
 function softBoots(g, joints) {
+  fiveFingers(g, joints);
   const P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight; if (!P || !SI || !SW || g.userData.softBoots) return;
   const at = n => joints.findIndex(j => j.name === n), yOf = n => { let y = 0; for (let j = joints[at(n)]; j; j = j.parent && joints[at(j.parent)]) y += j.pos[1]; return y; };
   let n = 0;

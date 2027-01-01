@@ -1056,7 +1056,14 @@ export class Rig {
     // the hop: a crouch, the push off, legs tucked up in the air, reaching down to land, a little squash and settle
     const H = hopCurve(s.hopT ?? -1), lift = 0.014 * sz;
     B.root.position.y += H.y * (this.chick ? 0.07 : 0.12) * Math.min(1.2, sz);
-    const bob = w * Math.abs(Math.sin(ph)) * 0.01;
+    // a real hen's waddle (1 Jan 2027, Audrey: "the way the chicken walk might need to be improved a touch it's quite robotic"):
+    // her weight goes over the foot she stands on (the body slides and leans to it, and turns a little with the leg that
+    // reaches), she rises over it and sinks between steps, smoothly, and no two steps are quite the same; her head stays level.
+    // Hens' and roosters' whose legs bend: the Silkies, peafowl and chicks as they were. MID: the phase where she's over her left foot
+    const nw = this.bends && !this.peafowl ? w : 0, MID = 0.6 * Math.PI, LS = Math.sign(Rr.legL.x) || 1, vary = 1 + 0.16 * Math.sin(ph * 0.37 + this.mesh.id) + 0.1 * Math.sin(ph * 0.83 + 2 * this.mesh.id);
+    const over = LS * nw * vary * Math.cos(ph - MID), rise = 0.5 + 0.5 * Math.cos(2 * (ph - MID));
+    const wx = 0.34 * Math.abs(Rr.legL.x) * over, wRoll = -0.075 * over, wYaw = -LS * 0.075 * nw * vary * Math.cos(ph), wPitch = nw * 0.035 * Math.sin(2 * ph + 0.5), wz = nw * 0.006 * sz * Math.sin(2 * ph - 0.6);
+    const bob = nw ? nw * 0.013 * sz * vary * (rise - 0.4) : w * Math.abs(Math.sin(ph)) * 0.01;
     const rf = s.ruffle || 0, shake = rf * Math.sin(s.t * 46);
     // the egg song: standing tall, the head darting forward on each "buk" and thrown up for the "ba-KAWK"; on parade: chest out,
     // head high, tail up, high steps
@@ -1068,12 +1075,14 @@ export class Rig {
     body.position.y += bob - s.sit * this.shank * 0.85 - (H.crouch * 0.32 + H.squash * 0.22) * this.shank - 0.025 * sz * bd - 0.3 * this.shank * dk - 0.02 * sz * st + 0.004 * sz * sl * Math.sin(s.t * 1.7);
     body.rotation.set(0.38 * s.peck - 0.28 * s.crow + 0.12 * s.kick + 0.05 * s.sit + 0.22 * H.crouch - 0.14 * H.rise * (1 - st) + 0.12 * H.squash
                       - 0.2 * sg - 0.06 * kw + 0.04 * ck - 0.13 * pr + 0.12 * dk - 0.16 * up,
-                      0, w * Math.sin(ph) * 0.07 + 0.13 * shake);
+                      wYaw, (nw ? wRoll : w * Math.sin(ph) * 0.07) + 0.13 * shake);
+    body.rotation.x += wPitch; body.position.x += wx; body.position.z += wz;
     head.rotation.set(0.95 * s.peck - 0.55 * s.crow + 0.1 * s.sit - 0.1 * H.crouch + 0.42 * ck - 0.62 * kw - 0.16 * pr - 0.1 * dk + 0.45 * sl - 0.38 * up,
                       s.lookYaw * (1 - s.peck) + 0.35 * rf * Math.sin(s.t * 38 + 1) + 2.5 * sl,
                       s.lookTilt * (1 - s.peck) + s.crow * 0.06 * Math.sin(s.t * 40));
     // walking, the head holds still in the air while the body passes under it, then darts forward: the chicken head-bob
-    const u = ((ph / Math.PI) % 1 + 1) % 1, hold = 0.68, amp = 0.03 * sz;
+    if (nw) { head.rotation.x -= wPitch; head.rotation.y -= wYaw; head.rotation.z -= 0.85 * wRoll; head.position.x -= 0.7 * wx; head.position.y -= 0.6 * bob; }
+    const u = ((ph / Math.PI) % 1 + 1) % 1, hold = 0.68, amp = (nw ? 0.052 : 0.03) * sz;
     const hb = u < hold ? 0.5 - u / hold : -0.5 + smooth(0, 1, (u - hold) / (1 - hold));
     head.position.z += w * hb * amp + 0.016 * sz * ck + 0.075 * sz * dk + 0.08 * sz * st - 0.07 * sz * sl;
     head.position.y += 0.014 * sz * kw + 0.008 * sz * pr - 0.08 * sz * bd - 0.1 * sz * dk - 0.15 * sz * st - 0.03 * sz * sl + 0.03 * sz * up;
@@ -1127,9 +1136,9 @@ export class Rig {
           continue;
         }
         const u = ((ph / (2 * Math.PI) + off) % 1 + 1) % 1;
-        let fz, e = 0;
+        let fz, e = 0, set = 0;
         if (u < beta) fz = S * (1 - 2 * u / beta);
-        else { const q = (u - beta) / (1 - beta); e = Math.sin(Math.PI * q); fz = -S + 2 * S * smooth(0.1, 0.95, q); }
+        else { const q = (u - beta) / (1 - beta); if (this.peafowl) { e = Math.sin(Math.PI * q); fz = -S + 2 * S * smooth(0.1, 0.95, q); } else { e = Math.sin(Math.PI * Math.pow(q, 0.78)); fz = -S + 2 * S * smooth(0.06, 0.88, q); set = smooth(0.55, 0.8, q) * (1 - smooth(0.9, 1, q)); } }      // (a hen's foot: picked up quickly, reached out, and set down with care, the toes spread first)
         let fy = -(L - c) + up * e;      // (where the foot is to be, from the top of the leg: on the ground, or lifted)
         let d = Math.hypot(fz, fy); const dm = (l1 + l2) * 0.998; if (d > dm) { fz *= dm / d; fy *= dm / d; d = dm; }
         const phi = Math.atan2(fz, -fy), bk = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
@@ -1139,7 +1148,7 @@ export class Rig {
         // (a scratch: the leg swung back from the top, the ankle bent so the foot rakes back low along the ground, the toes
         // digging in)
         shin.rotation.set(-k * (t2 - t1) - 0.75 * kk, 0, 0);
-        foot.rotation.set(k * (t2 + 1.1 * e) + 0.45 * kk, 0, 0);      // (its toes flat on the ground; lifted, curled down)
+        foot.rotation.set(k * (t2 + 1.1 * e * (1 - set) - 0.3 * set) + 0.45 * kk, 0, 0); if (nw) leg.rotation.z -= Math.sign(leg.position.x) * k * 0.3 * Math.abs(leg.position.x) / L;      // (its toes flat on the ground; lifted, curled down)
       }
     }
     const fold = 1 - 0.88 * smooth(0.15, 0.9, s.sit);
