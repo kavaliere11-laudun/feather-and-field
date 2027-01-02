@@ -733,22 +733,6 @@
   "size": 84
  },
  {
-  "name": "k4",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "Lesson 1:\nblue eggs",
-  "size": 88
- },
- {
-  "name": "ka",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "Around 200\na year",
-  "size": 88
- },
- {
   "name": "kb",
   "w": 1080,
   "h": 760,
@@ -763,5 +747,29 @@
   "top": 205,
   "title": "You can tell the\nday they hatch",
   "size": 82
+ },
+ {
+  "name": "kd",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "She lays\nblue eggs!",
+  "size": 92
+ },
+ {
+  "name": "ka",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Around 200\na year!",
+  "size": 90
+ },
+ {
+  "name": "k4",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Lesson 1:\ncounting eggs",
+  "size": 84
  }
 ]
