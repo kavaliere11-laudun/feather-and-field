@@ -53,7 +53,7 @@ const FILMS = {
   // (the extra scenes of four of the breeds' films, 2 Jan: more that's true about each, and the usual ending)
   more: [['ayasil', 'act', '', [0.42, 2.55, 6, 0], 156], ['poleggs', 'act', '', [0.36, 2.8, 7, 0], 214], ['orpsit', 'act', '', [0.34, 2.5, 8, 0], 250], ['spy', 'act', '', [0.42, 2.3, 6, 0], 156], ['whoorp', 'act', '', [0.42, 2.7, 6, 0], 100], ['whomar', 'act', '', [0.43, 2.45, 6, 0], 196]],
   // ("Meet the Speckled Sussex", 2 Jan: she walks into somebody else's video; nosy all the way)
-  suss: [['bomb', 'act', '', [0.42, 2.8, 6, 0], 226], ['specks', 'act', '', [0.36, 2.3, 7, 0], 146], ['count', 'act', '', [0.34, 2.75, 9, 0], 138], ['bucket', 'act', '', [0.42, 2.75, 6, 0], 226], ['whosus', 'act', '', [0.42, 2.6, 6, 0], 116]],
+  suss: [['hisus', 'act', '', [0.42, 2.6, 6, 0], 142], ['bomb', 'act', '', [0.42, 2.8, 6, 0], 226], ['specks', 'act', '', [0.36, 2.3, 7, 0], 146], ['count', 'act', '', [0.34, 2.75, 9, 0], 138], ['bucket', 'act', '', [0.42, 2.75, 6, 0], 226], ['whosus', 'act', '', [0.42, 2.6, 6, 0], 116]],
   bra: [['slip', 'act', '', [0.4, 2.6, 7, 0], 152], ['cold', 'act', '', [0.36, 3.1, 8, 0], 200], ['see', 'act', '', [0.46, 4.7, 7, 0], 420], ['whobra', 'act', '', [0.4, 2.6, 7, 0], 100]],
   mar: [['box0', 'act', '', [0.37, 2.5, 11, 0], 90], ['treats', 'act', '', [0.4, 3.4, 11, 0], 440]],
   orp: [['sitdown', 'act', '', [0.42, 2.75, 6, 0], 104], ['cush', 'act', '', [0.37, 2.6, 6, 0], 282]],
