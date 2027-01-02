@@ -31,15 +31,13 @@ elif which=='M':      # ("… at home", 1 Jan 2027: "don't make all the videos l
     S=[['m0',0,b],['m1',b,c],['m2',c,d],['m3',d,e],['w6',e,9999]]
     P={'out':'chicken-person-home','crf':19,'sounds':[['hens/hen1.mp3',.9,.9],['hens/hen5.mp3',2.2,.7],['hens/hen4.mp3',3.4,.8],['hens/hen3.mp3',b/30+1.9,1.2],[Z+'corn.wav',c/30+.95,.7],['hens/hen4.mp3',c/30+1.8,.9],['hens/hen2.mp3',c/30+2.6,.8],['hens/hen5.mp3',d/30+1.2,.7],['hens/hen2.mp3',d/30+2.7,.9],['hens/hen1.mp3',e/30+.8,.9],['hens/hen6.mp3',e/30+2.2,.8]]}
 elif which=='N':      # ("Meet the Buff Orpington", 1 Jan 2027: no farmer in any "Meet the…"; igflock.mjs orp: sitdown 104, cush 282 (one take: chicks out of her feathers, then a duck); N2: ighome2.sh home)
-    # (2 Jan 2027, 08:31, Audrey, asked if the four earlier ones should be fixed like the Brahma and the Legbar: "Yes carry on perfect": igflock.mjs more; coops: ighome2.sh flock; the usual end)
-    n,at=seq('cN',[('Oa/f%04d.jpg',0,128),('Fl_orp/down_%04d.jpg',0,124),('ME2/f%04d.jpg',0,250),('Oc/f%04d.jpg',0,258),('ME2/f%04d.jpg',250,350)]); a,c,b,d,e=at; SL=[c,b,d,e]
-    S=[['n0',0,54],['n2',58,c],['n7',b,b+64],['n8',b+68,b+124],['n9',b+142,b+212],['n1',c,c+62],['n6',c+62,b],['na',d,d+60],['nb',d+66,d+150],['n5',d+160,d+222],['n4',e,9999]]
-    P={'out':'meet-buff-orpington','crf':18,'sounds':[['hens/hen1.mp3',.9,1.0],[Z+'swish.wav',52/30+.35,.45],['hens/hen3.mp3',52/30+1.1,.9],['hens/hen4.mp3',b/30+1.2,.7],['hens/hen5.mp3',b/30+3.65,.8],['hens/hen3.mp3',b/30+4.5,.9],['hens/hen1.mp3',b/30+7.5,.9],['hens/hen5.mp3',c/30+1,.7],['farm/chicks1.mp3',d/30+.9,.9],['farm/chicks2.mp3',d/30+2.3,.9],['farm/chicks3.mp3',d/30+3.9,.7],['farm/quack1.mp3',d/30+5.55,.9],['farm/quack3.mp3',d/30+8.0,.8],['hens/hen2.mp3',d/30+7.5,.9],['hens/hen1.mp3',e/30+.5,.9],['farm/chicks4.mp3',e/30+1.0,.7],['hens/hen5.mp3',e/30+2.3,.7]]}
+    n,at=seq('cN',[('O1/f%04d.jpg',0,52),('N2/down_%04d.jpg',0,96),('O1/f%04d.jpg',52,104),('O1/f%04d.jpg',104,386)]); a,b,c,d=at; SL=[b,c]
+    S=[['n0',0,b],['n1',b,c],['n2',c,d+22],['n3',d+44,d+150],['n5',d+160,d+214],['n4',d+226,9999]]
+    P={'out':'meet-buff-orpington','crf':18,'sounds':[['hens/hen1.mp3',.9,1.0],['hens/hen5.mp3',b/30+1,.7],[Z+'swish.wav',c/30+.35,.45],['hens/hen3.mp3',c/30+1.1,.9],['farm/chicks1.mp3',d/30+.9,.9],['farm/chicks2.mp3',d/30+2.3,.9],['farm/chicks3.mp3',d/30+3.9,.7],['farm/quack1.mp3',d/30+5.55,.9],['farm/quack3.mp3',d/30+8.0,.8],['hens/hen2.mp3',d/30+7.7,.9],['farm/chicks4.mp3',d/30+8.3,.6]]}
 elif which=='K':      # ("Meet the Black Copper Marans", 1 Jan 2027: igflock.mjs mar: box0 90, treats 440; her farmhouse: BREED=mar ighome2.sh home)
-    # (2 Jan 2027, 08:31, Audrey, asked if the four earlier ones should be fixed like the Brahma and the Legbar: "Yes carry on perfect": igflock.mjs more; coops: ighome2.sh flock; the usual end)
-    n,at=seq('cK',[('K3/f%04d.jpg',0,86),('ME1/f%04d.jpg',370,432),('Fl_mar/down_%04d.jpg',0,88),('F_mar/f%04d.jpg',2,392),('ME2/f%04d.jpg',350,546)]); a,v,b,c,e=at; SL=[v,b,c,e]
-    S=[['q0',0,v],['q7',v,b],['q1',b,c],['q2',c,c+60],['q3',c+62,c+122],['q8',c+124,c+186],['q4',c+200,c+262],['q5',c+314,c+376],['q9',e+18,e+90],['q6',e+98,9999]]
-    P={'out':'meet-marans','crf':18,'sounds':[['hens/hen1.mp3',1.5,.9],['hens/hen4.mp3',v/30+.5,.8],['hens/hen5.mp3',b/30+1,.7],['hens/hen4.mp3',c/30+.35,.6],[Z+'pop.wav',c/30+.6,.9],[Z+'swish.wav',c/30+.62,.5],['hens/hen2.mp3',c/30+2.4,1.0],['hens/hen5.mp3',c/30+5.7,.8],['hens/hen4.mp3',c/30+7.6,.9],['hens/hen5.mp3',c/30+9.5,.8],['hens/hen3.mp3',c/30+11.4,1.0],[Z+'pop.wav',e/30+.5,.9],['hens/hen1.mp3',e/30+.65,.9],['hens/hen5.mp3',e/30+3.4,.9],['hens/hen2.mp3',e/30+5.0,.8]]}
+    n,at=seq('cK',[('K3/f%04d.jpg',0,86),('K4/down_%04d.jpg',0,96),('F_mar/f%04d.jpg',2,440)]); a,b,c=at; SL=[b,c]
+    S=[['q0',0,b],['q1',b,c],['q2',c,c+66],['q3',c+68,c+128],['q4',c+200,c+246],['q5',c+314,c+350],['q6',c+362,9999]]
+    P={'out':'meet-marans','crf':18,'sounds':[['hens/hen1.mp3',1.5,.9],['hens/hen5.mp3',b/30+1,.7],['hens/hen4.mp3',c/30+.35,.6],[Z+'pop.wav',c/30+.6,.9],[Z+'swish.wav',c/30+.62,.5],['hens/hen2.mp3',c/30+2.4,1.0],['hens/hen5.mp3',c/30+5.7,.8],['hens/hen4.mp3',c/30+7.6,.9],['hens/hen5.mp3',c/30+9.5,.8],['hens/hen3.mp3',c/30+11.4,1.0],['hens/hen1.mp3',c/30+12.85,1.0]]}
 elif which=='B':      # ("Meet the Light Brahma", 1 Jan 2027: igflock.mjs bra: slip 152, see 420; her lodge: BREED=bra ighome2.sh home)
     # (2 Jan, 01:51, Audrey: "don't say much about the breeds. Also 1 scene off centred on the chickens and centred on the coop": the snow and her eggs (cold 150), the lodge behind the hens (ighome2.sh flock), more facts on the signs)
     n,at=seq('cB',[('Br/f%04d.jpg',0,150),('Lb/down_%04d.jpg',0,84),('Cb/f%04d.jpg',0,194),('Bt/f%04d.jpg',0,336),('Wb/f%04d.jpg',0,98)]); a,b,v,c,e=at; SL=[b,v,c,e]
@@ -70,15 +68,13 @@ elif which=='C':      # ("Come here!": igflock.mjs film come: come 232, corn 196
     S=[['c0',0,76],['c1',80,150],['c2',174,b],['c3',b,b+70],['c4',b+96,9999]]
     P={'out':'come-here','crf':18,'sounds':[['hens/hen1.mp3',1.0,.9],['hens/hen5.mp3',2.5,.8],['hens/hen4.mp3',5.2,.9],['hens/hen3.mp3',7.15,.9],[Z+'corn.wav',b/30+.2,1.0],['hens/hen2.mp3',b/30+.85,1.0],['hens/hen1.mp3',b/30+2.4,.8],['hens/hen5.mp3',b/30+2.9,.8],['hens/hen4.mp3',b/30+3.4,.8],['hens/hen6.mp3',b/30+5.1,1.0]]}
 elif which=='Q':      # ("Meet the Polish hen": Pa: meet 104, hair 104, surprise 132, end 126; Pb her windmill)
-    # (2 Jan 2027, 08:31, Audrey, asked if the four earlier ones should be fixed like the Brahma and the Legbar: "Yes carry on perfect": igflock.mjs more; coops: ighome2.sh flock; the usual end)
-    n,at=seq('cQ',[('Pa/f%04d.jpg',0,98),('Fl_pol/down_%04d.jpg',0,134),('Ph/f%04d.jpg',0,134),('Pc/f%04d.jpg',0,130),('ME1/f%04d.jpg',156,370),('Pa/f%04d.jpg',340,464)]); a,b,c,d,e,f=at; SL=[b,c,d,e,f]
-    S=[['ja',0,b],['jb',b,b+64],['jc',b+64,c],['jd',c,c+62],['je',c+62,d],['jf',d,d+58],['jg',d+58,e],['jh',e,e+60],['ji',e+62,e+124],['jj',e+130,f],['jk',f,9999]]
-    P={'out':'meet-polish','crf':18,'lift':0.8,'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen5.mp3',b/30+1,.8],['hens/hen2.mp3',c/30+.7,.9],['hens/hen5.mp3',c/30+2.8,.7],['hens/hen4.mp3',d/30+1.7,.9],['hens/hen3.mp3',d/30+2.05,1.3],['hens/hen1.mp3',e/30+.5,.9],['hens/hen5.mp3',e/30+2.8,.8],['hens/hen3.mp3',e/30+4.3,.9],['hens/hen2.mp3',e/30+6.2,.8],['hens/hen6.mp3',f/30+1.7,1.0]]}
+    n,at=seq('cQ',[('Pa/f%04d.jpg',0,98),('Pb/hello_%04d.jpg',0,172),('Pa/f%04d.jpg',104,202),('Pc/f%04d.jpg',0,130),('Pa/f%04d.jpg',340,464)]); a,b,c,d,e=at; SL=[b,c,d,e]
+    S=[['p0',0,b],['p1',b,b+84],['p2',b+84,c],['p3',c,d],['p4',d,d+58],['p5',d+58,e],['p6',e,9999]]
+    P={'out':'meet-polish','crf':18,'lift':0.8,'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen5.mp3',b/30+1,.8],['hens/hen2.mp3',c/30+.7,.9],['hens/hen4.mp3',d/30+1.7,.9],['hens/hen3.mp3',d/30+2.05,1.3],['hens/hen6.mp3',e/30+1.7,1.0]]}
 else:
     # (31 Dec, 16:41, Audrey: "love it but I am concerned the reference with the dark could be racist … Maybe also say where this breed comes from": her house from Java, the good luck)
-    # (2 Jan 2027, 08:31, Audrey, asked if the four earlier ones should be fixed like the Brahma and the Legbar: "Yes carry on perfect": igflock.mjs more; coops: ighome2.sh flock; the usual end)
-    n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('Fl_aya/down_%04d.jpg',0,134),('Y1/f%04d.jpg',104,202),('ME1/f%04d.jpg',0,156),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e,f=at; SL=[b,c,d,e,f]
-    S=[['y0',0,b],['y5',b,b+66],['y6',b+66,c],['y1',c,d],['ya',d,d+76],['yb',d+80,e],['y3',e,f],['y4',f,9999]]
-    P={'out':'meet-ayam-cemani','crf':18,'lift':1.1,'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen5.mp3',(b+30)/30,.8],['hens/hen2.mp3',c/30+.6,.9],['hens/hen4.mp3',d/30+.6,.8],['hens/hen5.mp3',d/30+3.2,.9],['hens/hen2.mp3',d/30+4.2,.7],['hens/hen3.mp3',e/30+2.6,1.1],['hens/hen6.mp3',f/30+1.2,1.0]]}
+    n,at=seq('cY',[('Y1/f%04d.jpg',0,98),('J/hello_%04d.jpg',0,176),('Y1/f%04d.jpg',104,202),('Y1/f%04d.jpg',238,350),('Y1/f%04d.jpg',354,484)]); a,b,c,d,e=at; SL=[b,c,d,e]
+    S=[['y0',0,b],['y5',b,b+90],['y6',b+90,c],['y1',c,d],['y3',d,e],['y4',e,9999]]
+    P={'out':'meet-ayam-cemani','crf':18,'lift':1.1,'sounds':[['hens/hen1.mp3',.3,1.0],['hens/hen5.mp3',(b+30)/30,.8],['hens/hen2.mp3',c/30+.6,.9],['hens/hen3.mp3',d/30+2.6,1.1],['hens/hen6.mp3',e/30+1.2,1.0]]}
 P={'frames':[D+'c'+which+'/f*.jpg'],'signs':[[w+k+'.png',a,min(b,n)] for k,a,b in S],'slides':SL,'slide':13,'start':16.98,'tempo':0.989,'preset':'slow','still':True,**P}
 P['out']='/tmp/claude-0/out/instagram/'+P['out']+'.mp4'; P['sounds']+=[[Z+'swish.wav',s/30-.04,.32] for s in SL]; json.dump(P,open(D+f'plan{which}.json','w')); print(n,round(n/30,1),S)
