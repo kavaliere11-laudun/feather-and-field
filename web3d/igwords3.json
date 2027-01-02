@@ -579,14 +579,6 @@
   "size": 88
  },
  {
-  "name": "z1",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "…in slippers",
-  "size": 92
- },
- {
   "name": "z2",
   "w": 1080,
   "h": 760,
@@ -601,14 +593,6 @@
   "top": 205,
   "title": "She’s from\nAmerica",
   "size": 88
- },
- {
-  "name": "z4",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "She weighs as\nmuch as a cat",
-  "size": 84
  },
  {
   "name": "z5",
@@ -668,30 +652,6 @@
   "size": 88
  },
  {
-  "name": "k2",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "She’s from\nCambridge",
-  "size": 88
- },
- {
-  "name": "k3",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "Yes, the\nuniversity",
-  "size": 88
- },
- {
-  "name": "k4",
-  "w": 1080,
-  "h": 760,
-  "top": 205,
-  "title": "Lesson 1:\nblue eggs",
-  "size": 88
- },
- {
   "name": "k5",
   "w": 1080,
   "h": 760,
@@ -715,5 +675,93 @@
   "title": "Who has one?",
   "size": 90,
   "sub": "Feather & Field · iPhone & iPad"
+ },
+ {
+  "name": "z1",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "…in feathery\nslippers",
+  "size": 88
+ },
+ {
+  "name": "za",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Cold? What cold?",
+  "size": 84
+ },
+ {
+  "name": "zb",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Big brown eggs,\neven in winter",
+  "size": 80
+ },
+ {
+  "name": "zc",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Gentle giant!",
+  "size": 92
+ },
+ {
+  "name": "z4",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "4.5 kg (10 lb):\nlike a cat!",
+  "size": 86
+ },
+ {
+  "name": "k2",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Bred at Cambridge\nUniversity",
+  "size": 80
+ },
+ {
+  "name": "k3",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "A tiny crest,\nlots of style",
+  "size": 84
+ },
+ {
+  "name": "k4",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Lesson 1:\nblue eggs",
+  "size": 88
+ },
+ {
+  "name": "ka",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Around 200\na year",
+  "size": 88
+ },
+ {
+  "name": "kb",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "Lesson 2:\nboy or girl?",
+  "size": 86
+ },
+ {
+  "name": "kc",
+  "w": 1080,
+  "h": 760,
+  "top": 205,
+  "title": "You can tell the\nday they hatch",
+  "size": 82
  }
 ]
